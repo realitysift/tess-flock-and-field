@@ -46,4 +46,21 @@ unzip -tq Tess.apk
 stat -c %s Tess.apk
 sha256sum Tess.apk
 git -C "$root" rev-parse HEAD
-# Smoke only. APK and test key are discarded with this job.
+# Only ciphertext can leave the job, addressed to the temporary QA public cert.
+mkdir "$work/check"
+cp Tess.apk "$work/check/Fields.apk"
+cd "$root"
+git rev-parse HEAD >"$work/check/source.txt"
+python3 tools/qa/apk_probe.py "$work/Tess.apk"
+"$work/$editor" --headless --fixed-fps 60 -s game/core/play_test.gd -- --test-profile 2>&1 | tee "$work/test"
+grep -F 'INTEGRATED FAILURES 0' "$work/test"
+if grep -E 'SCRIPT ERROR|ERROR:' "$work/test"; then exit 1; fi
+export FIELDS_CAPTURE="$work/check"
+export LIBGL_ALWAYS_SOFTWARE=1
+xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 --resolution 960x540 -s game/core/play_test.gd -- --test-profile 2>&1 | tee "$work/render"
+grep -F 'INTEGRATED FAILURES 0' "$work/render"
+if grep -E 'SCRIPT ERROR|ERROR:' "$work/render"; then exit 1; fi
+cd "$work/check"
+sha256sum Fields.apk *.png source.txt >sha256.txt
+tar cf "$work/qa.tar" Fields.apk *.png source.txt sha256.txt
+openssl cms -encrypt -binary -aes-256-gcm -in "$work/qa.tar" -outform DER -out "$root/build/check.cms" "$root/game/platform/recipient.crt"

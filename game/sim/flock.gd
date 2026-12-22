@@ -1,0 +1,265 @@
+extends RefCounted
+## Fixed-step XZ world. Only this module writes animal transforms and pen occupancy.
+const DT := 1.0/60.0
+const DOG := 0.29
+const EWE := 0.40
+const CELL := 5.0
+const BARK_RANGE := 7.5
+const NIP_RANGE := 1.28
+const SPEEDS := {"idle":0.0,"walk":1.25,"trot":2.8,"run":5.0,"sprint":7.5,"crouch":0.85}
+
+class Animal:
+	var id:String
+	var p:Vector2
+	var v := Vector2.ZERO
+	var target := Vector2.ZERO
+	var yaw:float
+	var alert := 0.0
+	var impulse := Vector2.ZERO
+	var trait_scale := 1.0
+	var state := "graze"
+	var speed := 0.0
+	var gait := "idle"
+	func _init(data:Dictionary):
+		id = str(data.get("id","tess"))
+		p = Vector2(data.p[0],data.p[1])
+		yaw = data.get("yaw",0.0)
+	func forward() -> Vector2:
+		return Vector2.UP.rotated(-yaw)
+
+var dog:Animal
+var sheep:Array[Animal] = []
+var walls:Array[PackedVector2Array] = []
+var gaps:Array[PackedVector2Array] = []
+var stones:Array[Vector3] = []
+var pen := PackedVector2Array()
+var bins := {}
+var level:Dictionary
+var occupancy := {}
+var calm := 1.0
+var ticks := 0
+var dwell_ticks := 0
+var won := false
+var bark_wait := 0
+var nip_wait := 0
+var action := ""
+var action_id := 0
+var last_action := -1000
+var disturbance := 0.0
+var path_length := 0.0
+
+static func point(a:Array) -> Vector2:
+	return Vector2(a[0],a[1])
+
+func setup(data:Dictionary) -> bool:
+	if data.get("version") != 1 or data.get("sheep",[]).is_empty() or data.get("pen",[]).size()<3:
+		return false
+	level=data
+	dog=Animal.new(data.dog)
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=int(data.seed)
+	var seen:={}
+	for def in data.sheep:
+		if not def.has("id") or str(def.id).is_empty() or seen.has(def.id): return false
+		seen[def.id]=true
+		var s:=Animal.new(def)
+		s.trait_scale=rng.randf_range(0.95,1.05)
+		sheep.append(s)
+	for def in data.fences:
+		walls.append(PackedVector2Array([point(def.a),point(def.b)]))
+	for def in data.gates:
+		var ends:=PackedVector2Array([point(def.a),point(def.b)])
+		if def.open: gaps.append(ends)
+		else: walls.append(ends)
+	for def in data.obstacles:
+		stones.append(Vector3(def.p[0],def.p[1],def.r))
+	for pt in data.pen: pen.append(point(pt))
+	return absf(signed_area())>1 and not gaps.is_empty()
+
+func signed_area() -> float:
+	var a:=0.0
+	for i in pen.size(): a+=pen[i-1].cross(pen[i])
+	return a*0.5
+
+func constrained(p:Vector2,r:float) -> Vector2:
+	# Displacement bounded by 0.125 m per fixed tick, always smaller than radius.
+	for iteration in 3:
+		var was:=p
+		for wall in walls:
+			var q:=Geometry2D.get_closest_point_to_segment(p,wall[0],wall[1])
+			if q.distance_squared_to(p)<r*r: p=q+(p-q).normalized()*r
+		for obs in stones:
+			var center:=Vector2(obs.x,obs.y)
+			if center.distance_squared_to(p)<(r+obs.z)*(r+obs.z):
+				p=center+(p-center).normalized()*(r+obs.z)
+		if p.is_equal_approx(was): break
+	return p
+
+func unobstructed(a:Vector2,b:Vector2) -> bool:
+	for w in walls:
+		if Geometry2D.segment_intersects_segment(a,b,w[0],w[1])!=null: return false
+	for o in stones:
+		var c:=Vector2(o.x,o.y)
+		if Geometry2D.get_closest_point_to_segment(c,a,b).distance_squared_to(c)<o.z*o.z: return false
+	return true
+
+func advance_dog(axis:Vector2,sprint:bool,focus:bool):
+	var strength:=minf(axis.length(),1.0)
+	var prev:=dog.p
+	var speed:=strength*(1.05 if focus else (7.5 if sprint else 5.0))
+	if strength>0.001:
+		var desired:=atan2(-axis.x,-axis.y)
+		var turn:=lerpf(10.5,3.6,clampf(dog.speed/7.5,0,1))
+		dog.yaw=rotate_toward(dog.yaw,desired,turn*DT)
+		speed*=maxf(0.0,dog.forward().dot(axis.normalized()))
+	dog.v=dog.v.move_toward(dog.forward()*speed,(23.0 if speed<dog.speed else 14.5)*DT)
+	var p:=constrained(prev+dog.v*DT,DOG)
+	for s in sheep:
+		if s.p.distance_squared_to(p)<(DOG+EWE)*(DOG+EWE):
+			p=constrained(s.p+(p-s.p).normalized()*(DOG+EWE),DOG)
+	dog.p=p
+	dog.v=(p-prev)/DT
+	dog.speed=dog.v.length()
+	path_length+=p.distance_to(prev)
+	dog.gait="crouch" if focus else ("idle" if dog.speed<0.055 else ("walk" if dog.speed<1.75 else ("trot" if dog.speed<3.65 else ("run" if dog.speed<5.55 else "sprint"))))
+	dog.state="brake" if strength<0.01 and dog.speed>0.1 else dog.gait
+
+func nip_target() -> Animal:
+	var best:Animal=null
+	var limit:=NIP_RANGE
+	for s in sheep:
+		var to:=s.p-dog.p
+		var d:=to.length()
+		if d>limit or d<0.5: continue
+		var dir:=to/d
+		if dog.forward().dot(dir)<0.76 or s.forward().dot(dir)<0.4: continue
+		if not unobstructed(dog.p,s.p): continue
+		if is_equal_approx(d,limit) and best!=null and s.id>best.id: continue
+		best=s
+		limit=d
+	return best
+
+func actions(bark:bool,nip:bool):
+	bark_wait=maxi(0,bark_wait-1)
+	nip_wait=maxi(0,nip_wait-1)
+	action=""
+	if bark and not bark_wait:
+		action="bark"
+		bark_wait=66
+		for s in sheep:
+			var to:=s.p-dog.p
+			if to.length()<BARK_RANGE and unobstructed(dog.p,s.p):
+				s.impulse+=to.normalized()*(1.0-to.length()/BARK_RANGE)*3.0
+	elif nip and not nip_wait:
+		var s:=nip_target()
+		if s!=null:
+			s.impulse=(s.p-dog.p).normalized()*1.85
+			nip_wait=90
+			action="nip"
+	if action!="":
+		if ticks-last_action<170: disturbance+=0.11
+		action_id+=1
+		last_action=ticks
+
+func grid():
+	bins.clear()
+	for s in sheep:
+		var k:=Vector2i((s.p/CELL).floor())
+		if not bins.has(k): bins[k]=[]
+		bins[k].append(s)
+
+func steer(s:Animal,focus:bool):
+	var cell:=Vector2i((s.p/CELL).floor())
+	var avoid:=Vector2.ZERO
+	var align:=Vector2.ZERO
+	var centre:=Vector2.ZERO
+	var neighbours:=0
+	for x in range(cell.x-1,cell.x+2):
+		for y in range(cell.y-1,cell.y+2):
+			var k:=Vector2i(x,y)
+			if not bins.has(k): continue
+			for other:Animal in bins[k]:
+				if other==s: continue
+				var diff:=s.p-other.p
+				var d2:=diff.length_squared()
+				if d2>25.0: continue
+				if d2<1.65*1.65:
+					avoid+=diff.normalized()*(1.65-sqrt(d2))*2.2
+				centre-=diff
+				align+=other.v
+				neighbours+=1
+	var away:=s.p-dog.p
+	var distance:=away.length()
+	var direction:=away.normalized()
+	var approach:=maxf(0.0,dog.v.dot(direction))
+	var radius:=s.trait_scale*(5.6 if focus else 7.2)+approach*0.32
+	var pressure:=0.0
+	if distance<radius and unobstructed(s.p,dog.p):
+		pressure=(1.0-distance/radius)*(0.7 if focus else 1.0)*(1.0+approach*0.15)
+	s.alert=move_toward(s.alert,minf(1,pressure+s.impulse.length()*0.35),DT*(2.0 if pressure>s.alert else 0.52))
+	var v:=direction*minf(5.5,pressure*5.4)+s.impulse+avoid
+	s.impulse*=0.925
+	if neighbours>0:
+		centre/=neighbours
+		align/=neighbours
+		v+=centre.limit_length(2.8)*lerpf(0.16,0.46,minf(1,s.alert*2.8+align.length()*0.45))
+		v+=align*0.24
+	if s.alert>0.8 and approach>3.8: disturbance+=0.14*DT/sheep.size()
+	# A local gate steers only approaching animals already being driven across it.
+	for gap in gaps:
+		var mid:Vector2=(gap[0]+gap[1])*0.5
+		var towards:=mid-s.p
+		if towards.length_squared()>38.0: continue
+		var tangent:Vector2=(gap[1]-gap[0]).normalized()
+		var normal:=tangent.orthogonal()
+		var ahead:=towards.dot(normal)
+		if ahead*v.dot(normal)>0.0 and absf(ahead)<4.0 and pressure>0.01:
+			var lateral:=towards.dot(tangent)
+			var width:float=gap[0].distance_to(gap[1])*0.5-0.65
+			v+=tangent*clampf(lateral-clampf(lateral,-width,width),-1.25,1.25)*1.7
+	if s.alert>0.73: s.state="flight"
+	elif s.alert>0.14: s.state="drive"
+	elif v.length()>0.24: s.state="group"
+	elif s.alert>0.04: s.state="alert"
+	else: s.state="graze"
+	if pressure<0.001 and s.alert<0.03 and v.length()<0.22: v=Vector2.ZERO
+	s.target=v.limit_length(4.6*s.trait_scale)
+
+func move_ewe(s:Animal):
+	var prev:=s.p
+	var p:=constrained(prev+s.v.move_toward(s.target,7.5*DT)*DT,EWE)
+	if p.distance_squared_to(dog.p)<(DOG+EWE)*(DOG+EWE):
+		p=constrained(dog.p+(p-dog.p).normalized()*(DOG+EWE),EWE)
+	s.p=p
+	s.v=(p-prev)/DT
+	s.speed=s.v.length()
+	if s.speed>0.09: s.yaw=rotate_toward(s.yaw,atan2(-s.v.x,-s.v.y),DT*5.2)
+	s.gait=("run" if s.speed>2.0 else "walk") if s.speed>0.09 else ("alert" if s.alert>0.04 else "graze")
+
+func inside(p:Vector2) -> bool:
+	if not Geometry2D.is_point_in_polygon(p,pen): return false
+	for i in pen.size():
+		if p.distance_squared_to(Geometry2D.get_closest_point_to_segment(p,pen[i-1],pen[i]))<0.39*0.39: return false
+	return true
+
+func score() -> bool:
+	if won: return false
+	occupancy.clear()
+	for s in sheep:
+		if inside(s.p): occupancy[s.id]=true
+	dwell_ticks=dwell_ticks+1 if occupancy.size()==sheep.size() else 0
+	if dwell_ticks>=maxi(1,ceili(level.dwell*60)):
+		won=true
+		return true
+	return false
+
+func step(axis:Vector2,sprint:=false,focus:=false,bark:=false,nip:=false) -> bool:
+	if won: return false
+	ticks+=1
+	advance_dog(axis.limit_length(),sprint,focus)
+	actions(bark,nip)
+	grid()
+	for s in sheep: steer(s,focus)
+	for s in sheep: move_ewe(s)
+	calm=clampf(1.0-disturbance,0.0,1.0)
+	return score()
