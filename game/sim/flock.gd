@@ -124,7 +124,7 @@ func advance_dog(axis:Vector2,sprint:bool,focus:bool):
 	dog.v=(p-prev)/DT
 	dog.speed=dog.v.length()
 	path_length+=p.distance_to(prev)
-	dog.gait="crouch" if focus else ("idle" if dog.speed<0.055 else ("walk" if dog.speed<1.75 else ("trot" if dog.speed<3.65 else ("run" if dog.speed<5.55 else "sprint"))))
+	dog.gait="crouch" if focus and dog.speed<=SPEEDS.crouch*1.65 else ("idle" if dog.speed<0.055 else ("walk" if dog.speed<1.75 else ("trot" if dog.speed<3.65 else ("run" if dog.speed<5.55 else "sprint"))))
 	dog.state="brake" if strength<0.01 and dog.speed>0.1 else dog.gait
 
 func nip_target() -> Animal:

@@ -60,6 +60,9 @@ grep -F 'INTEGRATED FAILURES 0' "$work/test"
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/test"; then exit 1; fi
 "$work/$editor" --headless --fixed-fps 60 -s game/platform/camera_test.gd -- --test-profile 2>&1 | tee "$work/orbit"
 grep -F 'pin pairs 297 failures 0' "$work/orbit"
+"$work/$editor" --headless --fixed-fps 60 -s game/platform/motion_test.gd -- --test-profile 2>&1 | tee "$work/motion"
+grep -F "MOTION failures 0" "$work/motion"
+if grep -E "SCRIPT ERROR|ERROR:" "$work/motion"; then exit 1; fi
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/orbit"; then exit 1; fi
 "$work/$editor" --headless -s game/sim/routes.gd
 "$work/$editor" --headless -s game/sim/regression.gd

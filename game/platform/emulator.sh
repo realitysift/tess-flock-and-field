@@ -71,20 +71,22 @@ if grep -Fq 'Fields screen paused' "$RUNNER_TEMP/playlog"; then
   capture_game continued
   adb logcat -d -v brief > "$RUNNER_TEMP/continue-log"
   awk '/Fields screen paused/ {paused=1} /Fields screen active/ && paused {ok=1; print} END {exit !ok}' "$RUNNER_TEMP/continue-log"
-  adb shell input swipe 180 540 180 466 15000
-  sleep 4
-  capture_game approach
-  # A software renderer can take several seconds to advance through dwell
-  # and celebration. Keep the stick released and observe the real screen.
-  for attempt in $(seq 1 18); do
+  # A stationary 40 px deflection is ~43% after the radial dead zone.
+  # Time-limited real input, no direct control of scene or simulation state.
+  adb shell input motionevent DOWN 180 540
+  adb shell input motionevent MOVE 180 500
+  for attempt in $(seq 1 45); do
+    if [ "$attempt" = 5 ]; then capture_game approach; fi
     adb logcat -d -v brief > "$RUNNER_TEMP/settle-log"
     if grep -Fq 'Fields screen results job first_paddock' "$RUNNER_TEMP/settle-log"; then
       sleep 2
       capture_game result
       break
     fi
-    sleep 2
+    sleep 1
   done
+  adb shell input motionevent UP 180 500
+  if [ ! -s "$out/android-approach.png" ]; then capture_game approach; fi
   if [ ! -s "$out/android-result.png" ]; then echo "No emulator results evidence on this drive"; fi
 fi
 adb shell am force-stop "$pkg"

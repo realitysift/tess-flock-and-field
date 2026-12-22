@@ -5,12 +5,16 @@ var last_event:=-1
 var speeds:={}
 var pose:=""
 var phase:=0.0
+var gesture
 
 func bind(model:PackedScene,clips:Dictionary,start_phase:float):
 	phase=start_phase
 	var mesh=model.instantiate()
 	add_child(mesh)
 	player=mesh.find_children("*","AnimationPlayer")[0]
+	if player.has_animation("bark") and player.has_animation("nip"):
+		gesture=preload("res://game/core/action.gd").new()
+		gesture.bind(player,mesh)
 	for clip in player.get_animation_list():
 		var cfg:Dictionary=clips.get(clip,{})
 		speeds[clip]=cfg.get("speed",0)
@@ -19,12 +23,15 @@ func bind(model:PackedScene,clips:Dictionary,start_phase:float):
 func update_pose(a,ground:float,action:="",event:=0):
 	position=Vector3(a.p.x,ground,a.p.y)
 	rotation.y=a.yaw
+	if gesture: gesture.tick()
 	if action!="" and event!=last_event and player.has_animation(action):
 		last_event=event
-		one_shot=action
-		player.speed_scale=1.0
-		player.play(action,0.07)
-		pose=action
+		if gesture: gesture.start(player,action)
+		if not gesture or not gesture.clip:
+			one_shot=action
+			player.speed_scale=1.0
+			player.play(action,0.07)
+			pose=action
 	if one_shot!="" and player.is_playing(): return
 	one_shot=""
 	var clip:String=a.gait
