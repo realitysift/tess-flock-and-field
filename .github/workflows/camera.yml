@@ -1,0 +1,40 @@
+name: Camera comparison
+on:
+  push:
+    branches: [work/astra1-engine]
+    paths: ['.github/workflows/camera.yml', 'game/core/look_test.gd']
+permissions:
+  contents: read
+jobs:
+  frames:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Compare real Godot frames
+        run: |
+          set -euo pipefail
+          root="$PWD"
+          cd "$RUNNER_TEMP"
+          editor=Godot_v4.8-stable_linux.x86_64
+          for file in SHA512-SUMS.txt "$editor.zip"; do
+            curl -fsSL --retry 3 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$file" -o "$file"
+          done
+          sha512sum -c --ignore-missing SHA512-SUMS.txt | grep -F "$editor.zip: OK"
+          unzip -q "$editor.zip"
+          cd "$root"
+          export FIELDS_CAPTURE="$RUNNER_TEMP/frames" LIBGL_ALWAYS_SOFTWARE=1
+          mkdir -p "$FIELDS_CAPTURE"
+          "$RUNNER_TEMP/$editor" --headless --import
+          xvfb-run -a "$RUNNER_TEMP/$editor" --audio-driver Dummy --fixed-fps 60 --resolution 960x540 -s game/core/look_test.gd -- --test-profile
+          cd "$FIELDS_CAPTURE"
+          tar cf ../shots.tar *.png
+          openssl cms -encrypt -binary -aes-256-gcm -in ../shots.tar -outform DER -out "$root/frames.cms" "$root/game/platform/recipient.crt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sealed-frames
+          path: frames.cms
+          compression-level: 0
+          retention-days: 1
