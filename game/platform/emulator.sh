@@ -74,6 +74,18 @@ if grep -Fq 'Fields screen paused' "$RUNNER_TEMP/playlog"; then
   adb shell input swipe 180 540 180 466 15000
   sleep 4
   capture_game approach
+  # A software renderer can take several seconds to advance through dwell
+  # and celebration. Keep the stick released and observe the real screen.
+  for attempt in $(seq 1 18); do
+    adb logcat -d -v brief > "$RUNNER_TEMP/settle-log"
+    if grep -Fq 'Fields screen results job first_paddock' "$RUNNER_TEMP/settle-log"; then
+      sleep 2
+      capture_game result
+      break
+    fi
+    sleep 2
+  done
+  if [ ! -s "$out/android-result.png" ]; then echo "No emulator results evidence on this drive"; fi
 fi
 adb shell am force-stop "$pkg"
 start_game

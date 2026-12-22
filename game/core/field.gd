@@ -29,6 +29,9 @@ var target_yaw:=0.0
 var pitch:=0.355
 var camera_pitch:=0.355
 var camera_distance:=4.2
+var boom=preload("res://game/core/boom.gd").new()
+var orbit_remaining:=0.0
+var lead:=0.0
 var hint_closed:=false
 var has_looked:=false
 var step_distance:=0.0
@@ -129,6 +132,7 @@ func begin(i:int,title:=false):
 
 func clear_inputs():
 	keys.clear()
+	orbit_remaining=0.0
 	stick.reset()
 	sprint=false
 	focus=false
@@ -185,6 +189,7 @@ func command(name_:String,value:Variant=true):
 				"bark": bark=value
 				"nip": nip=value
 				"reset_camera":
+					orbit_remaining=0.0
 					target_yaw=sim.dog.yaw
 					recentering=true
 					pitch=0.355
@@ -236,23 +241,20 @@ func camera(snap:=false):
 	camera_pitch=pitch if snap else lerpf(camera_pitch,pitch,.15)
 	var survey:=smoothstep(.48,1.15,camera_pitch)
 	var desired:float=3.28+sim.dog.speed*0.13+survey*16.0
-	var clearance:=desired
-	var dir:=back*cos(camera_pitch)+Vector3.UP*sin(camera_pitch)
-	for i in range(1,17):
-		var pos:=pivot+dir*(desired*i/16.0)
-		var at:=Vector2(pos.x,pos.z)
-		var ground:=height(at)
-		if pos.y<ground+0.2 or (pos.y<ground+1.4 and sim.constrained(at,0.21).distance_squared_to(at)>0.00001):
-			desired=maxf(1.2,desired*(i-1)/16.0)
-			break
-		for o in sim.stones:
-			if pos.y<ground+o.z*1.45+.35 and at.distance_to(Vector2(o.x,o.y))<o.z+0.22:
-				desired=maxf(1.2,desired*(i-1)/16.0)
-				break
-		if desired<clearance: break
-	camera_distance=desired if snap or desired<clearance else lerpf(camera_distance,desired,0.1)
-	$View.position=pivot+dir*camera_distance
-	$View.look_at(pivot-back*minf(2.2+survey*2.9,camera_distance*0.50))
+	camera_distance=desired if snap else lerpf(camera_distance,desired,.1)
+	var elevation:float=boom.solve(sim,Vector2(back.x,back.z),camera_pitch,camera_distance,snap)
+	var dir:=back*cos(elevation)+Vector3.UP*sin(elevation)
+	var eye:=pivot+dir*camera_distance
+	for i in range(1,9):
+		var at:=pivot.lerp(eye,i/8.0)
+		eye.y+=maxf(0.0,height(Vector2(at.x,at.z))+.24-at.y)*8.0/i
+	var forward_speed:float=-sim.dog.v.dot(Vector2(back.x,back.z))
+	lead=0.0 if snap else lerpf(lead,clampf(forward_speed*.11,-.42,.78),.075)
+	var aim:=minf(2.2+lead+survey*2.9,camera_distance*.50)
+	aim*=1.0-.84*smoothstep(1.16,1.51,elevation)
+	$View.position=eye
+	$View.look_at(pivot-back*aim+Vector3.UP*.19*(1.0-survey))
+
 
 func quality():
 	world.set_quality({"low":0,"balanced":1,"high":2}.get(profile.settings.quality,1))
@@ -324,7 +326,14 @@ func _physics_process(_dt):
 		if absf(turn)<.001:
 			yaw=target_yaw
 			recentering=false
-	yaw-=clampf(drag.x*0.004,-0.24,0.24)
+	# Preserve flick displacement across batched events. Limit the residual
+	# to a short tail and discard it immediately when the thumb reverses.
+	if drag.x*orbit_remaining<0: orbit_remaining=0.0
+	orbit_remaining=clampf(orbit_remaining+drag.x*.004,-.85,.85)
+	var orbit_step:=clampf(orbit_remaining*.55,-.115,.115)
+	if absf(orbit_remaining)<.002: orbit_step=orbit_remaining
+	yaw-=orbit_step
+	orbit_remaining-=orbit_step
 	pitch=clampf(pitch+drag.y*0.003,0.21,1.16)
 	var move:=Vector2(int(keys.has(KEY_D) or keys.has(KEY_RIGHT))-int(keys.has(KEY_A) or keys.has(KEY_LEFT)),int(keys.has(KEY_S) or keys.has(KEY_DOWN))-int(keys.has(KEY_W) or keys.has(KEY_UP)))
 	if stick.touch!=-1: move=stick.axis
