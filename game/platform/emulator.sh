@@ -17,7 +17,12 @@ test -s "$ANDROID_AVD_HOME/fields.ini"
 emulator -list-avds | grep -Fx fields
 emulator -avd fields -no-window -no-boot-anim -no-snapshot -no-audio -gpu swiftshader_indirect -cores 2 -memory 3072 >"$RUNNER_TEMP/fields-avd.log" 2>&1 &
 pid=$!
-trap 'adb emu kill || true' EXIT
+finish() {
+  adb logcat -b crash -d -v brief | tail -45 || true
+  adb logcat -d -v brief | grep -Ei 'godot\s*\(|FATAL EXCEPTION|ANR in uk.ajlabs|Killing .*uk.ajlabs|Failed loading|Fields screen|Fatal signal' | tail -60 || true
+  adb emu kill || true
+}
+trap finish EXIT
 adb start-server
 for attempt in $(seq 1 100); do
   if ! kill -0 "$pid"; then tail -40 "$RUNNER_TEMP/fields-avd.log"; exit 1; fi
@@ -32,7 +37,7 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell svc wifi disable
 adb shell svc data disable
 adb shell getprop ro.product.cpu.abi
-adb install -r "$apk"
+adb install --no-incremental -r "$apk"
 pkg=uk.ajlabs.tess
 component="$(adb shell cmd package resolve-activity --brief "$pkg" | tail -1 | tr -d '\r')"
 adb logcat -c
@@ -48,7 +53,7 @@ adb shell input tap 928 284
 sleep 3
 capture_game title
 adb shell input tap 348 242
-sleep 4
+sleep 7
 capture_game field
 adb shell input swipe 180 540 180 446 16000
 sleep 3
@@ -61,6 +66,6 @@ adb shell am force-stop "$pkg"
 start_game
 capture_game relaunch
 adb logcat -d -v brief >"$RUNNER_TEMP/fields-log.txt"
-grep -i 'godot' "$RUNNER_TEMP/fields-log.txt" | tail -40 || true
+
 if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|Godot.*ERROR:|Failed to load resource|Failed loading scene' "$RUNNER_TEMP/fields-log.txt" > "$RUNNER_TEMP/problems"; then head -25 "$RUNNER_TEMP/problems"; exit 1; fi
 echo 'Android emulator boot and process checks passed. Screens require review.'

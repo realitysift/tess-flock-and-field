@@ -17,6 +17,8 @@ class Animal:
 	var alert := 0.0
 	var impulse := Vector2.ZERO
 	var trait_scale := 1.0
+	var regroup := Vector2.ZERO
+	var scan_tick := 0
 	var state := "graze"
 	var speed := 0.0
 	var gait := "idle"
@@ -64,6 +66,7 @@ func setup(data:Dictionary) -> bool:
 		seen[def.id]=true
 		var s:=Animal.new(def)
 		s.trait_scale=rng.randf_range(0.95,1.05)
+		s.scan_tick=sheep.size()%15
 		sheep.append(s)
 	for def in data.fences:
 		walls.append(PackedVector2Array([point(def.a),point(def.b)]))
@@ -183,6 +186,7 @@ func steer(s:Animal,focus:bool):
 				var diff:=s.p-other.p
 				var d2:=diff.length_squared()
 				if d2>25.0: continue
+				if occupancy.has(s.id)!=occupancy.has(other.id) and not unobstructed(s.p,other.p): continue
 				if d2<1.65*1.65:
 					avoid+=diff.normalized()*(1.65-sqrt(d2))*2.2
 				centre-=diff
@@ -197,19 +201,40 @@ func steer(s:Animal,focus:bool):
 	if distance<radius and unobstructed(s.p,dog.p):
 		pressure=(1.0-distance/radius)*(0.7 if focus else 1.0)*(1.0+approach*0.15)
 	s.alert=move_toward(s.alert,minf(1,pressure+s.impulse.length()*0.35),DT*(2.0 if pressure>s.alert else 0.52))
-	var v:=direction*minf(5.5,pressure*5.4)+s.impulse+avoid
+	var v:=direction*minf(5.5,pressure*5.4)+s.impulse
 	s.impulse*=0.925
 	if neighbours>0:
 		centre/=neighbours
 		align/=neighbours
 		v+=centre.limit_length(2.8)*lerpf(0.16,0.46,minf(1,s.alert*2.8+align.length()*0.45))
 		v+=align*0.24
+	# A scattered animal seeks the closest visible companion when disturbed.
+	# Spread long-range scans over ticks, keep the near field on the spatial grid.
+	if neighbours==0 and s.alert>0.025:
+		if ticks%15==s.scan_tick:
+			var best:=18.0*18.0
+			s.regroup=Vector2.ZERO
+			for other in sheep:
+				var d2:=s.p.distance_squared_to(other.p)
+				if s==other or d2>=best or not unobstructed(s.p,other.p): continue
+				best=d2
+				s.regroup=(other.p-s.p).normalized()
+		v+=s.regroup*minf(1.45,pressure*6+s.alert*2.0)
+	else: s.regroup=Vector2.ZERO
 	if s.alert>0.8 and approach>3.8: disturbance+=0.14*DT/sheep.size()
 	# A local gate steers only approaching animals already being driven across it.
 	for gap in gaps:
 		var mid:Vector2=(gap[0]+gap[1])*0.5
 		var towards:=mid-s.p
-		if towards.length_squared()>38.0: continue
+		if towards.length_squared()>225.0 or pressure<.005: continue
+		# Only commit to a visible exit when the dog's line drives towards it.
+		# Bias increases near the opening, leaving the player control of the turn.
+		var bearing:=towards.normalized()
+		var drive:=direction.dot(bearing)
+		if drive>.36 and towards.length_squared()>1.0 and unobstructed(s.p,mid):
+			var weight:=smoothstep(.36,.81,drive)*.72
+			v=v.lerp(bearing*v.length(),weight)
+		if towards.length_squared()>55.0: continue
 		var tangent:Vector2=(gap[1]-gap[0]).normalized()
 		var normal:=tangent.orthogonal()
 		var ahead:=towards.dot(normal)
@@ -217,6 +242,7 @@ func steer(s:Animal,focus:bool):
 			var lateral:=towards.dot(tangent)
 			var width:float=gap[0].distance_to(gap[1])*0.5-0.65
 			v+=tangent*clampf(lateral-clampf(lateral,-width,width),-1.25,1.25)*1.7
+	v+=avoid
 	if s.alert>0.73: s.state="flight"
 	elif s.alert>0.14: s.state="drive"
 	elif v.length()>0.24: s.state="group"

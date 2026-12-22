@@ -58,6 +58,8 @@ if grep -E "\.blend$|\.key$|\.crt$|^assets/qa/" "$work/names"; then exit 1; fi
 "$work/$editor" --headless --fixed-fps 60 -s game/core/play_test.gd -- --test-profile 2>&1 | tee "$work/test"
 grep -F 'INTEGRATED FAILURES 0' "$work/test"
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/test"; then exit 1; fi
+"$work/$editor" --headless -s game/sim/routes.gd
+"$work/$editor" --headless -s game/sim/regression.gd
 export FIELDS_CAPTURE="$work/check"
 export LIBGL_ALWAYS_SOFTWARE=1
 xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 --resolution 960x540 -s game/core/play_test.gd -- --test-profile 2>&1 | tee "$work/render"
