@@ -22,6 +22,9 @@ func click(text:String)->bool:
 			return true
 	return false
 
+func test_routes()->Dictionary:
+	return ROUTES
+
 func run():
 	if "--test-profile" not in OS.get_cmdline_user_args(): quit(2);return
 	for ext in ["",".bak",".tmp"]:
@@ -31,13 +34,14 @@ func run():
 	root.add_child(game)
 	game.set_physics_process(false)
 	var completed:=0
-	for id in ROUTES:
+	var routes:=test_routes()
+	for id in routes:
 		for i in 4: await process_frame
 		if not click("Play / Continue" if completed==0 else "Next job"): break
 		for i in 3: await process_frame
 		if game.screen!="active" or game.sim.level.id!=id: break
 		press(pad,true)
-		for pt in ROUTES[id]:
+		for pt in routes[id]:
 			var dest:=Vector2(pt[0],pt[1])
 			var strength:float=pt[2] if pt.size()>2 else .4
 			for i in 1300:
@@ -62,4 +66,4 @@ func run():
 	OS.delay_msec(140)
 	game.queue_free()
 	for i in 4: await process_frame
-	quit(0 if completed==3 and saved.best.size()==3 else 1)
+	quit(0 if completed==routes.size() and completed>=3 and saved.best.size()==completed else 1)

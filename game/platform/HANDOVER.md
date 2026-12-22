@@ -49,3 +49,26 @@ sha256sum Fields.apk
 ```
 
 Match source.txt to the exact tested commit and the APK digest to the build log. Inspect every screen. A first-use system dialog, missing field, same screen after a drive, missing pause or a crashed process fails the check. Report emulator and physical tests separately. The test pipeline generates a new debug signing identity per fresh worker. Replacing one sideloaded test with another may require removing the old app and losing its local save. Private distribution only. Keep the previous working package and exact source available.
+
+## Motion and next-farm checks
+
+Use a disposable test profile. The default campaign is the shipped inventory.
+Hedge replay adds the unchanged candidate to the test runner alone until the
+level owner promotes it. It uses the real start, Next job and joystick path.
+Never count a fixture-only result towards installed jobs. The motion test
+compares a barking dog with a silent control at the same speed. The separate
+brake probe measures near-floor travel, which also includes paws in motion.
+
+```sh
+godot --headless --fixed-fps 60 -s game/platform/camera_test.gd -- --test-profile
+godot --headless --fixed-fps 60 -s game/platform/motion_test.gd -- --test-profile
+godot --headless --fixed-fps 60 -s game/platform/hedge_test.gd -- --test-profile
+godot --headless --fixed-fps 60 -s tools/art/brake_check.gd
+```
+
+Once job four ships, add its route to the normal campaign and update the CI
+campaign count gate together. Continue measuring reloaded scores. For Android
+review, check the separate android-result capture and logs. Desktop result.png
+alone cannot establish an emulator victory. Check real tick and distance match
+on both sides of resume. Normal audio_smoke.gd runs in real time to drain mixer
+voices. Accelerated headless time can exit before the audio thread drains.

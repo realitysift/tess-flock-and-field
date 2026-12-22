@@ -1,14 +1,14 @@
 {
   "game": "Fields",
   "checkpoint": "Offham, developmental",
-  "tested_source": "1cf326b78efd5011113b58072d993c3e0927f1a2",
-  "merged_main": "e519b67e1d878870d8b096073274ebf18d6ddc21",
-  "apk_sha256": "2c3473a1c8de9b4bdeab5c80c86d03eb9a9d4d845ff794f86bc63874022022fe",
-  "android_run": 51178810391,
-  "android": "API 35 x86_64 ANGLE SwiftShader, offline install, play, pause and explicit resume at tick 436, second swipe 6/6 settling, relaunch. No emulator results screen evidence.",
+  "tested_source": "736e74a2b1d45f0a85b1617f20d004327406db6f",
+  "merged_main": "f31df72e8c7fd16d72e31e73fa3bfd61d79518ae",
+  "apk_sha256": "8ecf034906a7aac01d3a5e4a273c245cec8d4ba957b438a1276850528793a21b",
+  "android_run": 51182672676,
+  "android": "API 35 x86_64 ANGLE offline. Pause and resume PID 2222 at tick 548 and 14.889 m. First Paddock result 6/6 and 3 stars tick 782. Cold title PID 2469.",
   "limitations": "No physical phone. Legacy indirect SwiftShader rejects scene shader. No beta verdict. Three Offham jobs available. More art, UI and farms pending.",
   "recovery": "game/platform/HANDOVER.md",
-  "apk_bytes": 55430596,
+  "apk_bytes": 55434990,
   "input": "Three headless touch UI jobs with reloaded results. Three missed steering variants each recoverable with wide cast.",
-  "next": "Slim HUD with owner, check survey label clearance, review new farms. Confirm real visual, audio and speed independently."
+  "next": "Check #22 integrated art in new signed package. Slim HUD, coordinate Hedge Bend promotion. See #1 for newer receipts."
 }
