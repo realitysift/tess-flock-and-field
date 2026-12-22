@@ -1,14 +1,14 @@
 {
   "game": "Fields",
-  "checkpoint": "Offham, developmental",
-  "tested_source": "736e74a2b1d45f0a85b1617f20d004327406db6f",
-  "merged_main": "f31df72e8c7fd16d72e31e73fa3bfd61d79518ae",
-  "apk_sha256": "8ecf034906a7aac01d3a5e4a273c245cec8d4ba957b438a1276850528793a21b",
-  "android_run": 51182672676,
-  "android": "API 35 x86_64 ANGLE offline. Pause and resume PID 2222 at tick 548 and 14.889 m. First Paddock result 6/6 and 3 stars tick 782. Cold title PID 2469.",
-  "limitations": "No physical phone. Legacy indirect SwiftShader rejects scene shader. No beta verdict. Three Offham jobs available. More art, UI and farms pending.",
+  "checkpoint": "Offham and Mereworth, development",
+  "tested_source": "2b33e4ded03e7e30c884d98ba818c55acc9f10dd",
+  "merged_main": "76f06771e0e35440a88288686b4e1cc66a744960",
+  "apk_sha256": "2336545fdc4e5764d8a9d2b6b81ee62faba4c2ad1ecf02f8d0ba28cacf921d0b",
+  "android_run": 51192525948,
+  "android": "API 35 x86_64 offline. PID 2140 paused and resumed tick 664, 16.993 m. First Paddock 6/6 and three stars tick 919. Cold title PID 2423.",
+  "limitations": "Four installed jobs. No physical phone or FPS verdict. Farm identity, HUD and campaign coverage still need work.",
   "recovery": "game/platform/HANDOVER.md",
-  "apk_bytes": 55434990,
-  "input": "Three headless touch UI jobs with reloaded results. Three missed steering variants each recoverable with wide cast.",
-  "next": "Check #22 integrated art in new signed package. Slim HUD, coordinate Hedge Bend promotion. See #1 for newer receipts."
+  "apk_bytes": 55488513,
+  "input": "Four touch UI wins and scores reloaded with and without tutorial text. Independent duplicate ID fixture passed in lead replay.",
+  "next": "Review levels 5-6 with content owner and test 7. Check issue #1 for later receipts."
 }
