@@ -8,6 +8,13 @@ func check(ok: bool, description: String) -> void:
 		print("FAIL ", description)
 	else:
 		print("PASS ",description)
+func touch(hud, button: Button, index: int, pressed: bool, canceled := false) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = index
+	e.position = button.get_global_rect().get_center()
+	e.pressed = pressed
+	e.canceled = canceled
+	hud._input(e)
 func _initialize() -> void:
 	call_deferred("_run")
 func _run() -> void:
@@ -27,6 +34,22 @@ func _run() -> void:
 	hud.bark.pressed.emit()
 	check(events.back() == ["bark",true],"bark emits one edge")
 	var sprint = hud.bark.get_parent().get_child(0)
+	touch(hud,sprint,4,true)
+	check(hud.held.sprint and events.back()==["sprint",true],"screen touch owns sprint")
+	touch(hud,hud.bark,7,true)
+	check(hud.held.sprint and events.back()==["bark",true],"second pointer barks without stealing sprint")
+	touch(hud,hud.bark,7,false)
+	check(hud.held.sprint,"separate bark release preserves sprint")
+	touch(hud,sprint,4,false,true)
+	check(not hud.held.sprint and events.back()==["sprint",false],"cancel clears held action")
+	var blocked = events.size()
+	touch(hud,hud.nip,5,true)
+	check(events.size()==blocked,"invalid nip touch emits no action")
+	hud.hint_row.get_child(1).pressed.emit()
+	check(events.back()==["skip",true],"skip hint wired")
+	var camera_panel = hud.root.get_child(1).get_child(0)
+	camera_panel.get_child(0).pressed.emit()
+	check(events.back()==["reset_camera",true],"camera recenter wired")
 	sprint.button_down.emit()
 	check(events.back() == ["sprint",true],"sprint held")
 	hud.present({"screen":"paused"})
