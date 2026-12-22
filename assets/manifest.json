@@ -2,6 +2,20 @@
   "version": 1,
   "assets": [
     {
+      "id": "gate",
+      "path": "assets/gate.glb",
+      "source": "tools/art/source/gate.blend",
+      "license": "AJ Labs original game asset. All rights reserved.",
+      "triangles": 912,
+      "materials": [
+        "Honey oak",
+        "Oak rail",
+        "Galvanised"
+      ],
+      "clips": {},
+      "sha256": "3449c90c4e25deabd31b5d93bb228f10342a564586f70f3b5255fc6b21c4afa4"
+    },
+    {
       "id": "sheep",
       "path": "assets/sheep.glb",
       "source": "tools/art/source/sheep.blend",
@@ -13,14 +27,38 @@
         "Hoof"
       ],
       "clips": {
+        "alert": {
+          "duration": 1.2,
+          "stride": 0.0,
+          "speed": 0,
+          "loop": true
+        },
         "graze": {
           "duration": 2,
           "stride": 0,
           "speed": 0,
           "loop": true
+        },
+        "run": {
+          "duration": 0.5,
+          "stride": 1.6,
+          "speed": 3.2,
+          "loop": true
+        },
+        "settle": {
+          "duration": 1.8,
+          "stride": 0.0,
+          "speed": 0,
+          "loop": true
+        },
+        "walk": {
+          "duration": 0.8,
+          "stride": 1.0,
+          "speed": 1.25,
+          "loop": true
         }
       },
-      "sha256": "452129f578ce4312c1f2fd0b668ea839f10e7d201b9b6fc276083039a7312afc"
+      "sha256": "b1002725d9bed8b94b719c72fe2b4f2baf908054c351fa5bc2e88e47749617b1"
     },
     {
       "id": "tess",

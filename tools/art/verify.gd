@@ -1,9 +1,17 @@
 extends SceneTree
 func _initialize():
+    run.call_deferred()
+func run():
     var ok := true
     for id in OS.get_cmdline_user_args():
         var scene = load("res://assets/"+id+".glb").instantiate()
         root.add_child(scene)
+        if id=="gate":
+            var gate = scene.find_children("*","MeshInstance3D")[0]
+            print(id, " ", gate.get_aabb(), " surfaces ",gate.mesh.get_surface_count())
+            ok = ok and abs(gate.get_aabb().size.x-4.0)<.1
+            scene.free()
+            continue
         var rig = scene.find_children("*","Skeleton3D")[0]
         var player = scene.find_children("*","AnimationPlayer")[0]
         var mesh = scene.find_children("*","MeshInstance3D")[0]

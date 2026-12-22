@@ -1,0 +1,298 @@
+extends Node3D
+## TF v1 visual layer. Geometry follows the level. Simulation alone owns collisions.
+const GATE = preload("res://assets/gate.glb")
+var rng := RandomNumberGenerator.new()
+var bounds := Rect2()
+var batches := {}
+var meadow := Color("a2b757")
+var canopy := Color("54783a")
+var farm := ""
+var quality := 1
+var sun: DirectionalLight3D
+
+var noise := FastNoiseLite.new()
+
+func ground_height(_p:Vector2) -> float:
+    return 0.0
+
+func _point(a) -> Vector3:
+    return Vector3(a[0],0,a[1])
+
+func _r(a:float,b:float) -> float:
+    return rng.randf_range(a,b)
+
+func _paint() -> StandardMaterial3D:
+    var m := StandardMaterial3D.new()
+    m.vertex_color_use_as_albedo = true
+    m.vertex_color_is_srgb = true
+    m.roughness = .92
+    return m
+
+func _put(kind:String, p:Vector3, size:Vector3, tint:Color, basis:=Basis.IDENTITY):
+    if not batches.has(kind): batches[kind]=[]
+    batches[kind].append([Transform3D(basis.scaled_local(size),p),tint])
+
+func _timber(a:Vector3,b:Vector3,width:float,depth:float,color:Color):
+    var direction := b-a
+    var up := Vector3.UP if abs(direction.normalized().y)<.98 else Vector3.RIGHT
+    _put("timber",(a+b)*.5,Vector3(width,depth,direction.length()),color,Basis.looking_at(direction,up))
+
+func _tuft() -> ArrayMesh:
+    var st:=SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    for i in 7:
+        var d:=Vector3(cos(i*2.4),0,sin(i*2.4))
+        var root:=d*(.08+.024*i)
+        var side:=d.cross(Vector3.UP)*.019
+        for p in [root-side,root+side,root+d*.09+Vector3.UP*(.09+.013*i)]:
+            st.set_normal(Vector3.UP)
+            st.set_color(Color.WHITE if p.y>0 else Color(.62,.69,.43))
+            st.add_vertex(p)
+    return st.commit()
+
+func _flush():
+    for kind in batches:
+        var mesh:Mesh
+        var mat := _paint()
+        if kind=="tuft":
+            mesh=_tuft()
+            mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+        elif kind in ["crown","hedge","stone","bloom","fruit"]:
+            var s:=SphereMesh.new()
+            s.radial_segments=7 if kind=="crown" else 5
+            s.rings=4 if kind=="crown" else 2
+            s.radius=.5
+            s.height=1
+            mesh=s
+        elif kind in ["trunk","bale"]:
+            var c:=CylinderMesh.new()
+            c.radial_segments=9
+            c.rings=0
+            c.height=1
+            c.top_radius=.32 if kind=="trunk" else .5
+            mesh=c
+        else:
+            mesh=BoxMesh.new()
+        var mm:=MultiMesh.new()
+        mm.transform_format=MultiMesh.TRANSFORM_3D
+        mm.use_colors=true
+        mm.mesh=mesh
+        mm.instance_count=batches[kind].size()
+        for i in mm.instance_count:
+            mm.set_instance_transform(i,batches[kind][i][0])
+            mm.set_instance_color(i,batches[kind][i][1])
+        var group:=MultiMeshInstance3D.new()
+        group.name=kind
+        group.multimesh=mm
+        group.material_override=mat
+        if kind in ["bloom","tuft","fruit","stone"]:
+            group.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        add_child(group)
+    batches.clear()
+
+func _height(p:Vector2) -> float:
+    var v:Vector2=(p-bounds.get_center()).abs()-bounds.size*.5
+    var margin:float=max(v.x,v.y)
+    if margin<12: return 0
+    var amplitude:=1.9 if "Marsh" in farm else (22.0 if "Downs" in farm else 13.0)
+    return smoothstep(12,76,margin)*amplitude*(.58+noise.get_noise_2dv(p*.47))
+
+func _pasture(level:Dictionary):
+    var st:=SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    var grid:=86
+    var coords:Array[Vector2]=[]
+    for i in range(-grid,grid+1):
+        var f:=float(i)/grid
+        var edge:float=sign(f)*pow(abs(f),4)*155.0
+        coords.append(bounds.get_center()+f*(bounds.size*.65+Vector2(12,12))+Vector2(edge,edge))
+    var width:=coords.size()
+    var tracks:Array[Vector2]=[]
+    for gate in level.get("gates",[]):
+        var p:=(_point(gate.a)+_point(gate.b))*.5
+        tracks.append(Vector2(p.x,p.z))
+    for z in width:
+        for x in width:
+            var p:=Vector2(coords[x].x,coords[z].y)
+            var h:=_height(p)
+            var mottling:=noise.get_noise_2dv(p*2.5)*.29+noise.get_noise_2dv(p*26)*.08
+            var color:=meadow.lerp(Color("507335"),clampf(.35+mottling,0,1))
+            if h>.1:
+                color=color.lerp(Color("759263"),.4+.2*sin(p.x*.2))
+            for t in tracks:
+                color=color.lerp(Color("c2ae74"),.78*(1-smoothstep(1.0,3.6,p.distance_to(t))))
+            st.set_color(color)
+            st.add_vertex(Vector3(p.x,h,p.y))
+            if x>0 and z>0:
+                var k:=z*width+x
+                for index in [k-width-1,k-width,k,k-width-1,k,k-1]:
+                    st.add_index(index)
+    st.generate_normals()
+    var ground:=MeshInstance3D.new()
+    ground.name="Pasture"
+    ground.mesh=st.commit()
+    ground.material_override=_paint()
+    ground.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    add_child(ground)
+
+func _tree(p:Vector3,scale_factor:float,orchard:=false):
+    var wood:=Color("655039")
+    var h:=scale_factor
+    _put("trunk",p+Vector3.UP*1.43*h,Vector3(.57,3.02,.57)*h,wood)
+    for i in 6:
+        var a:=i*2.4
+        var centre:=p+Vector3(cos(a)*1.15,3.35+.26*i,sin(a)*1.15)*h
+        _timber(p+Vector3.UP*1.67*h,centre,.205*h,.19*h,wood)
+        _put("crown",centre,Vector3(_r(2,3.35),_r(2,3.14),_r(2.4,3.1))*h,canopy.lightened(_r(.01,.12)))
+        if orchard:
+            for j in 3:
+                var loc:=centre+Vector3(cos(a+j)*1.08,-.7,sin(a+j)*1.08)*h
+                _put("fruit",loc,Vector3.ONE*.15,Color("bc5035"))
+
+func _fence(a:Vector3,b:Vector3):
+    var count:=ceili(a.distance_to(b)/2.5)
+    if count==0:return
+    for i in count+1:
+        var base:=a.lerp(b,float(i)/count)
+        _put("timber",base+Vector3.UP*.57,Vector3(.127,1.15,.127),Color("89633d"))
+        if i==count:continue
+        var end:=a.lerp(b,float(i+1)/count)
+        for y in [.34,.65,.96]:
+            _timber(base+Vector3.UP*y,end+Vector3.UP*y,.073,.106,Color("b38b5e"))
+
+func _barn(p:Vector3):
+    _put("walls",p+Vector3.UP*2.1,Vector3(9,4.2,6),Color("984e32"))
+    for side in [-1,1]:
+        _put("roof",p+Vector3(side*2.34,5.03,0),Vector3(5.15,.18,6.78),Color("45515a"),Basis(Vector3.BACK,-side*.4))
+        for i in 8:
+            _put("walls",p+Vector3(0,4.2+i*.21,side*2.94),Vector3(8.7-i*1.06,.24,.14),Color("723c29"))
+        for j in [-1,1]:
+            _put("timber",p+Vector3(j*.98,1.58,side*3.04),Vector3(1.94,3.16,.13),Color("3b463c"))
+            _timber(p+Vector3(0,.12,side*3.14),p+Vector3(j*1.88,3.03,side*3.14),.115,.104,Color("d6c5a0"))
+        for x in [-4.4,-2,2,4.4]:
+            _put("timber",p+Vector3(x,2.1,side*3.07),Vector3(.15,4.2,.16),Color("e8d8b9"))
+    for i in 5:
+        _put("bale",p+Vector3(5.6+(i%3)*1.52+(0.76 if i>=3 else 0),.75+(1.31 if i>=3 else 0),1.92),Vector3(1.5,1.32,1.5),Color("d6ae60"),Basis(Vector3.RIGHT,PI/2))
+
+func _light():
+    var env:=Environment.new()
+    var sky:=Sky.new()
+    var sky_mat:=ProceduralSkyMaterial.new()
+    sky_mat.sky_top_color=Color("4285bd")
+    sky_mat.sky_horizon_color=Color("fcebc3")
+    sky_mat.ground_horizon_color=Color("ecdcbf")
+    sky_mat.sky_curve=.23
+    sky.sky_material=sky_mat
+    env.background_mode=Environment.BG_SKY
+    env.sky=sky
+    env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+    env.ambient_light_color=Color("e2ecff")
+    env.ambient_light_energy=.52
+    env.fog_enabled=true
+    env.fog_light_color=Color("e9edda")
+    env.fog_density=.004
+    env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
+    var world:=WorldEnvironment.new()
+    world.environment=env
+    add_child(world)
+    sun=DirectionalLight3D.new()
+    sun.name="WinterSun"
+    sun.rotation_degrees=Vector3(-39,-38,0)
+    sun.light_color=Color("ffe2ae")
+    sun.light_energy=1.21
+    sun.shadow_enabled=quality>0
+    sun.directional_shadow_max_distance=38
+    sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+    add_child(sun)
+
+func set_quality(value:int):
+    quality=clampi(value,0,2)
+    if is_instance_valid(sun):
+        sun.shadow_enabled=quality>0
+        sun.directional_shadow_max_distance=55 if quality==2 else 38
+    for key in ["tuft","bloom","fruit"]:
+        var node:=get_node_or_null(key) as MultiMeshInstance3D
+        if node:
+            node.multimesh.visible_instance_count=int(node.multimesh.instance_count*[.28,.72,1.0][quality])
+
+func build(level:Dictionary):
+    for child in get_children():
+        remove_child(child)
+        child.queue_free()
+    rng.seed=int(level.get("seed",731))
+    noise.seed=rng.seed
+    noise.frequency=.043
+    farm=str(level.get("farm","Offham"))
+    var rect=level.bounds
+    bounds=Rect2(rect[0],rect[1],rect[2]-rect[0],rect[3]-rect[1])
+    var orchard:="Faversham" in farm or "Orchard" in farm
+    var marsh:="Marsh" in farm
+    meadow=Color("b8be72") if "Downs" in farm else Color("8cad69") if marsh else Color("a4ba59")
+    canopy=Color("6c9133") if orchard else Color("537635")
+    _light()
+    _pasture(level)
+    for seg in level.get("fences",[]):_fence(_point(seg.a),_point(seg.b))
+    for gate in level.get("gates",[]):
+        var a:=_point(gate.a)
+        var d:=_point(gate.b)-a
+        var leaf:=GATE.instantiate() as Node3D
+        leaf.position=a+Vector3(-d.z,0,d.x).normalized()*.17 if gate.get("open",true) else a
+        leaf.rotation.y=-atan2(d.z,d.x)+(PI if gate.get("open",true) else 0.0)
+        leaf.scale.x=minf(1.0,d.length()/4.0) if gate.get("open",true) else d.length()/4.0
+        add_child(leaf)
+        for foot in [a,a+d]:
+            _put("timber",foot+Vector3.UP*.71,Vector3(.19,1.42,.19),Color("664125"))
+            _put("timber",foot+Vector3.UP*1.35,Vector3(.205,.14,.205),Color("eabc53"))
+    for ob in level.get("obstacles",[]):
+        var pos:=_point(ob.p)
+        var r:=float(ob.r)
+        if orchard:_tree(pos,minf(.8,r*1.4),true)
+        else:_put("stone",pos+Vector3.UP*.25*r,Vector3(1.94,1.4,1.89)*r,Color("999682"))
+    if "Estate" in farm:
+        sun.light_color=Color("ffd6a3")
+        sun.rotation_degrees.x=-29
+        _barn(Vector3(bounds.get_center().x+8,0,bounds.position.y-6))
+    if not marsh:
+        _barn(Vector3(bounds.get_center().x-9,0,bounds.position.y-6))
+    if "Weald" in farm or "Estate" in farm:
+        for j in 22:
+            var p:=Vector2(bounds.position.x-15-_r(1,17),_r(bounds.position.y,bounds.end.y))
+            _tree(Vector3(p.x,_height(p),p.y),_r(1.0,1.55))
+    if "Chalk" in farm:
+        for i in 80:
+            var x:=_r(bounds.position.x,bounds.end.x)
+            _put("stone",Vector3(x,.19,bounds.end.y+1),Vector3(1.2,.72,.86),Color("ccc4a1"))
+    if marsh:
+        for side in [-1,1]:
+            var z:float=bounds.get_center().y+side*(bounds.size.y*.5+3)
+            _put("ditch",Vector3(bounds.get_center().x,0,z),Vector3(bounds.size.x+15,.032,2.1),Color("729ea2"))
+            for k in 78:
+                var x:=_r(bounds.position.x,bounds.end.x)
+                _put("tuft",Vector3(x,0,z-1),Vector3(2.0,_r(2,5),2.0),Color("9c924b"))
+    for edge in 4:
+        var start:=bounds.get_center()
+        var dir:=Vector2.RIGHT if edge%2==0 else Vector2.DOWN
+        var side:=dir.orthogonal()*(1 if edge<2 else -1)
+        var span:=bounds.size.dot(dir)
+        start+=side*(absf(bounds.size.dot(side))*.5+1.3)-dir*span*.5
+        for i in ceili(span):
+            var v:=start+dir*i
+            if not marsh and not (edge==0 and abs(v.x-bounds.get_center().x+9)<5):
+                _put("hedge",Vector3(v.x,.54,v.y),Vector3(_r(1.65,2.2),_r(1.4,2.1),_r(1.7,2.1)),canopy.darkened(_r(0,.24)))
+            if i%8==0 and not marsh and edge!=0:
+                var loc:=v+side*_r(2,6)
+                _tree(Vector3(loc.x,0,loc.y),_r(.78,1.42))
+    if orchard or "Mereworth" in farm:
+        for i in 7:
+            for j in 3:
+                _tree(Vector3(bounds.end.x+4+j*3.6,0,bounds.get_center().y-12+i*4),.57 if orchard else .91,orchard)
+    for i in mini(6500,int(bounds.get_area()*2.6)):
+        var x:=_r(bounds.position.x,bounds.end.x)
+        var z:=_r(bounds.position.y,bounds.end.y)
+        var pos:=Vector3(x,0,z)
+        var k:=_r(.35,.91)
+        _put("tuft",pos,Vector3.ONE*k,meadow.darkened(_r(.03,.36)),Basis(Vector3.UP,_r(0,TAU)))
+        if i%17==0:
+            _put("bloom",pos+Vector3.UP*.086*k,Vector3(.052,.035,.05),Color("f9dd64") if i%3 else Color("fff8eb"))
+    _flush()
+    set_quality(quality)
