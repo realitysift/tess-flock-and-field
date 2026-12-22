@@ -1,0 +1,1 @@
+{"version":1,"assets":[{"id":"sheep","path":"assets/sheep.glb","source":"tools/art/source/sheep.blend","license":"AJ Labs original game asset. All rights reserved.","triangles":3040,"materials":["Oat","Moor","Hoof"],"clips":{"graze":{"duration":2.0,"stride":0,"loop":true}},"sha256":"452129f578ce4312c1f2fd0b668ea839f10e7d201b9b6fc276083039a7312afc"}]}
