@@ -92,6 +92,7 @@ func run():
 	game.sound.cue("ambience",{"enabled":false})
 	OS.delay_msec(150)
 	RenderingServer.render_loop_enabled=true
+	for env in game.world.find_children("*","WorldEnvironment",true,false): env.environment=null
 	game.queue_free()
 	for i in 5: await process_frame
 	await process_frame

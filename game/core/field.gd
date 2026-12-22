@@ -81,6 +81,8 @@ func begin(i:int,title:=false):
 	index=i
 	sim=fresh
 	if field:
+		var environments=world.find_children("*","WorldEnvironment",true,false)
+		for env in environments: env.environment=null
 		remove_child(field)
 		field.queue_free()
 	field=Node3D.new()
@@ -88,6 +90,8 @@ func begin(i:int,title:=false):
 	world=preload("res://game/art/world.gd").new()
 	field.add_child(world)
 	world.build(levels[i])
+	var sky_env=world.find_children("*","WorldEnvironment",true,false)[0].environment
+	sky_env.sky.radiance_size=Sky.RADIANCE_SIZE_32
 	quality()
 	flock.clear()
 	hero=Actor.new()

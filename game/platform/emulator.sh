@@ -5,11 +5,16 @@ apk="$(realpath "$1")"
 out="$(realpath "$2")"
 export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
 image='system-images;android-35;default;x86_64'
+export ANDROID_AVD_HOME="$RUNNER_TEMP/fields-avd"
+mkdir -p "$ANDROID_AVD_HOME"
+unset XDG_CONFIG_HOME XDG_DATA_HOME
 sdkmanager --install emulator "$image" >"$RUNNER_TEMP/fields-sdk.log"
 if [ ! -r /dev/kvm ] || [ ! -w /dev/kvm ]; then
   sudo setfacl -m "u:$(id -un):rw" /dev/kvm
 fi
 echo no | avdmanager create avd --force --name fields --package "$image" --device pixel_5
+test -s "$ANDROID_AVD_HOME/fields.ini"
+emulator -list-avds | grep -Fx fields
 emulator -avd fields -no-window -no-boot-anim -no-snapshot -no-audio -gpu swiftshader_indirect -cores 2 -memory 3072 >"$RUNNER_TEMP/fields-avd.log" 2>&1 &
 pid=$!
 trap 'adb emu kill || true' EXIT
