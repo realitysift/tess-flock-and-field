@@ -65,13 +65,23 @@ sleep 1
 start_game
 capture_game resume
 adb logcat -d -v brief > "$RUNNER_TEMP/playlog"
+if grep -Fq 'Fields screen paused' "$RUNNER_TEMP/playlog"; then
+  adb shell input tap 349 148
+  sleep 3
+  capture_game continued
+  adb logcat -d -v brief > "$RUNNER_TEMP/continue-log"
+  awk '/Fields screen paused/ {paused=1} /Fields screen active/ && paused {ok=1; print} END {exit !ok}' "$RUNNER_TEMP/continue-log"
+  adb shell input swipe 180 540 180 466 15000
+  sleep 4
+  capture_game approach
+fi
 adb shell am force-stop "$pkg"
 start_game
 capture_game relaunch
 adb logcat -d -v brief >"$RUNNER_TEMP/fields-log.txt"
 
-if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|Godot.*ERROR:|Failed to load resource|Failed loading scene' "$RUNNER_TEMP/fields-log.txt" > "$RUNNER_TEMP/problems"; then head -25 "$RUNNER_TEMP/problems"; exit 1; fi
+if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|[Gg]odot.*ERROR:|Fatal signal|Failed to load resource|Failed loading scene' "$RUNNER_TEMP/fields-log.txt" > "$RUNNER_TEMP/problems"; then head -25 "$RUNNER_TEMP/problems"; exit 1; fi
 grep -F 'Fields screen title' "$RUNNER_TEMP/playlog"
 grep -F 'Fields screen active' "$RUNNER_TEMP/playlog"
-awk '/Fields screen (paused|results)/ && $NF+0>1 { seen=1; print } END {exit !seen}' "$RUNNER_TEMP/playlog"
-echo 'Emulator reached gameplay and moved over one metre. Inspect screenshots separately.' 
+awk '/Fields screen (paused|results|summary)/ && $NF+0>1 { seen=1; print } END {exit !seen}' "$RUNNER_TEMP/playlog"
+echo "Emulator reached gameplay and moved over one metre. Inspect screenshots separately."

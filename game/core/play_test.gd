@@ -66,6 +66,7 @@ func run():
 	touch(4,right,false)
 	for i in 48: await physics_frame
 	verify(game.camera_distance>17 and game.get_node("View").position.y>15,"raised survey via drag")
+	await capture("survey")
 	game.command("reset_camera")
 	for i in 48: await physics_frame
 	verify(game.camera_distance<4.3 and absf(game.camera_pitch-.355)<.01,"smooth recenter from survey")
