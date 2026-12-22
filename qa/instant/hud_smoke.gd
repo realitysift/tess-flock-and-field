@@ -1,0 +1,42 @@
+extends SceneTree
+# Headless UI contract fixture: not a physical touchscreen or full game test.
+var events: Array = []
+var failures: Array[String] = []
+func check(ok: bool, description: String) -> void:
+	if not ok:
+		failures.append(description)
+		print("FAIL ", description)
+	else:
+		print("PASS ",description)
+func _initialize() -> void:
+	call_deferred("_run")
+func _run() -> void:
+	var hud = load("res://game/ui/hud.gd").new()
+	root.add_child(hud)
+	hud.command.connect(func(name,value): events.append([name,value]))
+	await process_frame
+	var state := {"screen":"active","objective":"Gather all sheep","count":2,"total":6,"calm":0.8,"hint":"Walk around the flock","can_bark":true,"can_nip":false}
+	hud.present(state)
+	await process_frame
+	check(hud.count_label.text == "2 / 6 sheep","authoritative occupancy")
+	check(hud.nip.disabled,"invalid nip visibly disabled")
+	var first_button = hud.bark
+	state.count = 3
+	hud.present(state)
+	check(hud.bark == first_button and hud.count_label.text == "3 / 6 sheep","refresh preserves active button ownership")
+	hud.bark.pressed.emit()
+	check(events.back() == ["bark",true],"bark emits one edge")
+	var sprint = hud.bark.get_parent().get_child(0)
+	sprint.button_down.emit()
+	check(events.back() == ["sprint",true],"sprint held")
+	hud.present({"screen":"paused"})
+	check(events.back() == ["sprint",false],"pause clears held state")
+	hud.present({"screen":"title","jobs":[{"id":"first_paddock","title":"First Paddock","unlocked":true},{"id":"locked","title":"Later Job","unlocked":false}]})
+	hud._go("jobs")
+	await process_frame
+	var jobs = hud.root.get_child(0).get_child(0).get_child(0)
+	check(jobs.get_child(2).disabled,"locked job disabled")
+	jobs.get_child(1).pressed.emit()
+	check(events.back() == ["select_job","first_paddock"],"job selection emits exact ID")
+	print("HUD fixture failures: ",failures.size())
+	quit(0 if failures.is_empty() else 1)
