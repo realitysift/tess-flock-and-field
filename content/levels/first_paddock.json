@@ -1,181 +1,181 @@
 {
-  "version":1,
-  "id":"first_paddock",
-  "title":"First Paddock",
-  "farm":"Offham Village Farm",
-  "order":1,
-  "seed":210301,
-  "bounds":[
+  "version": 1,
+  "id": "first_paddock",
+  "title": "First Paddock",
+  "farm": "Offham Village Farm",
+  "order": 1,
+  "seed": 210301,
+  "bounds": [
     -25,
     -22.5,
     25,
     22.5
   ],
-  "dog":{
-    "p":[
+  "dog": {
+    "p": [
       0,
       15
     ],
-    "yaw":0
+    "yaw": 0
   },
-  "sheep":[
+  "sheep": [
     {
-      "id":"first_paddock-001",
-      "p":[
+      "id": "first_paddock-001",
+      "p": [
         -2.037,
         4.034
       ],
-      "yaw":-0.518
+      "yaw": -0.518
     },
     {
-      "id":"first_paddock-002",
-      "p":[
+      "id": "first_paddock-002",
+      "p": [
         0.001,
         4.022
       ],
-      "yaw":-0.546
+      "yaw": -0.546
     },
     {
-      "id":"first_paddock-003",
-      "p":[
+      "id": "first_paddock-003",
+      "p": [
         1.994,
         3.97
       ],
-      "yaw":-0.216
+      "yaw": -0.216
     },
     {
-      "id":"first_paddock-004",
-      "p":[
+      "id": "first_paddock-004",
+      "p": [
         -1.953,
         1.762
       ],
-      "yaw":0.015
+      "yaw": 0.015
     },
     {
-      "id":"first_paddock-005",
-      "p":[
+      "id": "first_paddock-005",
+      "p": [
         -0.064,
         1.865
       ],
-      "yaw":0.406
+      "yaw": 0.406
     },
     {
-      "id":"first_paddock-006",
-      "p":[
+      "id": "first_paddock-006",
+      "p": [
         2.033,
         1.703
       ],
-      "yaw":-0.069
+      "yaw": -0.069
     }
   ],
-  "fences":[
+  "fences": [
     {
-      "a":[
+      "a": [
         -25,
         -22.5
       ],
-      "b":[
+      "b": [
         25,
         -22.5
       ]
     },
     {
-      "a":[
+      "a": [
         25,
         -22.5
       ],
-      "b":[
+      "b": [
         25,
         22.5
       ]
     },
     {
-      "a":[
+      "a": [
         25,
         22.5
       ],
-      "b":[
+      "b": [
         -25,
         22.5
       ]
     },
     {
-      "a":[
+      "a": [
         -25,
         22.5
       ],
-      "b":[
+      "b": [
         -25,
         -22.5
       ]
     },
     {
-      "a":[
+      "a": [
         -8,
         -20
       ],
-      "b":[
+      "b": [
         -8,
         -10
       ]
     },
     {
-      "a":[
+      "a": [
         -8,
         -20
       ],
-      "b":[
+      "b": [
         8,
         -20
       ]
     },
     {
-      "a":[
+      "a": [
         8,
         -20
       ],
-      "b":[
+      "b": [
         8,
         -10
       ]
     },
     {
-      "a":[
+      "a": [
         -8,
         -10
       ],
-      "b":[
+      "b": [
         -3,
         -10
       ]
     },
     {
-      "a":[
+      "a": [
         3,
         -10
       ],
-      "b":[
+      "b": [
         8,
         -10
       ]
     }
   ],
-  "obstacles":[],
-  "gates":[
+  "obstacles": [],
+  "gates": [
     {
-      "id":"pen_entry",
-      "a":[
+      "id": "pen_entry",
+      "a": [
         -3,
         -10
       ],
-      "b":[
+      "b": [
         3,
         -10
       ],
-      "open":true
+      "open": true
     }
   ],
-  "pen":[
+  "pen": [
     [
       -8,
       -20
@@ -193,7 +193,39 @@
       -10
     ]
   ],
-  "dwell":1.0,
-  "objective":"Guide all 6 sheep through the wide gate into the paddock.",
-  "tutorial":[]
+  "dwell": 1,
+  "objective": "Guide all 6 sheep through the wide gate into the paddock.",
+  "tutorial": [
+    {
+      "id": "walk",
+      "text": "Move Tess gently with the left stick.",
+      "trigger": "move"
+    },
+    {
+      "id": "look",
+      "text": "Drag the right side to look around the paddock.",
+      "trigger": "look"
+    },
+    {
+      "id": "approach",
+      "text": "Walk towards the sheep slowly. They move away from Tess.",
+      "trigger": "approach"
+    },
+    {
+      "id": "release",
+      "text": "If they spread out, back away and give them room to settle.",
+      "trigger": "release"
+    },
+    {
+      "id": "drive",
+      "text": "Walk behind the flock and guide it through the open gate.",
+      "trigger": "gate"
+    },
+    {
+      "id": "finish",
+      "text": "Keep all six sheep inside the pen together.",
+      "trigger": "win"
+    }
+  ],
+  "environment": "offham"
 }
