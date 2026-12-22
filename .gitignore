@@ -1,0 +1,24 @@
+# Private photography/video never belongs in this public repository
+/private/
+/private_refs/
+/references-private/
+/upload/
+/raw-references/
+*.apk
+*.aab
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+.env
+.env.*
+local.properties
+.godot/
+.gradle/
+node_modules/
+build/
+dist/
+__pycache__/
+*.blend1
+# Original game art belongs only under assets/ after privacy/license check.
