@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<title>Fields — Tess at sunrise</title>
+<rect width="512" height="512" fill="#144537"/>
+<circle cx="256" cy="224" r="188" fill="#f7bc57"/>
+<path fill="#9ab553" d="M0 264Q93 196 246 262T512 239V512H0Z"/>
+<path fill="#3b824f" d="M0 330Q136 339 305 270T512 249V512H0Z"/>
+<path fill="#1a5643" d="M0 350Q250 299 512 433V512H0Z"/>
+<path fill="#fff4db" d="M103 512Q116 415 159 338L361 324Q416 407 428 512Z"/>
+<path fill="#d8caa8" d="M143 361Q202 440 272 456L257 433Q300 447 358 371Z"/>
+<path fill="#19202b" d="M118 222Q103 207 86 166L60 147Q117 118 175 151Q251 123 326 145Q371 102 451 109L424 139Q405 203 388 210L403 274L389 268Q400 316 354 364Q309 398 256 399Q173 397 136 348L113 311L128 314L106 262L119 269Z"/>
+<path fill="#504549" d="M101 157Q128 150 166 170L133 194ZM349 162Q377 132 418 127L378 185Z"/>
+<path fill="#fff7e1" d="M216 139Q259 132 294 139Q269 206 301 244L332 276Q355 321 319 369Q260 432 191 368Q158 333 178 286L215 243Q247 201 216 139"/>
+<path d="M156 225Q178 199 210 223M302 223Q339 195 360 220" fill="none" stroke="#878283" stroke-width="12" stroke-linecap="round"/>
+<g fill="#c87a36" stroke="#10111b" stroke-width="8"><circle cx="189" cy="239" r="23"/><circle cx="326" cy="237" r="23"/></g>
+<g fill="#10111b"><circle cx="192" cy="234" r="14"/><circle cx="324" cy="232" r="14"/><path d="M211 305Q210 282 256 282Q302 282 301 303Q300 321 256 339Q214 323 211 305"/></g>
+<g fill="white"><circle cx="182" cy="229" r="7"/><circle cx="315" cy="227" r="7"/></g>
+<path fill="none" stroke="#24212b" stroke-width="8" stroke-linecap="round" d="M256 328V349Q234 366 216 350M256 349Q277 366 296 347"/>
+</svg>
