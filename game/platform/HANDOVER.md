@@ -12,6 +12,7 @@ Run at repository root on Godot 4.8 stable. Test profiles are disposable. Check 
 godot --headless --import
 godot --headless -s game/sim/regression.gd
 godot --headless -s game/sim/routes.gd
+godot --headless -s game/platform/recovery_test.gd
 godot --headless --fixed-fps 60 -s game/core/play_test.gd -- --test-profile
 godot --headless --fixed-fps 60 -s game/core/campaign_test.gd -- --test-profile
 godot --headless -s qa/instant/hud_smoke.gd
