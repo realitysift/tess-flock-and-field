@@ -17,9 +17,13 @@ class CampaignTests(unittest.TestCase):
                     self.assertEqual(set(s),{"id","text","trigger"})
                     self.assertTrue(s["text"].strip())
                     self.assertIn(s["trigger"],TRIGGERS)
-                if j["order"] <= 3:
+                if j["order"] <= 4:
                     self.assertTrue(steps)
                     self.assertEqual(steps[-1]["trigger"],"win")
+    def test_active_geometry(self):
+        for j in load(ACTIVE):
+            with self.subTest(job=j["id"]):
+                self.assertEqual(check(j)[0],[])
     def test_candidate_geometry(self):
         for j in load(CANDIDATES):
             with self.subTest(job=j["id"]):

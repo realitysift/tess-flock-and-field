@@ -358,6 +358,17 @@
   ],
   "dwell": 1,
   "objective": "Collect 18 sheep, follow the bend through the hedge gap, then drive into the meadow pen.",
-  "tutorial": [],
+  "tutorial": [
+    {
+      "id": "bend",
+      "text": "Gather the smaller group and stray, then guide the flock around the hedge to the open gap.",
+      "trigger": "gate"
+    },
+    {
+      "id": "rescue",
+      "text": "If some sheep remain outside the pen, give them room and circle wide behind them before guiding them through the gate.",
+      "trigger": "win"
+    }
+  ],
   "environment": "mereworth"
 }
