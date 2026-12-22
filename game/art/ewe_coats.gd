@@ -1,6 +1,6 @@
 extends RefCounted
 ## Apply once at spawn to the visual child only. Shared mesh and four wool materials.
-const COATS := [Color("ebdfca"),Color("f4ead6"),Color("d9c8af"),Color("e7d2b4")]
+const COATS := [Color("d5cab5"),Color("dfd6c4"),Color("c6b499"),Color("d1ba97")]
 static var wool:Dictionary = {}
 
 static func apply(model:Node3D, sheep_id:String) -> float:
