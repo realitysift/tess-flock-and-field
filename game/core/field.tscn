@@ -14,4 +14,4 @@ rotation_degrees = Vector3(-20, 0, 0)
 offset_left = 48.0
 offset_top = 40.0
 theme_override_font_sizes/font_size = 32
-text = "Tess • Flock & Field   /   Android launch check"
+text = "Fields   /   Android launch check"
