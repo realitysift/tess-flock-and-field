@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# A disposable emulator on the standard runner, with the same signed universal APK.
+set -euo pipefail
+apk="$(realpath "$1")"
+out="$(realpath "$2")"
+export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+image='system-images;android-35;default;x86_64'
+sdkmanager --install emulator "$image" >"$RUNNER_TEMP/fields-sdk.log"
+if [ ! -r /dev/kvm ] || [ ! -w /dev/kvm ]; then
+  sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+fi
+echo no | avdmanager create avd --force --name fields --package "$image" --device pixel_5
+emulator -avd fields -no-window -no-boot-anim -no-snapshot -no-audio -gpu swiftshader_indirect -cores 2 -memory 3072 >"$RUNNER_TEMP/fields-avd.log" 2>&1 &
+pid=$!
+trap 'adb emu kill || true' EXIT
+adb start-server
+for attempt in $(seq 1 100); do
+  if ! kill -0 "$pid"; then tail -40 "$RUNNER_TEMP/fields-avd.log"; exit 1; fi
+  if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then break; fi
+  sleep 2
+done
+test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+adb shell wm size 720x1280
+adb shell wm density 240
+adb shell input keyevent 82
+adb shell svc wifi disable
+adb shell svc data disable
+adb shell getprop ro.product.cpu.abi
+adb install -r "$apk"
+pkg=uk.ajlabs.tess
+component="$(adb shell cmd package resolve-activity --brief "$pkg" | tail -1 | tr -d '\r')"
+adb logcat -c
+start_game() { adb shell am start -W -n "$component"; sleep 10; }
+capture_game() {
+  adb exec-out screencap -p > "$out/android-$1.png"
+  adb shell pidof "$pkg"
+  adb shell dumpsys activity activities | grep -m1 -E '(topResumedActivity|mResumedActivity)' || true
+}
+start_game
+capture_game title
+adb shell input tap 348 242
+sleep 4
+capture_game field
+adb shell input swipe 180 540 180 446 16000
+sleep 3
+capture_game drive
+adb shell input keyevent KEYCODE_HOME
+sleep 1
+start_game
+capture_game resume
+adb shell am force-stop "$pkg"
+start_game
+capture_game relaunch
+adb logcat -d -v brief >"$RUNNER_TEMP/fields-log.txt"
+if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|Godot.*ERROR:|Failed to load resource|Failed loading scene' "$RUNNER_TEMP/fields-log.txt" | head -25; then exit 1; fi
+echo 'Android emulator boot and process checks passed. Screens require review.'

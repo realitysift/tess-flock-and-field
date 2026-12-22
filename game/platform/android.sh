@@ -62,8 +62,13 @@ export FIELDS_CAPTURE="$work/check"
 export LIBGL_ALWAYS_SOFTWARE=1
 xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 --resolution 960x540 -s game/core/play_test.gd -- --test-profile 2>&1 | tee "$work/render"
 grep -F 'INTEGRATED FAILURES 0' "$work/render"
-if grep -E 'SCRIPT ERROR|ERROR:' "$work/render"; then exit 1; fi
+render_result=0
+if grep -E 'SCRIPT ERROR|ERROR:' "$work/render"; then render_result=1; fi
+emulator_result=0
+timeout 360 bash game/platform/emulator.sh "$work/Tess.apk" "$work/check" || emulator_result=$?
+echo "Emulator exit $emulator_result"
 cd "$work/check"
 sha256sum Fields.apk *.png source.txt >sha256.txt
 tar cf "$work/qa.tar" Fields.apk *.png source.txt sha256.txt
 openssl cms -encrypt -binary -aes-256-gcm -in "$work/qa.tar" -outform DER -out "$root/build/check.cms" "$root/game/platform/recipient.crt"
+exit $((emulator_result + render_result))

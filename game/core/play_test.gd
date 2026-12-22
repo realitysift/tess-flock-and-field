@@ -91,6 +91,8 @@ func run():
 	game.sound.cue("reset",{})
 	game.sound.cue("ambience",{"enabled":false})
 	OS.delay_msec(150)
+	RenderingServer.render_loop_enabled=true
 	game.queue_free()
+	for i in 5: await process_frame
 	await process_frame
 	quit(1 if failures else 0)
