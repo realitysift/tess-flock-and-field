@@ -15,7 +15,7 @@ fi
 echo no | avdmanager create avd --force --name fields --package "$image" --device pixel_5
 test -s "$ANDROID_AVD_HOME/fields.ini"
 emulator -list-avds | grep -Fx fields
-emulator -avd fields -no-window -no-boot-anim -no-snapshot -no-audio -gpu swiftshader_indirect -cores 2 -memory 3072 >"$RUNNER_TEMP/fields-avd.log" 2>&1 &
+emulator -avd fields -no-window -no-boot-anim -no-snapshot -no-audio -gpu lavapipe -cores 2 -memory 3072 >"$RUNNER_TEMP/fields-avd.log" 2>&1 &
 pid=$!
 finish() {
   adb logcat -b crash -d -v brief | tail -45 || true
@@ -37,10 +37,12 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell svc wifi disable
 adb shell svc data disable
 adb shell getprop ro.product.cpu.abi
+adb shell dumpsys SurfaceFlinger | grep "GLES:" || true
 adb install --no-incremental -r "$apk"
 pkg=uk.ajlabs.tess
 component="$(adb shell cmd package resolve-activity --brief "$pkg" | tail -1 | tr -d '\r')"
 adb logcat -c
+adb logcat -G 8M || true
 start_game() { adb shell am start -W -n "$component"; sleep 10; }
 capture_game() {
   adb exec-out screencap -p > "$out/android-$1.png"
