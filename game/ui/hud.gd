@@ -228,7 +228,8 @@ func _rebuild() -> void:
 	elif local_page == "settings":
 		v.add_child(_label("Settings",32))
 		var settings: Dictionary = snapshot.get("settings",{})
-		for key in ["master","ambience","sfx","music","sensitivity"]:
+		# No music stream is shipped. Avoid presenting an inaudible slider.
+		for key in ["master","ambience","sfx","sensitivity"]:
 			if not settings.has(key): continue
 			v.add_child(_label(key.capitalize()))
 			var slider := HSlider.new()
@@ -289,32 +290,44 @@ func _rebuild() -> void:
 
 func _build_hud() -> void:
 	# The lead owns lower-left joystick and remaining open-space camera input.
-	var p := _panel(root,Vector4(0.02,0.025,0.62,0.025),Vector4(0,0,0,0))
+	var p := _panel(root,Vector4(0.02,0.025,0.49,0.025),Vector4.ZERO)
+	p.add_theme_stylebox_override("panel", _box_color(Color(0.07,0.15,0.11,0.84)))
 	var v := _column(p)
-	objective = _label("",21)
+	v.add_theme_constant_override("separation",5)
+	objective = _label("",19)
 	v.add_child(objective)
-	count_label = _label("",25)
-	v.add_child(count_label)
-	v.add_child(_label("Flock calm",15))
+	var stats := HBoxContainer.new()
+	stats.add_theme_constant_override("separation",10)
+	v.add_child(stats)
+	count_label = _label("",22)
+	stats.add_child(count_label)
+	stats.add_child(_label("Calm",15))
 	calm_bar = ProgressBar.new()
 	calm_bar.max_value = 1
 	calm_bar.show_percentage = false
-	calm_bar.custom_minimum_size.y = 8
-	v.add_child(calm_bar)
+	calm_bar.custom_minimum_size = Vector2(72,8)
+	calm_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	calm_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stats.add_child(calm_bar)
 	timer_label = _label("",16)
-	v.add_child(timer_label)
+	stats.add_child(timer_label)
 	hint_row = HBoxContainer.new()
 	v.add_child(hint_row)
 	hint = _label("",17)
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hint_row.add_child(hint)
-	_button("Skip hint",hint_row,func(): _send("skip"))
+	var skip := _button("Skip hint",hint_row,func(): _send("skip"))
+	skip.custom_minimum_size = Vector2(92,48)
+	skip.add_theme_font_size_override("font_size",16)
 	var top := _panel(root,Vector4(0.72,0.025,0.98,0.025),Vector4.ZERO)
 	var controls := HBoxContainer.new()
 	top.add_child(controls)
 	_button("Recenter",controls,func(): _send("reset_camera"))
 	_button("Pause",controls,func(): _send("pause"))
-	var actions := _panel(root,Vector4(0.73,0.69,0.98,0.97),Vector4.ZERO)
+	# Bottom-anchor the panel to its two rows, rather than reserving empty space.
+	var actions := _panel(root,Vector4(0.73,0.97,0.98,0.97),Vector4(0,-136,0,0))
+	actions.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	actions.add_theme_stylebox_override("panel", _box_color(Color(0.07,0.15,0.11,0.84)))
 	var g := GridContainer.new()
 	g.columns = 2
 	g.add_theme_constant_override("h_separation",8)
