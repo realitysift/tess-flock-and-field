@@ -69,6 +69,9 @@ if grep -E 'SCRIPT ERROR|ERROR:' "$work/orbit"; then exit 1; fi
 "$work/$editor" --headless --fixed-fps 60 -s game/core/campaign_test.gd -- --test-profile 2>&1 | tee "$work/campaign"
 grep -F "CAMPAIGN 3 reloaded 3" "$work/campaign"
 if grep -E "SCRIPT ERROR|ERROR:" "$work/campaign"; then exit 1; fi
+"$work/$editor" --headless --fixed-fps 60 -s game/platform/hedge_test.gd -- --test-profile 2>&1 | tee "$work/hedge"
+grep -F "CAMPAIGN 4 reloaded 4" "$work/hedge"
+if grep -E "SCRIPT ERROR|ERROR:" "$work/hedge"; then exit 1; fi
 export FIELDS_CAPTURE="$work/check"
 export LIBGL_ALWAYS_SOFTWARE=1
 xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 --resolution 960x540 -s game/core/play_test.gd -- --test-profile 2>&1 | tee "$work/render"
