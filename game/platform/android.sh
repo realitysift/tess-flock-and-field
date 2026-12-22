@@ -58,6 +58,9 @@ if grep -E "\.blend$|\.key$|\.crt$|^assets/qa/" "$work/names"; then exit 1; fi
 "$work/$editor" --headless --fixed-fps 60 -s game/core/play_test.gd -- --test-profile 2>&1 | tee "$work/test"
 grep -F 'INTEGRATED FAILURES 0' "$work/test"
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/test"; then exit 1; fi
+"$work/$editor" --headless --fixed-fps 60 -s game/platform/camera_test.gd -- --test-profile 2>&1 | tee "$work/orbit"
+grep -F 'pin pairs 297 failures 0' "$work/orbit"
+if grep -E 'SCRIPT ERROR|ERROR:' "$work/orbit"; then exit 1; fi
 "$work/$editor" --headless -s game/sim/routes.gd
 "$work/$editor" --headless -s game/sim/regression.gd
 "$work/$editor" --headless --fixed-fps 60 -s game/core/campaign_test.gd -- --test-profile 2>&1 | tee "$work/campaign"
