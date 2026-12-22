@@ -28,6 +28,7 @@ test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
 adb shell wm size 720x1280
 adb shell wm density 240
 adb shell input keyevent 82
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell svc wifi disable
 adb shell svc data disable
 adb shell getprop ro.product.cpu.abi
@@ -42,6 +43,9 @@ capture_game() {
   adb shell dumpsys activity activities | grep -m1 -E '(topResumedActivity|mResumedActivity)' || true
 }
 start_game
+# First-run AOSP can overlay its immersive help even with a running Activity.
+adb shell input tap 928 284
+sleep 3
 capture_game title
 adb shell input tap 348 242
 sleep 4
@@ -57,5 +61,6 @@ adb shell am force-stop "$pkg"
 start_game
 capture_game relaunch
 adb logcat -d -v brief >"$RUNNER_TEMP/fields-log.txt"
-if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|Godot.*ERROR:|Failed to load resource|Failed loading scene' "$RUNNER_TEMP/fields-log.txt" | head -25; then exit 1; fi
+grep -i 'godot' "$RUNNER_TEMP/fields-log.txt" | tail -40 || true
+if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|Godot.*ERROR:|Failed to load resource|Failed loading scene' "$RUNNER_TEMP/fields-log.txt" > "$RUNNER_TEMP/problems"; then head -25 "$RUNNER_TEMP/problems"; exit 1; fi
 echo 'Android emulator boot and process checks passed. Screens require review.'

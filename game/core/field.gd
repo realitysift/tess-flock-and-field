@@ -91,7 +91,43 @@ func begin(i:int,title:=false):
 	field.add_child(world)
 	world.build(levels[i])
 	var sky_env=world.find_children("*","WorldEnvironment",true,false)[0].environment
-	sky_env.sky.radiance_size=Sky.RADIANCE_SIZE_32
+	# Compatibility allocates a radiance cubemap per Sky even with flat ambient.
+	# This distant unlit dome needs neither radiance nor specular probes.
+	sky_env.background_mode=Environment.BG_COLOR
+	sky_env.background_color=Color("9ccde3")
+	sky_env.sky=null
+	sky_env.reflected_light_source=Environment.REFLECTION_SOURCE_DISABLED
+	sky_env.tonemap_mode=Environment.TONE_MAPPER_LINEAR
+	sky_env.ambient_light_energy=.39
+	sky_env.ambient_light_color=Color("d8e7fc")
+	sky_env.fog_light_color=Color("d1e2d9")
+	sky_env.fog_density=.003
+	world.sun.light_energy=.57
+	world.sun.light_color=world.sun.light_color.lerp(Color.WHITE,.60)
+	var horizon:=MeshInstance3D.new()
+	var sphere:=SphereMesh.new()
+	sphere.radius=172
+	sphere.height=344
+	sphere.flip_faces=true
+	sphere.radial_segments=32
+	sphere.rings=16
+	var shader:=Shader.new()
+	shader.code="""
+shader_type spatial;
+render_mode unshaded, fog_disabled, shadows_disabled;
+varying float altitude;
+void vertex(){altitude=VERTEX.y/172.0;}
+void fragment(){
+	float t=smoothstep(-.035,.36,altitude);
+	ALBEDO=mix(vec3(.94,.92,.79),vec3(.32,.63,.86),t);
+}
+"""
+	var mat:=ShaderMaterial.new()
+	mat.shader=shader
+	sphere.material=mat
+	horizon.mesh=sphere
+	horizon.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	world.add_child(horizon)
 	quality()
 	flock.clear()
 	hero=Actor.new()

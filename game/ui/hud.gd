@@ -66,6 +66,10 @@ func _input(event: InputEvent) -> void:
 					_send(key,false)
 				get_viewport().set_input_as_handled()
 			return
+		# Duplicate/reordered down for an owned ID must never replace its original action.
+		if action_touches.has(index):
+			get_viewport().set_input_as_handled()
+			return
 		for key in action_buttons:
 			var b: Button = action_buttons[key]
 			if b.get_global_rect().has_point(event.position):
@@ -211,7 +215,8 @@ func _rebuild() -> void:
 			if id.is_empty(): continue
 			var unlocked := bool(j.get("unlocked", false))
 			var name := str(j.get("title",id))
-			var job_button := _button(name + ("  • Locked" if not unlocked else ""),v,func(): _send("select_job",id),true)
+			var status := "  • Locked" if not unlocked else ("  • %d/3 stars" % int(j.get("stars",0)) if bool(j.get("completed",false)) else "  • Ready")
+			var job_button := _button(name + status,v,func(): _send("select_job",id),true)
 			job_button.disabled = not unlocked
 		_button("Back",v,func(): _go(""))
 	elif local_page == "confirm_retry" or local_page == "confirm_title":
@@ -227,7 +232,7 @@ func _rebuild() -> void:
 			if not settings.has(key): continue
 			v.add_child(_label(key.capitalize()))
 			var slider := HSlider.new()
-			slider.min_value = 0
+			slider.min_value = 0.5 if key == "sensitivity" else 0
 			slider.max_value = 1 if key != "sensitivity" else 2
 			slider.step = 0.05
 			slider.value = float(settings[key])
@@ -259,7 +264,7 @@ func _rebuild() -> void:
 		v.add_child(_label("%s\n%d / %d sheep • %d stars" % [str(snapshot.get("title","")),int(snapshot.get("count",0)),int(snapshot.get("total",0)),int(snapshot.get("stars",0))],22))
 		if screen == "results":
 			_button("Next job",v,func(): _send("next"),true)
-			_button("Retry",v,func(): _send("retry"))
+		_button("Retry",v,func(): _send("retry"))
 		_button("Job map",v,func(): _go("jobs"))
 		_button("Main menu",v,func(): _send("title"))
 	else:
