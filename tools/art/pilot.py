@@ -65,7 +65,7 @@ def clip(name,frames,fn,step=3):
         fn(rig.pose.bones,2*pi*f/frames)
         for p in rig.pose.bones:
             p.keyframe_insert('rotation_euler',frame=f)
-            if p.name=='spine':p.keyframe_insert('location',frame=f)
+            if p.name=='spine' or (p.name=='head' and name=='graze'):p.keyframe_insert('location',frame=f)
     rig.animation_data.action=None
 def export(name):
     sc.frame_set(0)
@@ -114,7 +114,8 @@ if __name__=='__main__':
         oval(n+'_shin',face,(x,y,.148),(.036,.04,.137))
         oval(n+'_shin',ink,(x,y+.01,.045),(.043,.061,.045))
     def graze(p,t):
-        p['head'].rotation_euler.x=-1.43+.15*sin(t)+.03*sin(4*t)
+        p['head'].rotation_euler.x=-1.26+.09*sin(t)+.025*sin(4*t)
+        p['head'].location=p['head'].bone.matrix_local.to_3x3().inverted() @ Vector((0,.088,-.124))
         p['head'].rotation_euler.z=.11*cos(t)
     join('KentEwe')
     clip('graze',60,graze)
