@@ -38,6 +38,7 @@ var pen := PackedVector2Array()
 var bins := {}
 var level:Dictionary
 var occupancy := {}
+var passed := {}
 var calm := 1.0
 var ticks := 0
 var dwell_ticks := 0
@@ -256,6 +257,17 @@ func move_ewe(s:Animal):
 	var p:=constrained(prev+s.v.move_toward(s.target,7.5*DT)*DT,EWE)
 	if p.distance_squared_to(dog.p)<(DOG+EWE)*(DOG+EWE):
 		p=constrained(dog.p+(p-dog.p).normalized()*(DOG+EWE),EWE)
+	# Track the first opening for survey guidance only. Reversing through it
+	# removes the ID. Victory remains entirely physical pen occupancy + dwell.
+	if gaps.size()>1 and p!=prev:
+		var gap:=gaps[0]
+		var edge:=gap[1]-gap[0]
+		var side:float=edge.cross((gaps[-1][0]+gaps[-1][1])*.5-gap[0])
+		var before:bool=edge.cross(prev-gap[0])*side>=0
+		var after:bool=edge.cross(p-gap[0])*side>=0
+		if before!=after and Geometry2D.segment_intersects_segment(prev,p,gap[0],gap[1])!=null:
+			if after: passed[s.id]=true
+			else: passed.erase(s.id)
 	s.p=p
 	s.v=(p-prev)/DT
 	s.speed=s.v.length()

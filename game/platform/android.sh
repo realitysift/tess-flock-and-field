@@ -53,7 +53,7 @@ cd "$root"
 git rev-parse HEAD >"$work/check/source.txt"
 python3 tools/qa/apk_probe.py "$work/Tess.apk"
 unzip -Z1 "$work/Tess.apk" >"$work/names"
-for f in assets/assets/manifest.json assets/content/levels/first_paddock.json assets/game/core/field.tscn.remap; do grep -Fx "$f" "$work/names"; done
+for f in assets/assets/manifest.json assets/content/levels/{first_paddock,market_garden,meadow_gate,hedge_bend}.json assets/game/core/field.tscn.remap; do grep -Fx "$f" "$work/names"; done
 if grep -E "\.blend$|\.key$|\.crt$|^assets/qa/" "$work/names"; then exit 1; fi
 "$work/$editor" --headless --fixed-fps 60 -s game/core/play_test.gd -- --test-profile 2>&1 | tee "$work/test"
 grep -F 'INTEGRATED FAILURES 0' "$work/test"
@@ -67,7 +67,7 @@ if grep -E 'SCRIPT ERROR|ERROR:' "$work/orbit"; then exit 1; fi
 "$work/$editor" --headless -s game/sim/routes.gd
 "$work/$editor" --headless -s game/sim/regression.gd
 "$work/$editor" --headless --fixed-fps 60 -s game/core/campaign_test.gd -- --test-profile 2>&1 | tee "$work/campaign"
-grep -F "CAMPAIGN 3 reloaded 3" "$work/campaign"
+grep -F "CAMPAIGN 4 reloaded 4" "$work/campaign"
 if grep -E "SCRIPT ERROR|ERROR:" "$work/campaign"; then exit 1; fi
 "$work/$editor" --headless --fixed-fps 60 -s game/platform/hedge_test.gd -- --test-profile 2>&1 | tee "$work/hedge"
 grep -F "CAMPAIGN 4 reloaded 4" "$work/hedge"
@@ -78,6 +78,10 @@ xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibi
 grep -F 'INTEGRATED FAILURES 0' "$work/render"
 render_result=0
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/render"; then render_result=1; fi
+xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 --resolution 960x540 -s game/core/campaign_test.gd -- --test-profile 2>&1 | tee "$work/farms"
+grep -F "CAMPAIGN 4 reloaded 4" "$work/farms"
+for view in mereworth hedge-gap; do test -s "$work/check/$view.png"; done
+if grep -E 'SCRIPT ERROR|ERROR:' "$work/farms"; then render_result=1; fi
 emulator_result=0
 timeout 360 bash game/platform/emulator.sh "$work/Tess.apk" "$work/check" || emulator_result=$?
 echo "Emulator exit $emulator_result"

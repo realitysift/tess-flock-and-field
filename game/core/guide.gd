@@ -65,8 +65,9 @@ func _draw():
 	if survey or out<=maxi(2,world.sheep.size()/4) or (world.ticks>240 and farthest>324):
 		pin(stray.p,1.18,CREAM,"Sheep",survey or out<=2)
 	if survey and not world.gaps.is_empty():
-		var gap=world.gaps[-1]
-		pin((gap[0]+gap[1])*.5,1.85,GOLD,"Pen",true)
+		var first:bool=world.gaps.size()>1 and world.passed.size()<world.sheep.size() and world.occupancy.is_empty()
+		var gap=world.gaps[0 if first else -1]
+		pin((gap[0]+gap[1])*.5,1.85,GOLD,"Gap" if first else "Pen",true)
 
 func pin(p:Vector2,h:float,tint:Color,what:String,in_view:bool):
 	var cam:Camera3D=game.get_node("View")

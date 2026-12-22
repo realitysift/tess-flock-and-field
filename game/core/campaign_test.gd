@@ -25,6 +25,15 @@ func click(text:String)->bool:
 func test_routes()->Dictionary:
 	return ROUTES
 
+func capture_field(label:String):
+	var dest:=OS.get_environment("FIELDS_CAPTURE")
+	if dest=="": return
+	game.field.reset_physics_interpolation()
+	game.get_node("View").reset_physics_interpolation()
+	for i in 3: await RenderingServer.frame_post_draw
+	if root.get_texture().get_image().save_png(dest+"/"+label+".png")!=OK:
+		push_error("Field capture failed")
+
 func run():
 	if "--test-profile" not in OS.get_cmdline_user_args(): quit(2);return
 	for ext in ["",".bak",".tmp"]:
@@ -40,6 +49,9 @@ func run():
 		if not click("Play / Continue" if completed==0 else "Next job"): break
 		for i in 3: await process_frame
 		if game.screen!="active" or game.sim.level.id!=id: break
+		if id=="hedge_bend": await capture_field("mereworth")
+		var saw_rescue:=false
+		var saw_settle:=false
 		press(pad,true)
 		for pt in routes[id]:
 			var dest:=Vector2(pt[0],pt[1])
@@ -52,12 +64,21 @@ func run():
 				e.position=pad+delta.normalized().rotated(game.yaw)*84*(.085+.915*strength)
 				root.push_input(e,true)
 				game._physics_process(1.0/60)
+				if game.sim.ticks==3500 and id=="hedge_bend": await capture_field("hedge-gap")
+				if game.sim.occupancy.size()>0 and not game.sim.won:
+					if game.sim.dwell_ticks>0:
+						saw_settle=saw_settle or game.hint()==("Hold back while the flock settles." if game.profile.settings.hints else "")
+					else:
+						saw_rescue=saw_rescue or game.hint()==(game.sim.level.tutorial[-1].text if game.profile.settings.hints else "")
 				if game.sim.won: break
 			if game.sim.won: break
 		press(pad,false)
 		for i in 70: game._physics_process(1.0/60)
 		print("TOUCH ",id," ",game.screen," ",game.sim.occupancy.size()," / ",game.sim.sheep.size()," saved ",game.profile.best)
 		if game.screen not in ["results","summary"] or not game.profile.best.has(id): break
+		if not game.tutorial.has("gate") or not game.tutorial.has("win") or not saw_settle or not saw_rescue:
+			push_error("Incomplete pen feedback "+id)
+			break
 		completed+=1
 	var saved=game.Profile.new("user://fields-test.json")
 	print("CAMPAIGN ",completed," reloaded ",saved.best.size())

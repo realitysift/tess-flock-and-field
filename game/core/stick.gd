@@ -46,3 +46,13 @@ func _draw():
 	draw_circle(p,radius,Color(0.05,0.16,0.1,0.33),true,-1,true)
 	draw_arc(p,radius,0,TAU,72,Color(1,0.98,0.81,0.63),3,true)
 	draw_circle(p+axis*radius,34,Color(0.98,0.96,0.82,0.7),true,-1,true)
+
+# The input layer is registered after the HUD, so it sees owned touches
+# before action hit testing. A duplicate press cannot create a second owner.
+func _input(event:InputEvent):
+	if not visible or not event is InputEventScreenTouch: return
+	var id:int=event.index
+	if id!=touch and id!=orbit: return
+	if event.canceled or not event.pressed:
+		up(id)
+	get_viewport().set_input_as_handled()

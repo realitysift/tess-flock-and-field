@@ -53,12 +53,14 @@ func _ready():
 		var lv=JSON.parse_string(FileAccess.get_file_as_string("res://content/levels/"+file))
 		if lv is Dictionary and lv.has("order"): levels.append(lv)
 	levels.sort_custom(func(a,b):return a.order<b.order)
+	# Godot dispatches input in reverse tree order. The stick must guard
+	# duplicate owned presses before HUD hit testing, regardless of draw layer.
+	add_child(hud)
 	var overlay:=CanvasLayer.new()
 	add_child(overlay)
 	overlay.add_child(stick)
 	guide.game=self
 	overlay.add_child(guide)
-	add_child(hud)
 	add_child(sound)
 	notice=Label.new()
 	notice.position=Vector2(54,4)
@@ -205,7 +207,6 @@ func _notification(what):
 
 func _input(e):
 	if screen!="active": return
-	if e is InputEventScreenTouch and (not e.pressed or e.canceled): stick.up(e.index)
 	if e is InputEventScreenDrag: stick.drag(e.index,e.position,e.relative)
 	if e is InputEventMouseButton and not e.pressed and e.device!=InputEvent.DEVICE_ID_EMULATION: stick.up(1000)
 	if e is InputEventMouseMotion and e.device!=InputEvent.DEVICE_ID_EMULATION: stick.drag(1000,e.position,e.relative)
@@ -259,14 +260,15 @@ func camera(snap:=false):
 func quality():
 	world.set_quality({"low":0,"balanced":1,"high":2}.get(profile.settings.quality,1))
 
-func hint()->String:
-	if not profile.settings.hints or hint_closed: return ""
-	if sim.occupancy.size()==sim.sheep.size(): return "Hold back while the flock settles."
-	if sim.occupancy.size()>0: return "Circle wide behind the sheep still outside."
-	if sim.dog.speed>4.3 and peak_pressure>0.1: return "Slow down near the flock. Give them room to stay together."
+func observe_tutorial():
+	# Observe real events even when the player has turned the text off.
+	if sim.won: tutorial.win=true
+	if sim.occupancy.size()>0: tutorial.gate=true
+	if sim.action in ["nip","bark"]: tutorial[sim.action]=true
+	if focus or keys.has(KEY_CTRL) or keys.has(KEY_SPACE): tutorial.focus=true
+	if sim.ticks%4!=0: return
 	if sim.path_length>1.0: tutorial.move=true
 	if has_looked: tutorial.look=true
-	if focus or keys.has(KEY_CTRL): tutorial.focus=true
 	var nearby:=0.0
 	var centre:=Vector2.ZERO
 	for s in sim.sheep:
@@ -279,7 +281,20 @@ func hint()->String:
 	if nearby>0.1: tutorial.approach=true
 	if nearby<0.06 and peak_pressure>0.15: tutorial.release=true
 	if spread<6.2: tutorial.gather=true
-	if sim.action!="": tutorial[sim.action]=true
+
+func hint()->String:
+	if not profile.settings.hints or hint_closed: return ""
+	if sim.won: return "All safely in."
+	if sim.occupancy.size()==sim.sheep.size(): return "Hold back while the flock settles."
+	if sim.occupancy.size()>0:
+		for step in sim.level.tutorial:
+			if step.trigger=="win": return step.text
+		return "Circle wide behind the sheep still outside."
+	if sim.dog.speed>4.3 and peak_pressure>0.1: return "Slow down near the flock. Give them room to stay together."
+	var nearby:=0.0
+	for s in sim.sheep: nearby=maxf(nearby,s.alert)
+	if sim.gaps.size()>1 and sim.passed.size()==sim.sheep.size():
+		return "The flock is through. Circle wide and guide them towards the pen."
 	for step in sim.level.tutorial:
 		if tutorial.has(step.trigger): continue
 		if step.trigger=="look" and sim.path_length>5: continue
@@ -340,6 +355,7 @@ func _physics_process(_dt):
 	var victory:bool=sim.step(move.rotated(-yaw),sprint or keys.has(KEY_SHIFT),focus or keys.has(KEY_CTRL) or keys.has(KEY_SPACE),bark,nip)
 	bark=false
 	nip=false
+	observe_tutorial()
 	if sim.action!="": sound.cue(sim.action,{"event_id":sim.action_id})
 	if sim.ticks%361==247:
 		for ewe in sim.sheep:

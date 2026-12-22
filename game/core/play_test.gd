@@ -49,6 +49,18 @@ func run():
 	await process_frame
 	var left:=Vector2(170,530)
 	var right:=Vector2(825,330)
+	var sprint_pos:Vector2=game.hud.action_buttons.sprint.get_global_rect().get_center()
+	touch(1,left,true)
+	drag(1,left+Vector2(0,-40),Vector2(0,-40))
+	touch(1,sprint_pos,true)
+	verify(not game.sprint and game.stick.touch==1,"duplicate ID cannot steal joystick for sprint")
+	touch(1,sprint_pos,false)
+	for i in 30: await physics_frame
+	verify(game.stick.touch==-1 and game.stick.axis==Vector2.ZERO and game.sim.path_length==0,"cross-control release has zero travel")
+	touch(2,right,true)
+	touch(2,game.hud.bark.get_global_rect().get_center(),true)
+	touch(2,right,false)
+	verify(not game.bark and game.stick.orbit==-1,"duplicate camera press cannot bark")
 	touch(3,left,true)
 	drag(3,left+Vector2(32,-32),Vector2(32,-32))
 	touch(4,right,true)
