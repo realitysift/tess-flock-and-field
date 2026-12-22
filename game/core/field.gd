@@ -5,7 +5,7 @@ const Profile=preload("res://game/core/profile.gd")
 const DogScene=preload("res://assets/tess.glb")
 const SheepScene=preload("res://assets/sheep.glb")
 var hud=preload("res://game/ui/hud.gd").new()
-var sound=preload("res://game/audio/audio.gd").new()
+var sound=preload("res://game/core/mobile_audio.gd").new()
 var stick=preload("res://game/core/stick.gd").new()
 var profile
 var screen:="title"
@@ -25,6 +25,7 @@ var bark:=false
 var nip:=false
 var yaw:=0.0
 var pitch:=0.355
+var camera_pitch:=0.355
 var camera_distance:=4.2
 var hint_closed:=false
 var has_looked:=false
@@ -221,8 +222,12 @@ func camera(snap:=false):
 		return
 	var back:=Vector3(sin(yaw),0,cos(yaw))
 	var pivot:=p+Vector3.UP*0.63
-	var desired:float=3.28+sim.dog.speed*0.13
-	var dir:=back*cos(pitch)+Vector3.UP*sin(pitch)
+	# A continuous right drag changes the chase view into a raised survey.
+	camera_pitch=pitch if snap else lerpf(camera_pitch,pitch,.15)
+	var survey:=smoothstep(.48,1.15,camera_pitch)
+	var desired:float=3.28+sim.dog.speed*0.13+survey*16.0
+	var clearance:=desired
+	var dir:=back*cos(camera_pitch)+Vector3.UP*sin(camera_pitch)
 	for i in range(1,17):
 		var pos:=pivot+dir*(desired*i/16.0)
 		var at:=Vector2(pos.x,pos.z)
@@ -231,13 +236,13 @@ func camera(snap:=false):
 			desired=maxf(1.2,desired*(i-1)/16.0)
 			break
 		for o in sim.stones:
-			if at.distance_to(Vector2(o.x,o.y))<o.z+0.22:
+			if pos.y<ground+o.z*1.45+.35 and at.distance_to(Vector2(o.x,o.y))<o.z+0.22:
 				desired=maxf(1.2,desired*(i-1)/16.0)
 				break
-		if desired<3.28: break
-	camera_distance=desired if snap else minf(desired,lerpf(camera_distance,desired,0.078))
+		if desired<clearance: break
+	camera_distance=desired if snap or desired<clearance else lerpf(camera_distance,desired,0.1)
 	$View.position=pivot+dir*camera_distance
-	$View.look_at(pivot-back*minf(2.2,camera_distance*0.50))
+	$View.look_at(pivot-back*minf(2.2+survey*2.9,camera_distance*0.50))
 
 func quality():
 	world.set_quality({"low":0,"balanced":1,"high":2}.get(profile.settings.quality,1))
@@ -302,13 +307,18 @@ func _physics_process(_dt):
 	stick.delta=Vector2.ZERO
 	if drag.length()>0.2: has_looked=true
 	yaw-=clampf(drag.x*0.004,-0.24,0.24)
-	pitch=clampf(pitch+drag.y*0.003,0.21,0.96)
+	pitch=clampf(pitch+drag.y*0.003,0.21,1.16)
 	var move:=Vector2(int(keys.has(KEY_D) or keys.has(KEY_RIGHT))-int(keys.has(KEY_A) or keys.has(KEY_LEFT)),int(keys.has(KEY_S) or keys.has(KEY_DOWN))-int(keys.has(KEY_W) or keys.has(KEY_UP)))
 	if stick.touch!=-1: move=stick.axis
 	var victory:bool=sim.step(move.rotated(-yaw),sprint or keys.has(KEY_SHIFT),focus or keys.has(KEY_CTRL) or keys.has(KEY_SPACE),bark,nip)
 	bark=false
 	nip=false
 	if sim.action!="": sound.cue(sim.action,{"event_id":sim.action_id})
+	if sim.ticks%361==247:
+		for ewe in sim.sheep:
+			if ewe.alert>.08 and ewe.p.distance_squared_to(sim.dog.p)<81.0:
+				sound.cue("bleat",{"gain":.28,"pitch":ewe.trait_scale})
+				break
 	step_distance+=sim.dog.speed/60.0
 	if step_distance>clampf(sim.dog.speed*0.22,0.40,1.7):
 		step_distance=0.0

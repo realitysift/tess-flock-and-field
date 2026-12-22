@@ -62,10 +62,14 @@ adb shell input keyevent KEYCODE_HOME
 sleep 1
 start_game
 capture_game resume
+adb logcat -d -v brief > "$RUNNER_TEMP/playlog"
 adb shell am force-stop "$pkg"
 start_game
 capture_game relaunch
 adb logcat -d -v brief >"$RUNNER_TEMP/fields-log.txt"
 
 if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|Godot.*ERROR:|Failed to load resource|Failed loading scene' "$RUNNER_TEMP/fields-log.txt" > "$RUNNER_TEMP/problems"; then head -25 "$RUNNER_TEMP/problems"; exit 1; fi
-echo 'Android emulator boot and process checks passed. Screens require review.'
+grep -F 'Fields screen title' "$RUNNER_TEMP/playlog"
+grep -F 'Fields screen active' "$RUNNER_TEMP/playlog"
+awk '/Fields screen (paused|results)/ && $NF+0>1 { seen=1; print } END {exit !seen}' "$RUNNER_TEMP/playlog"
+echo 'Emulator reached gameplay and moved over one metre. Inspect screenshots separately.' 

@@ -22,3 +22,9 @@ renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 environment/defaults/default_clear_color=Color(0.41,0.69,0.87,1)
 textures/vram_compression/import_etc2_astc=true
+limits/opengl/max_renderable_lights=2
+limits/opengl/max_lights_per_object=2
+
+[audio]
+driver/mix_rate.android=48000
+driver/output_latency.android=32

@@ -59,6 +59,16 @@ func run():
 	touch(4,right,false)
 	for i in 8: await physics_frame
 	verify(game.stick.touch==3 and game.stick.orbit==-1 and game.sim.dog.p.x>0 and game.yaw<0 and game.sim.action_id==1,"three fingers, camera drag, one local bark, continued diagonal")
+	touch(4,right,true)
+	for i in 6:
+		drag(4,right+Vector2(0,50*(i+1)),Vector2(0,50))
+		await physics_frame
+	touch(4,right,false)
+	for i in 48: await physics_frame
+	verify(game.camera_distance>17 and game.get_node("View").position.y>15,"raised survey via drag")
+	game.command("reset_camera")
+	for i in 48: await physics_frame
+	verify(game.camera_distance<4.3 and absf(game.camera_pitch-.355)<.01,"smooth recenter from survey")
 	game.command("pause")
 	var ticks:int=game.sim.ticks
 	for i in 3: await physics_frame
