@@ -13,4 +13,8 @@ for file in sorted(path.parent.glob('*.glb')):
         speed=speeds.get(name,0) if file.stem=='tess' else {'walk':1.25,'run':3.2}.get(name,0)
         entry['clips'][name]=dict(duration=round(dur,6),stride=round(speed*dur,6),speed=speed,loop=name not in ('bark','nip','celebrate'))
     data['assets'].append(entry)
+tile=path.parent/'sward.png'
+data['textures']=[dict(id='sward',path=str(tile),source='tools/art/sward.py',
+                       license='AJ Labs original game asset. All rights reserved.',
+                       sha256=hashlib.sha256(tile.read_bytes()).hexdigest())]
 path.write_text(json.dumps(data,indent=2)+'\n')

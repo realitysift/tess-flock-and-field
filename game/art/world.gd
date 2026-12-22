@@ -42,13 +42,33 @@ func _tuft() -> ArrayMesh:
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
     for i in 7:
         var d:=Vector3(cos(i*2.4),0,sin(i*2.4))
-        var root:=d*(.08+.024*i)
-        var side:=d.cross(Vector3.UP)*.019
-        for p in [root-side,root+side,root+d*.09+Vector3.UP*(.09+.013*i)]:
+        var root:=d*(.045+.014*i)
+        var side:=d.cross(Vector3.UP)*.014
+        for p in [root-side,root+side,root+d*.062+Vector3.UP*(.064+.011*i)]:
             st.set_normal(Vector3.UP)
-            st.set_color(Color.WHITE if p.y>0 else Color(.62,.69,.43))
+            st.set_color(Color.WHITE if p.y>0 else Color(.76,.83,.66))
             st.add_vertex(p)
     return st.commit()
+
+# Deform a shared mesh once per batch. Shared pole and seam positions must
+# sample identical noise. Dark undersides give volume even on shadowless Low.
+func _leaves(crown:bool) -> ArrayMesh:
+    var ball:=SphereMesh.new()
+    ball.radial_segments=9 if crown else 7
+    ball.rings=4 if crown else 3
+    var arrays:=ball.get_mesh_arrays()
+    var verts:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+    var shades:=PackedColorArray()
+    for i in verts.size():
+        var p:=verts[i]
+        var n:=noise.get_noise_3dv(p*105)
+        verts[i]=p*(1.0+n*.26)
+        shades.append(Color("9eac89").lerp(Color.WHITE,clampf(.55+p.y+n*.36,0,1)))
+    arrays[Mesh.ARRAY_VERTEX]=verts
+    arrays[Mesh.ARRAY_COLOR]=shades
+    var out:=ArrayMesh.new()
+    out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+    return out
 
 func _flush():
     for kind in batches:
@@ -57,10 +77,12 @@ func _flush():
         if kind=="tuft":
             mesh=_tuft()
             mat.cull_mode=BaseMaterial3D.CULL_DISABLED
-        elif kind in ["crown","hedge","stone","bloom","fruit"]:
+        elif kind in ["crown","hedge"]:
+            mesh=_leaves(kind=="crown")
+        elif kind in ["stone","bloom","fruit"]:
             var s:=SphereMesh.new()
-            s.radial_segments=7 if kind=="crown" else 5
-            s.rings=4 if kind=="crown" else 2
+            s.radial_segments=5
+            s.rings=2
             s.radius=.5
             s.height=1
             mesh=s
@@ -100,7 +122,7 @@ func _height(p:Vector2) -> float:
 func _pasture(level:Dictionary):
     var st:=SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    var grid:=86
+    var grid:=66
     var coords:Array[Vector2]=[]
     for i in range(-grid,grid+1):
         var f:=float(i)/grid
@@ -115,12 +137,13 @@ func _pasture(level:Dictionary):
         for x in width:
             var p:=Vector2(coords[x].x,coords[z].y)
             var h:=_height(p)
-            var mottling:=noise.get_noise_2dv(p*2.5)*.29+noise.get_noise_2dv(p*26)*.08
-            var color:=meadow.lerp(Color("507335"),clampf(.35+mottling,0,1))
+            var mottling:=noise.get_noise_2dv(p*2.5)*.39+noise.get_noise_2dv(p*18)*.13
+            var color:=meadow.lerp(Color("437039"),clampf(.35+mottling,0,1))
             if h>.1:
                 color=color.lerp(Color("759263"),.4+.2*sin(p.x*.2))
             for t in tracks:
                 color=color.lerp(Color("c2ae74"),.78*(1-smoothstep(1.0,3.6,p.distance_to(t))))
+            st.set_uv(p*.25)
             st.set_color(color)
             st.add_vertex(Vector3(p.x,h,p.y))
             if x>0 and z>0:
@@ -131,7 +154,10 @@ func _pasture(level:Dictionary):
     var ground:=MeshInstance3D.new()
     ground.name="Pasture"
     ground.mesh=st.commit()
-    ground.material_override=_paint()
+    var turf:=_paint()
+    turf.albedo_texture=preload("res://assets/sward.png")
+    turf.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+    ground.material_override=turf
     ground.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     add_child(ground)
 
@@ -227,7 +253,7 @@ func build(level:Dictionary):
     bounds=Rect2(rect[0],rect[1],rect[2]-rect[0],rect[3]-rect[1])
     var orchard:="Faversham" in farm or "Orchard" in farm
     var marsh:="Marsh" in farm
-    meadow=Color("b8be72") if "Downs" in farm else Color("8cad69") if marsh else Color("a4ba59")
+    meadow=Color("b8be72") if "Downs" in farm else Color("8cad69") if marsh else Color("9ab962")
     canopy=Color("6c9133") if orchard else Color("537635")
     _light()
     _pasture(level)
@@ -279,6 +305,8 @@ func build(level:Dictionary):
             var v:=start+dir*i
             if not marsh and not (edge==0 and abs(v.x-bounds.get_center().x+9)<5):
                 _put("hedge",Vector3(v.x,.54,v.y),Vector3(_r(1.65,2.2),_r(1.4,2.1),_r(1.7,2.1)),canopy.darkened(_r(0,.24)))
+                var shoulder:=v+dir*.43-side*.33
+                _put("hedge",Vector3(shoulder.x,.84+.23*sin(i*1.72),shoulder.y),Vector3(1.32,1.07,1.25),canopy.lightened(.06+.05*cos(i*2.37)))
             if i%8==0 and not marsh and edge!=0:
                 var loc:=v+side*_r(2,6)
                 _tree(Vector3(loc.x,0,loc.y),_r(.78,1.42))
@@ -291,7 +319,7 @@ func build(level:Dictionary):
         var z:=_r(bounds.position.y,bounds.end.y)
         var pos:=Vector3(x,0,z)
         var k:=_r(.35,.91)
-        _put("tuft",pos,Vector3.ONE*k,meadow.darkened(_r(.03,.36)),Basis(Vector3.UP,_r(0,TAU)))
+        _put("tuft",pos,Vector3.ONE*k,meadow.lerp(canopy,_r(.08,.63)),Basis(Vector3.UP,_r(0,TAU)))
         if i%17==0:
             _put("bloom",pos+Vector3.UP*.086*k,Vector3(.052,.035,.05),Color("f9dd64") if i%3 else Color("fff8eb"))
     _flush()
