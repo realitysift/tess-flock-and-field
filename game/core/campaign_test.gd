@@ -69,7 +69,10 @@ func run():
 					if game.sim.dwell_ticks>0:
 						saw_settle=saw_settle or game.hint()==("Hold back while the flock settles." if game.profile.settings.hints else "")
 					else:
-						saw_rescue=saw_rescue or game.hint()==(game.sim.level.tutorial[-1].text if game.profile.settings.hints else "")
+						var expected:=""
+						if game.profile.settings.hints:
+							expected="Circle wide behind the sheep still outside." if game.sim.level.tutorial.is_empty() else game.sim.level.tutorial[-1].text
+						saw_rescue=saw_rescue or game.hint()==expected
 				if game.sim.won: break
 			if game.sim.won: break
 		press(pad,false)

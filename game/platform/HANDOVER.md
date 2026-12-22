@@ -53,8 +53,8 @@ Match source.txt to the exact tested commit and the APK digest to the build log.
 ## Motion and next-farm checks
 
 Use a disposable test profile. The default campaign is the shipped inventory.
-Hedge replay adds the unchanged candidate to the test runner alone until the
-level owner promotes it. It uses the real start, Next job and joystick path.
+Hedge Bend is now installed. Its replay disables hint text. The optional
+meadows test adds Orchard Edge and Long Meadow to the test runner only. It uses the real start, Next job and joystick path.
 Never count a fixture-only result towards installed jobs. The motion test
 compares a barking dog with a silent control at the same speed. The separate
 brake probe measures near-floor travel, which also includes paws in motion.
@@ -63,11 +63,12 @@ brake probe measures near-floor travel, which also includes paws in motion.
 godot --headless --fixed-fps 60 -s game/platform/camera_test.gd -- --test-profile
 godot --headless --fixed-fps 60 -s game/platform/motion_test.gd -- --test-profile
 godot --headless --fixed-fps 60 -s game/platform/hedge_test.gd -- --test-profile
+godot --headless --fixed-fps 60 -s game/platform/meadows_test.gd -- --test-profile
 godot --headless --fixed-fps 60 -s tools/art/brake_check.gd
 ```
 
-Once job four ships, add its route to the normal campaign and update the CI
-campaign count gate together. Continue measuring reloaded scores. For Android
+When promoting new jobs, extend the normal routes, update the APK inventory
+check and the campaign count gate together. Continue measuring reloaded scores. For Android
 review, check the separate android-result capture and logs. Desktop result.png
 alone cannot establish an emulator victory. Check real tick and distance match
 on both sides of resume. Normal audio_smoke.gd runs in real time to drain mixer
