@@ -65,7 +65,7 @@ def clip(name,frames,fn,step=3):
         fn(rig.pose.bones,2*pi*f/frames)
         for p in rig.pose.bones:
             p.keyframe_insert('rotation_euler',frame=f)
-            if p.name=='spine':p.keyframe_insert('location',frame=f)
+            if p.name=='spine' or (p.name=='head' and name=='graze'):p.keyframe_insert('location',frame=f)
     rig.animation_data.action=None
 def export(name):
     sc.frame_set(0)
@@ -114,8 +114,28 @@ if __name__=='__main__':
         oval(n+'_shin',face,(x,y,.148),(.036,.04,.137))
         oval(n+'_shin',ink,(x,y+.01,.045),(.043,.061,.045))
     def graze(p,t):
-        p['head'].rotation_euler.x=-1.43+.15*sin(t)+.03*sin(4*t)
+        p['head'].rotation_euler.x=-1.26+.09*sin(t)+.025*sin(4*t)
+        p['head'].location=p['head'].bone.matrix_local.to_3x3().inverted() @ Vector((0,.088,-.124))
         p['head'].rotation_euler.z=.11*cos(t)
     join('KentEwe')
     clip('graze',60,graze)
+    def flock(p,t):
+        moving=speed>0
+        p['head'].rotation_euler.x={'walk':-.31,'run':-.23,'alert':.065,'settle':-.69}[name]+.05*sin(t)
+        p['head'].rotation_euler.z=.075*sin(t)
+        if not moving:return
+        bob=-.034+.013*sin(2*t)
+        p['spine'].location.z=bob
+        for n,i,j in legs:
+            phase=(t/(2*pi)+([0,.5,.25,.75] if name=='walk' else [0,.5,.5,0])[['fl','fr','bl','br'].index(n)])%1
+            stance=.28/(speed*frames/30)
+            u=max(0,(phase-stance)/(1-stance))
+            dy=.28*(.5-phase/stance) if phase<stance else -.14*cos(pi*u)
+            dz=.44+bob-.065*sin(pi*u)**1.4
+            dist=math.hypot(dy,dz)
+            def angle(x,y):return math.acos(min(1,(dist*dist+x*x-y*y)/(2*x*dist)))
+            p[n].rotation_euler.x=math.atan2(dy,dz)-j*angle(.27,.17)
+            p[n+'_shin'].rotation_euler.x=j*(angle(.27,.17)+angle(.17,.27))
+    for name,frames,speed in [('alert',36,0),('settle',54,0),('walk',24,1.25),('run',15,3.2)]:
+        clip(name,frames,flock,1)
     export('sheep')
