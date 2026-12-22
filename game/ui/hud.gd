@@ -239,6 +239,17 @@ func _rebuild() -> void:
 			slider.custom_minimum_size.y = 38
 			v.add_child(slider)
 			slider.value_changed.connect(func(value): _send("settings",{key:value}))
+		if settings.has("quality"):
+			v.add_child(_label("Graphics quality"))
+			var quality := OptionButton.new()
+			var presets := ["low","balanced","high"]
+			for preset in presets:
+				quality.add_item(preset.capitalize())
+			quality.custom_minimum_size.y = 56
+			quality.add_theme_font_size_override("font_size",19)
+			quality.select(maxi(0,presets.find(str(settings["quality"]))))
+			v.add_child(quality)
+			quality.item_selected.connect(func(index): _send("settings",{"quality":presets[index]}))
 		for key in ["mute","hints","timer"]:
 			if not settings.has(key): continue
 			var toggle := CheckButton.new()

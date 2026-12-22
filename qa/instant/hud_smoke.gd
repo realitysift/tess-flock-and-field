@@ -66,6 +66,17 @@ func _run() -> void:
 	check(jobs.get_child(2).disabled,"locked job disabled")
 	jobs.get_child(1).pressed.emit()
 	check(events.back() == ["select_job","first_paddock"],"job selection emits exact ID")
+	hud.present({"screen":"title","settings":{"quality":"balanced"}})
+	hud._go("settings")
+	await process_frame
+	var settings_panel = hud.root.get_child(0).get_child(0).get_child(0)
+	var quality_options = settings_panel.find_children("*","OptionButton",true,false)
+	check(quality_options.size()==1,"graphics quality visible")
+	if quality_options.size()==1:
+		var quality: OptionButton = quality_options[0]
+		check(quality.item_count==3 and quality.selected==1,"saved balanced preset displayed")
+		quality.item_selected.emit(2)
+		check(events.back()==["settings",{"quality":"high"}],"quality setting emits engine patch")
 	hud.present({"screen":"summary","title":"Final job","count":6,"total":6,"stars":3})
 	await process_frame
 	var final_menu = hud.root.get_child(0).get_child(0).get_child(0)
