@@ -16,9 +16,9 @@ archive=Godot_v4.8-stable_export_templates.tpz
 for item in SHA512-SUMS.txt "$editor.zip" "$archive"; do
   curl -fsSL --retry 3 "$base/$item" -o "$item"
 done
-sha512sum --check --ignore-missing SHA512-SUMS.txt | tee check
-grep -F "$editor.zip: OK" check
-grep -F "$archive: OK" check
+sha512sum --check --ignore-missing SHA512-SUMS.txt | tee checksums.log
+grep -F "$editor.zip: OK" checksums.log
+grep -F "$archive: OK" checksums.log
 unzip -q "$editor.zip"
 unzip -qj "$archive" 'templates/android_debug.apk' 'templates/android_release.apk' -d "$templates"
 sdkmanager --install 'platform-tools' 'platforms;android-36' 'build-tools;36.1.0'
@@ -46,4 +46,31 @@ unzip -tq Tess.apk
 stat -c %s Tess.apk
 sha256sum Tess.apk
 git -C "$root" rev-parse HEAD
-# Smoke only. APK and test key are discarded with this job.
+# Only ciphertext can leave the job, addressed to the temporary QA public cert.
+mkdir "$work/check"
+cp Tess.apk "$work/check/Fields.apk"
+cd "$root"
+git rev-parse HEAD >"$work/check/source.txt"
+python3 tools/qa/apk_probe.py "$work/Tess.apk"
+unzip -Z1 "$work/Tess.apk" >"$work/names"
+for f in assets/assets/manifest.json assets/content/levels/first_paddock.json assets/game/core/field.tscn.remap; do grep -Fx "$f" "$work/names"; done
+if grep -E "\.blend$|\.key$|\.crt$|^assets/qa/" "$work/names"; then exit 1; fi
+"$work/$editor" --headless --fixed-fps 60 -s game/core/play_test.gd -- --test-profile 2>&1 | tee "$work/test"
+grep -F 'INTEGRATED FAILURES 0' "$work/test"
+if grep -E 'SCRIPT ERROR|ERROR:' "$work/test"; then exit 1; fi
+"$work/$editor" --headless -s game/sim/routes.gd
+"$work/$editor" --headless -s game/sim/regression.gd
+export FIELDS_CAPTURE="$work/check"
+export LIBGL_ALWAYS_SOFTWARE=1
+xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 --resolution 960x540 -s game/core/play_test.gd -- --test-profile 2>&1 | tee "$work/render"
+grep -F 'INTEGRATED FAILURES 0' "$work/render"
+render_result=0
+if grep -E 'SCRIPT ERROR|ERROR:' "$work/render"; then render_result=1; fi
+emulator_result=0
+timeout 360 bash game/platform/emulator.sh "$work/Tess.apk" "$work/check" || emulator_result=$?
+echo "Emulator exit $emulator_result"
+cd "$work/check"
+sha256sum Fields.apk *.png source.txt >sha256.txt
+tar cf "$work/qa.tar" Fields.apk *.png source.txt sha256.txt
+openssl cms -encrypt -binary -aes-256-gcm -in "$work/qa.tar" -outform DER -out "$root/build/check.cms" "$root/game/platform/recipient.crt"
+exit $((emulator_result + render_result))

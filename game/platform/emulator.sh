@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# A disposable emulator on the standard runner, with the same signed universal APK.
+set -euo pipefail
+apk="$(realpath "$1")"
+out="$(realpath "$2")"
+export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+image='system-images;android-35;default;x86_64'
+export ANDROID_AVD_HOME="$RUNNER_TEMP/fields-avd"
+mkdir -p "$ANDROID_AVD_HOME"
+unset XDG_CONFIG_HOME XDG_DATA_HOME
+sdkmanager --install emulator "$image" >"$RUNNER_TEMP/fields-sdk.log"
+if [ ! -r /dev/kvm ] || [ ! -w /dev/kvm ]; then
+  sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+fi
+echo no | avdmanager create avd --force --name fields --package "$image" --device pixel_5
+test -s "$ANDROID_AVD_HOME/fields.ini"
+emulator -list-avds | grep -Fx fields
+emulator -avd fields -no-window -no-boot-anim -no-snapshot -no-audio -gpu lavapipe -cores 2 -memory 3072 >"$RUNNER_TEMP/fields-avd.log" 2>&1 &
+pid=$!
+finish() {
+  adb logcat -b crash -d -v brief | tail -45 || true
+  adb logcat -d -v brief | grep -Ei 'godot\s*\(|FATAL EXCEPTION|ANR in uk.ajlabs|Killing .*uk.ajlabs|Failed loading|Fields screen|Fatal signal' | tail -60 || true
+  adb emu kill || true
+}
+trap finish EXIT
+adb start-server
+for attempt in $(seq 1 100); do
+  if ! kill -0 "$pid"; then tail -40 "$RUNNER_TEMP/fields-avd.log"; exit 1; fi
+  if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then break; fi
+  sleep 2
+done
+test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+adb shell wm size 720x1280
+adb shell wm density 240
+adb shell input keyevent 82
+adb shell settings put secure immersive_mode_confirmations confirmed
+adb shell svc wifi disable
+adb shell svc data disable
+adb shell getprop ro.product.cpu.abi
+adb shell dumpsys SurfaceFlinger | grep "GLES:" || true
+adb install --no-incremental -r "$apk"
+pkg=uk.ajlabs.tess
+component="$(adb shell cmd package resolve-activity --brief "$pkg" | tail -1 | tr -d '\r')"
+adb logcat -c
+adb logcat -G 8M || true
+start_game() { adb shell am start -W -n "$component"; sleep 10; }
+capture_game() {
+  adb exec-out screencap -p > "$out/android-$1.png"
+  adb shell pidof "$pkg"
+  adb shell dumpsys activity activities | grep -m1 -E '(topResumedActivity|mResumedActivity)' || true
+}
+start_game
+# First-run AOSP can overlay its immersive help even with a running Activity.
+adb shell input tap 928 284
+sleep 3
+capture_game title
+adb shell input tap 348 242
+sleep 7
+capture_game field
+adb shell input swipe 180 540 180 446 16000
+sleep 3
+capture_game drive
+adb shell input keyevent KEYCODE_HOME
+sleep 1
+start_game
+capture_game resume
+adb logcat -d -v brief > "$RUNNER_TEMP/playlog"
+adb shell am force-stop "$pkg"
+start_game
+capture_game relaunch
+adb logcat -d -v brief >"$RUNNER_TEMP/fields-log.txt"
+
+if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|Godot.*ERROR:|Failed to load resource|Failed loading scene' "$RUNNER_TEMP/fields-log.txt" > "$RUNNER_TEMP/problems"; then head -25 "$RUNNER_TEMP/problems"; exit 1; fi
+grep -F 'Fields screen title' "$RUNNER_TEMP/playlog"
+grep -F 'Fields screen active' "$RUNNER_TEMP/playlog"
+awk '/Fields screen (paused|results)/ && $NF+0>1 { seen=1; print } END {exit !seen}' "$RUNNER_TEMP/playlog"
+echo 'Emulator reached gameplay and moved over one metre. Inspect screenshots separately.' 

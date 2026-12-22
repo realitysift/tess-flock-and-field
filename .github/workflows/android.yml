@@ -15,3 +15,11 @@ jobs:
         with:
           persist-credentials: false
       - run: bash game/platform/android.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sealed-check
+          path: build/check.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: warn

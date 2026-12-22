@@ -1,0 +1,49 @@
+# Fields engineering recovery
+
+Use the actual heads of main and work/astra1-engine. Read AGENTS.md and issues 1 and 7, check outstanding reviews, current failures and the TF-01 work register. No gameplay branch is considered green on the strength of a filename, build start or emulator process check.
+
+## Clean source
+Use verified TLS. When direct Git is unavailable, the GitHub connector can fetch_commit for each ref. Pin the returned SHA. Use compare_commits from bootstrap 7d4716425705ddfa3fd2ff571a599b9d085b1904 to that SHA for changed paths, plus unchanged bootstrap files. Skip removed paths. Use fetch_file with encoding base64, decode it to a clean tree and compare git hash-object to each returned blob SHA before import. If the comparison is incomplete use the full Git tree or a clean runner checkout. Never copy a stale generated .godot directory. Keep the private brief, reference media, local test keys and clear APK outside the repository.
+
+## Reproduce
+Run at repository root on Godot 4.8 stable. Test profiles are disposable. Check logs for script errors even when a command exits successfully.
+
+```sh
+godot --headless --import
+godot --headless -s game/sim/regression.gd
+godot --headless -s game/sim/routes.gd
+godot --headless --fixed-fps 60 -s game/core/play_test.gd -- --test-profile
+godot --headless -s qa/instant/hud_smoke.gd
+godot --headless -s qa/instant/audio_smoke.gd
+godot --headless -s tools/art/verify.gd -- sheep tess
+godot --headless -s tools/art/contact.gd
+godot --headless -s tools/art/coats_check.gd
+python3 -m unittest discover -s tools/content
+node tools/qa/tutorial_contract.mjs
+```
+
+Routes are test inputs in world XZ. They never set animal positions or scores. Compare the first job in the integrated touch test. Test the actual APK separately. The offscreen GL capture is a desktop render.
+
+## Private Android check
+
+The public repository stores source only. Inspect the workflow and shell scripts at the pinned commit. Use a fresh temporary recipient when no matching private key is available. Generate in a new private directory outside the checkout and retain the key locally only for this round.
+
+```sh
+umask 077
+vault=$(mktemp -d)
+openssl req -new -x509 -newkey rsa:3072 -nodes -days 3 -subj "/CN=Fields ephemeral build recipient" -keyout "$vault/recipient.key" -out game/platform/recipient.crt
+```
+
+Commit only the public cert with an updated game/platform/build-id and reviewed source on work/astra1-engine. Use a non-force update guarded by the parent head. Check fetch_commit_workflow_runs with event push, the exact commit and Android smoke workflow. Review job logs, then fetch_workflow_run_artifacts and download_workflow_artifact. Do not share temporary download URLs. The sealed archive contains only encrypted QA files. Never upload clear builds, captured screens or keys to public issues.
+
+```sh
+cd "$vault"
+unzip -p from-ci.zip check.cms | openssl cms -decrypt -binary -inform DER -inkey recipient.key -out qa.tar
+tar tf qa.tar
+tar xf qa.tar --no-same-owner
+sha256sum -c sha256.txt
+cat source.txt
+sha256sum Fields.apk
+```
+
+Match source.txt to the exact tested commit and the APK digest to the build log. Inspect every screen. A first-use system dialog, missing field, same screen after a drive, missing pause or a crashed process fails the check. Report emulator and physical tests separately. The test pipeline generates a new debug signing identity per fresh worker. Replacing one sideloaded test with another may require removing the old app and losing its local save. Private distribution only. Keep the previous working package and exact source available.

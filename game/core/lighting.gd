@@ -1,0 +1,54 @@
+extends "res://game/art/world.gd"
+# Override only the light factory. Do not allocate the procedural radiance sky.
+func _light():
+	var sky_env:=Environment.new()
+	sky_env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+	sky_env.fog_enabled=true
+	var light:=WorldEnvironment.new()
+	light.environment=sky_env
+	add_child(light)
+	sun=DirectionalLight3D.new()
+	sun.name="WinterSun"
+	sun.rotation_degrees=Vector3(-39,-38,0)
+	sun.light_color=Color("ffe2ae")
+	sun.shadow_enabled=quality>0
+	sun.directional_shadow_max_distance=38
+	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	add_child(sun)
+	# Compatibility allocates a radiance cubemap per Sky even with flat ambient.
+	# This distant unlit dome needs neither radiance nor specular probes.
+	sky_env.background_mode=Environment.BG_COLOR
+	sky_env.background_color=Color("9ccde3")
+	sky_env.sky=null
+	sky_env.reflected_light_source=Environment.REFLECTION_SOURCE_DISABLED
+	sky_env.tonemap_mode=Environment.TONE_MAPPER_LINEAR
+	sky_env.ambient_light_energy=.39
+	sky_env.ambient_light_color=Color("d8e7fc")
+	sky_env.fog_light_color=Color("d1e2d9")
+	sky_env.fog_density=.003
+	sun.light_energy=.57
+	sun.light_color=sun.light_color.lerp(Color.WHITE,.60)
+	var horizon:=MeshInstance3D.new()
+	var sphere:=SphereMesh.new()
+	sphere.radius=172
+	sphere.height=344
+	sphere.flip_faces=true
+	sphere.radial_segments=32
+	sphere.rings=16
+	var shader:=Shader.new()
+	shader.code="""
+shader_type spatial;
+render_mode unshaded, fog_disabled, shadows_disabled;
+varying float altitude;
+void vertex(){altitude=VERTEX.y/172.0;}
+void fragment(){
+	float t=smoothstep(-.035,.36,altitude);
+	ALBEDO=mix(vec3(.94,.92,.79),vec3(.32,.63,.86),t);
+}
+"""
+	var mat:=ShaderMaterial.new()
+	mat.shader=shader
+	sphere.material=mat
+	horizon.mesh=sphere
+	horizon.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(horizon)
