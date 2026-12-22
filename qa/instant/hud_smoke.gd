@@ -27,6 +27,32 @@ func _run() -> void:
 	await process_frame
 	check(hud.count_label.text == "2 / 6 sheep","authoritative occupancy")
 	check(hud.nip.disabled,"invalid nip visibly disabled")
+	# Layout smoke: actual Godot geometry, not a handset/dp certification.
+	var viewport_size: Vector2 = hud.root.size
+	var header: Rect2 = hud.root.get_child(0).get_global_rect()
+	var actions: Rect2 = hud.root.get_child(2).get_global_rect()
+	check(header.size.x <= viewport_size.x * 0.55 and header.size.y <= viewport_size.y * 0.28,"compact objective panel")
+	check(actions.size.y <= 160 and actions.end.y <= viewport_size.y,"bottom action panel has no oversized blank region")
+	check(not header.intersects(actions),"HUD panels do not overlap")
+	for action in hud.action_buttons.values():
+		var rect: Rect2 = action.get_global_rect()
+		check(rect.size.x >= 112 and rect.size.y >= 56 and actions.encloses(rect),"action touch target fits: "+action.text)
+	state.objective = "Gather every sheep through the orchard gate and into the final pen"
+	state.hint = "Walk around the outside of the flock, then slow down behind the stragglers."
+	state.total = 160
+	state.count = 159
+	state.settings = {"timer":true}
+	state.seconds = 365
+	hud.present(state)
+	await process_frame
+	await process_frame
+	header = hud.root.get_child(0).get_global_rect()
+	check(header.size.y <= viewport_size.y * 0.28,"long objective and hint stay compact")
+	check(hud.timer_label.visible and hud.timer_label.text == "6:05","optional timer remains readable")
+	state.total = 6
+	state.count = 2
+	state.settings = {}
+	hud.present(state)
 	var first_button = hud.bark
 	state.count = 3
 	hud.present(state)
@@ -66,12 +92,13 @@ func _run() -> void:
 	check(jobs.get_child(2).disabled,"locked job disabled")
 	jobs.get_child(1).pressed.emit()
 	check(events.back() == ["select_job","first_paddock"],"job selection emits exact ID")
-	hud.present({"screen":"title","settings":{"quality":"balanced"}})
+	hud.present({"screen":"title","settings":{"quality":"balanced","music":0.5}})
 	hud._go("settings")
 	await process_frame
 	var settings_panel = hud.root.get_child(0).get_child(0).get_child(0)
 	var quality_options = settings_panel.find_children("*","OptionButton",true,false)
 	check(quality_options.size()==1,"graphics quality visible")
+	check(settings_panel.find_children("*","HSlider",true,false).is_empty(),"unused music slider hidden")
 	if quality_options.size()==1:
 		var quality: OptionButton = quality_options[0]
 		check(quality.item_count==3 and quality.selected==1,"saved balanced preset displayed")
