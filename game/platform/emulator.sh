@@ -70,7 +70,7 @@ if grep -Fq 'Fields screen paused' "$RUNNER_TEMP/playlog"; then
   sleep 3
   capture_game continued
   adb logcat -d -v brief > "$RUNNER_TEMP/continue-log"
-  awk '/Fields screen paused/ {paused=1} /Fields screen active/ && paused {ok=1; print} END {exit !ok}' "$RUNNER_TEMP/continue-log"
+  node tools/qa/android_trace.mjs "$RUNNER_TEMP/continue-log" first_paddock --resume-only
   # A stationary 40 px deflection is ~43% after the radial dead zone.
   # Time-limited real input, no direct control of scene or simulation state.
   adb shell input motionevent DOWN 180 540
@@ -95,7 +95,7 @@ capture_game relaunch
 adb logcat -d -v brief >"$RUNNER_TEMP/fields-log.txt"
 
 if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|[Gg]odot.*ERROR:|Fatal signal|Failed to load resource|Failed loading scene' "$RUNNER_TEMP/fields-log.txt" > "$RUNNER_TEMP/problems"; then head -25 "$RUNNER_TEMP/problems"; exit 1; fi
-grep -F 'Fields screen title' "$RUNNER_TEMP/playlog"
-grep -F 'Fields screen active' "$RUNNER_TEMP/playlog"
-awk '/Fields screen (paused|results|summary)/ && $NF+0>1 { seen=1; print } END {exit !seen}' "$RUNNER_TEMP/playlog"
-echo "Emulator reached gameplay and moved over one metre. Inspect screenshots separately."
+node tools/qa/android_trace.mjs "$RUNNER_TEMP/fields-log.txt" first_paddock
+python3 game/platform/trace.py "$RUNNER_TEMP/fields-log.txt"
+test -s "$out/android-result.png"
+echo "Emulator trace passed through results. Inspect rendered evidence separately."
