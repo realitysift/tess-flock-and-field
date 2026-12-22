@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Run on a stock Ubuntu GitHub runner with SDK and OpenJDK 17.
+set -euo pipefail
+export JAVA_HOME="${JAVA_HOME_17_X64:-$JAVA_HOME}"
+export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+root="$PWD"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+export XDG_DATA_HOME="$work/data" XDG_CONFIG_HOME="$work/config"
+templates="$XDG_DATA_HOME/godot/export_templates/4.8.stable"
+mkdir -p "$templates" "$root/build"
+cd "$work"
+base=https://github.com/godotengine/godot-builds/releases/download/4.8-stable
+editor=Godot_v4.8-stable_linux.x86_64
+archive=Godot_v4.8-stable_export_templates.tpz
+for item in SHA512-SUMS.txt "$editor.zip" "$archive"; do
+  curl -fsSL --retry 3 "$base/$item" -o "$item"
+done
+sha512sum --check --ignore-missing SHA512-SUMS.txt | tee check
+grep -F "$editor.zip: OK" check
+grep -F "$archive: OK" check
+unzip -q "$editor.zip"
+unzip -qj "$archive" 'templates/android_debug.apk' 'templates/android_release.apk' -d "$templates"
+sdkmanager --install 'platform-tools' 'platforms;android-36' 'build-tools;36.1.0'
+export PATH="$ANDROID_HOME/build-tools/36.1.0:$PATH"
+cd "$root"
+"$work/$editor" --headless --import
+settings="$XDG_CONFIG_HOME/godot/editor_settings-4.8.tres"
+key="$XDG_DATA_HOME/godot/keystores/debug.keystore"
+mkdir -p "$(dirname "$key")"
+if [ ! -f "$key" ]; then
+  keytool -genkeypair -keystore "$key" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Android Debug,O=Android,C=US'
+fi
+sed -i -E "/^export\/android\/(android_sdk_path|java_sdk_path|debug_keystore) =/d" "$settings"
+printf 'export/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\nexport/android/debug_keystore = "%s"\n' "$ANDROID_HOME" "$JAVA_HOME" "$key" >>"$settings"
+"$work/$editor" --headless --quit-after 12 2>&1 | tee "$work/startup"
+if grep -E 'SCRIPT ERROR|ERROR:' "$work/startup"; then exit 1; fi
+"$work/$editor" --headless --export-debug Android "$work/Tess.apk"
+cd "$work"
+apksigner verify --verbose Tess.apk
+aapt dump badging Tess.apk >badging
+grep "^package: name='uk.ajlabs.tess'" badging
+grep 'arm64-v8a' badging
+if grep -F android.permission.INTERNET badging; then exit 1; fi
+unzip -tq Tess.apk
+stat -c %s Tess.apk
+sha256sum Tess.apk
+git -C "$root" rev-parse HEAD
+# Smoke only. APK and test key are discarded with this job.
