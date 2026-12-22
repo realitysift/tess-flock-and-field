@@ -12,7 +12,7 @@ func _init(path:="user://fields-v1.json"):
 	revision=FileAccess.get_sha256(file) if FileAccess.file_exists(file) else ""
 	for src in [file,file+".bak"]:
 		if not FileAccess.file_exists(src): continue
-		var raw=JSON.parse_string(FileAccess.get_file_as_string(src))
+		var raw=read_data(src)
 		if not valid(raw):
 			warning="Save unreadable. Checking the backup."
 			continue
@@ -50,7 +50,7 @@ func save()->bool:
 	stream.flush()
 	stream.close()
 	if FileAccess.get_file_as_string(file+".tmp")!=body: return false
-	if FileAccess.file_exists(file) and valid(JSON.parse_string(FileAccess.get_file_as_string(file))):
+	if FileAccess.file_exists(file) and valid(read_data(file)):
 		if DirAccess.copy_absolute(file,file+".bak")!=OK: return false
 	if DirAccess.rename_absolute(file+".tmp",file)!=OK: return false
 	revision=FileAccess.get_sha256(file)
@@ -60,3 +60,8 @@ func save()->bool:
 func record(id:String,stars:int)->bool:
 	best[id]=maxi(best.get(id,0),stars)
 	return save()
+
+func read_data(src:String)->Variant:
+	var parser:=JSON.new()
+	if parser.parse(FileAccess.get_file_as_string(src))!=OK: return null
+	return parser.data

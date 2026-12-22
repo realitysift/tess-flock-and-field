@@ -16,9 +16,9 @@ archive=Godot_v4.8-stable_export_templates.tpz
 for item in SHA512-SUMS.txt "$editor.zip" "$archive"; do
   curl -fsSL --retry 3 "$base/$item" -o "$item"
 done
-sha512sum --check --ignore-missing SHA512-SUMS.txt | tee check
-grep -F "$editor.zip: OK" check
-grep -F "$archive: OK" check
+sha512sum --check --ignore-missing SHA512-SUMS.txt | tee checksums.log
+grep -F "$editor.zip: OK" checksums.log
+grep -F "$archive: OK" checksums.log
 unzip -q "$editor.zip"
 unzip -qj "$archive" 'templates/android_debug.apk' 'templates/android_release.apk' -d "$templates"
 sdkmanager --install 'platform-tools' 'platforms;android-36' 'build-tools;36.1.0'
