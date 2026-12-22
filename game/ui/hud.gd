@@ -14,9 +14,13 @@ var objective: Label
 var count_label: Label
 var calm_bar: ProgressBar
 var hint: Label
+var hint_row: HBoxContainer
+var timer_label: Label
 var bark: Button
 var nip: Button
 var held := {"sprint": false, "crouch": false}
+var action_buttons: Dictionary = {}
+var action_touches: Dictionary = {}
 
 func _ready() -> void:
 	layer = 10
@@ -31,10 +35,57 @@ func _notification(what: int) -> void:
 		_release_held()
 
 func _release_held() -> void:
+	for key in action_touches.values():
+		_set_action_visual(key,false)
+	action_touches.clear()
 	for key in held:
 		if held[key]:
 			held[key] = false
 			command.emit(key, false)
+
+
+## Only consumes touches that START on the four action controls. Joystick and
+## camera remain lead-owned; their pointer IDs are never captured here.
+func _set_action_visual(key:String, active:bool) -> void:
+	if action_buttons.has(key):
+		var b: Button = action_buttons[key]
+		b.add_theme_stylebox_override("normal", _box_color(Color("#769259") if active else Color("#304237")))
+
+func _input(event: InputEvent) -> void:
+	if screen != "active":
+		return
+	if event is InputEventScreenTouch:
+		var index: int = event.index
+		if not event.pressed or event.canceled:
+			if action_touches.has(index):
+				var key: String = action_touches[index]
+				action_touches.erase(index)
+				_set_action_visual(key,false)
+				if held.has(key) and held[key]:
+					held[key] = false
+					_send(key,false)
+				get_viewport().set_input_as_handled()
+			return
+		for key in action_buttons:
+			var b: Button = action_buttons[key]
+			if b.get_global_rect().has_point(event.position):
+				get_viewport().set_input_as_handled()
+				if b.disabled or action_touches.values().has(key):
+					return
+				action_touches[index] = key
+				_set_action_visual(key,true)
+				if held.has(key):
+					held[key] = true
+				_send(key,true)
+				return
+	elif event is InputEventScreenDrag and action_touches.has(event.index):
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.device == InputEvent.DEVICE_ID_EMULATION:
+		# Avoid duplicate synthetic mouse edges when a physical touch was handled.
+		for b in action_buttons.values():
+			if b.get_global_rect().has_point(event.position) or not action_touches.is_empty():
+				get_viewport().set_input_as_handled()
+				return
 
 func _send(name: String, value: Variant = true) -> void:
 	command.emit(name, value)
@@ -96,6 +147,7 @@ func _column(parent: Node) -> VBoxContainer:
 
 func _clear() -> void:
 	_release_held()
+	action_buttons.clear()
 	for child in root.get_children():
 		root.remove_child(child)
 		child.queue_free()
@@ -103,6 +155,8 @@ func _clear() -> void:
 	count_label = null
 	calm_bar = null
 	hint = null
+	hint_row = null
+	timer_label = null
 	bark = null
 	nip = null
 
@@ -122,7 +176,10 @@ func present(data: Dictionary) -> void:
 		count_label.text = "%d / %d sheep" % [int(data.get("count",0)), int(data.get("total",0))]
 		calm_bar.value = clampf(float(data.get("calm",1)),0,1)
 		hint.text = str(data.get("hint",""))
-		hint.visible = not hint.text.is_empty()
+		hint_row.visible = not hint.text.is_empty()
+		timer_label.visible = bool(data.get("settings",{}).get("timer",false))
+		var seconds := maxi(0,int(data.get("seconds",0)))
+		timer_label.text = "%d:%02d" % [seconds/60,seconds%60]
 		bark.disabled = not bool(data.get("can_bark",true))
 		nip.disabled = not bool(data.get("can_nip",false))
 		nip.text = "Nip" if not nip.disabled else "Nip • wait"
@@ -222,15 +279,25 @@ func _build_hud() -> void:
 	v.add_child(objective)
 	count_label = _label("",25)
 	v.add_child(count_label)
+	v.add_child(_label("Flock calm",15))
 	calm_bar = ProgressBar.new()
 	calm_bar.max_value = 1
 	calm_bar.show_percentage = false
 	calm_bar.custom_minimum_size.y = 8
 	v.add_child(calm_bar)
+	timer_label = _label("",16)
+	v.add_child(timer_label)
+	hint_row = HBoxContainer.new()
+	v.add_child(hint_row)
 	hint = _label("",17)
-	v.add_child(hint)
-	var top := _panel(root,Vector4(0.80,0.025,0.98,0.025),Vector4.ZERO)
-	_button("Pause",top,func(): _send("pause"))
+	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint_row.add_child(hint)
+	_button("Skip hint",hint_row,func(): _send("skip"))
+	var top := _panel(root,Vector4(0.72,0.025,0.98,0.025),Vector4.ZERO)
+	var controls := HBoxContainer.new()
+	top.add_child(controls)
+	_button("Recenter",controls,func(): _send("reset_camera"))
+	_button("Pause",controls,func(): _send("pause"))
 	var actions := _panel(root,Vector4(0.73,0.69,0.98,0.97),Vector4.ZERO)
 	var g := GridContainer.new()
 	g.columns = 2
@@ -240,7 +307,10 @@ func _build_hud() -> void:
 	for pair in [["Sprint","sprint"],["Focus","crouch"]]:
 		var key: String = pair[1]
 		var b := _button(pair[0],g,func(): pass)
+		action_buttons[key] = b
 		b.button_down.connect(func(): held[key] = true; _send(key,true))
 		b.button_up.connect(func(): held[key] = false; _send(key,false))
 	bark = _button("Bark",g,func(): _send("bark"))
 	nip = _button("Nip",g,func(): _send("nip"))
+	action_buttons["bark"] = bark
+	action_buttons["nip"] = nip
