@@ -409,6 +409,22 @@
   ],
   "dwell": 1,
   "objective": "Gather three groups of 26 sheep in the long meadow and guide them through the distant gate.",
-  "tutorial": [],
+  "tutorial": [
+    {
+      "id": "gather",
+      "text": "Collect the three groups before driving the flock towards the distant opening.",
+      "trigger": "gather"
+    },
+    {
+      "id": "gap",
+      "text": "Use the wide opening in the middle fence. Keep the flock together on the far side.",
+      "trigger": "gate"
+    },
+    {
+      "id": "rescue",
+      "text": "Check both fields for strays. Circle wide behind the sheep still outside the pen and gently guide them in.",
+      "trigger": "win"
+    }
+  ],
   "environment": "mereworth"
 }
