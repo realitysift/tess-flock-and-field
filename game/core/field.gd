@@ -24,14 +24,15 @@ var focus:=false
 var bark:=false
 var nip:=false
 var yaw:=0.0
-var pitch:=0.39
+var pitch:=0.355
 var camera_distance:=4.2
 var hint_closed:=false
 var has_looked:=false
 var step_distance:=0.0
 var stars:=0
 var countdown:=0
-var keyboard_aim:=0.0
+var tutorial:={}
+var peak_pressure:=0.0
 var hold_save:=0
 var notice:Label
 
@@ -84,15 +85,10 @@ func begin(i:int,title:=false):
 		field.queue_free()
 	field=Node3D.new()
 	add_child(field)
-	var art:="res://game/art/world.gd"
-	if ResourceLoader.exists(art):
-		world=load(art).new()
-		field.add_child(world)
-		world.build(levels[i])
-	else:
-		world=preload("res://game/core/test_field.gd").new()
-		field.add_child(world)
-		world.build(sim)
+	world=preload("res://game/art/world.gd").new()
+	field.add_child(world)
+	world.build(levels[i])
+	quality()
 	flock.clear()
 	hero=Actor.new()
 	field.add_child(hero)
@@ -101,13 +97,16 @@ func begin(i:int,title:=false):
 		var actor=Actor.new()
 		field.add_child(actor)
 		actor.bind(SheepScene,manifest.sheep,fposmod(flock.size()*0.618,1.0))
+		actor.phase=preload("res://game/art/ewe_coats.gd").apply(actor.get_child(0),s.id)
 		flock.append(actor)
 	yaw=sim.dog.yaw
-	pitch=0.39
+	pitch=0.355
 	camera_distance=4.2
 	stars=0
 	countdown=0
 	hint_closed=false
+	tutorial.clear()
+	peak_pressure=0
 	has_looked=false
 	step_distance=0
 	sound.cue("reset",{})
@@ -161,6 +160,7 @@ func command(name_:String,value:Variant=true):
 		"title": begin(0,true)
 		"settings":
 			profile.patch(value)
+			quality()
 			sound.cue("settings",profile.settings)
 			hold_save=12
 			update_hud()
@@ -173,7 +173,7 @@ func command(name_:String,value:Variant=true):
 				"crouch": focus=value
 				"bark": bark=value
 				"nip": nip=value
-				"reset_camera": yaw=sim.dog.yaw;pitch=0.39
+				"reset_camera": yaw=sim.dog.yaw;pitch=0.355
 				"skip": hint_closed=true;update_hud()
 
 func _notification(what):
@@ -217,8 +217,8 @@ func camera(snap:=false):
 		$View.look_at(p+Vector3(.57,.36,.46))
 		return
 	var back:=Vector3(sin(yaw),0,cos(yaw))
-	var pivot:=p+Vector3.UP*0.65
-	var desired:float=4.25+sim.dog.speed*0.09
+	var pivot:=p+Vector3.UP*0.63
+	var desired:float=3.28+sim.dog.speed*0.13
 	var dir:=back*cos(pitch)+Vector3.UP*sin(pitch)
 	for i in range(1,17):
 		var pos:=pivot+dir*(desired*i/16.0)
@@ -231,19 +231,44 @@ func camera(snap:=false):
 			if at.distance_to(Vector2(o.x,o.y))<o.z+0.22:
 				desired=maxf(1.2,desired*(i-1)/16.0)
 				break
-		if desired<4.25: break
+		if desired<3.28: break
 	camera_distance=desired if snap else minf(desired,lerpf(camera_distance,desired,0.078))
 	$View.position=pivot+dir*camera_distance
 	$View.look_at(pivot-back*minf(2.2,camera_distance*0.50))
 
+func quality():
+	world.set_quality({"low":0,"balanced":1,"high":2}.get(profile.settings.quality,1))
+
 func hint()->String:
 	if not profile.settings.hints or hint_closed: return ""
-	if sim.path_length<1.0: return "Drag your left thumb gently to walk. Push further to run."
-	if not has_looked and sim.path_length<5.0: return "Drag on the right to look around. Keep the gate in sight."
 	if sim.occupancy.size()==sim.sheep.size(): return "Hold back while the flock settles."
 	if sim.occupancy.size()>0: return "Circle wide behind the sheep still outside."
-	if sim.dog.speed>4.3: return "Slow down near the flock. Give them room to stay together."
-	return "Sheep move away from Tess. Walk behind them towards the gate."
+	if sim.dog.speed>4.3 and peak_pressure>0.1: return "Slow down near the flock. Give them room to stay together."
+	if sim.path_length>1.0: tutorial.move=true
+	if has_looked: tutorial.look=true
+	if focus or keys.has(KEY_CTRL): tutorial.focus=true
+	var nearby:=0.0
+	var centre:=Vector2.ZERO
+	for s in sim.sheep:
+		nearby=maxf(nearby,s.alert)
+		centre+=s.p
+	centre/=sim.sheep.size()
+	var spread:=0.0
+	for s in sim.sheep: spread=maxf(spread,centre.distance_to(s.p))
+	peak_pressure=maxf(peak_pressure,nearby)
+	if nearby>0.1: tutorial.approach=true
+	if nearby<0.06 and peak_pressure>0.15: tutorial.release=true
+	if spread<6.2: tutorial.gather=true
+	if sim.action!="": tutorial[sim.action]=true
+	for step in sim.level.tutorial:
+		if tutorial.has(step.trigger): continue
+		if step.trigger=="look" and sim.path_length>5: continue
+		if step.trigger=="release" and nearby<0.65: continue
+		if step.trigger=="focus" and sim.path_length>12: continue
+		if step.trigger=="bark" and (nearby<0.03 or sim.path_length>18): continue
+		if step.trigger=="nip" and sim.nip_target()==null: continue
+		return step.text
+	return "Walk behind the flock towards the gate."
 
 func update_hud():
 	if not sim: return

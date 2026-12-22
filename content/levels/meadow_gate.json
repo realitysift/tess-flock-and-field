@@ -1,299 +1,299 @@
 {
-  "version":1,
-  "id":"meadow_gate",
-  "title":"Meadow Gate",
-  "farm":"Offham Village Farm",
-  "order":3,
-  "seed":210303,
-  "bounds":[
+  "version": 1,
+  "id": "meadow_gate",
+  "title": "Meadow Gate",
+  "farm": "Offham Village Farm",
+  "order": 3,
+  "seed": 210303,
+  "bounds": [
     -35,
     -30,
     35,
     30
   ],
-  "dog":{
-    "p":[
+  "dog": {
+    "p": [
       -27,
       19
     ],
-    "yaw":0
+    "yaw": 0
   },
-  "sheep":[
+  "sheep": [
     {
-      "id":"meadow_gate-001",
-      "p":[
+      "id": "meadow_gate-001",
+      "p": [
         -22.01,
         8.136
       ],
-      "yaw":0.202
+      "yaw": 0.202
     },
     {
-      "id":"meadow_gate-002",
-      "p":[
+      "id": "meadow_gate-002",
+      "p": [
         -19.88,
         7.857
       ],
-      "yaw":-0.272
+      "yaw": -0.272
     },
     {
-      "id":"meadow_gate-003",
-      "p":[
+      "id": "meadow_gate-003",
+      "p": [
         -18.057,
         7.955
       ],
-      "yaw":-0.204
+      "yaw": -0.204
     },
     {
-      "id":"meadow_gate-004",
-      "p":[
+      "id": "meadow_gate-004",
+      "p": [
         -15.867,
         7.872
       ],
-      "yaw":0.262
+      "yaw": 0.262
     },
     {
-      "id":"meadow_gate-005",
-      "p":[
+      "id": "meadow_gate-005",
+      "p": [
         -22.064,
         5.919
       ],
-      "yaw":0.423
+      "yaw": 0.423
     },
     {
-      "id":"meadow_gate-006",
-      "p":[
+      "id": "meadow_gate-006",
+      "p": [
         -20.063,
         5.728
       ],
-      "yaw":-0.306
+      "yaw": -0.306
     },
     {
-      "id":"meadow_gate-007",
-      "p":[
+      "id": "meadow_gate-007",
+      "p": [
         -17.842,
         5.747
       ],
-      "yaw":0.18
+      "yaw": 0.18
     },
     {
-      "id":"meadow_gate-008",
-      "p":[
+      "id": "meadow_gate-008",
+      "p": [
         -16.128,
         5.809
       ],
-      "yaw":-0.039
+      "yaw": -0.039
     },
     {
-      "id":"meadow_gate-009",
-      "p":[
+      "id": "meadow_gate-009",
+      "p": [
         -21.922,
         3.679
       ],
-      "yaw":-0.394
+      "yaw": -0.394
     },
     {
-      "id":"meadow_gate-010",
-      "p":[
+      "id": "meadow_gate-010",
+      "p": [
         -20.007,
         3.628
       ],
-      "yaw":-0.591
+      "yaw": -0.591
     },
     {
-      "id":"meadow_gate-011",
-      "p":[
+      "id": "meadow_gate-011",
+      "p": [
         -18.047,
         3.581
       ],
-      "yaw":-0.289
+      "yaw": -0.289
     },
     {
-      "id":"meadow_gate-012",
-      "p":[
+      "id": "meadow_gate-012",
+      "p": [
         -15.942,
         3.646
       ],
-      "yaw":-0.273
+      "yaw": -0.273
     },
     {
-      "id":"meadow_gate-013",
-      "p":[
+      "id": "meadow_gate-013",
+      "p": [
         -25.957,
         -9.021
       ],
-      "yaw":-0.521
+      "yaw": -0.521
     },
     {
-      "id":"meadow_gate-014",
-      "p":[
+      "id": "meadow_gate-014",
+      "p": [
         -11.939,
         -7.862
       ],
-      "yaw":0.529
+      "yaw": 0.529
     }
   ],
-  "fences":[
+  "fences": [
     {
-      "a":[
+      "a": [
         -35,
         -30
       ],
-      "b":[
+      "b": [
         35,
         -30
       ]
     },
     {
-      "a":[
+      "a": [
         35,
         -30
       ],
-      "b":[
+      "b": [
         35,
         30
       ]
     },
     {
-      "a":[
+      "a": [
         35,
         30
       ],
-      "b":[
+      "b": [
         -35,
         30
       ]
     },
     {
-      "a":[
+      "a": [
         -35,
         30
       ],
-      "b":[
+      "b": [
         -35,
         -30
       ]
     },
     {
-      "a":[
+      "a": [
         0,
         -30
       ],
-      "b":[
+      "b": [
         0,
         -6
       ]
     },
     {
-      "a":[
+      "a": [
         0,
         1
       ],
-      "b":[
+      "b": [
         0,
         30
       ]
     },
     {
-      "a":[
+      "a": [
         20,
         -24
       ],
-      "b":[
+      "b": [
         32,
         -24
       ]
     },
     {
-      "a":[
+      "a": [
         32,
         -24
       ],
-      "b":[
+      "b": [
         32,
         -8
       ]
     },
     {
-      "a":[
+      "a": [
         32,
         -8
       ],
-      "b":[
+      "b": [
         20,
         -8
       ]
     },
     {
-      "a":[
+      "a": [
         20,
         -24
       ],
-      "b":[
+      "b": [
         20,
         -18
       ]
     },
     {
-      "a":[
+      "a": [
         20,
         -12
       ],
-      "b":[
+      "b": [
         20,
         -8
       ]
     }
   ],
-  "obstacles":[
+  "obstacles": [
     {
-      "p":[
+      "p": [
         -10,
         15
       ],
-      "r":2.5
+      "r": 2.5
     },
     {
-      "p":[
+      "p": [
         10,
         9
       ],
-      "r":3
+      "r": 3
     },
     {
-      "p":[
+      "p": [
         12,
         -23
       ],
-      "r":2
+      "r": 2
     }
   ],
-  "gates":[
+  "gates": [
     {
-      "id":"meadow_passage",
-      "a":[
+      "id": "meadow_passage",
+      "a": [
         0,
         -6
       ],
-      "b":[
+      "b": [
         0,
         1
       ],
-      "open":true
+      "open": true
     },
     {
-      "id":"pen_entry",
-      "a":[
+      "id": "pen_entry",
+      "a": [
         20,
         -18
       ],
-      "b":[
+      "b": [
         20,
         -12
       ],
-      "open":true
+      "open": true
     }
   ],
-  "pen":[
+  "pen": [
     [
       20,
       -24
@@ -311,7 +311,34 @@
       -8
     ]
   ],
-  "dwell":1.0,
-  "objective":"Gather all 14 sheep, cross the meadow gate and settle them in the far pen.",
-  "tutorial":[]
+  "dwell": 1,
+  "objective": "Gather all 14 sheep, cross the meadow gate and settle them in the far pen.",
+  "tutorial": [
+    {
+      "id": "gather",
+      "text": "Collect both strays before approaching the meadow gate.",
+      "trigger": "gather"
+    },
+    {
+      "id": "bark",
+      "text": "A single bark can encourage nearby sheep to move. It is optional.",
+      "trigger": "bark"
+    },
+    {
+      "id": "nip",
+      "text": "The nip button is optional and only works in the right close position.",
+      "trigger": "nip"
+    },
+    {
+      "id": "gate",
+      "text": "Line up behind the flock and guide it through the meadow passage.",
+      "trigger": "gate"
+    },
+    {
+      "id": "finish",
+      "text": "Turn towards the far pen and settle all fourteen sheep inside.",
+      "trigger": "win"
+    }
+  ],
+  "environment": "offham"
 }

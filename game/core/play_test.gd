@@ -23,7 +23,10 @@ func drag(id:int,p:Vector2,d:Vector2):
 
 func capture(label:String):
 	if screen_dir=="": return
+	RenderingServer.render_loop_enabled=true
 	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	RenderingServer.render_loop_enabled=false
 	var shot:=root.get_texture().get_image()
 	verify(shot.save_png(screen_dir+"/"+label+".png")==OK,"render "+label)
 

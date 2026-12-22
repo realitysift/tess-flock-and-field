@@ -52,6 +52,9 @@ cp Tess.apk "$work/check/Fields.apk"
 cd "$root"
 git rev-parse HEAD >"$work/check/source.txt"
 python3 tools/qa/apk_probe.py "$work/Tess.apk"
+unzip -Z1 "$work/Tess.apk" >"$work/names"
+for f in assets/assets/manifest.json assets/content/levels/first_paddock.json assets/game/core/field.tscn.remap; do grep -Fx "$f" "$work/names"; done
+if grep -E "\.blend$|\.key$|\.crt$|^assets/qa/" "$work/names"; then exit 1; fi
 "$work/$editor" --headless --fixed-fps 60 -s game/core/play_test.gd -- --test-profile 2>&1 | tee "$work/test"
 grep -F 'INTEGRATED FAILURES 0' "$work/test"
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/test"; then exit 1; fi
