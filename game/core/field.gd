@@ -329,8 +329,8 @@ func _physics_process(_dt):
 	# Preserve flick displacement across batched events. Limit the residual
 	# to a short tail and discard it immediately when the thumb reverses.
 	if drag.x*orbit_remaining<0: orbit_remaining=0.0
-	orbit_remaining=clampf(orbit_remaining+drag.x*.004,-.85,.85)
-	var orbit_step:=clampf(orbit_remaining*.55,-.115,.115)
+	orbit_remaining=clampf(orbit_remaining+drag.x*.004,-1.5,1.5)
+	var orbit_step:=clampf(orbit_remaining*.55,-.16,.16)
 	if absf(orbit_remaining)<.002: orbit_step=orbit_remaining
 	yaw-=orbit_step
 	orbit_remaining-=orbit_step
