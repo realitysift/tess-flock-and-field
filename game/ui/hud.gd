@@ -1,0 +1,316 @@
+extends CanvasLayer
+## Presentation only. All simulation, progression and settings persistence are lead-owned.
+signal command(name: String, value: Variant)
+
+const CREAM := Color("#fff7e5")
+const MOSS := Color("#365a40")
+const INK := Color("#152c22")
+var snapshot: Dictionary = {}
+var screen := ""
+var local_page := ""
+var root: Control
+var body: Control
+var objective: Label
+var count_label: Label
+var calm_bar: ProgressBar
+var hint: Label
+var hint_row: HBoxContainer
+var timer_label: Label
+var bark: Button
+var nip: Button
+var held := {"sprint": false, "crouch": false}
+var action_buttons: Dictionary = {}
+var action_touches: Dictionary = {}
+
+func _ready() -> void:
+	layer = 10
+	root = Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+	present({"screen":"title"})
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		_release_held()
+
+func _release_held() -> void:
+	for key in action_touches.values():
+		_set_action_visual(key,false)
+	action_touches.clear()
+	for key in held:
+		if held[key]:
+			held[key] = false
+			command.emit(key, false)
+
+
+## Only consumes touches that START on the four action controls. Joystick and
+## camera remain lead-owned; their pointer IDs are never captured here.
+func _set_action_visual(key:String, active:bool) -> void:
+	if action_buttons.has(key):
+		var b: Button = action_buttons[key]
+		b.add_theme_stylebox_override("normal", _box_color(Color("#769259") if active else Color("#304237")))
+
+func _input(event: InputEvent) -> void:
+	if screen != "active":
+		return
+	if event is InputEventScreenTouch:
+		var index: int = event.index
+		if not event.pressed or event.canceled:
+			if action_touches.has(index):
+				var key: String = action_touches[index]
+				action_touches.erase(index)
+				_set_action_visual(key,false)
+				if held.has(key) and held[key]:
+					held[key] = false
+					_send(key,false)
+				get_viewport().set_input_as_handled()
+			return
+		for key in action_buttons:
+			var b: Button = action_buttons[key]
+			if b.get_global_rect().has_point(event.position):
+				get_viewport().set_input_as_handled()
+				if b.disabled or action_touches.values().has(key):
+					return
+				action_touches[index] = key
+				_set_action_visual(key,true)
+				if held.has(key):
+					held[key] = true
+				_send(key,true)
+				return
+	elif event is InputEventScreenDrag and action_touches.has(event.index):
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.device == InputEvent.DEVICE_ID_EMULATION:
+		# Avoid duplicate synthetic mouse edges when a physical touch was handled.
+		for b in action_buttons.values():
+			if b.get_global_rect().has_point(event.position) or not action_touches.is_empty():
+				get_viewport().set_input_as_handled()
+				return
+
+func _send(name: String, value: Variant = true) -> void:
+	command.emit(name, value)
+
+func _label(txt: String, size: int = 18) -> Label:
+	var l := Label.new()
+	l.text = txt
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", CREAM)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+func _box_color(color: Color, radius: int = 12) -> StyleBoxFlat:
+	var b := StyleBoxFlat.new()
+	b.bg_color = color
+	b.set_corner_radius_all(radius)
+	b.content_margin_left = 14
+	b.content_margin_right = 14
+	b.content_margin_top = 8
+	b.content_margin_bottom = 8
+	return b
+
+func _button(txt: String, parent: Node, callback: Callable, primary := false) -> Button:
+	var b := Button.new()
+	b.text = txt
+	b.custom_minimum_size = Vector2(112, 56)
+	b.add_theme_font_size_override("font_size", 19)
+	b.add_theme_color_override("font_color", CREAM)
+	b.add_theme_stylebox_override("normal", _box_color(MOSS if primary else Color("#304237")))
+	b.add_theme_stylebox_override("hover", _box_color(Color("#557c55")))
+	b.add_theme_stylebox_override("pressed", _box_color(Color("#769259")))
+	b.add_theme_stylebox_override("disabled", _box_color(Color("#26322b")))
+	b.mouse_filter = Control.MOUSE_FILTER_STOP
+	parent.add_child(b)
+	b.pressed.connect(callback)
+	return b
+
+func _panel(parent: Control, a: Vector4, offsets: Vector4) -> PanelContainer:
+	var p := PanelContainer.new()
+	parent.add_child(p)
+	p.anchor_left = a.x
+	p.anchor_top = a.y
+	p.anchor_right = a.z
+	p.anchor_bottom = a.w
+	p.offset_left = offsets.x
+	p.offset_top = offsets.y
+	p.offset_right = offsets.z
+	p.offset_bottom = offsets.w
+	p.add_theme_stylebox_override("panel", _box_color(Color(0.07,0.15,0.11,0.9)))
+	p.mouse_filter = Control.MOUSE_FILTER_STOP
+	return p
+
+func _column(parent: Node) -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	parent.add_child(v)
+	return v
+
+func _clear() -> void:
+	_release_held()
+	action_buttons.clear()
+	for child in root.get_children():
+		root.remove_child(child)
+		child.queue_free()
+	objective = null
+	count_label = null
+	calm_bar = null
+	hint = null
+	hint_row = null
+	timer_label = null
+	bark = null
+	nip = null
+
+func present(data: Dictionary) -> void:
+	snapshot = data.duplicate(true)
+	if not is_instance_valid(root):
+		return
+	var new_screen := str(data.get("screen", "title"))
+	if new_screen != screen:
+		screen = new_screen
+		local_page = ""
+		_rebuild()
+	elif screen == "active" and not is_instance_valid(count_label):
+		_rebuild()
+	if screen == "active":
+		objective.text = str(data.get("objective", "Guide the flock into the pen"))
+		count_label.text = "%d / %d sheep" % [int(data.get("count",0)), int(data.get("total",0))]
+		calm_bar.value = clampf(float(data.get("calm",1)),0,1)
+		hint.text = str(data.get("hint",""))
+		hint_row.visible = not hint.text.is_empty()
+		timer_label.visible = bool(data.get("settings",{}).get("timer",false))
+		var seconds := maxi(0,int(data.get("seconds",0)))
+		timer_label.text = "%d:%02d" % [seconds/60,seconds%60]
+		bark.disabled = not bool(data.get("can_bark",true))
+		nip.disabled = not bool(data.get("can_nip",false))
+		nip.text = "Nip" if not nip.disabled else "Nip • wait"
+
+func _go(page: String) -> void:
+	local_page = page
+	_rebuild()
+
+func _rebuild() -> void:
+	_clear()
+	if screen == "active":
+		_build_hud()
+		return
+	# Menu floats over the real game scene; the engine owns backdrop and dog preview.
+	var p := _panel(root, Vector4(0.04,0.07,0.52,0.93), Vector4.ZERO)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	p.add_child(scroll)
+	var v := _column(scroll)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if local_page == "jobs":
+		v.add_child(_label("Choose a job", 32))
+		var jobs: Array = snapshot.get("jobs",[])
+		if jobs.is_empty():
+			v.add_child(_label("No jobs available yet."))
+		for j in jobs:
+			if not j is Dictionary: continue
+			var id := str(j.get("id",""))
+			if id.is_empty(): continue
+			var unlocked := bool(j.get("unlocked", false))
+			var name := str(j.get("title",id))
+			var job_button := _button(name + ("  • Locked" if not unlocked else ""),v,func(): _send("select_job",id),true)
+			job_button.disabled = not unlocked
+		_button("Back",v,func(): _go(""))
+	elif local_page == "confirm_retry" or local_page == "confirm_title":
+		v.add_child(_label("Leave this attempt?",32))
+		v.add_child(_label("Completed jobs stay saved. Your current attempt will be lost."))
+		var action := "retry" if local_page == "confirm_retry" else "title"
+		_button("Confirm",v,func(): _send(action),true)
+		_button("Cancel",v,func(): _go(""))
+	elif local_page == "settings":
+		v.add_child(_label("Settings",32))
+		var settings: Dictionary = snapshot.get("settings",{})
+		for key in ["master","ambience","sfx","music","sensitivity"]:
+			if not settings.has(key): continue
+			v.add_child(_label(key.capitalize()))
+			var slider := HSlider.new()
+			slider.min_value = 0
+			slider.max_value = 1 if key != "sensitivity" else 2
+			slider.step = 0.05
+			slider.value = float(settings[key])
+			slider.custom_minimum_size.y = 38
+			v.add_child(slider)
+			slider.value_changed.connect(func(value): _send("settings",{key:value}))
+		for key in ["mute","hints","timer"]:
+			if not settings.has(key): continue
+			var toggle := CheckButton.new()
+			toggle.text = key.capitalize()
+			toggle.button_pressed = bool(settings[key])
+			toggle.custom_minimum_size.y = 48
+			v.add_child(toggle)
+			toggle.toggled.connect(func(value): _send("settings",{key:value}))
+		_button("Back",v,func(): _go(""))
+	elif local_page == "dogs":
+		v.add_child(_label("Your working dog",32))
+		v.add_child(_label("Tess • Border Collie",24))
+		_button("Select Tess",v,func(): _send("dog","tess"); _go(""),true)
+		_button("Back",v,func(): _go(""))
+	elif screen == "paused":
+		v.add_child(_label("Paused",36))
+		_button("Resume",v,func(): _send("resume"),true)
+		_button("Settings",v,func(): _go("settings"))
+		_button("Retry job",v,func(): _go("confirm_retry"))
+		_button("Main menu",v,func(): _go("confirm_title"))
+	elif screen == "results" or screen == "summary":
+		v.add_child(_label("Job complete" if screen == "results" else "Campaign summary",36))
+		v.add_child(_label("%s\n%d / %d sheep • %d stars" % [str(snapshot.get("title","")),int(snapshot.get("count",0)),int(snapshot.get("total",0)),int(snapshot.get("stars",0))],22))
+		if screen == "results":
+			_button("Next job",v,func(): _send("next"),true)
+			_button("Retry",v,func(): _send("retry"))
+		_button("Job map",v,func(): _go("jobs"))
+		_button("Main menu",v,func(): _send("title"))
+	else:
+		v.add_child(_label("FIELDS",54))
+		v.add_child(_label("With Tess the border collie",23))
+		v.add_child(_label("A countryside adventure",19))
+		_button("Play / Continue",v,func(): _send("play"),true)
+		_button("Choose a job",v,func(): _go("jobs"))
+		_button("Dogs",v,func(): _go("dogs"))
+		_button("Settings",v,func(): _go("settings"))
+
+func _build_hud() -> void:
+	# The lead owns lower-left joystick and remaining open-space camera input.
+	var p := _panel(root,Vector4(0.02,0.025,0.62,0.025),Vector4(0,0,0,0))
+	var v := _column(p)
+	objective = _label("",21)
+	v.add_child(objective)
+	count_label = _label("",25)
+	v.add_child(count_label)
+	v.add_child(_label("Flock calm",15))
+	calm_bar = ProgressBar.new()
+	calm_bar.max_value = 1
+	calm_bar.show_percentage = false
+	calm_bar.custom_minimum_size.y = 8
+	v.add_child(calm_bar)
+	timer_label = _label("",16)
+	v.add_child(timer_label)
+	hint_row = HBoxContainer.new()
+	v.add_child(hint_row)
+	hint = _label("",17)
+	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint_row.add_child(hint)
+	_button("Skip hint",hint_row,func(): _send("skip"))
+	var top := _panel(root,Vector4(0.72,0.025,0.98,0.025),Vector4.ZERO)
+	var controls := HBoxContainer.new()
+	top.add_child(controls)
+	_button("Recenter",controls,func(): _send("reset_camera"))
+	_button("Pause",controls,func(): _send("pause"))
+	var actions := _panel(root,Vector4(0.73,0.69,0.98,0.97),Vector4.ZERO)
+	var g := GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation",8)
+	g.add_theme_constant_override("v_separation",8)
+	actions.add_child(g)
+	for pair in [["Sprint","sprint"],["Focus","crouch"]]:
+		var key: String = pair[1]
+		var b := _button(pair[0],g,func(): pass)
+		action_buttons[key] = b
+		b.button_down.connect(func(): held[key] = true; _send(key,true))
+		b.button_up.connect(func(): held[key] = false; _send(key,false))
+	bark = _button("Bark",g,func(): _send("bark"))
+	nip = _button("Nip",g,func(): _send("nip"))
+	action_buttons["bark"] = bark
+	action_buttons["nip"] = nip
