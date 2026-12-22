@@ -24,6 +24,8 @@ var focus:=false
 var bark:=false
 var nip:=false
 var yaw:=0.0
+var recentering:=false
+var target_yaw:=0.0
 var pitch:=0.355
 var camera_pitch:=0.355
 var camera_distance:=4.2
@@ -36,6 +38,7 @@ var tutorial:={}
 var peak_pressure:=0.0
 var hold_save:=0
 var notice:Label
+var guide=preload("res://game/core/guide.gd").new()
 
 func _ready():
 	get_tree().quit_on_go_back=false
@@ -50,6 +53,8 @@ func _ready():
 	var overlay:=CanvasLayer.new()
 	add_child(overlay)
 	overlay.add_child(stick)
+	guide.game=self
+	overlay.add_child(guide)
 	add_child(hud)
 	add_child(sound)
 	notice=Label.new()
@@ -103,6 +108,7 @@ func begin(i:int,title:=false):
 		actor.phase=preload("res://game/art/ewe_coats.gd").apply(actor.get_child(0),s.id)
 		flock.append(actor)
 	yaw=sim.dog.yaw
+	recentering=false
 	pitch=0.355
 	camera_distance=4.2
 	stars=0
@@ -135,6 +141,7 @@ func set_screen(name_:String):
 	if OS.is_debug_build(): print("Fields screen ",screen," job ",sim.level.id," ticks ",sim.ticks," distance ",sim.path_length)
 	clear_inputs()
 	stick.visible=screen=="active"
+	guide.visible=screen=="active"
 	field.process_mode=Node.PROCESS_MODE_DISABLED if screen=="paused" else Node.PROCESS_MODE_INHERIT
 	update_hud()
 
@@ -177,7 +184,10 @@ func command(name_:String,value:Variant=true):
 				"crouch": focus=value
 				"bark": bark=value
 				"nip": nip=value
-				"reset_camera": yaw=sim.dog.yaw;pitch=0.355
+				"reset_camera":
+					target_yaw=sim.dog.yaw
+					recentering=true
+					pitch=0.355
 				"skip": hint_closed=true;update_hud()
 
 func _notification(what):
@@ -305,7 +315,15 @@ func _physics_process(_dt):
 		return
 	var drag:Vector2=stick.delta*profile.settings.sensitivity
 	stick.delta=Vector2.ZERO
-	if drag.length()>0.2: has_looked=true
+	if drag.length()>0.2:
+		has_looked=true
+		recentering=false
+	if recentering:
+		var turn:=angle_difference(yaw,target_yaw)
+		yaw+=clampf(turn*.18,-.12,.12)
+		if absf(turn)<.001:
+			yaw=target_yaw
+			recentering=false
 	yaw-=clampf(drag.x*0.004,-0.24,0.24)
 	pitch=clampf(pitch+drag.y*0.003,0.21,1.16)
 	var move:=Vector2(int(keys.has(KEY_D) or keys.has(KEY_RIGHT))-int(keys.has(KEY_A) or keys.has(KEY_LEFT)),int(keys.has(KEY_S) or keys.has(KEY_DOWN))-int(keys.has(KEY_W) or keys.has(KEY_UP)))

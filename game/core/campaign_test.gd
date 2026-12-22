@@ -1,0 +1,65 @@
+extends SceneTree
+const ROUTES=preload("res://game/sim/routes.gd").ROUTES
+const Play=preload("res://game/core/field.tscn")
+var game
+var pad:=Vector2(170,530)
+func _initialize():
+	run.call_deferred()
+
+func press(p:Vector2,down:bool):
+	var e:=InputEventScreenTouch.new()
+	e.index=3
+	e.pressed=down
+	e.position=p
+	root.push_input(e,true)
+
+func click(text:String)->bool:
+	for b in game.hud.find_children("*","Button",true,false):
+		if b.text==text and b.is_visible_in_tree() and not b.disabled:
+			var point:Vector2=b.get_global_rect().get_center()
+			press(point,true)
+			press(point,false)
+			return true
+	return false
+
+func run():
+	if "--test-profile" not in OS.get_cmdline_user_args(): quit(2);return
+	for ext in ["",".bak",".tmp"]:
+		var p:String="user://fields-test.json"+ext
+		if FileAccess.file_exists(p): DirAccess.remove_absolute(p)
+	game=Play.instantiate()
+	root.add_child(game)
+	game.set_physics_process(false)
+	var completed:=0
+	for id in ROUTES:
+		for i in 4: await process_frame
+		if not click("Play / Continue" if completed==0 else "Next job"): break
+		for i in 3: await process_frame
+		if game.screen!="active" or game.sim.level.id!=id: break
+		press(pad,true)
+		for pt in ROUTES[id]:
+			var dest:=Vector2(pt[0],pt[1])
+			var strength:float=pt[2] if pt.size()>2 else .4
+			for i in 1300:
+				var delta:Vector2=dest-game.sim.dog.p
+				if delta.length()<.23: break
+				var e:=InputEventScreenDrag.new()
+				e.index=3
+				e.position=pad+delta.normalized().rotated(game.yaw)*84*(.085+.915*strength)
+				root.push_input(e,true)
+				game._physics_process(1.0/60)
+				if game.sim.won: break
+			if game.sim.won: break
+		press(pad,false)
+		for i in 70: game._physics_process(1.0/60)
+		print("TOUCH ",id," ",game.screen," ",game.sim.occupancy.size()," / ",game.sim.sheep.size()," saved ",game.profile.best)
+		if game.screen not in ["results","summary"] or not game.profile.best.has(id): break
+		completed+=1
+	var saved=game.Profile.new("user://fields-test.json")
+	print("CAMPAIGN ",completed," reloaded ",saved.best.size())
+	game.sound.cue("pause",{})
+	game.sound.cue("ambience",{"enabled":false})
+	OS.delay_msec(140)
+	game.queue_free()
+	for i in 4: await process_frame
+	quit(0 if completed==3 and saved.best.size()==3 else 1)

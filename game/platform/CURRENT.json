@@ -1,0 +1,11 @@
+{
+  "game": "Fields",
+  "checkpoint": "Offham, developmental",
+  "tested_source": "197e5d57563d7ef0f91ed74ee332f21ccb2202e7",
+  "merged_main": "294e213e35f8dc9332edef862709129182f2e428",
+  "apk_sha256": "f3a874da9923cecb3975d686c874f1180165d4a39ddf832550debc577d042ae5",
+  "android_run": 51177972173,
+  "android": "API 35 x86_64 ANGLE SwiftShader, offline install and Play, 13.88m movement, pause on home, relaunch",
+  "limitations": "No physical phone. Legacy indirect SwiftShader rejects scene shader. No beta verdict. Three Offham jobs available. More art, UI and farms pending.",
+  "recovery": "game/platform/HANDOVER.md"
+}

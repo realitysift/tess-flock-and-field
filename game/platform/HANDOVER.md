@@ -13,6 +13,7 @@ godot --headless --import
 godot --headless -s game/sim/regression.gd
 godot --headless -s game/sim/routes.gd
 godot --headless --fixed-fps 60 -s game/core/play_test.gd -- --test-profile
+godot --headless --fixed-fps 60 -s game/core/campaign_test.gd -- --test-profile
 godot --headless -s qa/instant/hud_smoke.gd
 godot --headless -s qa/instant/audio_smoke.gd
 godot --headless -s tools/art/verify.gd -- sheep tess
