@@ -51,6 +51,7 @@ var calm := 1.0
 var ticks := 0
 var dwell_ticks := 0
 var won := false
+var practice := false
 var bark_wait := 0
 var nip_wait := 0
 var action := ""
@@ -349,6 +350,11 @@ func score() -> bool:
 	occupancy.clear()
 	for s in sheep:
 		if inside(s.p): occupancy[s.id]=true
+	# Practice keeps the physical live count. No completion latch, even
+	# after a perfect hold, so Tess can keep working the same group.
+	if practice:
+		dwell_ticks=0
+		return false
 	dwell_ticks=dwell_ticks+1 if occupancy.size()==sheep.size() else 0
 	if dwell_ticks>=maxi(1,ceili(level.dwell*60)):
 		won=true

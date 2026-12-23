@@ -257,6 +257,11 @@ func _rebuild() -> void:
 		bar.value_changed.connect(func(_value): refresh.call())
 		bar.changed.connect(refresh)
 		refresh.call_deferred()
+	elif local_page == "confirm_practice":
+		v.add_child(_label("Start unscored practice?",32))
+		v.add_child(_label("This restarts the current job without scoring. Your completed jobs and best stars stay saved."))
+		_button("Confirm",v,func(): _send("practice"),true)
+		_button("Cancel",v,func(): _go(""))
 	elif local_page == "confirm_retry" or local_page == "confirm_title":
 		v.add_child(_label("Leave this attempt?",32))
 		v.add_child(_label("Your current attempt will be lost. If a save warning is visible, cancel and follow its instructions before leaving."))
@@ -307,8 +312,11 @@ func _rebuild() -> void:
 		v.add_child(_label("Paused",36))
 		_button("Resume",v,func(): _send("resume"),true)
 		_button("Settings",v,func(): _go("settings"))
-		_button("Retry job",v,func(): _go("confirm_retry"))
+		var practicing := bool(snapshot.get("practice",false))
+		_button("Restart practice" if practicing else "Retry job",v,func(): _go("confirm_retry"))
 		_button("Main menu",v,func(): _go("confirm_title"))
+		if bool(snapshot.get("can_practice",false)) and not practicing:
+			_button("Practice this job",v,func(): _go("confirm_practice"))
 	elif screen == "results" or screen == "summary":
 		v.add_child(_label("Job complete" if screen == "results" else "Campaign summary",36))
 		var earned := clampi(int(snapshot.get("stars",0)),0,3)
@@ -338,7 +346,14 @@ func _rebuild() -> void:
 			v.add_child(_label("You finished the available campaign. Replay jobs to improve your stars.",18))
 		if screen == "results":
 			_button("Next job",v,func(): _send("next"),true)
-		_button("Retry",v,func(): _send("retry"))
+		if bool(snapshot.get("can_practice",false)) and not bool(snapshot.get("practice",false)):
+			var replay := HBoxContainer.new()
+			replay.add_theme_constant_override("separation",8)
+			v.add_child(replay)
+			_button("Retry",replay,func(): _send("retry")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			_button("Practice this job",replay,func(): _send("practice")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		else:
+			_button("Retry",v,func(): _send("retry"))
 		_button("Job map",v,func(): _go("jobs"))
 		_button("Main menu",v,func(): _send("title"))
 	else:
