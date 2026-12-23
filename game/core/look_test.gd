@@ -4,6 +4,10 @@ func _initialize(): run.call_deferred()
 func run():
 	var dest:=OS.get_environment("FIELDS_CAPTURE")
 	if dest=="" or "--test-profile" not in OS.get_cmdline_user_args(): quit(2);return
+	var errors:int=await preload("res://game/platform/shadow_pair.gd").new().run(self,dest)
+	if errors or DisplayServer.get_name()=="headless":
+		quit(1 if errors else 0)
+		return
 	var game=load("res://game/core/field.tscn").instantiate()
 	root.add_child(game)
 	game.command("play")

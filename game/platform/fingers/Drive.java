@@ -52,11 +52,14 @@ public final class Drive extends Instrumentation {
         }
     }
 
-    // Repeat the same physical contact through several draws. A single
-    // injected MOVE can be resampled before the first GL draw completes.
+    // Keep real movement through each hold. Android can resample a
+    // large jump and discard later identical MOVE coordinates. Alternate
+    // one pixel around the target without changing the expected band.
     private void hold(int... ids) {
+        float target = y[0];
         for (int i = 0; i < 24; i++) {
             SystemClock.sleep(125);
+            y[0] = target + ((i & 1) == 0 ? 1 : 0);
             send(MotionEvent.ACTION_MOVE, ids);
         }
     }
@@ -89,8 +92,12 @@ public final class Drive extends Instrumentation {
             send(MotionEvent.ACTION_POINTER_UP | (1 << shift), 0, 1, 2);
             hold(0, 2);
             send(MotionEvent.ACTION_POINTER_UP | (1 << shift), 0, 2);
-            y[0] = 500;
-            send(MotionEvent.ACTION_MOVE, 0);
+            // Ease from full travel back to a walk after lifting sprint.
+            for (int step = 1; step <= 11; ++step) {
+                SystemClock.sleep(85);
+                y[0] = 456 + 4 * step;
+                send(MotionEvent.ACTION_MOVE, 0);
+            }
             hold(0);
             send(MotionEvent.ACTION_UP, 0);
             SystemClock.sleep(1600);
