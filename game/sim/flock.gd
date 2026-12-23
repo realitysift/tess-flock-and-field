@@ -78,7 +78,9 @@ func setup(data:Dictionary) -> bool:
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=int(data.seed)
 	var seen:={}
+	var distributed:=false
 	for def in data.sheep:
+		distributed=distributed or def.has("start_stage")
 		if not def.has("id") or str(def.id).is_empty() or seen.has(def.id): return false
 		seen[def.id]=true
 		var s:=Animal.new(def)
@@ -96,7 +98,61 @@ func setup(data:Dictionary) -> bool:
 	for pt in data.pen: pen.append(point(pt))
 	if absf(signed_area())<=1 or gaps.is_empty(): return false
 	index_field()
+	return not distributed or seed_guidance()
+
+# Optional for flocks distributed over consecutive paddocks at the start.
+# Validate the complete authored set before publishing any guidance. Never
+# seed occupancy, gate crossings at the pen or time spent inside.
+func seed_guidance()->bool:
+	if gaps.size()<2 or not level.get("bounds") is Array or level.bounds.size()!=4: return false
+	for v in level.bounds:
+		if not (v is float or v is int) or not is_finite(v): return false
+	var lo_corner:=Vector2(level.bounds[0],level.bounds[1])
+	var hi_corner:=Vector2(level.bounds[2],level.bounds[3])
+	var field:=Rect2(lo_corner,hi_corner-lo_corner)
+	if not field.has_area(): return false
+	var side:=1 if gaps[0][0].x==gaps[0][1].x else 0
+	var axis:=1-side
+	var sign_to_pen:=signf(gaps[-1][0][axis]-gaps[0][0][axis])
+	if sign_to_pen==0: return false
+	var previous:float=-INF
+	for gap in gaps:
+		var a:Vector2=gap[0]
+		var b:Vector2=gap[1]
+		if a[axis]<=lo_corner[axis] or a[axis]>=hi_corner[axis]: return false
+		if a[axis]!=b[axis] or a[axis]*sign_to_pen<=previous: return false
+		previous=a[axis]*sign_to_pen
+		if a[side]>b[side]:
+			a=gap[1]
+			b=gap[0]
+		if b[side]-a[side]<=2*EWE: return false
+		var lo:=a
+		var hi:=b
+		lo[side]=lo_corner[side]
+		hi[side]=hi_corner[side]
+		if lo[side]>a[side] or hi[side]<b[side]: return false
+		if not joined(lo,a) or not joined(b,hi): return false
+	var initial:={}
+	for i in sheep.size():
+		var claimed=level.sheep[i].get("start_stage")
+		if not (claimed is int or claimed is float): return false
+		var pos:=sheep[i].p
+		if not field.grow(-EWE).has_point(pos) or inside(pos): return false
+		var stage:=0
+		for gap in gaps:
+			var delta:float=(pos[axis]-gap[0][axis])*sign_to_pen
+			if absf(delta)<EWE: return false
+			if delta>0: stage+=1
+		if stage>=gaps.size() or claimed!=stage: return false
+		if stage: initial[sheep[i].id]=stage
+	passed=initial
 	return true
+
+func joined(a:Vector2,b:Vector2)->bool:
+	if a==b: return true
+	for w in walls:
+		if (w[0]==a and w[1]==b) or (w[0]==b and w[1]==a): return true
+	return false
 
 func mark_tiles(lo:Vector2,hi:Vector2):
 	# Padded outward beyond the maximum static collision radius. Floor
