@@ -1,0 +1,949 @@
+{
+  "version": 1,
+  "id": "chalk_ridge",
+  "title": "Chalk Ridge",
+  "farm": "North Downs Chalk Farm",
+  "order": 14,
+  "seed": 210414,
+  "bounds": [
+    -70,
+    -60,
+    70,
+    60
+  ],
+  "dog": {
+    "p": [
+      3,
+      26
+    ],
+    "yaw": 0
+  },
+  "sheep": [
+    {
+      "id": "chalk_ridge-001",
+      "p": [
+        -14.75,
+        10
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-002",
+      "p": [
+        -13.25,
+        10
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-003",
+      "p": [
+        -11.75,
+        10
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-004",
+      "p": [
+        -10.25,
+        10
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-005",
+      "p": [
+        -8.75,
+        10
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-006",
+      "p": [
+        -7.25,
+        10
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-007",
+      "p": [
+        -14.75,
+        11.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-008",
+      "p": [
+        -13.25,
+        11.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-009",
+      "p": [
+        -11.75,
+        11.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-010",
+      "p": [
+        -10.25,
+        11.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-011",
+      "p": [
+        -8.75,
+        11.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-012",
+      "p": [
+        -7.25,
+        11.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-013",
+      "p": [
+        -14.75,
+        13
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-014",
+      "p": [
+        -13.25,
+        13
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-015",
+      "p": [
+        -11.75,
+        13
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-016",
+      "p": [
+        -10.25,
+        13
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-017",
+      "p": [
+        -8.75,
+        13
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-018",
+      "p": [
+        -7.25,
+        13
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-019",
+      "p": [
+        -14.75,
+        14.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-020",
+      "p": [
+        -13.25,
+        14.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-021",
+      "p": [
+        -11.75,
+        14.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-022",
+      "p": [
+        -10.25,
+        14.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-023",
+      "p": [
+        -8.75,
+        14.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-024",
+      "p": [
+        -7.25,
+        14.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-025",
+      "p": [
+        -14.75,
+        16
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-026",
+      "p": [
+        -13.25,
+        16
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-027",
+      "p": [
+        -11.75,
+        16
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-028",
+      "p": [
+        -10.25,
+        16
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-029",
+      "p": [
+        -8.75,
+        16
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-030",
+      "p": [
+        -7.25,
+        16
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-031",
+      "p": [
+        -0.75,
+        10
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-032",
+      "p": [
+        0.75,
+        10
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-033",
+      "p": [
+        2.25,
+        10
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-034",
+      "p": [
+        3.75,
+        10
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-035",
+      "p": [
+        5.25,
+        10
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-036",
+      "p": [
+        6.75,
+        10
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-037",
+      "p": [
+        -0.75,
+        11.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-038",
+      "p": [
+        0.75,
+        11.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-039",
+      "p": [
+        2.25,
+        11.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-040",
+      "p": [
+        3.75,
+        11.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-041",
+      "p": [
+        5.25,
+        11.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-042",
+      "p": [
+        6.75,
+        11.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-043",
+      "p": [
+        -0.75,
+        13
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-044",
+      "p": [
+        0.75,
+        13
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-045",
+      "p": [
+        2.25,
+        13
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-046",
+      "p": [
+        3.75,
+        13
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-047",
+      "p": [
+        5.25,
+        13
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-048",
+      "p": [
+        6.75,
+        13
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-049",
+      "p": [
+        -0.75,
+        14.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-050",
+      "p": [
+        0.75,
+        14.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-051",
+      "p": [
+        2.25,
+        14.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-052",
+      "p": [
+        3.75,
+        14.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-053",
+      "p": [
+        5.25,
+        14.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-054",
+      "p": [
+        6.75,
+        14.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-055",
+      "p": [
+        -0.75,
+        16
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-056",
+      "p": [
+        0.75,
+        16
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-057",
+      "p": [
+        2.25,
+        16
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-058",
+      "p": [
+        3.75,
+        16
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-059",
+      "p": [
+        5.25,
+        16
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-060",
+      "p": [
+        6.75,
+        16
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-061",
+      "p": [
+        13.25,
+        10
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-062",
+      "p": [
+        14.75,
+        10
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-063",
+      "p": [
+        16.25,
+        10
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-064",
+      "p": [
+        17.75,
+        10
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-065",
+      "p": [
+        19.25,
+        10
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-066",
+      "p": [
+        20.75,
+        10
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-067",
+      "p": [
+        13.25,
+        11.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-068",
+      "p": [
+        14.75,
+        11.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-069",
+      "p": [
+        16.25,
+        11.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-070",
+      "p": [
+        17.75,
+        11.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-071",
+      "p": [
+        19.25,
+        11.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-072",
+      "p": [
+        20.75,
+        11.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-073",
+      "p": [
+        13.25,
+        13
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-074",
+      "p": [
+        14.75,
+        13
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-075",
+      "p": [
+        16.25,
+        13
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-076",
+      "p": [
+        17.75,
+        13
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-077",
+      "p": [
+        19.25,
+        13
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-078",
+      "p": [
+        20.75,
+        13
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-079",
+      "p": [
+        13.25,
+        14.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-080",
+      "p": [
+        14.75,
+        14.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-081",
+      "p": [
+        16.25,
+        14.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-082",
+      "p": [
+        17.75,
+        14.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-083",
+      "p": [
+        19.25,
+        14.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-084",
+      "p": [
+        20.75,
+        14.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-085",
+      "p": [
+        13.25,
+        16
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-086",
+      "p": [
+        14.75,
+        16
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-087",
+      "p": [
+        16.25,
+        16
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-088",
+      "p": [
+        17.75,
+        16
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-089",
+      "p": [
+        19.25,
+        16
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "chalk_ridge-090",
+      "p": [
+        20.75,
+        16
+      ],
+      "yaw": 0
+    }
+  ],
+  "fences": [
+    {
+      "a": [
+        -70,
+        -60
+      ],
+      "b": [
+        70,
+        -60
+      ]
+    },
+    {
+      "a": [
+        70,
+        -60
+      ],
+      "b": [
+        70,
+        60
+      ]
+    },
+    {
+      "a": [
+        70,
+        60
+      ],
+      "b": [
+        -70,
+        60
+      ]
+    },
+    {
+      "a": [
+        -70,
+        60
+      ],
+      "b": [
+        -70,
+        -60
+      ]
+    },
+    {
+      "a": [
+        -70,
+        0
+      ],
+      "b": [
+        -10,
+        0
+      ]
+    },
+    {
+      "a": [
+        16,
+        0
+      ],
+      "b": [
+        70,
+        0
+      ]
+    },
+    {
+      "a": [
+        -16,
+        -50
+      ],
+      "b": [
+        30,
+        -50
+      ]
+    },
+    {
+      "a": [
+        30,
+        -50
+      ],
+      "b": [
+        30,
+        -22
+      ]
+    },
+    {
+      "a": [
+        30,
+        -22
+      ],
+      "b": [
+        19,
+        -22
+      ]
+    },
+    {
+      "a": [
+        -5,
+        -22
+      ],
+      "b": [
+        -16,
+        -22
+      ]
+    },
+    {
+      "a": [
+        -16,
+        -22
+      ],
+      "b": [
+        -16,
+        -50
+      ]
+    }
+  ],
+  "obstacles": [
+    {
+      "p": [
+        -48,
+        13
+      ],
+      "r": 4
+    },
+    {
+      "p": [
+        47,
+        13
+      ],
+      "r": 4
+    },
+    {
+      "p": [
+        -26,
+        -12
+      ],
+      "r": 3
+    },
+    {
+      "p": [
+        48,
+        -19
+      ],
+      "r": 4
+    }
+  ],
+  "gates": [
+    {
+      "id": "ridge_passage",
+      "a": [
+        -10,
+        0
+      ],
+      "b": [
+        16,
+        0
+      ],
+      "open": true
+    },
+    {
+      "id": "pen_entry",
+      "a": [
+        -5,
+        -22
+      ],
+      "b": [
+        19,
+        -22
+      ],
+      "open": true
+    }
+  ],
+  "pen": [
+    [
+      -16,
+      -50
+    ],
+    [
+      30,
+      -50
+    ],
+    [
+      30,
+      -22
+    ],
+    [
+      -16,
+      -22
+    ]
+  ],
+  "dwell": 1,
+  "objective": "Gather 90 sheep from three groups and turn them through the ridge opening before entering the pen.",
+  "tutorial": [
+    {
+      "id": "orient",
+      "trigger": "move",
+      "text": "Gather the outer groups before trying the ridge opening. Leave a wide route behind them."
+    },
+    {
+      "id": "lane",
+      "trigger": "gate",
+      "text": "After the ridge opening, move behind the flock again and align it with the pen."
+    },
+    {
+      "id": "finish",
+      "trigger": "win",
+      "text": "Check the field on both sides of the ridge rail for strays; bring the remaining sheep into the pen."
+    }
+  ],
+  "environment": "north_downs"
+}
