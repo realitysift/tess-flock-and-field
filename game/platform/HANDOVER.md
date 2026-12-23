@@ -117,23 +117,36 @@ Check a full orbit, interrupted touches and a second pointer on Dogs. The
 framing check projects the rest mesh. Also inspect the actual Android poses.
 The pen audit uses the real solver with recorded steering targets. It checks
 each arrival against a crossing through the opening, polygon clearance and
-continuous dwell. Across all twelve jobs 398 animals entered. One left and returned on
-Orchard Sweep and four on Hill and Hollow. Every win required 60 consecutive ticks.
-Before #45 the minimum centre spacing fell below 46 cm on Orchard
-Edge (31.6 cm, 68 ticks below threshold), Orchard Rows (43.3 cm, 24 ticks)
-and Orchard Sweep (39.8 cm, 40 ticks). Inspect the west pen rail on Orchard
-Edge at tick 7566. These distances flag crowding. Mesh overlap needs a visual
-check. Stronger general separation disturbed four routes and was discarded.
-The local contact correction in #45 and two additional recovery casts left
-no pair under 46 cm on those routes. The mirrored rail stress cases improved
-from 6 failures to 0. Check for separation without rail penetration, especially
-when Tess sprints and barks at a trapped group. With the corrected solver
-Orchard Edge reaches the hold at tick 14032 and Orchard Rows at tick 19544.
+continuous dwell. The original four-farm package recorded five exits/returns. With
+the wider contact floor the same twelve jobs require 398 real entries
+and eight exits/returns on the revised routes. Seven drives use new
+recovery casts. Every win must still follow 60 consecutive ticks.
 
-The optional broadphase test compares an experimental empty-cell filter with
-the normal solver every tick, alternating the measurement order. The dog and
-sheep positions, occupancy and win state must agree. The filter stays outside
-the game. Headless step times do not measure mobile rendering speed.
+The earlier 46 cm check missed torso intersections. Run the following
+additional probes. The posed diagnostic tests a shared interior point.
+It exits 1 on either torso or muzzle overlap. Muzzle intersections are
+still open even when no torso intersections were sampled. Do not waive
+that failure. Body clearance in other play needs visual review.
+
+```sh
+godot --headless -s tools/art/fleece_pressure.gd
+godot --headless -s tools/art/fleece_pressure.gd -- --routes
+```
+
+The installed static index skips empty 3 m cells and excludes distant
+pen checks. The optional broadphase test compares every animal and
+crossing, occupancy, dwell and result per tick to an exhaustive solver.
+The paired measurement before the spacing change covered 160745 ticks.
+Headless time is independent of rendering speed.
+
+Run game/platform/live_test.gd with --test-profile immediately after the
+normal campaign on the same disposable profile. Leave out --fixed-fps.
+It uses visible fields and overlapping orbit, sprint and steering inputs
+for 30 seconds on the first and last installed jobs. LIVE_GL measures
+draw completions and the first frame with a changed simulation state.
+It does not measure display or hardware latency. Headless checks input
+only. For Android check the primary Home trace separately from the Low
+trial and record both run lengths. The first swipe is now nine seconds.
 
 The VIEW_GL lines compare 30 actual draw intervals after five warm frames
 at First Paddock tick 360, Orchard Sweep tick 28074 and Hill and Hollow
@@ -154,13 +167,13 @@ godot --headless --fixed-fps 60 -s game/platform/divider_test.gd -- --test-profi
 
 The 21-row UI fixture tests list capacity. The actual inventory contains
 twelve jobs. The final three were promoted unchanged from PR 44. The short
-drives intentionally stop at 4/54, 9/62 and 2/70 with zero dwell. Compare the
+drives intentionally stop at 4/54, 10/62 and 2/70 with zero dwell. Compare the
 nearest unpenned sheep with the ordered physical crossing record each tick.
-The original Hill and Hollow steering trace should target opening two at
+The Hill and Hollow steering trace should target opening two at
 tick 2600. Check that reversing back across a fence changes the target,
 without scoring. The separate full campaign must win with 54, 62 and 70
 and reload all twelve scores with hints both on and off. The replays
-reached the last three holds at ticks 16111, 15279 and 23931. Confirm
+reached the last three holds at ticks 16140, 20730 and 22430. Confirm
 the total in the APK inventory check as well as the source manifest.
 
 The valley, stream and hollow captures use real game input. The weald-
@@ -180,3 +193,27 @@ and rejects a blank capture before tapping Resume. Inspect the pause screen and
 do not infer a permanent fix from a later successful run. For cold save verification require a different PID
 at relaunch, then a real Play / Continue tap opening Market Garden on that
 new PID, in addition to uninterrupted first-job pause and resume.
+
+## Practice
+
+A first scored win enables practice on that job. Start it from results
+or confirm a restart on pause during a replay. No completion event or
+score write may occur while practising. The two checks below use separate
+contracts. The first checks labels and confirmation commands. The second
+wins, taps the real buttons and verifies the persisted file byte for byte.
+
+```sh
+godot --headless -s qa/instant/practice_ui_probe.gd
+godot --headless --fixed-fps 60 -s game/platform/practice_test.gd -- --test-profile
+```
+
+## Staged North Downs
+
+Run these only for excluded candidates or newly installed jobs.
+A steering win here cannot establish an installed job or a mobile win.
+Use the contact audit alongside renders and actual player timing.
+
+```sh
+godot --headless -s game/platform/downs_drive.gd -- --contact-detail
+godot --headless --fixed-fps 60 -s tools/art/downs_check.gd -- --test-profile tools/content/fixtures/candidates/{downland_drive,chalk_ridge,three_gate_trial}.json
+```
