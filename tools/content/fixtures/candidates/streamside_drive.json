@@ -1,0 +1,725 @@
+{
+  "version": 1,
+  "id": "streamside_drive",
+  "title": "Streamside Drive",
+  "farm": "Weald Valley Farm",
+  "order": 11,
+  "seed": 210311,
+  "bounds": [
+    -55,
+    -46,
+    55,
+    46
+  ],
+  "dog": {
+    "p": [
+      25,
+      38
+    ],
+    "yaw": 0
+  },
+  "sheep": [
+    {
+      "id": "streamside_drive-001",
+      "p": [
+        20,
+        17
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-002",
+      "p": [
+        21.8,
+        17
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-003",
+      "p": [
+        23.6,
+        17
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-004",
+      "p": [
+        25.4,
+        17
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-005",
+      "p": [
+        27.2,
+        17
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-006",
+      "p": [
+        29,
+        17
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-007",
+      "p": [
+        30.8,
+        17
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-008",
+      "p": [
+        20,
+        18.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-009",
+      "p": [
+        21.8,
+        18.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-010",
+      "p": [
+        23.6,
+        18.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-011",
+      "p": [
+        25.4,
+        18.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-012",
+      "p": [
+        27.2,
+        18.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-013",
+      "p": [
+        29,
+        18.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-014",
+      "p": [
+        30.8,
+        18.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-015",
+      "p": [
+        20,
+        20.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-016",
+      "p": [
+        21.8,
+        20.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-017",
+      "p": [
+        23.6,
+        20.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-018",
+      "p": [
+        25.4,
+        20.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-019",
+      "p": [
+        27.2,
+        20.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-020",
+      "p": [
+        29,
+        20.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-021",
+      "p": [
+        30.8,
+        20.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-022",
+      "p": [
+        20,
+        22.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-023",
+      "p": [
+        21.8,
+        22.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-024",
+      "p": [
+        23.6,
+        22.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-025",
+      "p": [
+        25.4,
+        22.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-026",
+      "p": [
+        27.2,
+        22.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-027",
+      "p": [
+        29,
+        22.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-028",
+      "p": [
+        30.8,
+        22.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-029",
+      "p": [
+        20,
+        24.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-030",
+      "p": [
+        21.8,
+        24.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-031",
+      "p": [
+        23.6,
+        24.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-032",
+      "p": [
+        25.4,
+        24.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-033",
+      "p": [
+        27.2,
+        24.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-034",
+      "p": [
+        29,
+        24.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-035",
+      "p": [
+        30.8,
+        24.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-036",
+      "p": [
+        36,
+        22
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-037",
+      "p": [
+        37.8,
+        22
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-038",
+      "p": [
+        39.6,
+        22
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-039",
+      "p": [
+        41.4,
+        22
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-040",
+      "p": [
+        43.2,
+        22
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-041",
+      "p": [
+        45,
+        22
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-042",
+      "p": [
+        36,
+        23.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-043",
+      "p": [
+        37.8,
+        23.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-044",
+      "p": [
+        39.6,
+        23.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-045",
+      "p": [
+        41.4,
+        23.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-046",
+      "p": [
+        43.2,
+        23.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-047",
+      "p": [
+        45,
+        23.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-048",
+      "p": [
+        36,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-049",
+      "p": [
+        37.8,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-050",
+      "p": [
+        39.6,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-051",
+      "p": [
+        41.4,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-052",
+      "p": [
+        43.2,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-053",
+      "p": [
+        45,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-054",
+      "p": [
+        36,
+        27.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-055",
+      "p": [
+        37.8,
+        27.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-056",
+      "p": [
+        39.6,
+        27.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-057",
+      "p": [
+        41.4,
+        27.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-058",
+      "p": [
+        43.2,
+        27.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-059",
+      "p": [
+        45,
+        27.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-060",
+      "p": [
+        36,
+        29.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-061",
+      "p": [
+        37.8,
+        29.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "streamside_drive-062",
+      "p": [
+        39.6,
+        29.2
+      ],
+      "yaw": 0
+    }
+  ],
+  "fences": [
+    {
+      "a": [
+        -55,
+        -46
+      ],
+      "b": [
+        55,
+        -46
+      ]
+    },
+    {
+      "a": [
+        55,
+        -46
+      ],
+      "b": [
+        55,
+        46
+      ]
+    },
+    {
+      "a": [
+        55,
+        46
+      ],
+      "b": [
+        -55,
+        46
+      ]
+    },
+    {
+      "a": [
+        -55,
+        46
+      ],
+      "b": [
+        -55,
+        -46
+      ]
+    },
+    {
+      "a": [
+        -55,
+        0
+      ],
+      "b": [
+        24,
+        0
+      ]
+    },
+    {
+      "a": [
+        42,
+        0
+      ],
+      "b": [
+        55,
+        0
+      ]
+    },
+    {
+      "a": [
+        22,
+        -39
+      ],
+      "b": [
+        48,
+        -39
+      ]
+    },
+    {
+      "a": [
+        48,
+        -39
+      ],
+      "b": [
+        48,
+        -15
+      ]
+    },
+    {
+      "a": [
+        48,
+        -15
+      ],
+      "b": [
+        42,
+        -15
+      ]
+    },
+    {
+      "a": [
+        28,
+        -15
+      ],
+      "b": [
+        22,
+        -15
+      ]
+    },
+    {
+      "a": [
+        22,
+        -15
+      ],
+      "b": [
+        22,
+        -39
+      ]
+    }
+  ],
+  "obstacles": [
+    {
+      "p": [
+        9,
+        21
+      ],
+      "r": 3
+    },
+    {
+      "p": [
+        -10,
+        -12
+      ],
+      "r": 4
+    },
+    {
+      "p": [
+        12,
+        -24
+      ],
+      "r": 2.5
+    },
+    {
+      "p": [
+        46,
+        7
+      ],
+      "r": 2
+    }
+  ],
+  "gates": [
+    {
+      "id": "stream_passage",
+      "a": [
+        24,
+        0
+      ],
+      "b": [
+        42,
+        0
+      ],
+      "open": true
+    },
+    {
+      "id": "pen_entry",
+      "a": [
+        28,
+        -15
+      ],
+      "b": [
+        42,
+        -15
+      ],
+      "open": true
+    }
+  ],
+  "pen": [
+    [
+      22,
+      -39
+    ],
+    [
+      48,
+      -39
+    ],
+    [
+      48,
+      -15
+    ],
+    [
+      22,
+      -15
+    ]
+  ],
+  "dwell": 1,
+  "objective": "Gather 62 sheep beside the eastern fence, drive through the streamside passage and finish at the north-east pen.",
+  "tutorial": [
+    {
+      "id": "orient",
+      "trigger": "move",
+      "text": "The stream is outside the east fence. Use the wide grass corridor instead of pressing sheep against the boundary."
+    },
+    {
+      "id": "lane",
+      "trigger": "gate",
+      "text": "Gather on the south side before the opening. Keep enough room to circle any sheep that turns away."
+    },
+    {
+      "id": "finish",
+      "trigger": "win",
+      "text": "All sheep safely off the streamside pasture."
+    }
+  ],
+  "environment": "weald"
+}

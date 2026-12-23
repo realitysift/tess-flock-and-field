@@ -1,0 +1,828 @@
+{
+  "version": 1,
+  "id": "hill_and_hollow",
+  "title": "Hill and Hollow",
+  "farm": "Weald Valley Farm",
+  "order": 12,
+  "seed": 210312,
+  "bounds": [
+    -60,
+    -50,
+    60,
+    50
+  ],
+  "dog": {
+    "p": [
+      -35,
+      41
+    ],
+    "yaw": 0
+  },
+  "sheep": [
+    {
+      "id": "hill_and_hollow-001",
+      "p": [
+        -40,
+        22
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-002",
+      "p": [
+        -38.2,
+        22
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-003",
+      "p": [
+        -36.4,
+        22
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-004",
+      "p": [
+        -34.6,
+        22
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-005",
+      "p": [
+        -32.8,
+        22
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-006",
+      "p": [
+        -31,
+        22
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-007",
+      "p": [
+        -29.2,
+        22
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-008",
+      "p": [
+        -40,
+        23.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-009",
+      "p": [
+        -38.2,
+        23.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-010",
+      "p": [
+        -36.4,
+        23.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-011",
+      "p": [
+        -34.6,
+        23.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-012",
+      "p": [
+        -32.8,
+        23.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-013",
+      "p": [
+        -31,
+        23.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-014",
+      "p": [
+        -29.2,
+        23.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-015",
+      "p": [
+        -40,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-016",
+      "p": [
+        -38.2,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-017",
+      "p": [
+        -36.4,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-018",
+      "p": [
+        -34.6,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-019",
+      "p": [
+        -32.8,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-020",
+      "p": [
+        -31,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-021",
+      "p": [
+        -29.2,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-022",
+      "p": [
+        -40,
+        27.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-023",
+      "p": [
+        -38.2,
+        27.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-024",
+      "p": [
+        -36.4,
+        27.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-025",
+      "p": [
+        -34.6,
+        27.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-026",
+      "p": [
+        -32.8,
+        27.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-027",
+      "p": [
+        -31,
+        27.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-028",
+      "p": [
+        -29.2,
+        27.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-029",
+      "p": [
+        -40,
+        29.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-030",
+      "p": [
+        -38.2,
+        29.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-031",
+      "p": [
+        -36.4,
+        29.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-032",
+      "p": [
+        -34.6,
+        29.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-033",
+      "p": [
+        -32.8,
+        29.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-034",
+      "p": [
+        -31,
+        29.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-035",
+      "p": [
+        -29.2,
+        29.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-036",
+      "p": [
+        -7,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-037",
+      "p": [
+        -5.2,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-038",
+      "p": [
+        -3.4,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-039",
+      "p": [
+        -1.5999999999999996,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-040",
+      "p": [
+        0.20000000000000018,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-041",
+      "p": [
+        2,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-042",
+      "p": [
+        3.8000000000000007,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-043",
+      "p": [
+        -7,
+        26.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-044",
+      "p": [
+        -5.2,
+        26.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-045",
+      "p": [
+        -3.4,
+        26.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-046",
+      "p": [
+        -1.5999999999999996,
+        26.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-047",
+      "p": [
+        0.20000000000000018,
+        26.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-048",
+      "p": [
+        2,
+        26.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-049",
+      "p": [
+        3.8000000000000007,
+        26.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-050",
+      "p": [
+        -7,
+        28.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-051",
+      "p": [
+        -5.2,
+        28.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-052",
+      "p": [
+        -3.4,
+        28.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-053",
+      "p": [
+        -1.5999999999999996,
+        28.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-054",
+      "p": [
+        0.20000000000000018,
+        28.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-055",
+      "p": [
+        2,
+        28.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-056",
+      "p": [
+        3.8000000000000007,
+        28.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-057",
+      "p": [
+        -7,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-058",
+      "p": [
+        -5.2,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-059",
+      "p": [
+        -3.4,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-060",
+      "p": [
+        -1.5999999999999996,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-061",
+      "p": [
+        0.20000000000000018,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-062",
+      "p": [
+        2,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-063",
+      "p": [
+        3.8000000000000007,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-064",
+      "p": [
+        -41,
+        12
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-065",
+      "p": [
+        -39.2,
+        12
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-066",
+      "p": [
+        -37.4,
+        12
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-067",
+      "p": [
+        -35.6,
+        12
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-068",
+      "p": [
+        -33.8,
+        12
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-069",
+      "p": [
+        -32,
+        12
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "hill_and_hollow-070",
+      "p": [
+        -30.2,
+        12
+      ],
+      "yaw": 0
+    }
+  ],
+  "fences": [
+    {
+      "a": [
+        -60,
+        -50
+      ],
+      "b": [
+        60,
+        -50
+      ]
+    },
+    {
+      "a": [
+        60,
+        -50
+      ],
+      "b": [
+        60,
+        50
+      ]
+    },
+    {
+      "a": [
+        60,
+        50
+      ],
+      "b": [
+        -60,
+        50
+      ]
+    },
+    {
+      "a": [
+        -60,
+        50
+      ],
+      "b": [
+        -60,
+        -50
+      ]
+    },
+    {
+      "a": [
+        -60,
+        5
+      ],
+      "b": [
+        -32,
+        5
+      ]
+    },
+    {
+      "a": [
+        -14,
+        5
+      ],
+      "b": [
+        60,
+        5
+      ]
+    },
+    {
+      "a": [
+        -60,
+        -8
+      ],
+      "b": [
+        -27,
+        -8
+      ]
+    },
+    {
+      "a": [
+        -9,
+        -8
+      ],
+      "b": [
+        60,
+        -8
+      ]
+    },
+    {
+      "a": [
+        -38,
+        -42
+      ],
+      "b": [
+        -8,
+        -42
+      ]
+    },
+    {
+      "a": [
+        -8,
+        -42
+      ],
+      "b": [
+        -8,
+        -18
+      ]
+    },
+    {
+      "a": [
+        -8,
+        -18
+      ],
+      "b": [
+        -16,
+        -18
+      ]
+    },
+    {
+      "a": [
+        -30,
+        -18
+      ],
+      "b": [
+        -38,
+        -18
+      ]
+    },
+    {
+      "a": [
+        -38,
+        -18
+      ],
+      "b": [
+        -38,
+        -42
+      ]
+    }
+  ],
+  "obstacles": [
+    {
+      "p": [
+        12,
+        22
+      ],
+      "r": 3.5
+    },
+    {
+      "p": [
+        -9,
+        12
+      ],
+      "r": 2.5
+    },
+    {
+      "p": [
+        -43,
+        -1
+      ],
+      "r": 2
+    },
+    {
+      "p": [
+        18,
+        -20
+      ],
+      "r": 4
+    },
+    {
+      "p": [
+        -46,
+        -27
+      ],
+      "r": 2
+    }
+  ],
+  "gates": [
+    {
+      "id": "hollow_passage",
+      "a": [
+        -32,
+        5
+      ],
+      "b": [
+        -14,
+        5
+      ],
+      "open": true
+    },
+    {
+      "id": "hill_passage",
+      "a": [
+        -27,
+        -8
+      ],
+      "b": [
+        -9,
+        -8
+      ],
+      "open": true
+    },
+    {
+      "id": "pen_entry",
+      "a": [
+        -30,
+        -18
+      ],
+      "b": [
+        -16,
+        -18
+      ],
+      "open": true
+    }
+  ],
+  "pen": [
+    [
+      -38,
+      -42
+    ],
+    [
+      -8,
+      -42
+    ],
+    [
+      -8,
+      -18
+    ],
+    [
+      -38,
+      -18
+    ]
+  ],
+  "dwell": 1,
+  "objective": "Gather 70 sheep from three pockets, negotiate the two staggered valley openings and finish in the north-west pen.",
+  "tutorial": [
+    {
+      "id": "orient",
+      "trigger": "move",
+      "text": "Collect the small group closest to the first opening as well as the two larger groups. Don't leave sheep behind the rail."
+    },
+    {
+      "id": "lane",
+      "trigger": "gate",
+      "text": "The next opening is slightly east of the first. Allow the flock to spread and turn, then gather again."
+    },
+    {
+      "id": "finish",
+      "trigger": "win",
+      "text": "Weald Valley complete. All 70 sheep safely gathered."
+    }
+  ],
+  "environment": "weald"
+}
