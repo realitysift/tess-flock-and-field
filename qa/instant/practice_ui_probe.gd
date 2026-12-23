@@ -27,7 +27,7 @@ func press(text: String) -> void:
 	var b := button(text)
 	check(b != null and not b.disabled,"available button: "+text)
 	if b == null or b.disabled: return
-	var scrolls := hud.root.find_children("*","ScrollContainer",true,false)
+	var scrolls: Array = hud.root.find_children("*","ScrollContainer",true,false)
 	if not scrolls.is_empty():
 		var scroll: ScrollContainer = scrolls[0]
 		scroll.ensure_control_visible(b)
