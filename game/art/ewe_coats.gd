@@ -16,5 +16,16 @@ static func apply(model:Node3D, sheep_id:String) -> float:
                 coat.albedo_color=COATS[slot]
                 wool[slot]=coat
             part.set_surface_override_material(i,wool[slot])
+    # Every bound sheep is a child of its Actor in the current field.
+    var actor:=model.get_parent()
+    if actor is Node3D and actor.get_parent() is Node3D:
+        var field:=actor.get_parent()
+        var poses=field.get_node_or_null("FlockPose")
+        if not poses:
+            poses=preload("res://game/art/flock_pose.gd").new()
+            poses.name="FlockPose"
+            poses.process_physics_priority=1
+            field.add_child(poses)
+        poses.register(actor,model)
     # Return normalized phase. The gameplay owner starts and changes clips.
     return posmod(seed_id*7919,997)/997.0
