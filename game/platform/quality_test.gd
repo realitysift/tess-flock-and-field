@@ -15,6 +15,9 @@ func run():
 		game.quality()
 		await process_frame
 		var sun:DirectionalLight3D=game.world.sun
+		var turf:BaseMaterial3D=game.world.get_node("Pasture").material_override
+		var filtering:=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC if tier>0 else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		verify(turf.texture_filter==filtering,mode+" pasture sampler")
 		verify(game.grounding.visible==(tier==0),mode+" contact batch")
 		if tier==0:
 			var marks:MultiMesh=game.grounding.multimesh

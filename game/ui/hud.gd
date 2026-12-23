@@ -54,13 +54,13 @@ func _release_held() -> void:
 func _set_action_visual(key:String, active:bool) -> void:
 	if action_buttons.has(key):
 		var b: Button = action_buttons[key]
-		b.add_theme_stylebox_override("normal", _action_style(active))
+		b.add_theme_stylebox_override("normal", _action_style(active, b.icon != null))
 		b.add_theme_color_override("font_color", GOLD if active else CREAM)
 		b.add_theme_color_override("font_hover_color", GOLD if active else CREAM)
 		_update_action_glyph(b,active)
 
-# Original vector symbols; decorative children deliberately do not participate
-# in Button minimum-size calculation or pointer handling. Text stays readable.
+# Native Button icons share the text layout, pointer target and focus.
+# Keep the longest dynamic label fully visible, including the waiting state.
 func _add_action_glyph(b: Button, key: String) -> void:
 	if not glyph_textures.has(key):
 		var paths := {
@@ -76,22 +76,35 @@ func _add_action_glyph(b: Button, key: String) -> void:
 		var image := Image.new()
 		if image.load_svg_from_string(svg,2.0) != OK: return
 		glyph_textures[key] = ImageTexture.create_from_image(image)
-	var glyph := TextureRect.new()
-	glyph.name = "ActionGlyph"
-	glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	glyph.focus_mode = Control.FOCUS_NONE
-	glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	glyph.texture = glyph_textures[key]
-	b.add_child(glyph)
-	glyph.position = Vector2(4,3)
-	glyph.size = Vector2(14,14)
+	b.icon = glyph_textures[key]
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.expand_icon = false
+	b.add_theme_constant_override("icon_max_width",20)
+	b.add_theme_constant_override("h_separation",6)
+	b.add_theme_font_size_override("font_size",17)
+	for state in ["normal","hover","pressed","disabled"]:
+		var style := b.get_theme_stylebox(state).duplicate() as StyleBoxFlat
+		if style != null:
+			style.content_margin_left = 8
+			style.content_margin_right = 8
+			b.add_theme_stylebox_override(state,style)
+	# Reserve space for the longest label so eligibility cannot move the thumb target.
+	var longest := "Nip • wait" if key == "nip" else b.text
+	var text_width := b.get_theme_font("font").get_string_size(longest,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x
+	b.custom_minimum_size.x = maxf(b.custom_minimum_size.x,ceilf(text_width + 20.0 + 6.0 + 16.0))
+	if b.get_parent() is GridContainer:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.add_theme_color_override("icon_pressed_color",GOLD)
+	b.add_theme_color_override("icon_disabled_color",Color("#819087"))
 	_update_action_glyph(b,false)
 
 func _update_action_glyph(b: Button, active: bool) -> void:
-	var glyph := b.get_node_or_null("ActionGlyph") as TextureRect
-	if glyph != null:
-		glyph.self_modulate = Color("#819087") if b.disabled else (GOLD if active else Color("#b9db85"))
+	if b.icon != null:
+		var tint := Color("#819087") if b.disabled else (GOLD if active else Color("#b9db85"))
+		b.add_theme_color_override("icon_normal_color",tint)
+		b.add_theme_color_override("icon_hover_color",tint)
 
 func _input(event: InputEvent) -> void:
 	if screen != "active":
@@ -161,9 +174,12 @@ func _box_color(color: Color, radius: int = 12) -> StyleBoxFlat:
 	b.content_margin_bottom = 8
 	return b
 
-func _action_style(active: bool) -> StyleBoxFlat:
+func _action_style(active: bool, glyph := false) -> StyleBoxFlat:
 	var style := _box_color(ACTION_HELD if active else ACTION_IDLE, 16)
 	style.border_color = GOLD if active else Color("#77917d")
+	if glyph:
+		style.content_margin_left = 8
+		style.content_margin_right = 8
 	return style
 
 func _button(txt: String, parent: Node, callback: Callable, primary := false) -> Button:
@@ -524,4 +540,4 @@ func _build_hud() -> void:
 	_add_action_glyph(bark,"bark")
 	_add_action_glyph(nip,"nip")
 	for b in [bark,nip]:
-		b.add_theme_stylebox_override("normal", _action_style(false))
+		b.add_theme_stylebox_override("normal", _action_style(false,true))
