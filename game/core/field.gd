@@ -376,9 +376,10 @@ func apply_view_quality():
 	# Limit total shaded pixels on wide screens as well as 16:9 phones.
 	var window:=vp.get_window().size
 	var pixels:=maxf(1.0,maxf(window.y,sqrt(float(window.x)*window.y*9.0/16.0)))
-	var cap:float=[468.0,720.0,1080.0][tier]
+	var cap:float=[468.0,900.0,1440.0][tier]
 	vp.mesh_lod_threshold=[2.4,1.5,1.0][tier]
-	vp.scaling_3d_scale=clampf(cap/pixels,.5,[.65,.85,1.0][tier])
+	vp.msaa_3d=Viewport.MSAA_2X if tier==2 else Viewport.MSAA_DISABLED
+	vp.scaling_3d_scale=clampf(cap/pixels,.5,[.65,1.0,1.0][tier])
 
 func observe_tutorial():
 	# Observe real events even when the player has turned the text off.
