@@ -8,6 +8,9 @@ const WOOL_CORE := 0.875
 const CONTACT_RANGE := 1.36
 const BARK_RANGE := 7.5
 const NIP_RANGE := 1.28
+const TROT_AT:=1.75
+const RUN_AT:=3.65
+const SPRINT_AT:=5.55
 const SPEEDS := {"idle":0.0,"walk":1.25,"trot":2.8,"run":5.0,"sprint":7.5,"crouch":0.85}
 
 class Animal:
@@ -164,7 +167,7 @@ func advance_dog(axis:Vector2,sprint:bool,focus:bool):
 	dog.v=(p-prev)/DT
 	dog.speed=dog.v.length()
 	path_length+=p.distance_to(prev)
-	dog.gait="crouch" if focus and dog.speed<=SPEEDS.crouch*1.65 else ("idle" if dog.speed<0.055 else ("walk" if dog.speed<1.75 else ("trot" if dog.speed<3.65 else ("run" if dog.speed<5.55 else "sprint"))))
+	dog.gait="crouch" if focus and dog.speed<=SPEEDS.crouch*1.65 else ("idle" if dog.speed<0.055 else ("walk" if dog.speed<TROT_AT else ("trot" if dog.speed<RUN_AT else ("run" if dog.speed<SPRINT_AT else "sprint"))))
 	dog.state="brake" if strength<0.01 and dog.speed>0.1 else dog.gait
 
 func nip_target() -> Animal:
