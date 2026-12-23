@@ -21,10 +21,43 @@ func check(ok:bool,label:String):
     if not ok: failures+=1
     print("PASS " if ok else "FAIL ",label)
 
+# Use the entire bed radius (also bounds the crown), not the much narrower trunk.
+# Report distance to line segments. Posts and rail thickness are additional.
+func check_clearance(level:Dictionary):
+    var pen:=PackedVector2Array()
+    for pt in level.pen: pen.append(Vector2(pt[0],pt[1]))
+    var margins:Dictionary={}
+    var ok:=true
+    for stone in game.sim.stones:
+        var c:=Vector2(stone.x,stone.y)
+        if Geometry2D.is_point_in_polygon(c,pen): ok=false
+        for j in pen.size():
+            var q:=Geometry2D.get_closest_point_to_segment(c,pen[j],pen[j-1])
+            margins["pen outline"]=minf(margins.get("pen outline",INF),c.distance_to(q)-stone.z)
+        for seg in level.fences+level.gates:
+            var a:=Vector2(seg.a[0],seg.a[1])
+            var b:=Vector2(seg.b[0],seg.b[1])
+            var mid:=(a+b)*.5
+            if not world.bounds.grow(-.01).has_point(mid): continue
+            var key:String=seg.get("id","divider")
+            if key=="divider":
+                var on_pen:=false
+                for j in pen.size():
+                    if mid.distance_to(Geometry2D.get_closest_point_to_segment(mid,pen[j],pen[j-1]))<.001:
+                        on_pen=true
+                if on_pen: continue
+            var q:=Geometry2D.get_closest_point_to_segment(c,a,b)
+            margins[key]=minf(margins.get(key,INF),c.distance_to(q)-stone.z)
+    for gap in margins.values(): ok=ok and gap>.8
+    check(ok and margins.has("pen_entry"),str(level.id)+" tree rim to segment metres "+str(margins))
+
 func inspect_apples(level:Dictionary):
+    check_clearance(level)
+    max_ratio=0.0
+    var count:int=level.obstacles.size()
     var mm:MultiMesh=world.get_node("apple").multimesh
     var points:PackedVector3Array=mm.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-    check(mm.instance_count==level.obstacles.size() and mm.instance_count==15,"15 collider-aligned trees in one batch")
+    check(mm.instance_count==count and count>0,str(count)+" collider-aligned trees in one batch")
     var bad:=0
     var min_rim:=1.0
     for i in mm.instance_count:
@@ -60,7 +93,7 @@ func inspect_apples(level:Dictionary):
     check(tufts_inside==0,"tuft roots on planting bed "+str(tufts_inside))
     for q in 3:
         world.set_quality(q)
-        check(mm.visible_instance_count in [-1,15],"all markers retained quality "+str(q))
+        check(mm.visible_instance_count in [-1,count],"all markers retained quality "+str(q))
 
 func inspect_meadow(id:String):
     var data=JSON.parse_string(FileAccess.get_file_as_string("res://content/levels/"+id+".json"))
@@ -81,6 +114,9 @@ func inspect_meadow(id:String):
     check(errors==0 and not world.has_node("apple") and world.orchard_rows.is_empty() and world.bed_cells.is_empty(),id+" gate intrusions "+str(errors))
 
 func orbit():
+    probes=0
+    blocked=0
+    outside=0
     var cam:Camera3D=game.get_node("View")
     cam.physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
     # Conservative full-height cylinders enclose even the widest leaves.
@@ -142,6 +178,22 @@ func run():
     print("Orchard world build ms ",(Time.get_ticks_usec()-start)*.001)
     inspect_apples(level)
     orbit()
+    # Load staged layouts only in this disposable camera test. Never add
+    # them to the campaign, touch the save or trigger a victory.
+    for id in ["the_turning_gate","orchard_sweep"]:
+        var candidate:="res://content/levels/"+str(id)+".json"
+        if not FileAccess.file_exists(candidate):
+            candidate="res://tools/content/fixtures/candidates/"+str(id)+".json"
+        var data=JSON.parse_string(FileAccess.get_file_as_string(candidate))
+        if not data is Dictionary or data.id!=id:
+            check(false,"missing "+str(id))
+            continue
+        game.levels[0]=data
+        game.begin(0)
+        world.build(data)
+        check(game.sim.gaps.size()==2 and game.sim.sheep.size()==data.sheep.size(),str(id)+" layout bound")
+        inspect_apples(data)
+        orbit()
     for id in ["orchard_edge","long_meadow"]: inspect_meadow(id)
     world.free()
     game.sound.cue("pause",{})

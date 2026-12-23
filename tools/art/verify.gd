@@ -30,7 +30,9 @@ func _check(model:Node3D,id:String) -> bool:
     if id=="tess":
         names.append_array(["paw_fl","paw_fr","paw_bl","paw_br","muzzle","chest","tail"])
         if tris>25000 or not mesh.mesh.surface_get_material(0).vertex_color_use_as_albedo:return false
-    elif tris>4000:return false
+    else:
+        names.append_array(["fl_hoof","fr_hoof","bl_hoof","br_hoof"])
+        if tris>4000 or surfaces!=1 or not mesh.mesh.surface_get_material(0).vertex_color_use_as_albedo:return false
     for n in names:
         if rig.find_bone(n)<0:return false
     if rig.get_bone_global_rest(rig.find_bone("head")).origin.z>=0:return false
