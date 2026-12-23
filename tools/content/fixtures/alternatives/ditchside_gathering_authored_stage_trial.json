@@ -1,0 +1,1567 @@
+{
+  "version": 1,
+  "id": "ditchside_gathering_authored_stage_trial",
+  "title": "Ditchside Gathering",
+  "farm": "Romney Marsh Sheep Farm",
+  "order": 20,
+  "seed": 210420,
+  "bounds": [
+    -47,
+    -57,
+    35,
+    43
+  ],
+  "dog": {
+    "p": [
+      -12.0,
+      31
+    ],
+    "yaw": 0
+  },
+  "sheep": [
+    {
+      "id": "ditchside_gathering-001",
+      "p": [
+        -18.765,
+        17.06
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-002",
+      "p": [
+        -17.294,
+        17.072
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-003",
+      "p": [
+        -15.724,
+        17.013
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-004",
+      "p": [
+        -14.306,
+        16.925
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-005",
+      "p": [
+        -12.697,
+        17.018
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-006",
+      "p": [
+        -11.256,
+        17.03
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-007",
+      "p": [
+        -9.696,
+        17.046
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-008",
+      "p": [
+        -8.206,
+        17.061
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-009",
+      "p": [
+        -6.689,
+        16.96
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-010",
+      "p": [
+        -5.218,
+        16.94
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-011",
+      "p": [
+        -18.708,
+        18.468
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-012",
+      "p": [
+        -17.262,
+        18.449
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-013",
+      "p": [
+        -15.698,
+        18.452
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-014",
+      "p": [
+        -14.28,
+        18.501
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-015",
+      "p": [
+        -12.817,
+        18.456
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-016",
+      "p": [
+        -11.23,
+        18.494
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-017",
+      "p": [
+        -9.682,
+        18.57
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-018",
+      "p": [
+        -8.28,
+        18.523
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-019",
+      "p": [
+        -6.703,
+        18.526
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-020",
+      "p": [
+        -5.286,
+        18.421
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-021",
+      "p": [
+        -18.744,
+        20.022
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-022",
+      "p": [
+        -17.218,
+        19.94
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-023",
+      "p": [
+        -15.827,
+        19.943
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-024",
+      "p": [
+        -14.195,
+        19.989
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-025",
+      "p": [
+        -12.811,
+        20.077
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-026",
+      "p": [
+        -11.286,
+        19.945
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-027",
+      "p": [
+        -9.771,
+        19.962
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-028",
+      "p": [
+        -8.225,
+        20.029
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-029",
+      "p": [
+        -6.802,
+        20.002
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-030",
+      "p": [
+        -5.306,
+        20.03
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-031",
+      "p": [
+        -18.804,
+        21.549
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-032",
+      "p": [
+        -17.174,
+        21.53
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-033",
+      "p": [
+        -15.811,
+        21.469
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-034",
+      "p": [
+        -14.219,
+        21.517
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-035",
+      "p": [
+        -12.681,
+        21.527
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-036",
+      "p": [
+        -11.196,
+        21.453
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-037",
+      "p": [
+        -9.743,
+        21.498
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-038",
+      "p": [
+        -8.19,
+        21.572
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-039",
+      "p": [
+        -6.728,
+        21.43
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-040",
+      "p": [
+        -5.228,
+        21.575
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-041",
+      "p": [
+        -18.732,
+        22.924
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-042",
+      "p": [
+        -17.29,
+        23.038
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-043",
+      "p": [
+        -15.696,
+        22.99
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-044",
+      "p": [
+        -14.326,
+        22.995
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-045",
+      "p": [
+        -12.818,
+        22.99
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-046",
+      "p": [
+        -11.199,
+        22.96
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-047",
+      "p": [
+        -9.806,
+        22.995
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-048",
+      "p": [
+        -8.277,
+        23.026
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-049",
+      "p": [
+        -6.708,
+        23.004
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-050",
+      "p": [
+        -5.221,
+        22.987
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "ditchside_gathering-051",
+      "p": [
+        3.309,
+        -8.521
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-052",
+      "p": [
+        4.779,
+        -8.524
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-053",
+      "p": [
+        6.238,
+        -8.496
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-054",
+      "p": [
+        7.757,
+        -8.467
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-055",
+      "p": [
+        9.212,
+        -8.446
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-056",
+      "p": [
+        10.764,
+        -8.427
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-057",
+      "p": [
+        12.239,
+        -8.513
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-058",
+      "p": [
+        13.796,
+        -8.458
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-059",
+      "p": [
+        15.289,
+        -8.573
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-060",
+      "p": [
+        16.765,
+        -8.521
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-061",
+      "p": [
+        3.292,
+        -6.965
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-062",
+      "p": [
+        4.823,
+        -6.925
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-063",
+      "p": [
+        6.192,
+        -7.067
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-064",
+      "p": [
+        7.679,
+        -7.037
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-065",
+      "p": [
+        9.187,
+        -7.009
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-066",
+      "p": [
+        10.811,
+        -7.016
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-067",
+      "p": [
+        12.322,
+        -6.987
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-068",
+      "p": [
+        13.729,
+        -6.938
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-069",
+      "p": [
+        15.25,
+        -7.022
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-070",
+      "p": [
+        16.788,
+        -7.003
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-071",
+      "p": [
+        3.178,
+        -5.513
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-072",
+      "p": [
+        4.796,
+        -5.536
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-073",
+      "p": [
+        6.303,
+        -5.485
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-074",
+      "p": [
+        7.804,
+        -5.484
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-075",
+      "p": [
+        9.214,
+        -5.507
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-076",
+      "p": [
+        10.695,
+        -5.538
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-077",
+      "p": [
+        12.259,
+        -5.421
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-078",
+      "p": [
+        13.748,
+        -5.548
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-079",
+      "p": [
+        15.288,
+        -5.478
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-080",
+      "p": [
+        16.675,
+        -5.434
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-081",
+      "p": [
+        3.192,
+        -4.024
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-082",
+      "p": [
+        4.752,
+        -4.043
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-083",
+      "p": [
+        6.264,
+        -4.062
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-084",
+      "p": [
+        7.718,
+        -3.963
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-085",
+      "p": [
+        9.237,
+        -3.964
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-086",
+      "p": [
+        10.757,
+        -3.971
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-087",
+      "p": [
+        12.259,
+        -4.069
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-088",
+      "p": [
+        13.706,
+        -4.005
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-089",
+      "p": [
+        15.252,
+        -3.937
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-090",
+      "p": [
+        16.799,
+        -4.066
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-091",
+      "p": [
+        3.209,
+        -2.529
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-092",
+      "p": [
+        4.697,
+        -2.487
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-093",
+      "p": [
+        6.26,
+        -2.523
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-094",
+      "p": [
+        7.696,
+        -2.57
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-095",
+      "p": [
+        9.302,
+        -2.535
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-096",
+      "p": [
+        10.806,
+        -2.52
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-097",
+      "p": [
+        12.291,
+        -2.477
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-098",
+      "p": [
+        13.769,
+        -2.559
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-099",
+      "p": [
+        15.278,
+        -2.505
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-100",
+      "p": [
+        16.769,
+        -2.468
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "ditchside_gathering-101",
+      "p": [
+        -16.709,
+        -29.003
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-102",
+      "p": [
+        -15.326,
+        -29.033
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-103",
+      "p": [
+        -13.709,
+        -29.01
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-104",
+      "p": [
+        -12.285,
+        -29.069
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-105",
+      "p": [
+        -10.726,
+        -28.931
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-106",
+      "p": [
+        -9.313,
+        -28.984
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-107",
+      "p": [
+        -7.738,
+        -28.936
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-108",
+      "p": [
+        -6.189,
+        -29.026
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-109",
+      "p": [
+        -4.817,
+        -28.991
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-110",
+      "p": [
+        -3.24,
+        -28.992
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-111",
+      "p": [
+        -16.757,
+        -27.531
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-112",
+      "p": [
+        -15.191,
+        -27.573
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-113",
+      "p": [
+        -13.758,
+        -27.428
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-114",
+      "p": [
+        -12.212,
+        -27.437
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-115",
+      "p": [
+        -10.727,
+        -27.474
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-116",
+      "p": [
+        -9.322,
+        -27.466
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-117",
+      "p": [
+        -7.719,
+        -27.506
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-118",
+      "p": [
+        -6.196,
+        -27.578
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-119",
+      "p": [
+        -4.809,
+        -27.556
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-120",
+      "p": [
+        -3.217,
+        -27.578
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-121",
+      "p": [
+        -16.692,
+        -25.939
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-122",
+      "p": [
+        -15.245,
+        -25.944
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-123",
+      "p": [
+        -13.75,
+        -25.942
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-124",
+      "p": [
+        -12.197,
+        -25.959
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-125",
+      "p": [
+        -10.73,
+        -25.967
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-126",
+      "p": [
+        -9.172,
+        -25.944
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-127",
+      "p": [
+        -7.788,
+        -26.02
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-128",
+      "p": [
+        -6.241,
+        -26.006
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-129",
+      "p": [
+        -4.73,
+        -25.981
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-130",
+      "p": [
+        -3.295,
+        -25.959
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-131",
+      "p": [
+        -16.771,
+        -24.472
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-132",
+      "p": [
+        -15.209,
+        -24.505
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-133",
+      "p": [
+        -13.81,
+        -24.563
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-134",
+      "p": [
+        -12.211,
+        -24.509
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-135",
+      "p": [
+        -10.806,
+        -24.564
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-136",
+      "p": [
+        -9.189,
+        -24.469
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-137",
+      "p": [
+        -7.676,
+        -24.524
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-138",
+      "p": [
+        -6.325,
+        -24.561
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-139",
+      "p": [
+        -4.677,
+        -24.499
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-140",
+      "p": [
+        -3.279,
+        -24.489
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-141",
+      "p": [
+        -16.805,
+        -22.949
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-142",
+      "p": [
+        -15.266,
+        -22.982
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-143",
+      "p": [
+        -13.756,
+        -23.036
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-144",
+      "p": [
+        -12.188,
+        -23.022
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-145",
+      "p": [
+        -10.734,
+        -23.077
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-146",
+      "p": [
+        -9.268,
+        -23.073
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-147",
+      "p": [
+        -7.688,
+        -22.983
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-148",
+      "p": [
+        -6.204,
+        -23.043
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-149",
+      "p": [
+        -4.675,
+        -22.996
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "ditchside_gathering-150",
+      "p": [
+        -3.197,
+        -23.066
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    }
+  ],
+  "fences": [
+    {
+      "a": [
+        -47,
+        -57
+      ],
+      "b": [
+        35,
+        -57
+      ]
+    },
+    {
+      "a": [
+        35,
+        -57
+      ],
+      "b": [
+        35,
+        43
+      ]
+    },
+    {
+      "a": [
+        35,
+        43
+      ],
+      "b": [
+        -47,
+        43
+      ]
+    },
+    {
+      "a": [
+        -47,
+        43
+      ],
+      "b": [
+        -47,
+        -57
+      ]
+    },
+    {
+      "a": [
+        -47,
+        7
+      ],
+      "b": [
+        -29,
+        7
+      ]
+    },
+    {
+      "a": [
+        5,
+        7
+      ],
+      "b": [
+        35,
+        7
+      ]
+    },
+    {
+      "a": [
+        -47,
+        -18
+      ],
+      "b": [
+        -7,
+        -18
+      ]
+    },
+    {
+      "a": [
+        27,
+        -18
+      ],
+      "b": [
+        35,
+        -18
+      ]
+    },
+    {
+      "a": [
+        -47,
+        -34
+      ],
+      "b": [
+        -27,
+        -34
+      ]
+    },
+    {
+      "a": [
+        7,
+        -34
+      ],
+      "b": [
+        35,
+        -34
+      ]
+    }
+  ],
+  "obstacles": [
+    {
+      "p": [
+        -42,
+        -5.5
+      ],
+      "r": 2.5
+    },
+    {
+      "p": [
+        30,
+        -26.0
+      ],
+      "r": 2.5
+    }
+  ],
+  "gates": [
+    {
+      "id": "field_passage_1",
+      "a": [
+        -29,
+        7
+      ],
+      "b": [
+        5,
+        7
+      ],
+      "open": true
+    },
+    {
+      "id": "field_passage_2",
+      "a": [
+        -7,
+        -18
+      ],
+      "b": [
+        27,
+        -18
+      ],
+      "open": true
+    },
+    {
+      "id": "pen_entry",
+      "a": [
+        -27,
+        -34
+      ],
+      "b": [
+        7,
+        -34
+      ],
+      "open": true
+    }
+  ],
+  "pen": [
+    [
+      -47,
+      -57
+    ],
+    [
+      35,
+      -57
+    ],
+    [
+      35,
+      -34
+    ],
+    [
+      -47,
+      -34
+    ]
+  ],
+  "dwell": 1,
+  "objective": "Gather 150 sheep from 3 groups across the paddocks and guide them into the final pen.",
+  "tutorial": [
+    {
+      "id": "orient",
+      "trigger": "move",
+      "text": "Cast wide behind the 3 groups. Check each paddock for sheep before driving the flock."
+    },
+    {
+      "id": "lane",
+      "trigger": "gate",
+      "text": "Leave room to turn at each opening. Use the far side to regroup before moving on."
+    },
+    {
+      "id": "rescue",
+      "trigger": "win",
+      "text": "Check every field for strays; circle behind them and guide them into the pen."
+    }
+  ],
+  "environment": "romney_marsh"
+}
