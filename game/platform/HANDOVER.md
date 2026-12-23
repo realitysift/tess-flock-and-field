@@ -54,7 +54,7 @@ Match source.txt to the exact tested commit and the APK digest to the build log.
 
 Use a disposable test profile. The default campaign is the shipped inventory.
 Offham and Mereworth now have three installed jobs each. The hedge test
-replays the seven-job campaign with hints disabled. The meadows test checks
+replays the nine-job campaign with hints disabled. The meadows test checks
 divider crossings, the open crop fence tip and split-flock survey guidance.
 The Android check must also continue into Market Garden after a cold start.
 Never count a fixture-only result towards installed jobs. The motion test
@@ -95,11 +95,70 @@ Recheck independent SAVE-06 from 1213de07715aa778e5e5a30999870f86b9d056de
 with its own disposable profile. An interrupted write can still lose progress
 if Android kills the app before storage becomes writable again.
 
-Turning Gate and Orchard Sweep are staged. The last two commands append their
-fixtures to the test campaign only. The nine-job replay should reach 38/38
-at tick 20978 and 46/46 at tick 28215 and reload all nine scores. The routes
-are long. Review pacing before promotion. Move the points into ROUTES and
-update the inventory and campaign checks at the same time as promotion.
+Turning Gate and Orchard Sweep now ship as jobs eight and nine. The last two
+commands replay the installed campaign on Low and High with the timer on.
+Check for 38/38 at tick 20978 and 46/46 at tick 28201 and reload all nine
+scores. Review the length and pressure on the orchard approaches with players.
+Retest the independent save_integrity_probe.gd from the QA branch at
+59fe52900489995bb696bb30c3ce182c17864a7d in a disposable profile. Malformed
+scores and campaign gaps must never replace the last good backup.
+
+## Preview, pen crossings and crowding
+
+```sh
+godot --headless --fixed-fps 60 -s game/platform/portrait_test.gd -- --test-profile
+godot --headless --fixed-fps 60 -s game/platform/framing_test.gd -- --test-profile
+godot --headless -s game/platform/pressure_test.gd
+godot --headless -s game/platform/entry_test.gd -- --contact-detail
+godot --headless -s game/platform/broadphase_test.gd
+```
+
+Check a full orbit, interrupted touches and a second pointer on Dogs. The
+framing check projects the rest mesh. Also inspect the actual Android poses.
+The pen audit uses the real solver with recorded steering targets. It checks
+each arrival against a crossing through the opening, polygon clearance and
+continuous dwell. Across the first nine jobs 212 animals entered and one
+left and returned on Orchard Sweep. Every win required 60 consecutive ticks.
+Before #45 the minimum centre spacing fell below 46 cm on Orchard
+Edge (31.6 cm, 68 ticks below threshold), Orchard Rows (43.3 cm, 24 ticks)
+and Orchard Sweep (39.8 cm, 40 ticks). Inspect the west pen rail on Orchard
+Edge at tick 7566. These distances flag crowding. Mesh overlap needs a visual
+check. Stronger general separation disturbed four routes and was discarded.
+The local contact correction in #45 and two additional recovery casts left
+no pair under 46 cm on those routes. The mirrored rail stress cases improved
+from 6 failures to 0. Check for separation without rail penetration, especially
+when Tess sprints and barks at a trapped group. With the corrected solver
+Orchard Edge reaches the hold at tick 14032 and Orchard Rows at tick 19544.
+
+The optional broadphase test compares an experimental empty-cell filter with
+the normal solver every tick, alternating the measurement order. The dog and
+sheep positions, occupancy and win state must agree. The filter stays outside
+the game. Headless step times do not measure mobile rendering speed.
+
+The VIEW_GL lines compare 30 actual draw intervals after five warm frames
+at First Paddock tick 360 and Orchard Sweep tick 28074. The desktop replay
+holds input while sampling the fixed view. Compare within the same runner.
+Use Android logcat Fields draws separately for active emulator gameplay.
+
+## Installed map and staged valley
+
+```sh
+godot --headless -s qa/instant/hud_smoke.gd
+godot --headless -s qa/instant/map_results_probe.gd
+godot --headless --fixed-fps 60 -s game/platform/map_touch_test.gd -- --test-profile
+godot --headless --fixed-fps 60 -s tools/art/weald_check.gd -- --test-profile tools/content/fixtures/candidates/*.json
+godot --headless -s game/platform/weald_drive.gd
+```
+
+Use the Weald wildcard while the directory contains only the three Weald
+jobs. Check a fresh disposable save and a reloaded campaign save separately.
+The synthetic 21-row test checks list capacity. Nine jobs are installed.
+The partial Weald drives stop at 4/54, 9/62 and 2/70. Check every opening,
+zero dwell and no premature win. No Weald job is available via the map yet.
+Before promotion, fix the recovery text shown at partial occupancy, handle
+both dividers on Hill and Hollow, check real full routes and reload scores.
+Weald art captures use a separate staged scene and cannot establish play.
+
 The lane capture is from actual campaign input. Images prefixed fixture-
 are staged camera checks. The Android drive clip is a separate silent
 software-emulator recording after a cold restart, unsuitable for phone
@@ -108,6 +167,10 @@ performance estimates.
 Android automation waits for launcher and game focus. A resumed Activity may
 be covered by another process. Inspect the screenshots and logcat. The
 first six-job run 51203994814 failed behind a Quickstep dialog. Retain that
-failure in the history. For cold save verification require a different PID
+failure in the history. Run 51225348312 also failed after Home at tick 518,
+with two black captures despite the Activity having resumed. The updated
+test gives Android time to stop the previous surface, verifies PID and focus,
+and rejects a blank capture before tapping Resume. Inspect the pause screen and
+do not infer a permanent fix from a later successful run. For cold save verification require a different PID
 at relaunch, then a real Play / Continue tap opening Market Garden on that
 new PID, in addition to uninterrupted first-job pause and resume.

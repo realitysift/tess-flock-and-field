@@ -1,15 +1,15 @@
 {
   "game": "Fields",
-  "checkpoint": "Seven installed jobs across Offham, Mereworth and Faversham, development",
-  "tested_source": "00fd12a078f4706d87c0cc346e6c9ba3ac3b8868",
-  "merged_main": "8c62d638377f78ecc476a2dffae6067259ebad44",
-  "apk_sha256": "4338371f0fd032cc9a47ac56540c982b4f3f1d85f36acba727df82666991ccf2",
-  "android_run": 51214203828,
-  "android": "API 35 x86_64 offline. PID 2290 paused and resumed tick 650, 17.502 m. First Paddock 6/6 three stars at tick 887. Cold PID 2514 entered Market Garden via Continue. Private software-emulator recording is choppy.",
-  "limitations": "Seven installed jobs of 21. Independent exact APK QA pending. No physical phone or FPS verdict. Disposable debug signatures can differ.",
+  "checkpoint": "Nine installed jobs across Offham, Mereworth and Faversham, development",
+  "tested_source": "755a3920f9859aad3038064d4bfc8d496a98035f",
+  "merged_main": "23ee95637e25cef056970bfdbd74829bed1f7933",
+  "apk_sha256": "2a403fd356b117457cb150f2ccb5c11896516fc1ff68a769442595a7f90f4cb3",
+  "android_run": 51230071582,
+  "android": "API 35 offline x86_64. PID 2257 Home to Resume tick 471 at 12.1516 m, 6/6 and three stars at tick 833. Cold PID 2570 opened Market Garden via Continue. PID 2726 selected Tess after -1.563 rad and opened Market Garden from the job map. Software emulator draw intervals p50 481 ms before Home and 463 ms after.",
+  "limitations": "9 of 21 jobs. Actual mesh clearance under pressure still needs visual review. Weald fixtures are excluded. Independent exact APK QA pending at packaging. No physical phone or FPS verdict. Disposable debug signatures can differ.",
   "recovery": "game/platform/HANDOVER.md",
-  "apk_bytes": 55542206,
-  "input": "Seven consecutive touch victories and scores reloaded with and without hints. Staged Turning Gate and Orchard Sweep also won via touch with nine scores reloaded. Storage interruption and stale writer tests passed.",
-  "next": "Review promotion of jobs 8 and 9 and their pacing. Continue coaching, visual identity and higher counts. Check issues 1 and 7 and independent QA.",
-  "android_job": 158188055892
+  "apk_bytes": 55604175,
+  "input": "Nine touch victories and nine scores reloaded with and without hints. All 212 sheep entered through the opening. One exit and return on Orchard Sweep. Each win followed 60 uninterrupted ticks. Save integrity probe 11/11 on lead rerun. Map navigation via touch on four sizes and Dogs swipe on Android passed.",
+  "next": "Review exact APK with Sol High. Test phone frame pacing, Orchard Edge pressure, long routes, and multi-divider guidance before promoting Weald. Recheck issues 1 and 7.",
+  "android_job": 158240956263
 }
