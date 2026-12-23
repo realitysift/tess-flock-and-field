@@ -6,7 +6,10 @@ const Flock=preload("res://game/sim/flock.gd")
 const Routes=preload("res://game/sim/routes.gd")
 
 func replay(id:String)->bool:
-	var level=JSON.parse_string(FileAccess.get_file_as_string("res://content/levels/"+id+".json"))
+	return audit(id,Routes.ROUTES[id],"res://content/levels/")
+
+func audit(id:String,route:Array,folder:String)->bool:
+	var level=JSON.parse_string(FileAccess.get_file_as_string(folder+id+".json"))
 	var sim=Flock.new()
 	if not sim.setup(level): return false
 	var gate=level.gates.back()
@@ -40,7 +43,7 @@ func replay(id:String)->bool:
 	var longest:=0
 	var detail:="--contact-detail" in OS.get_cmdline_user_args()
 	var pad:=Vector2(170,530)
-	for pt in Routes.ROUTES[id]:
+	for pt in route:
 		var dest:=Vector2(pt[0],pt[1])
 		var strength:float=pt[2] if pt.size()>2 else .4
 		for tick in 1300:
@@ -82,7 +85,7 @@ func replay(id:String)->bool:
 						return false
 					count+=1
 				if sim.occupancy.has(ewe.id)!=inside: return false
-				# A centre distance below the authored wool core diameter is
+				# A centre distance below the contact floor is
 				# a crowding flag, not a rendered mesh intersection measurement.
 				if detail or sim.ticks%15==0:
 					for j in i:
@@ -90,7 +93,7 @@ func replay(id:String)->bool:
 						if d2<min_spacing:
 							min_spacing=d2
 							closest=str([sim.ticks,ewe.id,sim.sheep[j].id])
-						if d2<.46*.46: compressed=true
+						if d2<.87*.87: compressed=true
 			if detail:
 				run_length=run_length+1 if compressed else 0
 				longest=maxi(longest,run_length)
@@ -98,11 +101,14 @@ func replay(id:String)->bool:
 			dwell=dwell+1 if count==sim.sheep.size() else 0
 			if sim.dwell_ticks!=dwell or event!=(dwell==ticks_needed): return false
 			if event:
-				if detail: print("SPACING ",id," under 46cm ticks ",close_ticks," longest run ",longest," closest ",closest)
+				if detail: print("SPACING ",id," under 87cm ticks ",close_ticks," longest run ",longest," closest ",closest)
 				times.sort()
 				var n:=times.size()
 				print("ENTRY ",id," count ",entered.size()," exits ",exits," dwell ",dwell," ticks ",n," step_us median/p95 ",times[(n-1)>>1],"/",times[ceili(n*.95)-1]," peak displacement m ",snappedf(peak_motion,.001)," sampled min spacing m ",snappedf(sqrt(min_spacing),.001))
-				return entered.size()==sim.sheep.size() and not sim.step(Vector2.ZERO)
+				if sim.gaps.size()>1:
+					for ewe in sim.sheep:
+						if sim.passed.get(ewe.id,0)!=sim.gaps.size()-1: return false
+				return min_spacing>=.87*.87 and entered.size()==sim.sheep.size() and not sim.step(Vector2.ZERO)
 	return false
 
 func _initialize():

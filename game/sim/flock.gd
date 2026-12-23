@@ -4,8 +4,8 @@ const DT := 1.0/60.0
 const DOG := 0.29
 const EWE := 0.40
 const CELL := 5.0
-const WOOL_CORE := .475
-const CONTACT_RANGE := .76
+const WOOL_CORE := 0.875
+const CONTACT_RANGE := 1.36
 const BARK_RANGE := 7.5
 const NIP_RANGE := 1.28
 const SPEEDS := {"idle":0.0,"walk":1.25,"trot":2.8,"run":5.0,"sprint":7.5,"crouch":0.85}
@@ -327,6 +327,13 @@ func move_ewe(s:Animal):
 			var q:=constrained(neighbour.p+sep.normalized()*WOOL_CORE,EWE)
 			if q.distance_squared_to(dog.p)>=(DOG+EWE)*(DOG+EWE):
 				p=constrained(prev+(q-prev).limit_length(.10),EWE)
+	# A later neighbour or a wall can undo a contact correction. If
+	# blocked, do not accept an inward step. Allow separation from an
+	# already tight spawn, without ejecting the animal on the first tick.
+	for neighbour in s.close:
+		if p.distance_squared_to(neighbour.p)+.000001<minf(WOOL_CORE*WOOL_CORE,prev.distance_squared_to(neighbour.p)):
+			p=prev
+			break
 	# The neighbour links are borrowed only for this tick.
 	s.close.clear()
 	if gaps.size()>1 and p!=prev: track_passage(s.id,prev,p)
