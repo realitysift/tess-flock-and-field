@@ -1,0 +1,119 @@
+# Final six mission runtime probe — 23 Dec 2026
+Engine source: 907d4b9a4f940903f96cc5c424d67de476721c0b; staged fixture source: 5d313173c339dd1d2172146feb1275d61514b785. Godot 4.8.stable.official.6b1d9928d, Linux x86_64 headless. No active content changes.
+
+## Scene test — 24/24 PASS
+Run after import: `godot --headless --path . --script tools/content/future_scene_probe.gd -- --test-profile`. Isolate XDG_DATA_HOME/XDG_CONFIG_HOME. Fixture-only unlock bypass; no progression claim. Real scene, rendered-node creation, touch motion, finite unique sheep and sampled static collision, no false win, pause/retry. No visual or physical-device claim.
+```
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Fields screen title job first_paddock ticks 0 distance 0.0
+Fields screen active job woodland_margin ticks 0 distance 0.0
+PASS woodland_margin real scene and full flock
+PASS woodland_margin real touch, collision, finite/unique sheep, no false win
+Fields screen paused job woodland_margin ticks 180 distance 8.48529052734375
+PASS woodland_margin pause freezes and resets input
+Fields screen active job woodland_margin ticks 180 distance 8.48529052734375
+Fields screen active job woodland_margin ticks 0 distance 0.0
+PASS woodland_margin retry resets objective
+Fields screen active job estate_roundup ticks 0 distance 0.0
+PASS estate_roundup real scene and full flock
+PASS estate_roundup real touch, collision, finite/unique sheep, no false win
+Fields screen paused job estate_roundup ticks 180 distance 8.48529052734375
+PASS estate_roundup pause freezes and resets input
+Fields screen active job estate_roundup ticks 180 distance 8.48529052734375
+Fields screen active job estate_roundup ticks 0 distance 0.0
+PASS estate_roundup retry resets objective
+Fields screen active job golden_hill ticks 0 distance 0.0
+PASS golden_hill real scene and full flock
+PASS golden_hill real touch, collision, finite/unique sheep, no false win
+Fields screen paused job golden_hill ticks 180 distance 8.48529052734375
+PASS golden_hill pause freezes and resets input
+Fields screen active job golden_hill ticks 180 distance 8.48529052734375
+Fields screen active job golden_hill ticks 0 distance 0.0
+PASS golden_hill retry resets objective
+Fields screen active job marsh_patrol ticks 0 distance 0.0
+PASS marsh_patrol real scene and full flock
+PASS marsh_patrol real touch, collision, finite/unique sheep, no false win
+Fields screen paused job marsh_patrol ticks 180 distance 8.48529052734375
+PASS marsh_patrol pause freezes and resets input
+Fields screen active job marsh_patrol ticks 180 distance 8.48529052734375
+Fields screen active job marsh_patrol ticks 0 distance 0.0
+PASS marsh_patrol retry resets objective
+Fields screen active job ditchside_gathering ticks 0 distance 0.0
+PASS ditchside_gathering real scene and full flock
+PASS ditchside_gathering real touch, collision, finite/unique sheep, no false win
+Fields screen paused job ditchside_gathering ticks 180 distance 8.48529052734375
+PASS ditchside_gathering pause freezes and resets input
+Fields screen active job ditchside_gathering ticks 180 distance 8.48529052734375
+Fields screen active job ditchside_gathering ticks 0 distance 0.0
+PASS ditchside_gathering retry resets objective
+Fields screen active job tess_grand_trial ticks 0 distance 0.0
+PASS tess_grand_trial real scene and full flock
+PASS tess_grand_trial real touch, collision, finite/unique sheep, no false win
+Fields screen paused job tess_grand_trial ticks 180 distance 8.48529052734375
+PASS tess_grand_trial pause freezes and resets input
+Fields screen active job tess_grand_trial ticks 180 distance 8.48529052734375
+Fields screen active job tess_grand_trial ticks 0 distance 0.0
+PASS tess_grand_trial retry resets objective
+SCENE PROBE failures 0
+```
+
+## Dog-only route attempt — 0/6 wins in 30,000 ticks (8m20s game time)
+Run `godot --headless --path . --script tools/content/future_route_probe.gd -- woodland_margin 30000` and substitute each ID. Driver reads sheep position and passage state, passes only normal axis input to authoritative Flock.step. These are exploratory gameplay traces, not human playthroughs. Bot timeout does NOT prove permanently trapped animals or unsolvable geometry. No forced wins.
+
+### woodland_margin
+```
+woodland_margin ticks=18000 pen=64 peak=64 stages={ 0: 110 } dog=(-37.24176, -0.920006) target=woodland_margin-038 goal=(-37.31394, -0.96983)
+woodland_margin ticks=21000 pen=64 peak=64 stages={ 0: 110 } dog=(-37.24176, -0.920006) target=woodland_margin-038 goal=(-37.31394, -0.96983)
+woodland_margin ticks=24000 pen=64 peak=64 stages={ 0: 110 } dog=(-37.24176, -0.920006) target=woodland_margin-038 goal=(-37.31394, -0.96983)
+woodland_margin ticks=27000 pen=64 peak=64 stages={ 0: 110 } dog=(-37.24176, -0.920006) target=woodland_margin-038 goal=(-37.31394, -0.96983)
+RESULT woodland_margin won=false sheep=64/110 peak=64 ticks=30000 events=0 ms=66183 target_changes=37
+```
+
+### estate_roundup
+```
+estate_roundup ticks=18000 pen=0 peak=0 stages={ 0: 15, 1: 105 } dog=(-8.763617, 7.321853) target=estate_roundup-001 goal=(-8.458577, 7.29347)
+estate_roundup ticks=21000 pen=0 peak=0 stages={ 1: 120 } dog=(8.629396, -1.943599) target=estate_roundup-018 goal=(8.490035, -2.12463)
+estate_roundup ticks=24000 pen=22 peak=22 stages={ 1: 120 } dog=(14.58306, -12.41891) target=estate_roundup-118 goal=(14.41657, -12.64208)
+estate_roundup ticks=27000 pen=42 peak=42 stages={ 1: 120 } dog=(-10.2972, -15.30179) target=estate_roundup-023 goal=(-10.40353, -15.67008)
+RESULT estate_roundup won=false sheep=71/120 peak=71 ticks=30000 events=0 ms=80239 target_changes=60
+```
+
+### golden_hill
+```
+golden_hill ticks=18000 pen=0 peak=0 stages={ 1: 76, 0: 54 } dog=(-10.72081, 0.624944) target=golden_hill-005 goal=(-13.27675, 1.622964)
+golden_hill ticks=21000 pen=0 peak=0 stages={ 1: 90, 0: 40 } dog=(12.25319, 41.24265) target=golden_hill-107 goal=(12.11809, 40.92157)
+golden_hill ticks=24000 pen=0 peak=0 stages={ 1: 100, 0: 30 } dog=(-14.9378, 20.01595) target=golden_hill-113 goal=(-16.57381, 18.27859)
+golden_hill ticks=27000 pen=0 peak=0 stages={ 1: 108, 0: 22 } dog=(-1.04035, 41.04039) target=golden_hill-117 goal=(-1.224065, 40.73236)
+RESULT golden_hill won=false sheep=0/130 peak=0 ticks=30000 events=0 ms=83157 target_changes=39
+```
+
+### marsh_patrol
+```
+marsh_patrol ticks=18000 pen=0 peak=0 stages={ 1: 61, 0: 79 } dog=(-6.623278, 6.323616) target=marsh_patrol-047 goal=(-6.191439, 5.975412)
+marsh_patrol ticks=21000 pen=0 peak=0 stages={ 1: 88, 0: 52 } dog=(14.34495, -2.175605) target=marsh_patrol-036 goal=(13.79491, -2.688369)
+marsh_patrol ticks=24000 pen=0 peak=0 stages={ 1: 94, 0: 46 } dog=(14.55472, 13.24665) target=marsh_patrol-132 goal=(14.62012, 13.83349)
+marsh_patrol ticks=27000 pen=0 peak=0 stages={ 1: 108, 0: 32 } dog=(33.26704, 23.72872) target=marsh_patrol-137 goal=(36.00224, 20.8991)
+RESULT marsh_patrol won=false sheep=0/140 peak=0 ticks=30000 events=0 ms=84646 target_changes=36
+```
+
+### ditchside_gathering
+```
+ditchside_gathering ticks=18000 pen=0 peak=0 stages={ 1: 108, 0: 42 } dog=(5.019215, 13.04385) target=ditchside_gathering-112 goal=(9.018799, 14.38941)
+ditchside_gathering ticks=21000 pen=0 peak=0 stages={ 1: 123, 0: 27 } dog=(-15.02823, 12.59763) target=ditchside_gathering-123 goal=(-16.92834, 11.24126)
+ditchside_gathering ticks=24000 pen=0 peak=0 stages={ 1: 124, 0: 26 } dog=(4.886263, 39.55272) target=ditchside_gathering-145 goal=(1.058727, 40.66954)
+ditchside_gathering ticks=27000 pen=0 peak=0 stages={ 1: 150 } dog=(-12.08496, 7.874004) target=ditchside_gathering-118 goal=(-11.85667, 7.625126)
+RESULT ditchside_gathering won=false sheep=0/150 peak=0 ticks=30000 events=0 ms=104237 target_changes=44
+```
+
+### tess_grand_trial
+```
+tess_grand_trial ticks=18000 pen=0 peak=0 stages={ 0: 50, 1: 110 } dog=(-0.465553, 24.94218) target=tess_grand_trial-092 goal=(-0.508269, 24.58702)
+tess_grand_trial ticks=21000 pen=0 peak=0 stages={ 0: 39, 1: 121 } dog=(-22.52874, 34.16312) target=tess_grand_trial-003 goal=(-22.03277, 33.9821)
+tess_grand_trial ticks=24000 pen=0 peak=0 stages={ 0: 24, 1: 136 } dog=(-40.41675, 40.56844) target=tess_grand_trial-010 goal=(-45.16007, 41.20273)
+tess_grand_trial ticks=27000 pen=0 peak=0 stages={ 0: 23, 1: 137 } dog=(-21.64633, 26.61907) target=tess_grand_trial-010 goal=(-21.00525, 25.03063)
+RESULT tess_grand_trial won=false sheep=0/160 peak=0 ticks=30000 events=0 ms=115909 target_changes=40
+```
+
+## Verdict
+All six load and have functional basic controls. Do not promote to installed campaign until full legitimate route wins, actual UI progression/reload, and visual/performance checks pass. The original controller can settle into an unproductive equilibrium; the recovery probe experiments with shorter pressure distance, target timeout and clearance-aware routing. No claim that this fixes game mechanics. Keep shipped 15 unchanged.
