@@ -31,7 +31,7 @@ class Neck:
         var target:=raised
         if turn>0:
             # The spine local Z axis is up.
-            target.basis=Basis(Vector3.BACK,.62*turn*side)*target.basis
+            target.basis=Basis(Vector3.BACK,.62*turn*(2.0-turn)*side)*target.basis
         rig.set_bone_pose(head,pose.interpolate_with(target,weight))
 
 # The longest ear reaches 26 cm sideways. Start lifting early enough for a
