@@ -42,9 +42,14 @@ func measure_view():
 	var original:String=game.profile.settings.quality
 	game.field.reset_physics_interpolation()
 	game.get_node("View").reset_physics_interpolation()
-	for preset in ["low","balanced","high"]:
-		game.profile.settings.quality=preset
+	for preset in ["low","prior_balanced","balanced","high"]:
+		game.profile.settings.quality="balanced" if preset=="prior_balanced" else preset
 		game.quality()
+		if preset=="prior_balanced":
+			root.mesh_lod_threshold=1.0
+			root.scaling_3d_scale=1.0
+			game.world.sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+			game.world.sun.directional_shadow_max_distance=38
 		for i in 5: await RenderingServer.frame_post_draw
 		var times:=PackedInt64Array()
 		var last:=Time.get_ticks_usec()

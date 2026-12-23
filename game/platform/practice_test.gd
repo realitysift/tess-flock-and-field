@@ -25,6 +25,8 @@ func drive():
 	touch(7,PAD,false)
 	for i in 200: game._physics_process(1.0/60)
 func run():
+	root.content_scale_mode=Window.CONTENT_SCALE_MODE_DISABLED
+	root.size=Vector2i(1280,720)
 	if "--test-profile" not in OS.get_cmdline_user_args(): quit(2);return
 	for ext in ["",".tmp",".bak"]:
 		if FileAccess.file_exists(PROFILE+ext): DirAccess.remove_absolute(PROFILE+ext)

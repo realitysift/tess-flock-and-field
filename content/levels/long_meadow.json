@@ -408,7 +408,7 @@
     ]
   ],
   "dwell": 1,
-  "objective": "Gather three groups of 26 sheep in the long meadow and guide them through the distant gate.",
+  "objective": "Gather 26 sheep from three groups; check each group before the final drive.",
   "tutorial": [
     {
       "id": "gather",

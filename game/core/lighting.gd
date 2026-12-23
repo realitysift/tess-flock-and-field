@@ -52,3 +52,11 @@ void fragment(){
 	horizon.mesh=sphere
 	horizon.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(horizon)
+
+# Keep the near shadow on Balanced. One short projection avoids a
+# second draw of every distant tree, rail and moving animal.
+func set_quality(value:int):
+	super.set_quality(value)
+	if not is_instance_valid(sun): return
+	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if quality==2 else DirectionalLight3D.SHADOW_ORTHOGONAL
+	if quality==1: sun.directional_shadow_max_distance=24

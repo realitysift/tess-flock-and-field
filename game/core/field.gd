@@ -37,6 +37,7 @@ var has_looked:=false
 var step_distance:=0.0
 var stars:=0
 var countdown:=0
+var practice_hold:=0
 var tutorial:={}
 var peak_pressure:=0.0
 var group_driving_ticks:=0
@@ -131,6 +132,7 @@ func begin(i:int,title:=false,practice:=false):
 	camera_distance=4.2
 	stars=0
 	countdown=0
+	practice_hold=0
 	hint_closed=false
 	tutorial.clear()
 	peak_pressure=0
@@ -147,6 +149,7 @@ func begin(i:int,title:=false,practice:=false):
 	$View.reset_physics_interpolation()
 
 func resized_field():
+	if world!=null: apply_view_quality()
 	clear_inputs()
 	if screen=="title" and is_instance_valid(hero):
 		camera(true)
@@ -319,6 +322,17 @@ func camera(snap:=false):
 
 func quality():
 	world.set_quality({"low":0,"balanced":1,"high":2}.get(profile.settings.quality,1))
+	apply_view_quality()
+
+# Change the cost of the 3D pass only. The HUD, the stick dead zone
+# and pointer coordinates stay in the original canvas.
+func apply_view_quality():
+	var vp:=get_viewport()
+	var tier:int=world.quality
+	var pixels:=maxi(1,vp.get_window().size.y)
+	var cap:float=[540.0,810.0,1080.0][tier]
+	vp.mesh_lod_threshold=[2.4,1.5,1.0][tier]
+	vp.scaling_3d_scale=clampf(cap/pixels,.5,[.75,.90,1.0][tier])
 
 func observe_tutorial():
 	# Observe real events even when the player has turned the text off.
@@ -468,6 +482,10 @@ func _physics_process(_dt):
 	var victory:bool=sim.step(move.rotated(-yaw),sprint or keys.has(KEY_SHIFT),focus or keys.has(KEY_CTRL) or keys.has(KEY_SPACE),bark,nip)
 	bark=false
 	nip=false
+	if OS.is_debug_build() and sim.practice:
+		practice_hold=practice_hold+1 if sim.occupancy.size()==sim.sheep.size() else 0
+		if practice_hold==90:
+			print("Fields practice held ",sim.level.id," count ",sim.occupancy.size()," ticks ",sim.ticks," dwell ",sim.dwell_ticks," screen ",screen," won ",sim.won)
 	observe_tutorial()
 	if sim.action!="": sound.cue(sim.action,{"event_id":sim.action_id})
 	if sim.ticks%361==247:
