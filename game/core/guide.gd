@@ -73,13 +73,17 @@ func _draw():
 	prepare_layout()
 	var world=game.sim
 	var survey:bool=game.camera_pitch>.7
+	# Pair the sheep marker with the opening for the group Tess can work
+	# from here. The map still shows every group beyond the other rails.
+	var index:=next_opening(world)
 	if show_plan() and plan.layout(world,game.yaw,size,reserved):
-		plan.paint(self,world,next_opening(world))
+		plan.paint(self,world,index)
 		reserved.append(plan.area.grow(12))
-	var farthest:float=0.0
+	var farthest:float=-1.0
 	var stray
 	for ewe in world.sheep:
 		if world.occupancy.has(ewe.id): continue
+		if world.passed.get(ewe.id,0)!=index: continue
 		var distance:float=ewe.p.distance_squared_to(world.dog.p)
 		if distance>farthest:
 			farthest=distance
@@ -89,7 +93,6 @@ func _draw():
 	if survey or out<=maxi(2,world.sheep.size()/4) or (world.ticks>240 and farthest>324):
 		pin(stray.p,1.18,CREAM,"Sheep",survey or out<=2)
 	if survey and not world.gaps.is_empty():
-		var index:=next_opening(world)
 		var gap=world.gaps[index]
 		var caption:="Pen"
 		if index<world.gaps.size()-1:
