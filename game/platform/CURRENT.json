@@ -1,15 +1,15 @@
 {
   "game": "Fields",
-  "checkpoint": "Nine installed jobs across Offham, Mereworth and Faversham, development",
-  "tested_source": "755a3920f9859aad3038064d4bfc8d496a98035f",
-  "merged_main": "23ee95637e25cef056970bfdbd74829bed1f7933",
-  "apk_sha256": "2a403fd356b117457cb150f2ccb5c11896516fc1ff68a769442595a7f90f4cb3",
-  "android_run": 51230071582,
-  "android": "API 35 offline x86_64. PID 2257 Home to Resume tick 471 at 12.1516 m, 6/6 and three stars at tick 833. Cold PID 2570 opened Market Garden via Continue. PID 2726 selected Tess after -1.563 rad and opened Market Garden from the job map. Software emulator draw intervals p50 481 ms before Home and 463 ms after.",
-  "limitations": "9 of 21 jobs. Actual mesh clearance under pressure still needs visual review. Weald fixtures are excluded. Independent exact APK QA pending at packaging. No physical phone or FPS verdict. Disposable debug signatures can differ.",
-  "recovery": "game/platform/HANDOVER.md",
-  "apk_bytes": 55604175,
-  "input": "Nine touch victories and nine scores reloaded with and without hints. All 212 sheep entered through the opening. One exit and return on Orchard Sweep. Each win followed 60 uninterrupted ticks. Save integrity probe 11/11 on lead rerun. Map navigation via touch on four sizes and Dogs swipe on Android passed.",
-  "next": "Review exact APK with Sol High. Test phone frame pacing, Orchard Edge pressure, long routes, and multi-divider guidance before promoting Weald. Recheck issues 1 and 7.",
-  "android_job": 158240956263
+  "checkpoint": "Twelve installed jobs across four farms, development",
+  "tested_source": "789c94f0f3ec17a0d275b4672b7b7de165543479",
+  "merged_main": "7fa28aa684f9a98a6d805c959e5653c8c6e1c460",
+  "apk_sha256": "d0a103ffc9c6606868f3c1d9a4b5a5fdf2703aa60cfc3432e943bcc6adfe0480",
+  "apk_bytes": 55608537,
+  "android_run": 51235387965,
+  "android_job": 158258591890,
+  "android": "Android 15 API 35 x86_64 offline. PID 2295 paused and resumed tick 681 at 17.5407 m. 6/6 with three stars at tick 906. PID 2564 cold Continue entered Market Garden. PID 2729 rotated Tess by -1.562 rad and opened Market Garden via the map. PID 2964 selected Low and reached results tick 818. Balanced initial p50/p95 322/427 ms, Low separate drive 226/283 ms on software emulator.",
+  "input": "12/12 touch wins and 12 scores reloaded with hints enabled and disabled, 398 sheep verified crossing, 5 exits and returns, each hold 60 ticks. Two ordered passages on Hill and Hollow, 433 intermediate target ticks checked. Lead reran independent save probes. All 89 checksums and 12 packaged level files verified.",
+  "limitations": "12/21 jobs. Fleece overlap under pressure reported in #53 even where centre clearance passes. Software emulator very slow. Independent APK review pending. No physical device or FPS verdict. Disposable test signatures may differ.",
+  "next": "Verify fleece overlaps at #53. Check pressure, whole campaign on each change, investigate mobile cost and group guidance. #52 stages data only. Practice pending UI and integration. See #1 and #7.",
+  "recovery": "game/platform/HANDOVER.md"
 }

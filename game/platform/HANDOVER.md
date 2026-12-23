@@ -53,8 +53,8 @@ Match source.txt to the exact tested commit and the APK digest to the build log.
 ## Motion and next-farm checks
 
 Use a disposable test profile. The default campaign is the shipped inventory.
-Offham and Mereworth now have three installed jobs each. The hedge test
-replays the nine-job campaign with hints disabled. The meadows test checks
+Offham, Mereworth, Faversham and Weald each have three installed jobs. The hedge test
+replays the twelve-job campaign with hints disabled. The meadows test checks
 divider crossings, the open crop fence tip and split-flock survey guidance.
 The Android check must also continue into Market Garden after a cold start.
 Never count a fixture-only result towards installed jobs. The motion test
@@ -97,7 +97,7 @@ if Android kills the app before storage becomes writable again.
 
 Turning Gate and Orchard Sweep now ship as jobs eight and nine. The last two
 commands replay the installed campaign on Low and High with the timer on.
-Check for 38/38 at tick 20978 and 46/46 at tick 28201 and reload all nine
+Check for 38/38 at tick 20978 and 46/46 at tick 28201 and reload all twelve
 scores. Review the length and pressure on the orchard approaches with players.
 Retest the independent save_integrity_probe.gd from the QA branch at
 59fe52900489995bb696bb30c3ce182c17864a7d in a disposable profile. Malformed
@@ -117,8 +117,8 @@ Check a full orbit, interrupted touches and a second pointer on Dogs. The
 framing check projects the rest mesh. Also inspect the actual Android poses.
 The pen audit uses the real solver with recorded steering targets. It checks
 each arrival against a crossing through the opening, polygon clearance and
-continuous dwell. Across the first nine jobs 212 animals entered and one
-left and returned on Orchard Sweep. Every win required 60 consecutive ticks.
+continuous dwell. Across all twelve jobs 398 animals entered. One left and returned on
+Orchard Sweep and four on Hill and Hollow. Every win required 60 consecutive ticks.
 Before #45 the minimum centre spacing fell below 46 cm on Orchard
 Edge (31.6 cm, 68 ticks below threshold), Orchard Rows (43.3 cm, 24 ticks)
 and Orchard Sweep (39.8 cm, 40 ticks). Inspect the west pen rail on Orchard
@@ -136,29 +136,35 @@ sheep positions, occupancy and win state must agree. The filter stays outside
 the game. Headless step times do not measure mobile rendering speed.
 
 The VIEW_GL lines compare 30 actual draw intervals after five warm frames
-at First Paddock tick 360 and Orchard Sweep tick 28074. The desktop replay
+at First Paddock tick 360, Orchard Sweep tick 28074 and Hill and Hollow
+tick 22000. The desktop replay
 holds input while sampling the fixed view. Compare within the same runner.
 Use Android logcat Fields draws separately for active emulator gameplay.
 
-## Installed map and staged valley
+## Installed map and Weald jobs
 
 ```sh
 godot --headless -s qa/instant/hud_smoke.gd
 godot --headless -s qa/instant/map_results_probe.gd
 godot --headless --fixed-fps 60 -s game/platform/map_touch_test.gd -- --test-profile
-godot --headless --fixed-fps 60 -s tools/art/weald_check.gd -- --test-profile tools/content/fixtures/candidates/*.json
+godot --headless --fixed-fps 60 -s tools/art/weald_check.gd -- --test-profile content/levels/{valley_gathering,streamside_drive,hill_and_hollow}.json
 godot --headless -s game/platform/weald_drive.gd
+godot --headless --fixed-fps 60 -s game/platform/divider_test.gd -- --test-profile
 ```
 
-Use the Weald wildcard while the directory contains only the three Weald
-jobs. Check a fresh disposable save and a reloaded campaign save separately.
-The synthetic 21-row test checks list capacity. Nine jobs are installed.
-The partial Weald drives stop at 4/54, 9/62 and 2/70. Check every opening,
-zero dwell and no premature win. No Weald job is available via the map yet.
-Before promotion, fix the recovery text shown at partial occupancy, handle
-both dividers on Hill and Hollow, check real full routes and reload scores.
-Weald art captures use a separate staged scene and cannot establish play.
+The 21-row UI fixture tests list capacity. The actual inventory contains
+twelve jobs. The final three were promoted unchanged from PR 44. The short
+drives intentionally stop at 4/54, 9/62 and 2/70 with zero dwell. Compare the
+nearest unpenned sheep with the ordered physical crossing record each tick.
+The original Hill and Hollow steering trace should target opening two at
+tick 2600. Check that reversing back across a fence changes the target,
+without scoring. The separate full campaign must win with 54, 62 and 70
+and reload all twelve scores with hints both on and off. The replays
+reached the last three holds at ticks 16111, 15279 and 23931. Confirm
+the total in the APK inventory check as well as the source manifest.
 
+The valley, stream and hollow captures use real game input. The weald-
+prefix is reserved for a staged camera fixture and cannot establish play.
 The lane capture is from actual campaign input. Images prefixed fixture-
 are staged camera checks. The Android drive clip is a separate silent
 software-emulator recording after a cold restart, unsuitable for phone
