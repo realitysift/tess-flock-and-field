@@ -28,6 +28,18 @@
       "sha256": "3449c90c4e25deabd31b5d93bb228f10342a564586f70f3b5255fc6b21c4afa4"
     },
     {
+      "id": "sandstone",
+      "path": "assets/sandstone.glb",
+      "source": "tools/art/source/sandstone.blend",
+      "license": "AJ Labs original game asset. All rights reserved.",
+      "triangles": 721,
+      "materials": [
+        "Ferruginous sandstone"
+      ],
+      "clips": {},
+      "sha256": "faf7330ed8ce7f6bc794155bfb9bd235da845f08cc71671494154e6e76f608ba"
+    },
+    {
       "id": "sheep",
       "path": "assets/sheep.glb",
       "source": "tools/art/source/sheep.blend",

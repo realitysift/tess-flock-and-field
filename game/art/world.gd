@@ -11,6 +11,7 @@ var last_sink:=-1.0
 var meadow := Color("a2b757")
 var canopy := Color("54783a")
 var farm := ""
+var weald:=false
 var mere:=false
 var orchard:=false
 var quality := 1
@@ -60,8 +61,8 @@ func _tuft() -> ArrayMesh:
 # sample identical noise. Dark undersides give volume even on shadowless Low.
 func _leaves(crown:bool,clipped:=false) -> ArrayMesh:
     var ball:=SphereMesh.new()
-    ball.radial_segments=8 if crown else 7 if clipped else 6
-    ball.rings=4 if crown else 3 if clipped else 2
+    ball.radial_segments=6 if weald and crown else 8 if crown else 7 if clipped else 6
+    ball.rings=3 if weald and crown else 4 if crown else 3 if clipped else 2
     var arrays:=ball.get_mesh_arrays()
     var verts:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
     var shades:=PackedColorArray()
@@ -80,10 +81,11 @@ func _flush():
     for kind in batches:
         var mesh:Mesh
         var mat := _paint()
-        if kind=="apple":
-            var source:=preload("res://assets/apple.glb").instantiate()
-            var tree:MeshInstance3D=source.find_children("*","MeshInstance3D",true,false)[0]
-            mesh=tree.mesh
+        if kind in ["apple","sandstone"]:
+            var scene:=preload("res://assets/apple.glb") if kind=="apple" else preload("res://assets/sandstone.glb")
+            var source:=scene.instantiate()
+            var instance:MeshInstance3D=source.find_children("*","MeshInstance3D",true,false)[0]
+            mesh=instance.mesh
             mat=mesh.surface_get_material(0)
             source.free()
         elif kind=="tuft":
@@ -131,6 +133,11 @@ func _height(p:Vector2) -> float:
     var v:Vector2=(p-bounds.get_center()).abs()-bounds.size*.5
     var margin:float=max(v.x,v.y)
     if margin<12: return 0
+    if weald:
+        var bend:=p.x-bounds.get_center().x+sin(p.y*.046)*16
+        var notch:=smoothstep(4,50,absf(bend))
+        var folds:=noise.get_noise_2dv(p*Vector2(.22,.34))
+        return smoothstep(12,66,margin)*(6+notch*19+folds*13)
     var amplitude:=1.9 if "Marsh" in farm else (22.0 if "Downs" in farm else 13.0)
     if orchard:
         return smoothstep(12,88,margin)*5.2*(.76+noise.get_noise_2dv(p*.24))
@@ -148,6 +155,10 @@ func _pasture(level:Dictionary):
         var edge:float=sign(f)*pow(abs(f),4)*155.0
         coords.append(bounds.get_center()+f*(bounds.size*.65+Vector2(12,12))+Vector2(edge,edge))
     var width:=coords.size()
+    # SurfaceTool can reorder vertices when baking normals. Preserve the
+    # row-major heights for the exterior placement pass only.
+    var grid_points:=PackedVector3Array()
+    if weald: grid_points.resize(width*width)
     var tracks:Array[Vector2]=[]
     for gate in level.get("gates",[]):
         var p:=(_point(gate.a)+_point(gate.b))*.5
@@ -167,6 +178,10 @@ func _pasture(level:Dictionary):
                     var span:Vector2=orchard_rows[row]
                     if p.y>span.x-2 and p.y<span.y+2:
                         color=color.lerp(Color("82612f"),.61*(1.0-smoothstep(.6,2.2,absf(p.x-row))))
+            elif weald:
+                var wet:=smoothstep(-10,3,p.x-bounds.end.x)
+                color=color.lerp(Color("457265"),wet*.58)
+                color=color.lerp(Color("c9ae5e"),.26*smoothstep(.1,.55,noise.get_noise_2dv(p*.78)))
             elif mere:
                 # Broad headlands and distant arable strips baked into existing vertices.
                 var rim:=maxf(absf(p.x-bounds.get_center().x)-bounds.size.x*.5,absf(p.y-bounds.get_center().y)-bounds.size.y*.5)
@@ -182,6 +197,7 @@ func _pasture(level:Dictionary):
             st.set_uv(p*.25)
             st.set_color(color)
             st.add_vertex(Vector3(p.x,h,p.y))
+            if weald: grid_points[z*width+x]=Vector3(p.x,h,p.y)
             if x>0 and z>0:
                 var k:=z*width+x
                 for index in [k-width-1,k-width,k,k-width-1,k,k-1]:
@@ -196,6 +212,7 @@ func _pasture(level:Dictionary):
     ground.material_override=turf
     ground.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     add_child(ground)
+    if weald: _valley(grid_points,width)
 
 # Bin expanded bed footprints once per build instead of scanning the full
 # orchard for every tuft. Cell lookup is a broad phase, not a collider.
@@ -312,6 +329,99 @@ func _windbreak(p:Vector3,dir:Vector3,n:int):
         _put("crown",base+Vector3.UP*h*.53,Vector3(2.95,h*.77,2.76),Color("456338"))
         _put("crown",base+Vector3(.28,h*.76,.17),Vector3(2.14,h*.55,2.02),Color("819432"))
 
+# The stream runs beside the east rail, entirely on the flat 12 m apron.
+# Banks and water share a continuous opaque mesh with vertex-colour ripples.
+# No transparent layer, screen read, reflection pass or per-frame work.
+func _brook():
+    var st:=SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    var steps:=ceili((bounds.size.y+20)*1.65)
+    var offsets:=[-1.0,-.69,-.54,-.48,-.32,-.12,.05,.26,.48,.53,.75,1.0]
+    var heights:=[-.031,.19,.085,.04,.04,.04,.04,.04,.04,.08,.23,-.031]
+    var shades:=[Color("61773d"),Color("86964b"),Color("876444"),Color("466f63"),
+        Color("4f8b82"),Color("4c8382"),Color("6b9a9f"),Color("538886"),
+        Color("38645c"),Color("8e6944"),Color("638239"),Color("49692e")]
+    var width:=offsets.size()
+    for i in steps+1:
+        var z:=lerpf(bounds.position.y-10,bounds.end.y+10,float(i)/steps)
+        var x:=bounds.end.x+6.15+sin(z*.136)*1.33+sin(z*.43)*.28
+        var radius:=3.51+.42*sin(z*.21)
+        var end_fade:=1.0-smoothstep(0,5,mini(i,steps-i))
+        for j in width:
+            var water:=j>=3 and j<=8
+            var shade:Color=shades[j]
+            var offset:float=offsets[j]
+            if water and j>3 and j<8:
+                offset+=.056*sin(z*1.6+j)
+                shade=shade.lerp(Color("a4c7b9"),.37*pow(maxf(0,sin(z*.82+j)),12))
+                shade=shade.lerp(Color("315554"),.44*smoothstep(.2,.88,sin(z*.5+offset*2)))
+            if not water:
+                offset+=.038*sin(z*1.12+j)
+                shade=shade.darkened(.08+.07*sin(z*1.72+j))
+            st.set_color(shade)
+            st.add_vertex(Vector3(x+offset*radius,heights[j]-.34*end_fade,z))
+            if i>0 and j>0:
+                var k:=i*width+j
+                for index in [k-width-1,k-width,k,k-width-1,k,k-1]: st.add_index(index)
+        # Small groups of bent rushes, rooted in the raised outer bank.
+        if end_fade==0 and i%19<4:
+            var side:=1 if i%38<4 else -1
+            for blade in 6:
+                var foot:=Vector3(x+side*radius*.71+.08*cos(blade*2.4),.115,z+.09*sin(blade*2.4))
+                var tip:=foot+Vector3(.165*cos(blade*2.4),.34+.19*sin(blade*3.6+i),.11*sin(blade*2.4))
+                _timber(foot,tip,.033,.041,Color("b99f52") if blade%3==0 else Color("647733"))
+    st.generate_normals()
+    var brook:=MeshInstance3D.new()
+    brook.name="Brook"
+    brook.mesh=st.commit()
+    brook.material_override=_paint()
+    brook.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    add_child(brook)
+
+# Match the actual triangles of the increasingly coarse exterior grid.
+# A second noise sample can leave trees hanging above a steep bank.
+func _surface_y(p:Vector2,v:PackedVector3Array,w:int)->float:
+    var x:=0
+    var z:=0
+    while x<w-2 and v[x+1].x<p.x: x+=1
+    while z<w-2 and v[(z+1)*w].z<p.y: z+=1
+    var a:=z*w+x
+    var u:=inverse_lerp(v[a].x,v[a+1].x,p.x)
+    var t:=inverse_lerp(v[a].z,v[a+w].z,p.y)
+    var middle:=a+1 if u>=t else a+w
+    return v[a].y*(1-maxf(u,t))+v[middle].y*absf(u-t)+v[a+w+1].y*minf(u,t)
+
+func _valley(verts:PackedVector3Array,width:int):
+    _brook()
+    # Layered copses with breaks for long views. Keep every trunk and crown
+    # beyond the survey-return radius. Use the existing instanced foliage.
+    for edge in 4:
+        var d:=Vector2.RIGHT if edge%2==0 else Vector2.DOWN
+        var side:=d.orthogonal()*(1 if edge<2 else -1)
+        var span:=bounds.size.dot(d)
+        var centre:=bounds.get_center()+side*absf(bounds.size.dot(side))*.5
+        for group in 6:
+            if (group+edge)%4==2: continue
+            var along:=(group-2.5)*span*.19
+            for i in 5:
+                var loc:=centre+d*(along+i*3.7-7+_r(-1,1))+side*_r(22,38)
+                var base:=Vector3(loc.x,_surface_y(loc,verts,width)-.8,loc.y)
+                var h:=_r(.73,1.49)
+                _put("trunk",base+Vector3.UP*2.6*h,Vector3(.75,5.6,.75)*h,Color("655344"))
+                var leaf:=canopy.lerp(Color("c08d38"),_r(.0,.78))
+                for j in 3:
+                    var a:=j*2.1+i
+                    var p:=base+Vector3(1.53*cos(a),4.6+j*.74,1.53*sin(a))*h
+                    _put("crown",p,Vector3(5.55,4.3+.41*j,5.28)*h,leaf.lightened(.065*j))
+    # Low ragstone courses behind sections of the fence. Never fill a gate.
+    for i in ceili(bounds.size.x/.86):
+        if i%29>=21: continue
+        var x:=bounds.position.x+.86*i
+        for j in 2:
+            var p:=Vector3(x+j*.38,.16+j*.30,bounds.position.y-1.54)
+            _put("walls",p,Vector3(.85,.32,.56),Color("958465").darkened(_r(.0,.24)),Basis(Vector3.UP,_r(-.07,.07)))
+        _put("walls",Vector3(x,.69,bounds.position.y-1.54),Vector3(.84,.15,.65),Color("ac9d75"))
+
 func _fence(a:Vector3,b:Vector3):
     var count:=ceili(a.distance_to(b)/2.5)
     if count==0:return
@@ -405,6 +515,7 @@ func build(level:Dictionary):
     bounds=Rect2(rect[0],rect[1],rect[2]-rect[0],rect[3]-rect[1])
     mere="Mereworth" in farm or level.get("environment","")=="mereworth"
     orchard=not mere and ("Faversham" in farm or "Orchard" in farm or level.get("environment","")=="faversham")
+    weald="Weald" in farm or level.get("environment","")=="weald"
     var marsh:="Marsh" in farm
     meadow=Color("b8be72") if "Downs" in farm else Color("8cad69") if marsh else Color("9ab962")
     canopy=Color("73873a") if orchard else Color("537635")
@@ -421,12 +532,18 @@ func build(level:Dictionary):
     if mere:
         meadow=Color("78ad7b")
         canopy=Color("426937")
+    if weald:
+        meadow=Color("96af74")
+        canopy=Color("355f48")
+        for ob in level.get("obstacles",[]):
+            _index_bed(ob.p[0],ob.p[1],ob.r+.18)
     _light()
     # Front three-quarter light on the title pose. Preserve the integrated
     # factory's energy, fog, shadow budget and sky.
     sun.rotation_degrees.y=123
     if orchard: sun.light_color=sun.light_color.lerp(Color("ffdda2"),.26)
     if mere: sun.light_color=sun.light_color.lerp(Color("e5f5ff"),.32)
+    if weald: sun.light_color=sun.light_color.lerp(Color("ffcd8c"),.34)
     _pasture(level)
     for seg in level.get("fences",[]):
         var start:=_point(seg.a)
@@ -449,7 +566,10 @@ func build(level:Dictionary):
     for ob in level.get("obstacles",[]):
         var pos:=_point(ob.p)
         var r:=float(ob.r)
-        if mere:_copse(pos,r)
+        if weald:
+            var size:=Vector3(r,minf(r,1.6)*_r(.83,.93),r)
+            _put("sandstone",pos,size,Color.WHITE.lerp(Color("e3c79f"),_r(0,.45)),Basis(Vector3.UP,_r(0,TAU)))
+        elif mere:_copse(pos,r)
         elif orchard:
             # The GLB's 24-sided straw rim has a 1.30 m circumradius.
             # Keep canopy within the existing round-obstacle camera envelope.
@@ -475,9 +595,9 @@ func build(level:Dictionary):
         _windbreak(Vector3(bounds.end.x-10,0,north),Vector3.RIGHT,4)
         _windbreak(Vector3(bounds.end.x+19,0,bounds.get_center().y-17),Vector3.BACK,11)
         _windbreak(Vector3(bounds.position.x-19,0,bounds.end.y-18),Vector3.BACK,6)
-    elif not marsh and not mere:
+    elif not marsh and not mere and not weald:
         _barn(Vector3(bounds.get_center().x-9,0,bounds.position.y-6))
-    if "Weald" in farm or "Estate" in farm:
+    if "Estate" in farm:
         for j in 22:
             var p:=Vector2(bounds.position.x-15-_r(1,17),_r(bounds.position.y,bounds.end.y))
             _tree(Vector3(p.x,_height(p),p.y),_r(1.0,1.55))
@@ -493,6 +613,7 @@ func build(level:Dictionary):
                 var x:=_r(bounds.position.x,bounds.end.x)
                 _put("tuft",Vector3(x,0,z-1),Vector3(2.0,_r(2,5),2.0),Color("9c924b"))
     for edge in 4:
+        if weald and edge in [0,1]: continue
         var start:=bounds.get_center()
         var dir:=Vector2.RIGHT if edge%2==0 else Vector2.DOWN
         var side:=dir.orthogonal()*(1 if edge<2 else -1)
@@ -506,7 +627,7 @@ func build(level:Dictionary):
                 _put("hedge",Vector3(v.x,.54,v.y),Vector3(_r(1.65,2.2),_r(1.4,2.1),_r(1.7,2.1)),canopy.darkened(_r(0,.24)))
                 var shoulder:=v+dir*.43-side*.33
                 _put("hedge",Vector3(shoulder.x,.84+.23*sin(i*1.72),shoulder.y),Vector3(1.32,1.07,1.25),canopy.lightened(.06+.05*cos(i*2.37)))
-            if orchard or (mere and edge in [0,1]): continue
+            if orchard or weald or (mere and edge in [0,1]): continue
             var spacing:=13 if mere else 8
             if i%spacing==0 and not marsh and (edge!=0 or absf(dx+9)>6):
                 var loc:=v+side*_r(2,6)
@@ -529,7 +650,7 @@ func build(level:Dictionary):
         var x:=_r(bounds.position.x,bounds.end.x)
         var z:=_r(bounds.position.y,bounds.end.y)
         var pos:=Vector3(x,0,z)
-        if orchard and _in_planting_bed(pos): continue
+        if (orchard or weald) and _in_planting_bed(pos): continue
         var k:=_r(.35,.91)
         _put("tuft",pos,Vector3.ONE*k,meadow.lerp(canopy,_r(.05,.48)),Basis(Vector3.UP,_r(0,TAU)))
         if i%17==0:

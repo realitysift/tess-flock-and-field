@@ -19,6 +19,8 @@ func _check(model:Node3D,id:String) -> bool:
         if mesh.mesh.surface_get_material(i)==null:return false
     if id=="apple":
         return surfaces==1 and tris<=1200 and mesh.transform.is_equal_approx(Transform3D.IDENTITY) and absf(bounds.size.x-2.6)<.003 and bounds.size.y<2 and mesh.mesh.surface_get_material(0).vertex_color_use_as_albedo
+    if id=="sandstone":
+        return surfaces==1 and tris<=750 and mesh.transform.is_equal_approx(Transform3D.IDENTITY) and absf(bounds.size.x-2)<.003 and bounds.size.y<.8 and mesh.mesh.surface_get_material(0).vertex_color_use_as_albedo
     if id=="gate":return abs(bounds.size.x-4.0)<.1 and abs(bounds.position.x)<.05
     if not CLIPS.has(id):return false
     var skeletons=model.find_children("*","Skeleton3D",true,false)
@@ -58,7 +60,7 @@ func _check(model:Node3D,id:String) -> bool:
 
 func run():
     var ids=OS.get_cmdline_user_args()
-    if ids.is_empty():ids=PackedStringArray(["sheep","gate","tess","apple"])
+    if ids.is_empty():ids=PackedStringArray(["sheep","gate","tess","apple","sandstone"])
     for id in ids:
         var packed=load("res://assets/"+id+".glb")
         if packed==null:
