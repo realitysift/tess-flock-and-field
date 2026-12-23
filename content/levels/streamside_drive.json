@@ -708,17 +708,17 @@
     {
       "id": "orient",
       "trigger": "move",
-      "text": "The stream is outside the east fence. Use the wide grass corridor instead of pressing sheep against the boundary."
+      "text": "Use the grass corridor beside the stream. Circle wide around the obstacles."
     },
     {
       "id": "lane",
       "trigger": "gate",
-      "text": "Gather on the south side before the opening. Keep enough room to circle any sheep that turns away."
+      "text": "Guide sheep through the first opening, then line them up with the pen gate."
     },
     {
-      "id": "finish",
+      "id": "rescue",
       "trigger": "win",
-      "text": "All sheep safely off the streamside pasture."
+      "text": "Stray at the rail? Move well left of it, then circle across behind it towards the gate."
     }
   ],
   "environment": "weald"

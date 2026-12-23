@@ -271,8 +271,8 @@
       "trigger": "gate"
     },
     {
-      "id": "finish",
-      "text": "Check the pen count. Gather any sheep still outside.",
+      "id": "rescue",
+      "text": "Walk around the outside of the stray, then guide it through the garden gate.",
       "trigger": "win"
     }
   ],
