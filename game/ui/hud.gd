@@ -221,7 +221,7 @@ func _rebuild() -> void:
 		_button("Back",v,func(): _go(""))
 	elif local_page == "confirm_retry" or local_page == "confirm_title":
 		v.add_child(_label("Leave this attempt?",32))
-		v.add_child(_label("Completed jobs stay saved. Your current attempt will be lost."))
+		v.add_child(_label("Your current attempt will be lost. If a save warning is visible, cancel and follow its instructions before leaving."))
 		var action := "retry" if local_page == "confirm_retry" else "title"
 		_button("Confirm",v,func(): _send(action),true)
 		_button("Cancel",v,func(): _go(""))
