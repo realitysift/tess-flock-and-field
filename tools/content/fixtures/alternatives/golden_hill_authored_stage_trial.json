@@ -1,0 +1,1387 @@
+{
+  "version": 1,
+  "id": "golden_hill_authored_stage_trial",
+  "title": "Golden Hill",
+  "farm": "Kent Downs Estate",
+  "order": 18,
+  "seed": 210418,
+  "bounds": [
+    -28,
+    -57,
+    49,
+    34
+  ],
+  "dog": {
+    "p": [
+      -5,
+      22
+    ],
+    "yaw": 0
+  },
+  "sheep": [
+    {
+      "id": "golden_hill-001",
+      "p": [
+        -11.676,
+        8.013
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-002",
+      "p": [
+        -10.269,
+        8.076
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-003",
+      "p": [
+        -8.675,
+        7.994
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-004",
+      "p": [
+        -7.218,
+        8.013
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-005",
+      "p": [
+        -5.755,
+        8.024
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-006",
+      "p": [
+        -4.32,
+        8.042
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-007",
+      "p": [
+        -2.755,
+        7.946
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-008",
+      "p": [
+        -1.288,
+        8.008
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-009",
+      "p": [
+        0.292,
+        7.958
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-010",
+      "p": [
+        1.681,
+        7.926
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-011",
+      "p": [
+        -11.722,
+        9.467
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-012",
+      "p": [
+        -10.245,
+        9.562
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-013",
+      "p": [
+        -8.727,
+        9.553
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-014",
+      "p": [
+        -7.252,
+        9.542
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-015",
+      "p": [
+        -5.698,
+        9.436
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-016",
+      "p": [
+        -4.308,
+        9.569
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-017",
+      "p": [
+        -2.817,
+        9.508
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-018",
+      "p": [
+        -1.244,
+        9.501
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-019",
+      "p": [
+        0.203,
+        9.455
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-020",
+      "p": [
+        1.701,
+        9.424
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-021",
+      "p": [
+        -11.82,
+        11.068
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-022",
+      "p": [
+        -10.266,
+        10.982
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-023",
+      "p": [
+        -8.824,
+        11.052
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-024",
+      "p": [
+        -7.199,
+        11.006
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-025",
+      "p": [
+        -5.689,
+        10.935
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-026",
+      "p": [
+        -4.298,
+        10.998
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-027",
+      "p": [
+        -2.678,
+        10.94
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-028",
+      "p": [
+        -1.248,
+        11.013
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-029",
+      "p": [
+        0.171,
+        11.003
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-030",
+      "p": [
+        1.714,
+        11.034
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-031",
+      "p": [
+        -11.823,
+        12.477
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-032",
+      "p": [
+        -10.192,
+        12.467
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-033",
+      "p": [
+        -8.757,
+        12.448
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-034",
+      "p": [
+        -7.279,
+        12.561
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-035",
+      "p": [
+        -5.726,
+        12.48
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-036",
+      "p": [
+        -4.213,
+        12.486
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-037",
+      "p": [
+        -2.698,
+        12.448
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-038",
+      "p": [
+        -1.211,
+        12.492
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-039",
+      "p": [
+        0.194,
+        12.531
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-040",
+      "p": [
+        1.719,
+        12.556
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-041",
+      "p": [
+        -11.769,
+        13.932
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-042",
+      "p": [
+        -10.223,
+        14.029
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-043",
+      "p": [
+        -8.751,
+        13.936
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-044",
+      "p": [
+        -7.19,
+        14.033
+      ],
+      "yaw": 0,
+      "initial_stage": 0
+    },
+    {
+      "id": "golden_hill-045",
+      "p": [
+        7.307,
+        -14.007
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-046",
+      "p": [
+        8.827,
+        -14.039
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-047",
+      "p": [
+        10.258,
+        -13.932
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-048",
+      "p": [
+        11.798,
+        -13.957
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-049",
+      "p": [
+        13.275,
+        -14.034
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-050",
+      "p": [
+        14.782,
+        -13.956
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-051",
+      "p": [
+        16.253,
+        -13.989
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-052",
+      "p": [
+        17.729,
+        -13.965
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-053",
+      "p": [
+        19.257,
+        -13.924
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-054",
+      "p": [
+        20.716,
+        -14.006
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-055",
+      "p": [
+        7.226,
+        -12.546
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-056",
+      "p": [
+        8.792,
+        -12.43
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-057",
+      "p": [
+        10.202,
+        -12.452
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-058",
+      "p": [
+        11.751,
+        -12.428
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-059",
+      "p": [
+        13.304,
+        -12.45
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-060",
+      "p": [
+        14.822,
+        -12.555
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-061",
+      "p": [
+        16.283,
+        -12.576
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-062",
+      "p": [
+        17.682,
+        -12.525
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-063",
+      "p": [
+        19.3,
+        -12.421
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-064",
+      "p": [
+        20.735,
+        -12.57
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-065",
+      "p": [
+        7.176,
+        -11
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-066",
+      "p": [
+        8.79,
+        -10.935
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-067",
+      "p": [
+        10.189,
+        -10.958
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-068",
+      "p": [
+        11.806,
+        -11.005
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-069",
+      "p": [
+        13.171,
+        -10.93
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-070",
+      "p": [
+        14.789,
+        -11.059
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-071",
+      "p": [
+        16.3,
+        -10.977
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-072",
+      "p": [
+        17.778,
+        -11.02
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-073",
+      "p": [
+        19.283,
+        -10.967
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-074",
+      "p": [
+        20.773,
+        -11.002
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-075",
+      "p": [
+        7.219,
+        -9.522
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-076",
+      "p": [
+        8.808,
+        -9.444
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-077",
+      "p": [
+        10.238,
+        -9.481
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-078",
+      "p": [
+        11.796,
+        -9.449
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-079",
+      "p": [
+        13.319,
+        -9.558
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-080",
+      "p": [
+        14.71,
+        -9.498
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-081",
+      "p": [
+        16.322,
+        -9.459
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-082",
+      "p": [
+        17.733,
+        -9.52
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-083",
+      "p": [
+        19.194,
+        -9.541
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-084",
+      "p": [
+        20.782,
+        -9.564
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-085",
+      "p": [
+        7.205,
+        -8.019
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-086",
+      "p": [
+        8.72,
+        -8.046
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-087",
+      "p": [
+        10.324,
+        -8.057
+      ],
+      "yaw": 0,
+      "initial_stage": 1
+    },
+    {
+      "id": "golden_hill-088",
+      "p": [
+        5.299,
+        -29.954
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-089",
+      "p": [
+        6.737,
+        -30.06
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-090",
+      "p": [
+        8.176,
+        -30.011
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-091",
+      "p": [
+        9.703,
+        -29.974
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-092",
+      "p": [
+        11.216,
+        -29.965
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-093",
+      "p": [
+        12.753,
+        -29.971
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-094",
+      "p": [
+        14.317,
+        -30.045
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-095",
+      "p": [
+        15.695,
+        -30.007
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-096",
+      "p": [
+        17.172,
+        -29.923
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-097",
+      "p": [
+        18.782,
+        -30.034
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-098",
+      "p": [
+        5.29,
+        -28.494
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-099",
+      "p": [
+        6.819,
+        -28.516
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-100",
+      "p": [
+        8.252,
+        -28.458
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-101",
+      "p": [
+        9.728,
+        -28.509
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-102",
+      "p": [
+        11.296,
+        -28.536
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-103",
+      "p": [
+        12.806,
+        -28.474
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-104",
+      "p": [
+        14.178,
+        -28.47
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-105",
+      "p": [
+        15.787,
+        -28.539
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-106",
+      "p": [
+        17.213,
+        -28.427
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-107",
+      "p": [
+        18.796,
+        -28.525
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-108",
+      "p": [
+        5.248,
+        -27.007
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-109",
+      "p": [
+        6.732,
+        -27.018
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-110",
+      "p": [
+        8.322,
+        -26.951
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-111",
+      "p": [
+        9.83,
+        -27.024
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-112",
+      "p": [
+        11.237,
+        -27.003
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-113",
+      "p": [
+        12.83,
+        -27.06
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-114",
+      "p": [
+        14.292,
+        -27.014
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-115",
+      "p": [
+        15.754,
+        -26.972
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-116",
+      "p": [
+        17.249,
+        -27.023
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-117",
+      "p": [
+        18.805,
+        -27.061
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-118",
+      "p": [
+        5.215,
+        -25.445
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-119",
+      "p": [
+        6.79,
+        -25.444
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-120",
+      "p": [
+        8.199,
+        -25.564
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-121",
+      "p": [
+        9.766,
+        -25.55
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-122",
+      "p": [
+        11.226,
+        -25.561
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-123",
+      "p": [
+        12.756,
+        -25.462
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-124",
+      "p": [
+        14.3,
+        -25.435
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-125",
+      "p": [
+        15.717,
+        -25.541
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-126",
+      "p": [
+        17.257,
+        -25.558
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-127",
+      "p": [
+        18.75,
+        -25.58
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-128",
+      "p": [
+        5.232,
+        -23.933
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-129",
+      "p": [
+        6.796,
+        -24.052
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    },
+    {
+      "id": "golden_hill-130",
+      "p": [
+        8.199,
+        -24.02
+      ],
+      "yaw": 0,
+      "initial_stage": 2
+    }
+  ],
+  "fences": [
+    {
+      "a": [
+        -28,
+        -57
+      ],
+      "b": [
+        49,
+        -57
+      ]
+    },
+    {
+      "a": [
+        49,
+        -57
+      ],
+      "b": [
+        49,
+        34
+      ]
+    },
+    {
+      "a": [
+        49,
+        34
+      ],
+      "b": [
+        -28,
+        34
+      ]
+    },
+    {
+      "a": [
+        -28,
+        34
+      ],
+      "b": [
+        -28,
+        -57
+      ]
+    },
+    {
+      "a": [
+        -28,
+        -2
+      ],
+      "b": [
+        -20,
+        -2
+      ]
+    },
+    {
+      "a": [
+        10,
+        -2
+      ],
+      "b": [
+        49,
+        -2
+      ]
+    },
+    {
+      "a": [
+        -28,
+        -20
+      ],
+      "b": [
+        -2,
+        -20
+      ]
+    },
+    {
+      "a": [
+        30,
+        -20
+      ],
+      "b": [
+        49,
+        -20
+      ]
+    },
+    {
+      "a": [
+        -28,
+        -34
+      ],
+      "b": [
+        -5,
+        -34
+      ]
+    },
+    {
+      "a": [
+        29,
+        -34
+      ],
+      "b": [
+        49,
+        -34
+      ]
+    }
+  ],
+  "obstacles": [
+    {
+      "p": [
+        -23,
+        -11
+      ],
+      "r": 2.5
+    },
+    {
+      "p": [
+        44,
+        -27
+      ],
+      "r": 2.5
+    }
+  ],
+  "gates": [
+    {
+      "id": "field_passage_1",
+      "a": [
+        -20,
+        -2
+      ],
+      "b": [
+        10,
+        -2
+      ],
+      "open": true
+    },
+    {
+      "id": "field_passage_2",
+      "a": [
+        -2,
+        -20
+      ],
+      "b": [
+        30,
+        -20
+      ],
+      "open": true
+    },
+    {
+      "id": "pen_entry",
+      "a": [
+        -5,
+        -34
+      ],
+      "b": [
+        29,
+        -34
+      ],
+      "open": true
+    }
+  ],
+  "pen": [
+    [
+      -28,
+      -57
+    ],
+    [
+      49,
+      -57
+    ],
+    [
+      49,
+      -34
+    ],
+    [
+      -28,
+      -34
+    ]
+  ],
+  "dwell": 1,
+  "objective": "Gather 130 sheep from 3 groups across the paddocks and guide them into the final pen.",
+  "tutorial": [
+    {
+      "id": "orient",
+      "trigger": "move",
+      "text": "Cast wide behind the 3 groups. Check each paddock for sheep before driving the flock."
+    },
+    {
+      "id": "lane",
+      "trigger": "gate",
+      "text": "Leave room to turn at each opening. Use the far side to regroup before moving on."
+    },
+    {
+      "id": "rescue",
+      "trigger": "win",
+      "text": "Check every field for strays; circle behind them and guide them into the pen."
+    }
+  ],
+  "environment": "estate"
+}
