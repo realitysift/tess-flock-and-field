@@ -133,3 +133,20 @@ adb logcat -d -v brief --pid="$cold_pid" > "$RUNNER_TEMP/cold-log"
 grep -F 'Fields screen active job market_garden ticks 0 distance 0' "$RUNNER_TEMP/cold-log"
 if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|[Gg]odot.*ERROR:|Fatal signal|Failed to load resource' "$RUNNER_TEMP/cold-log"; then exit 1; fi
 echo "Cold Continue entered the second job on PID $cold_pid"
+
+# Capture an actual second-job drive privately after the required trace.
+# Do not record the launcher or retain an incomplete capture as evidence.
+wait_for_focus "$pkg"
+adb shell screenrecord --time-limit 10 --size 960x540 --bit-rate 3000000 /sdcard/drive.mp4 &
+recorder=$!
+sleep 2
+adb shell input swipe 180 540 178 473 5500
+if wait "$recorder" && adb shell pidof "$pkg" && adb pull /sdcard/drive.mp4 "$RUNNER_TEMP/drive.mp4" && test -s "$RUNNER_TEMP/drive.mp4"; then
+  cp "$RUNNER_TEMP/drive.mp4" "$out/drive.mp4"
+  echo "Drive clip recorded for private review"
+else
+  echo "No usable screen recording. Retain stills."
+fi
+test "$(adb shell pidof "$pkg" | tr -d '\r')" = "$cold_pid"
+adb logcat -d -v brief --pid="$cold_pid" > "$RUNNER_TEMP/drive-log"
+if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|[Gg]odot.*ERROR:|Fatal signal|Failed to load resource' "$RUNNER_TEMP/drive-log"; then exit 1; fi

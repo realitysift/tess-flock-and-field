@@ -25,6 +25,10 @@ func _initialize():
 	check(not guide.guide_to_gap(sim),"working a far-side group points to pen")
 	sim.dog.p=sim.sheep[1].p
 	check(guide.guide_to_gap(sim),"working an approach group points to gap")
+	sim.occupancy[id]=true
+	sim.dog.p=sim.sheep[0].p
+	check(guide.guide_to_gap(sim),"penned sheep cannot hide the outstanding gap")
+	sim.occupancy.clear()
 	for s in sim.sheep: sim.track_passage(s.id,Vector2(34,-2.95),Vector2(34,-3.05))
 	check(not guide.guide_to_gap(sim) and not sim.won and sim.occupancy.is_empty(),"all past divider, no false score")
 	guide.free()

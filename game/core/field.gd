@@ -40,6 +40,9 @@ var countdown:=0
 var tutorial:={}
 var peak_pressure:=0.0
 var hold_save:=0
+const RETRY_TICKS:=[60,120,240]
+var save_pending:=false
+var retries:=0
 var notice:Label
 var guide=preload("res://game/core/guide.gd").new()
 
@@ -63,7 +66,11 @@ func _ready():
 	overlay.add_child(guide)
 	add_child(sound)
 	notice=Label.new()
-	notice.position=Vector2(54,4)
+	notice.position=Vector2(54,0)
+	notice.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	notice.add_theme_font_size_override("font_size",14)
+	notice.add_theme_color_override("font_outline_color",Color("10261c"))
+	notice.add_theme_constant_override("outline_size",5)
 	hud.add_child(notice)
 	hud.command.connect(command)
 	get_viewport().size_changed.connect(clear_inputs)
@@ -89,6 +96,7 @@ func begin(i:int,title:=false):
 	if not fresh.setup(levels[i]):
 		notice.text="That field could not be loaded."
 		return
+	if save_pending: persist()
 	index=i
 	sim=fresh
 	if field:
@@ -200,7 +208,7 @@ func command(name_:String,value:Variant=true):
 func _notification(what):
 	if not is_node_ready(): return
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_WM_WINDOW_FOCUS_OUT,NOTIFICATION_WM_GO_BACK_REQUEST]:
-		if hold_save>0: persist()
+		if hold_save>0 or save_pending: persist()
 		clear_inputs()
 		if screen=="active": command("pause")
 		elif screen=="paused" and what==NOTIFICATION_WM_GO_BACK_REQUEST: command("resume")
@@ -282,9 +290,13 @@ func observe_tutorial():
 	if nearby<0.06 and peak_pressure>0.15: tutorial.release=true
 	if spread<6.2: tutorial.gather=true
 
+func teaching_walk()->bool:
+	return index==0 and profile.settings.hints and not hint_closed and not tutorial.has("move")
+
 func hint()->String:
 	if not profile.settings.hints or hint_closed: return ""
 	if sim.won: return "All safely in."
+	if teaching_walk(): return "Move Tess at a walk. Slide the left stick up to the gold ring. Let go to stop."
 	if sim.occupancy.size()==sim.sheep.size(): return "Hold back while the flock settles."
 	if sim.occupancy.size()>0:
 		for step in sim.level.tutorial:
@@ -311,12 +323,27 @@ func hint()->String:
 func update_hud():
 	if not sim: return
 	notice.text=profile.warning
+	stick.teach_walk=teaching_walk()
 	hud.present({"screen":screen,"job_id":sim.level.id,"title":sim.level.title,"jobs":jobs,"dogs":[{"id":"tess","name":"Tess"}],"selected_dog":"tess","objective":sim.level.objective,"count":sim.occupancy.size(),"total":sim.sheep.size(),"seconds":sim.ticks/60.0,"calm":sim.calm,"stars":stars,"settings":profile.settings,"hint":hint(),"can_bark":not sim.bark_wait,"can_nip":not sim.nip_wait and sim.nip_target()!=null})
 
-func persist():
+# Keep the live result playable during a storage outage. Retry from the
+# latest profile, never a cached snapshot, and stop on a revision conflict.
+func after_write(ok:bool):
 	hold_save=0
-	if not profile.save() and profile.warning=="": profile.warning="Progress could not be saved."
+	save_pending=not ok and not profile.conflict
+	if save_pending:
+		if retries<RETRY_TICKS.size():
+			profile.warning="Progress not saved. Retrying…"
+			hold_save=RETRY_TICKS[retries]
+			retries+=1
+		else:
+			profile.warning="Progress not saved. Free some space and try again from Settings."
+	else:
+		retries=0
 	notice.text=profile.warning
+
+func persist():
+	after_write(profile.save())
 
 func paint():
 	hero.update_pose(sim.dog,height(sim.dog.p),sim.action,sim.action_id)
@@ -371,7 +398,8 @@ func _physics_process(_dt):
 		sound.cue("footstep",{"gain":0.20,"pitch":1.0+sin(sim.ticks)*0.08})
 	if victory:
 		stars=1+int(sim.calm>=0.65)+int(sim.calm>=0.90 and sim.path_length<sim.dog.p.distance_to(Flock.point(sim.level.dog.p))*1.8+19)
-		if not profile.record(sim.level.id,stars): profile.warning="Could not save this result. Keep the game open."
+		retries=0
+		after_write(profile.record(sim.level.id,stars))
 		refresh_jobs()
 		clear_inputs()
 		sim.action="celebrate"
