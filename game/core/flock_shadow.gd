@@ -55,6 +55,9 @@ func enable(value:bool):
 	if active==value: return
 	active=value
 	for body in bodies:
+		# Balanced, dense fields only. Let the renderer select imported
+		# detail by projected size. Keep the original rig and near mesh.
+		body.lod_bias=.45 if active else 1.
 		body.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if active else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	if active: sync()
 	visible=active
