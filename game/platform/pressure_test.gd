@@ -27,7 +27,7 @@ func pressure(n:int,mirror:int)->bool:
 			for j in i:
 				var dist:float=a.p.distance_to(sim.sheep[j].p)
 				closest=minf(closest,dist)
-				if dist<.46:
+				if dist<.87:
 					close=true
 					count+=1
 		if close: pressure_ticks+=1
