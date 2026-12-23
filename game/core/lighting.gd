@@ -1,5 +1,68 @@
 extends "res://game/art/world.gd"
-# Override only the light factory. Do not allocate the procedural radiance sky.
+# One small, tileable, mipmapped noise field for banks of cloud and
+# leaf clusters. Generate once without consuming the level RNG.
+static var flecks:ImageTexture
+func detail()->ImageTexture:
+	if flecks==null:
+		var grain:=FastNoiseLite.new()
+		grain.seed=8171
+		grain.frequency=.042
+		grain.fractal_octaves=4
+		var tex:=grain.get_seamless_image(192,192,false,false,.2)
+		tex.generate_mipmaps()
+		flecks=ImageTexture.create_from_image(tex)
+	return flecks
+
+# Keep the existing batches, geometry, shadow costs and draw count.
+func _flush():
+	super._flush()
+	var leaves:=Shader.new()
+	leaves.code="""
+shader_type spatial;
+render_mode diffuse_lambert, specular_disabled;
+uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
+varying vec2 branch;
+varying float top;
+void vertex(){
+	vec3 p=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
+	branch=vec2(p.x+p.z*.39, p.y-.45*p.z)*.36;
+	top=clamp(.52+VERTEX.y*1.25,0.,1.);
+}
+void fragment(){
+	float clump=texture(grain,branch).r;
+	float light=smoothstep(.26,.79,clump+.35*(top-.5));
+	ALBEDO=COLOR.rgb*mix(vec3(.62,.79,.83),vec3(1.49,1.33,.99),light);
+	ROUGHNESS=1.;
+}
+"""
+	var leaf_material:=ShaderMaterial.new()
+	leaf_material.shader=leaves
+	leaf_material.set_shader_parameter("grain",detail())
+	for key in ["crown","hedge","quickset","bramble"]:
+		var batch:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
+		if batch: batch.material_override=leaf_material
+	# Sink subpixel blades instead of allowing dark dots to flicker
+	# across the far pasture. No sorting, discard or alpha blending.
+	var tuft:=get_node_or_null("tuft") as MultiMeshInstance3D
+	if tuft:
+		var blade:=Shader.new()
+		blade.code="""
+shader_type spatial;
+render_mode cull_disabled, specular_disabled;
+void vertex(){
+	vec3 p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+	VERTEX.y-=.22*smoothstep(7.,16.,distance(CAMERA_POSITION_WORLD,p));
+}
+void fragment(){
+	ALBEDO=mix(COLOR.rgb,vec3(.67,.76,.34),.34);
+	ROUGHNESS=1.;
+}
+"""
+		var grass:=ShaderMaterial.new()
+		grass.shader=blade
+		tuft.material_override=grass
+
+# No radiance cubemap.
 func _light():
 	var sky_env:=Environment.new()
 	sky_env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
@@ -9,7 +72,7 @@ func _light():
 	add_child(light)
 	sun=DirectionalLight3D.new()
 	sun.name="WinterSun"
-	sun.rotation_degrees=Vector3(-39,-38,0)
+	sun.rotation_degrees=Vector3(-34,-52,0)
 	sun.light_color=Color("ffe2ae")
 	sun.shadow_enabled=quality>0
 	sun.directional_shadow_max_distance=38
@@ -23,10 +86,10 @@ func _light():
 	sky_env.reflected_light_source=Environment.REFLECTION_SOURCE_DISABLED
 	sky_env.tonemap_mode=Environment.TONE_MAPPER_LINEAR
 	sky_env.ambient_light_energy=.39
-	sky_env.ambient_light_color=Color("d8e7fc")
-	sky_env.fog_light_color=Color("d1e2d9")
-	sky_env.fog_density=.003
-	sun.light_energy=.57
+	sky_env.ambient_light_color=Color("c3e0ff")
+	sky_env.fog_light_color=Color("bdcfdd")
+	sky_env.fog_density=.0023
+	sun.light_energy=.62
 	sun.light_color=sun.light_color.lerp(Color.WHITE,.60)
 	var horizon:=MeshInstance3D.new()
 	var sphere:=SphereMesh.new()
@@ -39,15 +102,22 @@ func _light():
 	shader.code="""
 shader_type spatial;
 render_mode unshaded, fog_disabled, shadows_disabled;
-varying float altitude;
-void vertex(){altitude=VERTEX.y/172.0;}
+uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
+varying vec3 ray;
+void vertex(){ray=VERTEX/172.;}
 void fragment(){
-	float t=smoothstep(-.035,.36,altitude);
-	ALBEDO=mix(vec3(.94,.92,.79),vec3(.32,.63,.86),t);
+	vec3 d=normalize(ray);
+	float t=smoothstep(-.04,.40,d.y);
+	vec3 sky=mix(vec3(.98,.89,.71),vec3(.20,.54,.81),t);
+	vec2 uv=d.xz/(.21+max(d.y,0.))*.41;
+	float mist=texture(grain,uv).r*.76+texture(grain,uv*2.84).r*.24;
+	float clouds=smoothstep(.49,.69,mist)*smoothstep(.025,.15,d.y);
+	ALBEDO=mix(sky,vec3(.98,.965,.92),clouds*.83);
 }
 """
 	var mat:=ShaderMaterial.new()
 	mat.shader=shader
+	mat.set_shader_parameter("grain",detail())
 	sphere.material=mat
 	horizon.mesh=sphere
 	horizon.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -62,6 +132,7 @@ func set_quality(value:int):
 	var field:=get_node_or_null("Pasture") as MeshInstance3D
 	if field and field.material_override is BaseMaterial3D:
 		var turf:=field.material_override as BaseMaterial3D
+		turf.albedo_color=Color("e2efd9")
 		turf.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC if quality>0 else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	shadow_budget(quality)
 	if not is_instance_valid(sun): return

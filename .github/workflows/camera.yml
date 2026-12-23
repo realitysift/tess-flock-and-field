@@ -28,7 +28,7 @@ jobs:
           export LIBGL_ALWAYS_SOFTWARE=1
           frames="$RUNNER_TEMP/frames"
           mkdir -p "$frames" "$RUNNER_TEMP/before"
-          prior=75bbcb0311d099bf6913844a64052186c3e05e91
+          prior=0c129d3aaf0cc06403363d9a19cf51e77d687296
           git fetch --no-tags --depth=1 origin "$prior"
           git archive "$prior" | tar -x -C "$RUNNER_TEMP/before"
           cp game/platform/field_motion.gd "$RUNNER_TEMP/compare.gd"
@@ -46,8 +46,30 @@ jobs:
             cd "$root"
           done
           diff -u <(grep ^INPUT_COMPARE "$frames/before.log") <(grep ^INPUT_COMPARE "$frames/after.log")
+          # Inspect only the reviewed HUD blob from #96 in a disposable
+          # export. The exact before/after captures above stay untouched.
+          ui=5bdafbd4892eb4942e1e58320bf0b5557d6bac08
+          git fetch --no-tags --depth=1 origin "$ui"
+          mkdir -p "$RUNNER_TEMP/glyph" "$frames/glyph"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/glyph"
+          hud="$RUNNER_TEMP/glyph/game/ui/hud.gd"
+          git show "$ui:game/ui/hud.gd" > "$hud"
+          test "$(git hash-object "$hud")" = d78324e8b114be7e4daa621c7fa5f7d53b165008
+          cd "$RUNNER_TEMP"
+          export XDG_DATA_HOME="$RUNNER_TEMP/data-glyph"
+          "$RUNNER_TEMP/$editor" --headless --path glyph --import
+          "$RUNNER_TEMP/$editor" --headless --path glyph --export-pack Android "$RUNNER_TEMP/glyph.zip" > glyph-export.log
+          for size in 960x540 1280x720; do
+            for sample in after glyph; do
+              export FIELDS_CAPTURE="$frames/glyph/$sample-$size"
+              mkdir -p "$FIELDS_CAPTURE"
+              xvfb-run -a "$RUNNER_TEMP/$editor" --main-pack "$RUNNER_TEMP/$sample.zip" --audio-driver Dummy --fixed-fps 60 --resolution "$size" -s "$RUNNER_TEMP/compare.gd" -- --test-profile --hud 2>&1 | tee "$FIELDS_CAPTURE/sample.log"
+              test -s "$FIELDS_CAPTURE/held.png"
+            done
+          done
           cd "$frames"
-          tar cf ../shots.tar before after before.log after.log
+          if grep -Er 'SHADER ERROR|SCRIPT ERROR|^ERROR:' --include='*.log' .; then exit 1; fi
+          tar cf ../shots.tar before after before.log after.log glyph
           openssl cms -encrypt -binary -aes-256-gcm -in ../shots.tar -outform DER -out "$root/frames.cms" "$root/game/platform/recipient.crt"
       - uses: actions/upload-artifact@v4
         with:
