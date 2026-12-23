@@ -92,6 +92,11 @@ xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibi
 grep -F "CAMPAIGN 12 reloaded 12" "$work/farms"
 for view in mereworth hedge-gap orchard_edge long_meadow orchard_rows lanes the_turning_gate turn orchard_sweep sweep valley_gathering valley streamside_drive stream hill_and_hollow hollow; do test -s "$work/check/$view.png"; done
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/farms"; then render_result=1; fi
+# No fixed-FPS override here. Use the save just earned by the GL replay.
+xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibility --resolution 960x540 -s game/platform/live_test.gd -- --test-profile 2>&1 | tee "$work/live"
+grep -F 'LIVE failures 0' "$work/live"
+test "$(grep -c '^LIVE_GL ' "$work/live")" = 2
+if grep -E 'SCRIPT ERROR|ERROR:' "$work/live"; then render_result=1; fi
 xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 --resolution 960x540 -s tools/art/grass_check.gd -- --test-profile 2>&1 | tee "$work/blades"
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/blades"; then render_result=1; fi
 for view in chase cross raised; do test -s "$work/check/$view-11.png"; done
@@ -104,6 +109,19 @@ if grep -E 'SCRIPT ERROR|ERROR:' "$work/portrait"; then render_result=1; fi
 xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 --resolution 960x540 -s tools/art/weald_check.gd -- --test-profile 2>&1 | tee "$work/weald"
 for view in ridge bank brook rock; do test -s "$work/check/weald-$view.png"; done
 if grep -E 'SCRIPT ERROR|ERROR:|^FAIL ' "$work/weald"; then render_result=1; fi
+# External layouts stay outside runtime content. Check them in a disposable
+# scene with the same farm meshes and cameras that the game uses.
+downs=()
+for id in downland_drive chalk_ridge three_gate_trial; do
+  path="tools/content/fixtures/candidates/$id.json"
+  if [ ! -f "$path" ]; then path="content/levels/$id.json"; fi
+  downs+=("$path")
+done
+xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 --resolution 960x540 -s tools/art/downs_check.gd -- --test-profile "${downs[@]}" 2>&1 | tee "$work/downs"
+for id in downland_drive chalk_ridge three_gate_trial; do
+  for angle in start survey; do test -s "$work/check/downs-$id-$angle.png"; done
+done
+if grep -E 'SCRIPT ERROR|ERROR:|^FAIL ' "$work/downs"; then render_result=1; fi
 emulator_result=0
 timeout 540 bash game/platform/emulator.sh "$work/Tess.apk" "$work/check" || emulator_result=$?
 echo "Emulator exit $emulator_result"

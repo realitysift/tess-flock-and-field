@@ -80,7 +80,7 @@ capture_game title
 adb shell input tap 348 242
 sleep 7
 capture_game field
-adb shell input swipe 180 540 180 446 16000
+adb shell input swipe 180 540 180 446 9000
 sleep 3
 capture_game drive
 primary_pid="$(adb shell pidof "$pkg" | tr -d '\r')"
@@ -232,7 +232,7 @@ sleep 4
 adb shell input tap 350 242
 sleep 7
 capture_game repeat
-adb shell input swipe 180 540 180 446 16000
+adb shell input swipe 180 540 180 446 9000
 sleep 3
 capture_game repeatdrive
 adb shell input keyevent KEYCODE_HOME

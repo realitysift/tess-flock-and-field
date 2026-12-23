@@ -38,6 +38,11 @@ var walls:Array[PackedVector2Array] = []
 var gaps:Array[PackedVector2Array] = []
 var stones:Array[Vector3] = []
 var pen := PackedVector2Array()
+var pen_bounds:=Rect2()
+# Static field geometry only. Direct moving contacts still run every tick.
+const TILE:=3.0
+var occupied_tiles:={}
+var indexed_counts:=Vector2i.ZERO
 var bins := {}
 var level:Dictionary
 var occupancy := {}
@@ -81,7 +86,30 @@ func setup(data:Dictionary) -> bool:
 	for def in data.obstacles:
 		stones.append(Vector3(def.p[0],def.p[1],def.r))
 	for pt in data.pen: pen.append(point(pt))
-	return absf(signed_area())>1 and not gaps.is_empty()
+	if absf(signed_area())<=1 or gaps.is_empty(): return false
+	index_field()
+	return true
+
+func mark_tiles(lo:Vector2,hi:Vector2):
+	# Padded outward beyond the maximum static collision radius. Floor
+	# rather than truncate because all farms span negative coordinates.
+	var pad:=Vector2.ONE*(EWE+.01)
+	var start:=Vector2i(((lo-pad)/TILE).floor())
+	var end:=Vector2i(((hi+pad)/TILE).floor())
+	for x in range(start.x,end.x+1):
+		for y in range(start.y,end.y+1):
+			occupied_tiles[Vector2i(x,y)]=true
+
+func index_field():
+	occupied_tiles.clear()
+	for wall in walls:
+		mark_tiles(wall[0].min(wall[1]),wall[0].max(wall[1]))
+	for o in stones:
+		var c:=Vector2(o.x,o.y)
+		mark_tiles(c-Vector2.ONE*o.z,c+Vector2.ONE*o.z)
+	indexed_counts=Vector2i(walls.size(),stones.size())
+	pen_bounds=Rect2(pen[0],Vector2.ZERO)
+	for v in pen: pen_bounds=pen_bounds.expand(v)
 
 func signed_area() -> float:
 	var a:=0.0
@@ -89,6 +117,11 @@ func signed_area() -> float:
 	return a*0.5
 
 func constrained(p:Vector2,r:float) -> Vector2:
+	if r<=EWE and indexed_counts==Vector2i(walls.size(),stones.size()) and not occupied_tiles.has(Vector2i((p/TILE).floor())):
+		return p
+	return solve_contacts(p,r)
+
+func solve_contacts(p:Vector2,r:float)->Vector2:
 	# Displacement bounded by 0.125 m per fixed tick, always smaller than radius.
 	for iteration in 3:
 		var was:=p
@@ -303,6 +336,9 @@ func move_ewe(s:Animal):
 	s.gait=("run" if s.speed>2.0 else "walk") if s.speed>0.09 else ("alert" if s.alert>0.04 else "graze")
 
 func inside(p:Vector2) -> bool:
+	return pen_bounds.has_point(p) and inside_polygon(p)
+
+func inside_polygon(p:Vector2)->bool:
 	if not Geometry2D.is_point_in_polygon(p,pen): return false
 	for i in pen.size():
 		if p.distance_squared_to(Geometry2D.get_closest_point_to_segment(p,pen[i-1],pen[i]))<0.39*0.39: return false

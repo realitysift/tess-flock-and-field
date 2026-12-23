@@ -8,7 +8,7 @@ const ROUTES={
 	"hill_and_hollow":[[-48,30,1],[-48,12,1],[-46,8],[-42,9],[-39,12],[-38,16],[-41,22],[-43,24],[-41,28],[-38,31],[-35,33],[-31,32],[-29,28],[-27,24],[-25,20],[-24,15],[-23,11],[-22,7],[-21, 3], [-19, 0], [-18, -4], [-20.7, -5], [-21.7, -8], [-23.5, -10], [-24.5, -13], [-25.5, -17]]
 }
 
-func probe(id:String)->bool:
+func probe(id:String,hold:=1)->bool:
 	var name_:=id+".json"
 	var path:="res://tools/content/fixtures/candidates/"+name_
 	if not FileAccess.file_exists(path): path="res://content/levels/"+name_
@@ -21,6 +21,9 @@ func probe(id:String)->bool:
 		peaks.append(0)
 		crossings.append({})
 	var middle:=0
+	var prior:=-1
+	var switches:=0
+	var axis:=Vector2.ZERO
 	var last:=PackedVector2Array()
 	for a in sim.sheep: last.append(a.p)
 	var pad:=Vector2(170,530)
@@ -31,7 +34,8 @@ func probe(id:String)->bool:
 			var delta:Vector2=dest-sim.dog.p
 			if delta.length()<.23: break
 			var raw:=(pad+delta.normalized()*84*(.085+.915*strength)-pad)/84
-			sim.step(raw.normalized()*clampf((raw.length()-.085)/.915,0,1))
+			if tick%hold==0: axis=raw.normalized()*clampf((raw.length()-.085)/.915,0,1)
+			sim.step(axis)
 			var best:=INF
 			var next:int=sim.gaps.size()-1
 			for i in sim.sheep.size():
@@ -57,19 +61,25 @@ func probe(id:String)->bool:
 						next=stage
 				last[i]=pos
 			if guide.next_opening(sim)!=next: return false
+			if prior>=0 and prior!=next: switches+=1
+			prior=next
 			if sim.gaps.size()==3:
 				if sim.ticks==2600: print("HOLLOW 2600 checked opening ",next+1)
 				if next==1: middle+=1
 			if sim.won: break
 		if sim.won: break
 	if sim.gaps.size()==3 and middle==0: return false
-	print("WEALD DRIVE ",id," middle ticks ",middle," peaks ",peaks," inside ",sim.occupancy.size(),"/",sim.sheep.size()," tick ",sim.ticks," won ",sim.won)
+	print("WEALD DRIVE ",id," hold ",hold," switches ",switches," middle ticks ",middle," peaks ",peaks," inside ",sim.occupancy.size(),"/",sim.sheep.size()," tick ",sim.ticks," won ",sim.won)
 	return peaks.min()>0 and not sim.won and sim.dwell_ticks==0 and sim.occupancy.size()>0 and sim.occupancy.size()<sim.sheep.size()
 func _initialize():
 	var failures:=0
 	for id in ROUTES:
 		if not probe(id):
 			print("FAIL ",id)
+			failures+=1
+	for hold in [2,3]:
+		if not probe("hill_and_hollow",hold):
+			print("FAIL held input ",hold)
 			failures+=1
 	guide.free()
 	quit(failures)

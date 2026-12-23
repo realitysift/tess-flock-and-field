@@ -30,9 +30,9 @@ func run():
 		sim.track_passage(a.id,second-north,second+north)
 		verify(g.next_opening(sim)==0,"cannot skip first")
 		sim.track_passage(a.id,first-north,first+north)
-		verify(g.next_opening(sim)==1 and game.hint().contains("gap 2"),"point to second opening")
+		verify(g.next_opening(sim)==1 and game.hint().begins_with("0/70 through gap 2"),"point to second opening")
 		sim.dog.p=b.p
-		verify(g.next_opening(sim)==0 and game.hint().contains("gap 1"),"split flock follows nearby group")
+		verify(g.next_opening(sim)==0 and game.hint().begins_with("1/70 through gap 1"),"split flock follows nearby group")
 		sim.dog.p=a.p
 		sim.track_passage(a.id,second-north,second+north)
 		verify(g.next_opening(sim)==2 and game.hint().contains("pen"),"pen once across both")
@@ -40,7 +40,7 @@ func run():
 		verify(g.next_opening(sim)==0,"skip penned group")
 		sim.occupancy.clear()
 		sim.track_passage(a.id,second+north,second-north)
-		verify(g.next_opening(sim)==1,"reverse second")
+		verify(g.next_opening(sim)==1 and game.hint().begins_with("0/70 through gap 2"),"reverse second")
 		sim.track_passage(a.id,first+north,first-north)
 		verify(g.next_opening(sim)==0 and sim.passed.is_empty(),"reverse first")
 		verify(not sim.won and sim.dwell_ticks==0,"guidance independent of score")

@@ -1,43 +1,36 @@
 extends SceneTree
-## Test-only comparison. The APK never loads this scene or alternative query.
+## Compare the shipping static field index against an exhaustive solver.
 ## The index rejects empty cells only. Every possible contact still uses
 ## the full solver in the same order, including its iterative corner passes.
 const Flock=preload("res://game/sim/flock.gd")
 const Routes=preload("res://game/sim/routes.gd")
 
-class Indexed extends "res://game/sim/flock.gd":
-	var occupied:={}
-	var bounds:=Rect2()
-	const WIDTH:=3.0
-	func cover(lo:Vector2,hi:Vector2):
-		var start:=Vector2i(((lo-Vector2.ONE*.41)/WIDTH).floor())
-		var end:=Vector2i(((hi+Vector2.ONE*.41)/WIDTH).floor())
-		for x in range(start.x,end.x+1):
-			for y in range(start.y,end.y+1): occupied[Vector2i(x,y)]=true
-
-	func setup(data:Dictionary)->bool:
-		if not super.setup(data): return false
-		for wall in walls:
-			cover(wall[0].min(wall[1]),wall[0].max(wall[1]))
-		for o in stones:
-			var c:=Vector2(o.x,o.y)
-			cover(c-Vector2.ONE*o.z,c+Vector2.ONE*o.z)
-		bounds=Rect2(pen[0],Vector2.ZERO)
-		for v in pen: bounds=bounds.expand(v)
-		return true
-
+class Reference extends "res://game/sim/flock.gd":
 	func constrained(p:Vector2,r:float)->Vector2:
-		if r<=.4 and not occupied.has(Vector2i((p/WIDTH).floor())): return p
-		return super.constrained(p,r)
-
+		return solve_contacts(p,r)
 	func inside(p:Vector2)->bool:
-		return bounds.has_point(p) and super.inside(p)
+		return inside_polygon(p)
+
+func check_queries(ref,indexed)->bool:
+	for wall in ref.walls:
+		for point in [wall[0],wall[1],wall[0].lerp(wall[1],.5)]:
+			for angle in 16:
+				for margin in [.28,.39,.401,.50]:
+					var p:Vector2=point+Vector2.RIGHT.rotated(angle*TAU/16)*margin
+					for radius in [.29,.40,.53]:
+						if ref.constrained(p,radius)!=indexed.constrained(p,radius): return false
+					if ref.inside(p)!=indexed.inside(p): return false
+	for rock in ref.stones:
+		for angle in 36:
+			var p:Vector2=Vector2(rock.x,rock.y)+Vector2.UP.rotated(angle*TAU/36)*(rock.z+.39)
+			if ref.constrained(p,.4)!=indexed.constrained(p,.4): return false
+	return true
 
 func benchmark(id:String)->bool:
 	var source=JSON.parse_string(FileAccess.get_file_as_string("res://content/levels/"+id+".json"))
-	var ref=Flock.new()
-	var indexed=Indexed.new()
-	if not ref.setup(source) or not indexed.setup(source): return false
+	var ref=Reference.new()
+	var indexed=Flock.new()
+	if not ref.setup(source) or not indexed.setup(source) or not check_queries(ref,indexed): return false
 	var ref_us:=PackedInt64Array()
 	var index_us:=PackedInt64Array()
 	var pad:=Vector2(170,530)
@@ -58,7 +51,7 @@ func benchmark(id:String)->bool:
 				var cost:=Time.get_ticks_usec()-start
 				if first: ref_us.append(cost)
 				else: index_us.append(cost)
-			if ref.dog.p!=indexed.dog.p or ref.occupancy!=indexed.occupancy or ref.won!=indexed.won: return false
+			if ref.passed!=indexed.passed or ref.dwell_ticks!=indexed.dwell_ticks or ref.dog.p!=indexed.dog.p or ref.occupancy!=indexed.occupancy or ref.won!=indexed.won: return false
 			for j in ref.sheep.size():
 				if ref.sheep[j].p!=indexed.sheep[j].p: return false
 			if ref.won:
