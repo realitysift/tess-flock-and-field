@@ -16,6 +16,19 @@ func run():
  var drawn:=DisplayServer.get_name()!="headless"
  var last:=Vector2.ZERO
  var focus:Vector2=game.hud.action_buttons.crouch.get_global_rect().get_center()
+ if "--hud" in OS.get_cmdline_user_args():
+  if not drawn or out=="": quit(2);return
+  for state in ["rest","held","lifted"]:
+   if state!="rest": touch(2,sprint,state=="held")
+   for i in 3: await RenderingServer.frame_post_draw
+   if game.sprint!=(state=="held"): quit(3);return
+   if root.get_texture().get_image().save_png(out+"/"+state+".png")!=OK: quit(4);return
+  game.sound.cue("ambience",{"enabled":false})
+  OS.delay_msec(350)
+  game.queue_free()
+  for i in 4: await process_frame
+  quit(0)
+  return
  for t in 390:
   if t==0: touch(1,PAD,true)
   var target:=Vector2.UP*24 if t<30 else (Vector2.UP*40 if t<120 else (Vector2.RIGHT*40 if t<150 else Vector2.DOWN*40))
