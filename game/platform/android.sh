@@ -75,7 +75,10 @@ if grep -E "SCRIPT ERROR|ERROR:" "$work/campaign"; then exit 1; fi
 "$work/$editor" --headless --fixed-fps 60 -s game/platform/hedge_test.gd -- --test-profile 2>&1 | tee "$work/hedge"
 grep -F "CAMPAIGN 9 reloaded 9" "$work/hedge"
 if grep -E "SCRIPT ERROR|ERROR:" "$work/hedge"; then exit 1; fi
-for check in save_test thumb_test framing_test; do
+"$work/$editor" --headless -s qa/instant/hud_smoke.gd
+"$work/$editor" --headless -s qa/instant/map_results_probe.gd
+"$work/$editor" --headless -s game/platform/weald_drive.gd
+for check in save_test thumb_test framing_test map_touch_test; do
   "$work/$editor" --headless --fixed-fps 60 -s "game/platform/$check.gd" -- --test-profile 2>&1 | tee "$work/$check"
   if grep -E 'SCRIPT ERROR|ERROR:|^FAIL ' "$work/$check"; then exit 1; fi
 done
@@ -98,6 +101,9 @@ for view in rows survey gate; do test -s "$work/check/fixture-$view.png"; done
 xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 --resolution 1280x720 -s game/platform/portrait_test.gd -- --test-profile 2>&1 | tee "$work/portrait"
 grep -F 'PORTRAIT failures 0' "$work/portrait"
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/portrait"; then render_result=1; fi
+xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 --resolution 960x540 -s tools/art/weald_check.gd -- --test-profile 2>&1 | tee "$work/weald"
+for view in ridge bank brook rock; do test -s "$work/check/weald-$view.png"; done
+if grep -E 'SCRIPT ERROR|ERROR:|^FAIL ' "$work/weald"; then render_result=1; fi
 emulator_result=0
 timeout 360 bash game/platform/emulator.sh "$work/Tess.apk" "$work/check" || emulator_result=$?
 echo "Emulator exit $emulator_result"
