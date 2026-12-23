@@ -159,8 +159,8 @@
           "loop": true
         },
         "trot": {
-          "duration": 0.633333,
-          "stride": 1.773333,
+          "duration": 0.4,
+          "stride": 1.12,
           "speed": 2.8,
           "loop": true
         },
@@ -171,7 +171,7 @@
           "loop": true
         }
       },
-      "sha256": "6505aea09b9ff468c2276d6e1a5c4f02ff7788f22fda30989b52e5b342f278d1"
+      "sha256": "171be1023adf8654ffebfa704ba587e0ee5f41f2d25fe1c9bf7b8c0e060cd544"
     }
   ],
   "textures": [
