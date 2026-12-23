@@ -14,6 +14,18 @@
       "sha256": "9dbc8b4acf4555beb089b795bd32f7dace73fd554799316470f6011c26137f6d"
     },
     {
+      "id": "flint",
+      "path": "assets/flint.glb",
+      "source": "tools/art/source/flint.blend",
+      "license": "AJ Labs original game asset. All rights reserved.",
+      "triangles": 676,
+      "materials": [
+        "DownlandChalk"
+      ],
+      "clips": {},
+      "sha256": "ba61f1216b705b1a95e848060b788980b308c4e7a799375d7505cbc49cefe24a"
+    },
+    {
       "id": "gate",
       "path": "assets/gate.glb",
       "source": "tools/art/source/gate.blend",
@@ -81,6 +93,18 @@
         }
       },
       "sha256": "aba6a38f76be5e6db7b039f6f2685e2e2e43bd0933c952b2b0806abd7e029326"
+    },
+    {
+      "id": "smock_mill",
+      "path": "assets/smock_mill.glb",
+      "source": "tools/art/source/smock_mill.blend",
+      "license": "AJ Labs original game asset. All rights reserved.",
+      "triangles": 1160,
+      "materials": [
+        "Weatherboard"
+      ],
+      "clips": {},
+      "sha256": "38308e065887e7de3a29c4e6e403321b84c11f3cb9fb1f1374f7751b129916b2"
     },
     {
       "id": "tess",

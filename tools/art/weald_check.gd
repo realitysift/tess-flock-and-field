@@ -81,11 +81,11 @@ func water():
             nearest=minf(nearest,gap)
     check(ridge>16 and intrusions==0 and nearest>14,"ridge %.2f m, flat field errors %d, woodland clearance %.2f m"%[ridge,intrusions,nearest])
 
-func outcrops():
+func outcrops(kind:String="sandstone"):
     if game.sim.stones.is_empty():
-        check(not art.has_node("sandstone"),"empty rock set")
+        check(not art.has_node(kind),"empty rock set")
         return
-    var mm:MultiMesh=art.get_node("sandstone").multimesh
+    var mm:MultiMesh=art.get_node(kind).multimesh
     var points:PackedVector3Array=mm.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
     var bad:=0
     var contacts:=0
@@ -95,7 +95,7 @@ func outcrops():
     for i in game.sim.stones.size():
         var rock:Vector3=game.sim.stones[i]
         var c:=Vector2(rock.x,rock.y)
-        var t:Transform3D=art.inputs.sandstone[i][0]
+        var t:Transform3D=art.inputs[kind][i][0]
         var ring:=PackedVector2Array()
         for p in points:
             var v:Vector3=t*p
