@@ -101,7 +101,9 @@ func run():
 					else:
 						var expected:=""
 						if game.profile.settings.hints:
-							expected="Circle wide behind the sheep still outside." if game.sim.level.tutorial.is_empty() else game.sim.level.tutorial[-1].text
+							expected="Circle wide behind the sheep still outside."
+							for step in game.sim.level.tutorial:
+								if step.id=="rescue" and step.trigger=="win": expected=step.text
 						saw_rescue=saw_rescue or game.hint()==expected
 				if game.sim.won: break
 			if game.sim.won: break

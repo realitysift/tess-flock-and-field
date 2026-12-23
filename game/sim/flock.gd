@@ -259,21 +259,26 @@ func steer(s:Animal,focus:bool):
 # This is route guidance only. A drive around an open divider tip is
 # legitimate. A disconnected paddock beyond the same infinite line is not.
 func track_passage(id:String,prev:Vector2,p:Vector2):
-	var gap:=gaps[0]
+	var progress:int=passed.get(id,0)
+	# Only the next opening and most recently crossed divider are relevant.
+	if progress>0 and passage_crossed(progress-1,prev,p,false):
+		if progress==1: passed.erase(id)
+		else: passed[id]=progress-1
+	elif progress<gaps.size()-1 and passage_crossed(progress,prev,p,true):
+		passed[id]=progress+1
+
+func passage_crossed(index:int,prev:Vector2,p:Vector2,forward:bool)->bool:
+	var gap:=gaps[index]
 	var edge:=gap[1]-gap[0]
-	var destination:Vector2=(gaps[-1][0]+gaps[-1][1])*.5
-	var side:float=edge.cross(destination-gap[0])
-	var before:bool=edge.cross(prev-gap[0])*side>=0
-	var after:bool=edge.cross(p-gap[0])*side>=0
-	if before==after: return
-	if not after:
-		passed.erase(id)
-		return
+	var destination:Vector2=(gaps[index+1][0]+gaps[index+1][1])*.5
+	var side:=edge.cross(destination-gap[0])
+	var before:=edge.cross(prev-gap[0])*side>=0
+	var after:=edge.cross(p-gap[0])*side>=0
+	if before==after or after!=forward: return false
 	var normal:=edge.orthogonal().normalized()
 	if normal.dot(destination-gap[0])<0: normal=-normal
 	var across:Vector2=(gap[0]+gap[1])*.5+normal*.55
-	# Offset beyond the rail before checking visibility along its far side.
-	if unobstructed(p+normal*.55,across): passed[id]=true
+	return unobstructed((p if forward else prev)+normal*.55,across)
 
 func move_ewe(s:Animal):
 	var prev:=s.p

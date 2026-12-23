@@ -47,19 +47,22 @@ func _ready():
 func _process(_dt):
 	if game and game.screen=="active": queue_redraw()
 
-func guide_to_gap(world)->bool:
-	if world.gaps.size()<2: return false
-	if world.passed.is_empty(): return true
-	if world.passed.size()==world.sheep.size(): return false
-	# For a split drive, stay with the group the player is working.
-	var near_distance:=INF
-	var far_distance:=INF
+func next_opening(world)->int:
+	var last:int=world.gaps.size()-1
+	if last<1 or world.passed.is_empty(): return 0
+	var nearest:=INF
+	var target:=last
 	for ewe in world.sheep:
 		if world.occupancy.has(ewe.id): continue
 		var d:float=ewe.p.distance_squared_to(world.dog.p)
-		if world.passed.has(ewe.id): far_distance=minf(far_distance,d)
-		else: near_distance=minf(near_distance,d)
-	return near_distance<far_distance
+		var stage:int=world.passed.get(ewe.id,0)
+		if d<nearest or (d==nearest and stage>target):
+			nearest=d
+			target=stage
+	return target
+
+func guide_to_gap(world)->bool:
+	return next_opening(world)<world.gaps.size()-1
 
 func _draw():
 	if not game or game.screen!="active" or not game.profile.settings.hints: return
@@ -79,9 +82,12 @@ func _draw():
 	if survey or out<=maxi(2,world.sheep.size()/4) or (world.ticks>240 and farthest>324):
 		pin(stray.p,1.18,CREAM,"Sheep",survey or out<=2)
 	if survey and not world.gaps.is_empty():
-		var first:bool=guide_to_gap(world)
-		var gap=world.gaps[0 if first else -1]
-		pin((gap[0]+gap[1])*.5,1.85,GOLD,"Gap" if first else "Pen",true)
+		var index:=next_opening(world)
+		var gap=world.gaps[index]
+		var caption:="Pen"
+		if index<world.gaps.size()-1:
+			caption="Gap" if world.gaps.size()==2 else "Gap "+str(index+1)
+		pin((gap[0]+gap[1])*.5,1.85,GOLD,caption,true)
 
 func pin(p:Vector2,h:float,tint:Color,what:String,in_view:bool):
 	var cam:Camera3D=game.get_node("View")
