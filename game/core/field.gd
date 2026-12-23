@@ -343,9 +343,14 @@ func hint()->String:
 	if sim.won: return "All safely in."
 	if teaching_walk(): return "Move Tess at a walk. Slide the left stick up to the gold ring. Let go to stop."
 	if sim.occupancy.size()==sim.sheep.size(): return "Hold back while the flock settles."
+	if sim.gaps.size()>2 and not sim.passed.is_empty():
+		var goal:int=guide.next_opening(sim)
+		if goal<sim.gaps.size()-1:
+			return "Guide this group through gap %d of %d. Leave room for the turn." % [goal+1,sim.gaps.size()-1]
+		return "Guide this group into the pen. Check behind both fences for strays."
 	if sim.occupancy.size()>0:
 		for step in sim.level.tutorial:
-			if step.trigger=="win": return step.text
+			if step.trigger=="win" and step.id=="rescue": return step.text
 		return "Circle wide behind the sheep still outside."
 	if sim.dog.speed>4.3 and peak_pressure>0.1: return "Slow down near the flock. Give them room to stay together."
 	var nearby:=0.0
@@ -356,7 +361,7 @@ func hint()->String:
 		if guide.guide_to_gap(sim): return "Take the remaining sheep through the gap."
 		return "Guide this group to the pen, then circle back for the others."
 	for step in sim.level.tutorial:
-		if tutorial.has(step.trigger): continue
+		if step.trigger=="win" or tutorial.has(step.trigger): continue
 		if step.trigger=="look" and sim.path_length>5: continue
 		if step.trigger=="release" and nearby<0.65: continue
 		if step.trigger=="focus" and sim.path_length>12: continue
