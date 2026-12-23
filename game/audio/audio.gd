@@ -1,5 +1,5 @@
 extends Node
-## Original procedural audio pilot; no recordings, downloaded samples, or paid service.
+## Original procedural defaults. A local build may supply a verified voice bank.
 ## The lead invokes cue() only on accepted authoritative gameplay events.
 ## Synth animal approximations are provisional until listening review.
 const RATE := 22050
@@ -83,12 +83,17 @@ func cue(name:String,data:Dictionary) -> void:
 			break
 	if chosen == null:
 		return # bounded polyphony rather than clipping/voice accumulation
-	chosen.stream = clips[name]
+	chosen.stream = _voice_for(name)
 	chosen.pitch_scale = clampf(float(data.get("pitch",1.0)),0.85,1.15)
 	var gain := clampf(float(data.get("gain",1)),0,1)
 	chosen.set_meta("cue_gain",gain)
 	chosen.volume_db = linear_to_db(maxf(0.0001,float(levels.master)*float(levels.sfx)*gain))
 	chosen.play()
+
+# Only pick a variation after mute, suspension, duplicate-event and
+# available-voice checks. A discarded event cannot advance the sequence.
+func _voice_for(name:String) -> AudioStreamWAV:
+	return clips[name]
 
 func _make(name:String) -> AudioStreamWAV:
 	var length := 12.0 if name=="wind" else 0.18
