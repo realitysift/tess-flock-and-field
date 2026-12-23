@@ -11,11 +11,17 @@ var clips:Dictionary
 var inner:=1.0
 var total:=0
 var nose_hits:=0
+var meetings:=0
+var nearest:=INF
+var encounter:=""
+# Centre of pilot.py's black nose. Each radius is at least 49 mm.
+const NOSE:=Vector3(0,.605,-.639)
 var closest:=INF
 var peak:=0.0
 var example:=""
 var muzzle:=Vector3.ZERO
 var shell:="--shell" in OS.get_cmdline_user_args()
+var stride:=1 if "--every-tick" in OS.get_cmdline_user_args() else 6
 var vertices:=PackedVector3Array()
 var shell_hits:=0
 var head_box:=AABB()
@@ -132,25 +138,35 @@ func replay(level:Dictionary,label:String,route:Array):
         var transforms:Array[Transform3D]=[]
         var centres:=PackedVector3Array()
         var noses:=PackedVector3Array()
+        var snouts:=PackedVector3Array()
         var heads:Array[Transform3D]=[]
         var initial:=total
-        for i in n: actors[i][0].update_pose(sim.sheep[i],0)
+        var positions:=PackedVector2Array()
+        for i in n:
+            actors[i][0].update_pose(sim.sheep[i],0)
+            positions.append(sim.sheep[i].p)
         if not raw_clips: poses._physics_process(1.0/60)
         for i in n:
             var row=actors[i]
             var rig:Skeleton3D=row[1]
             row[0].player.advance(1.0/60)
-            if not route.is_empty() and tick%6!=0: continue
+            if not route.is_empty() and tick%stride!=0: continue
             var t:Transform3D=rig.global_transform*rig.get_bone_global_pose(row[2])*row[4]
             centres.append(t*CENTRE)
             transforms.append(t.affine_inverse())
             var head:Transform3D=rig.global_transform*rig.get_bone_global_pose(row[3])*row[5]
             noses.append(head*muzzle)
+            snouts.append(head*NOSE)
             if shell: heads.append(head)
             for j in i:
-                var d:=sim.sheep[i].p.distance_to(sim.sheep[j].p)
+                var d:=positions[i].distance_to(positions[j])
                 closest=minf(closest,d)
-                if d>1.4: continue
+                if d>1.6: continue
+                var gap:=snouts[i].distance_squared_to(snouts[j])
+                if gap<nearest:
+                    nearest=gap
+                    encounter="%s tick %d pair %d/%d"%[label,tick+1,i,j]
+                if gap<.084*.084: meetings+=1
                 for pair in [Vector2i(i,j),Vector2i(j,i)]:
                     var point:=transforms[pair.x]*noses[pair.y]
                     if ((point-CENTRE)/RADII).length()<inner: nose_hits+=1
@@ -197,12 +213,13 @@ func run():
     model.free()
     if not ok: quit(2); return
     if "--routes" in OS.get_cmdline_user_args():
-        print("Route contacts sampled every sixth tick, poses advanced every tick")
+        print("Contact stride ",stride,", poses advanced every tick")
         var routes:Dictionary=preload("res://game/sim/routes.gd").ROUTES
         var selected:=Array(OS.get_cmdline_user_args())
         selected.erase("--routes")
         selected.erase("--raw-clips")
         selected.erase("--shell")
+        selected.erase("--every-tick")
         if selected.is_empty(): selected=routes.keys()
         for id in selected:
             if not routes.has(id): quit(2); return
@@ -212,7 +229,8 @@ func run():
         for count in [8,16,32]:
             for side in [-1,1]: pressure(count,side)
     if shell: print("All head pair-samples ",shell_hits)
+    print("Nose centres under 84 mm ",meetings," min mm ",sqrt(nearest)*1000," ",encounter)
     print("FLEECE minimum spacing ",closest," torso pair-samples ",total," muzzle samples ",nose_hits)
     print("Largest witnessed common interior ball >= %.2f mm at "%(peak*RADII.x*1000),example)
     # Diagnostic only. Return a distinct result for overlap vs invalid fixture.
-    quit(2 if incomplete else 1 if total or nose_hits or shell_hits else 0)
+    quit(2 if incomplete else 1 if total or nose_hits or shell_hits or meetings else 0)

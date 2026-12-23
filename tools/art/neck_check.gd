@@ -57,6 +57,52 @@ func benchmark(n:int,clips:Dictionary):
         print(n," sheep at ",spacing," m, 300 samples each p50/p95 us baseline ",base[149],"/",base[284]," guarded ",guarded[149],"/",guarded[284]," grid ",grid[149],"/",grid[284])
     field.free()
 
+# Mirrored approaches vary heading and offset. A fixed turn direction can
+# push previously separated muzzles into one another on an offset approach.
+func approaches(clips:Dictionary):
+    var field:=Node3D.new()
+    root.add_child(field)
+    var a:=[]
+    for i in 2:
+        var x=Actor.new()
+        field.add_child(x)
+        x.bind(Ewe,clips,0)
+        x.phase=Coats.apply(x.get_child(0),str(i))
+        x.player.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+        a.append(x)
+    var poses=field.get_node("FlockPose")
+    var worst:=INF
+    var where:=""
+    var overlaps:=0
+    var count:=0
+    for angle in range(-60,61,10):
+        for step in range(-25,26):
+            var dx:=step*.02
+            for n in poses.flock:
+                n.weight=0.0
+                n.turn=0.0
+            for f in 30:
+                var gap:=1.62-.025*f
+                var points:=[]
+                for i in 2:
+                    var dir:=1.0 if i else -1.0
+                    var p:=Vector2(dx,gap)*dir*.5
+                    var yaw:float=(0 if i else PI)+deg_to_rad(angle*.5)*dir
+                    a[i].update_pose({"p":p,"yaw":yaw,"speed":.75,"gait":"walk"},0)
+                poses._physics_process(1.0/60)
+                for i in 2:
+                    a[i].player.advance(1.0/60)
+                    var n=poses.flock[i]
+                    points.append(n.rig.global_transform*n.rig.get_bone_global_pose(n.head)*n.rig.get_bone_global_rest(n.head).affine_inverse()*Vector3(0,.605,-.639))
+                var d:float=points[0].distance_to(points[1])
+                count+=1
+                if d<.084: overlaps+=1
+                if d<worst:
+                    worst=d
+                    where=str("angle ",angle," dx ",dx," gap ",gap)
+    check(overlaps==0 and count==19890,str(count," approaches sampled, nose centres below 84 mm ",overlaps," minimum m ",worst," ",where))
+    field.free()
+
 func run():
     if not "--test-profile" in OS.get_cmdline_user_args(): quit(2); return
     var game=load("res://game/core/field.tscn").instantiate()
@@ -96,5 +142,6 @@ func run():
     OS.delay_msec(150)
     game.queue_free()
     for i in 4: await process_frame
+    approaches(clips)
     for n in [6,20,50,80,100,160]: benchmark(n,clips)
     quit(1 if failed else 0)
