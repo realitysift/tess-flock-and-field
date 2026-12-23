@@ -6,6 +6,29 @@ var speeds:={}
 var pose:=""
 var phase:=0.0
 var gesture
+const Motion=preload("res://game/sim/flock.gd")
+const TRANSITIONS={
+	"walk":{"trot":Motion.TROT_AT},
+	"trot":{"walk":Motion.TROT_AT,"run":Motion.RUN_AT},
+	"run":{"trot":Motion.RUN_AT,"sprint":Motion.SPRINT_AT},
+	"sprint":{"run":Motion.SPRINT_AT}
+}
+var last_speed:=-1.0
+var prior_speed:=-1.0
+
+# Allow the arrival and settling sample to select the gait. Once
+# travelling steadily inside the overlap, keep that clip until speed
+# leaves the band. A one-pixel drift cannot repeatedly restart a blend.
+# Speed matching below always uses the current physical reading.
+func stride(request:String,speed:float)->String:
+	var earlier:=prior_speed
+	prior_speed=last_speed
+	last_speed=speed
+	if request!=pose and TRANSITIONS.has(pose):
+		var edge:float=TRANSITIONS[pose].get(request,-1.0)
+		if edge>0 and absf(speed-edge)<=.11 and absf(prior_speed-edge)<=.11 and absf(earlier-edge)<=.11:
+			return pose
+	return request
 
 func bind(model:PackedScene,clips:Dictionary,start_phase:float):
 	phase=start_phase
@@ -15,6 +38,7 @@ func bind(model:PackedScene,clips:Dictionary,start_phase:float):
 	if player.has_animation("bark") and player.has_animation("nip"):
 		gesture=preload("res://game/core/action.gd").new()
 		gesture.bind(player,mesh)
+		preload("res://game/art/paw_contact.gd").new().bind(player,mesh)
 	for clip in player.get_animation_list():
 		var cfg:Dictionary=clips.get(clip,{})
 		speeds[clip]=cfg.get("speed",0)
@@ -34,7 +58,7 @@ func update_pose(a,ground:float,action:="",event:=0):
 			pose=action
 	if one_shot!="" and player.is_playing(): return
 	one_shot=""
-	var clip:String=a.gait
+	var clip:String=stride(a.gait,a.speed) if gesture else a.gait
 	if not player.has_animation(clip): clip="graze" if player.has_animation("graze") else "idle"
 	if pose!=clip:
 		var start:=phase
