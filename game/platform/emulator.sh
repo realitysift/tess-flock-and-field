@@ -189,3 +189,15 @@ capture_game selected
 adb logcat -d -v brief --pid="$selector_pid" > "$RUNNER_TEMP/portrait-log"
 if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|[Gg]odot.*ERROR:|Fatal signal|Failed to load resource' "$RUNNER_TEMP/portrait-log"; then exit 1; fi
 grep -F 'Fields selected Tess after orbit radians' "$RUNNER_TEMP/portrait-log" | awk '{if ($NF < -1.3 && $NF > -1.8) ok=1; print} END {exit !ok}'
+
+# No saves or profile shortcuts. Job two was unlocked during this run.
+wait_for_focus "$pkg"
+adb shell input tap 350 305
+sleep 4
+capture_game map
+adb shell input tap 350 305
+sleep 5
+capture_game mapplay
+adb logcat -d -v brief --pid="$selector_pid" > "$RUNNER_TEMP/map-log"
+grep -F 'Fields screen active job market_garden ticks 0 distance 0' "$RUNNER_TEMP/map-log"
+if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|[Gg]odot.*ERROR:|Fatal signal|Failed to load resource' "$RUNNER_TEMP/map-log"; then exit 1; fi
