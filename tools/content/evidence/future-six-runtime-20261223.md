@@ -117,3 +117,10 @@ RESULT tess_grand_trial won=false sheep=0/160 peak=0 ticks=30000 events=0 ms=115
 
 ## Verdict
 All six load and have functional basic controls. Do not promote to installed campaign until full legitimate route wins, actual UI progression/reload, and visual/performance checks pass. The original controller can settle into an unproductive equilibrium; the recovery probe experiments with shorter pressure distance, target timeout and clearance-aware routing. No claim that this fixes game mechanics. Keep shipped 15 unchanged.
+
+## Follow-up comparative test
+Aligned Woodland Margin trial preserves 110 sheep, original pen, gate, obstacles and bounds; only dog and flock starting positions changed. Updated dog-only recovery driver checks geometric fence clearance, initial path cell visibility, and line-of-sight to the targeted sheep. Actual win at 21,158 fixed ticks (352.63s), all 110 in pen, exactly one victory event; original layout and prior controller did not win. Alternative full-width receiving paddock (not recommended by default because it changes level bounds/pen) won 110/110 at 11,854 ticks (197.57s), one event. Both are separate alternatives; no installed files committed. Run after import:
+- `godot --headless --path . --script tools/content/future_route_recovery_probe.gd -- woodland_margin_trial 42000`
+- `godot --headless --path . --script tools/content/future_route_recovery_probe.gd -- woodland_paddock_trial 42000`
+
+These runs prove actual simulation victory via normal dog axis, not human or device performance. Full scene touch-route and saved progression validation is a distinct follow-up. Other five alternative compact-bank starts remain experimental pending route wins. Do not silently reduce difficulty or promote unverified content.

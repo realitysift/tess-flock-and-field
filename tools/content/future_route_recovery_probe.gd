@@ -16,7 +16,13 @@ var close_dist:=4.0
 func _initialize():
     run.call_deferred()
 func clear(p:Vector2)->bool:
-    return sim.constrained(p,.65).distance_to(p)<.005
+    return clearance(p,.65)
+func clearance(p:Vector2,r:float)->bool:
+    for w in sim.walls:
+        if p.distance_to(Geometry2D.get_closest_point_to_segment(p,w[0],w[1]))<r:return false
+    for o in sim.stones:
+        if p.distance_to(Vector2(o.x,o.y))<o.z+r:return false
+    return true
 func path_init():
     nav.region=Rect2i(-81,-76,163,153)
     nav.cell_size=Vector2.ONE
@@ -30,7 +36,7 @@ func visible_clear(a:Vector2,b:Vector2)->bool:
     var steps:=ceili(a.distance_to(b)/.5)
     for i in range(2,steps):
         var p:=a.lerp(b,float(i)/steps)
-        if sim.constrained(p,.42).distance_to(p)>.01:return false
+        if not clearance(p,.42):return false
     return true
 func closest_cell(p:Vector2)->Vector2i:
     var c:=Vector2i(p.round()).clamp(Vector2i(-81,-76),Vector2i(81,76))
@@ -91,13 +97,13 @@ func drive(s)->Vector2:
     if radial.length()<9 and radial.normalized().dot(-direction)<.1:
         var side:=1.0 if radial.dot(direction.orthogonal())>=0 else -1.0
         var arc:Vector2=s.p+(radial.normalized().lerp(direction.orthogonal()*side,.7)+(-direction)*.35).normalized()*7.8
-        if clear(arc):behind=arc
-    if not clear(behind):
+        if clear(arc) and sim.unobstructed(arc,s.p):behind=arc
+    if not clear(behind) or not sim.unobstructed(behind,s.p):
         var found:=false
         for radius in [4.5,3.8,3.0,2.0,1.0]:
-            for degrees in [0,20,-20,40,-40,65,-65,90,-90]:
+            for degrees in [0,15,-15,30,-30,45,-45,60,-60,75,-75,90,-90,105,-105]:
                 var p:Vector2=s.p-direction.rotated(deg_to_rad(degrees))*radius
-                if clear(p):
+                if clear(p) and sim.unobstructed(p,s.p):
                     behind=p;found=true;break
             if found:break
     behind=Vector2(closest_cell(behind)) if not clear(behind) else behind
@@ -116,7 +122,8 @@ func run():
     var args=OS.get_cmdline_user_args()
     var id=args[0]
     var limit:=int(args[1]) if args.size()>1 else 30000
-    var cfg=JSON.parse_string(FileAccess.get_file_as_string("res://tools/content/fixtures/future/"+id+".json"))
+    var path:="res://tools/content/fixtures/alternatives/"+id+".json" if id.ends_with("_trial") else "res://tools/content/fixtures/future/"+id+".json"
+    var cfg=JSON.parse_string(FileAccess.get_file_as_string(path))
     sim=Flock.new()
     if not sim.setup(cfg):print("SETUP FAIL ",id);quit(2);return
     path_init()
