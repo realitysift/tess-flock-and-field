@@ -1,14 +1,15 @@
 {
   "game": "Fields",
-  "checkpoint": "Offham and Mereworth, development",
-  "tested_source": "2b33e4ded03e7e30c884d98ba818c55acc9f10dd",
-  "merged_main": "76f06771e0e35440a88288686b4e1cc66a744960",
-  "apk_sha256": "2336545fdc4e5764d8a9d2b6b81ee62faba4c2ad1ecf02f8d0ba28cacf921d0b",
-  "android_run": 51192525948,
-  "android": "API 35 x86_64 offline. PID 2140 paused and resumed tick 664, 16.993 m. First Paddock 6/6 and three stars tick 919. Cold title PID 2423.",
-  "limitations": "Four installed jobs. No physical phone or FPS verdict. Farm identity, HUD and campaign coverage still need work.",
+  "checkpoint": "Six jobs in Offham and Mereworth, development",
+  "tested_source": "22941b07c9e59ea6b3c53057d292103c7e89525b",
+  "merged_main": "f6fb254bee9495a56779b926d50543a721bbf010",
+  "apk_sha256": "336d57ff923aff4061da32768e5879e24ece3a9d6d0395be761d077b53cc831a",
+  "android_run": 51204947502,
+  "android": "API 35 x86_64 offline. PID 2231 paused and resumed tick 435, 11.334 m. First Paddock 6/6 with three stars, results at tick 829. Cold PID 2522 entered Market Garden via Continue.",
+  "limitations": "Six installed jobs, two farms. Independent exact APK QA pending. No physical phone or FPS verdict. Debug signatures can differ across runners.",
   "recovery": "game/platform/HANDOVER.md",
-  "apk_bytes": 55488513,
-  "input": "Four touch UI wins and scores reloaded with and without tutorial text. Independent duplicate ID fixture passed in lead replay.",
-  "next": "Review levels 5-6 with content owner and test 7. Check issue #1 for later receipts."
+  "apk_bytes": 55496874,
+  "input": "Six touch victories and scores reloaded with and without hints. Orchard Rows isolated test 32/32, seven scores reloaded. Two-finger timer and rescue test passed 12 checks on current HUD.",
+  "next": "Review Faversham promotion and art. Recheck compact HUD PR against thumb_test.gd. See issue #1 for later receipts.",
+  "android_job": 158156959841
 }
