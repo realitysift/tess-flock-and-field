@@ -1,7 +1,7 @@
 extends "res://game/core/play_test.gd"
 ## Isolated renderer probe. The field is held on its actual opening camera.
 ## This does not measure playable frame rate or verify progression.
-const MODES:=["control","anisotropic","sky","leaves","tufts","shadow","control"]
+const MODES:=["control","flock","atlas","vertex","proxy","canopy","control"]
 var drawn:=false
 
 func sample(tag:String,pass_id:int):
@@ -18,7 +18,7 @@ func sample(tag:String,pass_id:int):
 		times.append(now-prev)
 		prev=now
 	times.sort()
-	print("COST ",game.sim.level.id," ",pass_id," ",tag," median_us ",times[15]," p95_us ",times[30]," n ",times.size())
+	print("COST ",game.sim.level.id," ",pass_id," ",tag," median_us ",times[15]," p95_us ",times[30]," n ",times.size()," triangles ",int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))," draws ",int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
 	if pass_id==0 and screen_dir!="":
 		var file:String=screen_dir+"/"+game.sim.level.id+"-"+tag+".png"
 		if not FileAccess.file_exists(file):
@@ -32,38 +32,30 @@ func field_test(job:int):
 	var world:Node=game.world
 	verify(game.index==job and world.quality==1,"balanced "+game.sim.level.id)
 	var turf:BaseMaterial3D=world.get_node("Pasture").material_override
-	var filtering:=turf.texture_filter
-	var dome:MeshInstance3D
-	for node in world.get_children():
-		if node is MeshInstance3D and node.mesh is SphereMesh and node.mesh.radius==172:
-			dome=node
-	if dome==null or not world.has_node("tuft"):
-		verify(false,"expected sky and grass")
-		return
-	var flat:=StandardMaterial3D.new()
-	flat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
-	flat.albedo_color=Color("9ccde3")
-	var blade:Material=world.get_node("tuft").material_override
-	var plain:StandardMaterial3D=world._paint()
-	plain.cull_mode=BaseMaterial3D.CULL_DISABLED
-	var crown:StandardMaterial3D=world._paint()
-	var originals:={}
-	for key in ["crown","hedge","quickset","bramble"]:
+	var bodies:Array[MeshInstance3D]=[]
+	for actor in game.flock:
+		bodies.append(actor.find_children("*","MeshInstance3D",true,false)[0])
+	var leaves:Array[MultiMeshInstance3D]=[]
+	for key in ["crown","hedge","quickset","bramble","trunk","timber"]:
 		var branch:=world.get_node_or_null(key)
-		if branch!=null: originals[branch]=branch.material_override
-	verify(not originals.is_empty(),"leaf batches")
+		if branch: leaves.append(branch)
+	var original:={}
+	for branch in leaves: original[branch]=branch.cast_shadow
+	var size:int=world.atlas_size
 	var tick:int=game.sim.ticks
 	var view:Transform3D=game.get_node("View").global_transform
+	var shade:=turf.shading_mode
+	var shadow=game.flock_shadow
 	for pass_id in 2:
 		var order:=MODES.duplicate()
 		if pass_id: order.reverse()
 		for tag in order:
-			turf.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC if tag=="anisotropic" else filtering
-			dome.material_override=flat if tag=="sky" else null
-			world.get_node("tuft").material_override=plain if tag=="tufts" else blade
-			for branch in originals:
-				branch.material_override=crown if tag=="leaves" else originals[branch]
-			world.sun.shadow_enabled=tag!="shadow"
+			for body in bodies: body.lod_bias=.45 if tag=="flock" else 1.
+			if drawn: RenderingServer.directional_shadow_atlas_set_size(768 if tag=="atlas" else size,true)
+			turf.shading_mode=BaseMaterial3D.SHADING_MODE_PER_VERTEX if tag=="vertex" else shade
+			if shadow: shadow.enable(tag!="proxy")
+			for branch in leaves:
+				branch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if tag=="canopy" else original[branch]
 			await sample(tag,pass_id)
 			verify(game.sim.ticks==tick and game.get_node("View").global_transform==view,"fixed scene "+tag)
 
@@ -109,7 +101,7 @@ func route(job:int,reference:bool,pass_id:int)->String:
 	verify(game.stick.touch==-1 and not game.sprint and game.sim.path_length>2,"released after running")
 	if drawn:
 		times.sort()
-		print("DRIVE ",game.sim.level.id," ",pass_id," ",label," median_us ",times[43]," p95_us ",times[83]," n ",times.size())
+		print("DRIVE ",game.sim.level.id," ",pass_id," ",label," median_us ",times[43]," p95_us ",times[83]," n ",times.size()," triangles ",int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))," draws ",int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
 	return trace
 
 func moving(job:int):
