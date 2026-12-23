@@ -21,6 +21,7 @@ class Animal:
 	var trait_scale := 1.0
 	var regroup := Vector2.ZERO
 	var scan_tick := 0
+	var in_pen := false
 	var close:Array[Animal]=[]
 	var state := "graze"
 	var speed := 0.0
@@ -44,6 +45,7 @@ const TILE:=3.0
 var occupied_tiles:={}
 var indexed_counts:=Vector2i.ZERO
 var bins := {}
+var neighbourhoods:={}
 var level:Dictionary
 var occupancy := {}
 var passed := {}
@@ -204,10 +206,26 @@ func actions(bark:bool,nip:bool):
 
 func grid():
 	bins.clear()
+	neighbourhoods.clear()
 	for s in sheep:
 		var k:=Vector2i((s.p/CELL).floor())
 		if not bins.has(k): bins[k]=[]
 		bins[k].append(s)
+		s.in_pen=occupancy.has(s.id)
+
+# Camera-independent candidates for this immutable steering pass. Only
+# occupied cells expand. Keep x,y traversal and stable IDs in exactly
+# the order used by the solver to avoid changing floating-point sums.
+func local_group(cell:Vector2i)->Array:
+	var group=neighbourhoods.get(cell)
+	if group!=null: return group
+	var result:=[]
+	for x in range(cell.x-1,cell.x+2):
+		for y in range(cell.y-1,cell.y+2):
+			var bin=bins.get(Vector2i(x,y))
+			if bin!=null: result.append_array(bin)
+	neighbourhoods[cell]=result
+	return result
 
 func steer(s:Animal,focus:bool):
 	var cell:=Vector2i((s.p/CELL).floor())
@@ -215,22 +233,20 @@ func steer(s:Animal,focus:bool):
 	var align:=Vector2.ZERO
 	var centre:=Vector2.ZERO
 	var neighbours:=0
-	for x in range(cell.x-1,cell.x+2):
-		for y in range(cell.y-1,cell.y+2):
-			var k:=Vector2i(x,y)
-			if not bins.has(k): continue
-			for other:Animal in bins[k]:
-				if other==s: continue
-				var diff:=s.p-other.p
-				var d2:=diff.length_squared()
-				if d2>25.0: continue
-				if occupancy.has(s.id)!=occupancy.has(other.id) and not unobstructed(s.p,other.p): continue
-				if d2<CONTACT_RANGE*CONTACT_RANGE: s.close.append(other)
-				if d2<1.65*1.65:
-					avoid+=diff.normalized()*(1.65-sqrt(d2))*2.2
-				centre-=diff
-				align+=other.v
-				neighbours+=1
+	for other:Animal in local_group(cell):
+		if other==s: continue
+		var diff:=s.p-other.p
+		var d2:=diff.length_squared()
+		if d2>25.0: continue
+		# Wool still occupies space on both sides of the rail. Keep
+		# the contact floor, but never seek a flockmate through it.
+		if d2<CONTACT_RANGE*CONTACT_RANGE: s.close.append(other)
+		if s.in_pen!=other.in_pen and not unobstructed(s.p,other.p): continue
+		if d2<1.65*1.65:
+			avoid+=diff.normalized()*(1.65-sqrt(d2))*2.2
+		centre-=diff
+		align+=other.v
+		neighbours+=1
 	var away:=s.p-dog.p
 	var distance:=away.length()
 	var direction:=away.normalized()
@@ -263,9 +279,10 @@ func steer(s:Animal,focus:bool):
 	if s.alert>0.8 and approach>3.8: disturbance+=0.14*DT/sheep.size()
 	# A local gate steers only approaching animals already being driven across it.
 	for gap in gaps:
+		if pressure<.005: break
 		var mid:Vector2=(gap[0]+gap[1])*0.5
 		var towards:=mid-s.p
-		if towards.length_squared()>225.0 or pressure<.005: continue
+		if towards.length_squared()>225.0: continue
 		# Only commit to a visible exit when the dog's line drives towards it.
 		# Bias increases near the opening, leaving the player control of the turn.
 		var bearing:=towards.normalized()
