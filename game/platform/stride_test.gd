@@ -82,7 +82,10 @@ func probe(px:int,hold:int,sprinting:bool,starts:int,reverse:=false):
 		samples+=30
 	var rms:=sqrt(square/maxi(1,pairs))
 	print("STRIDE px ",px," hold ",hold," reverse ",reverse," sprint ",sprinting," starts ",starts," raw ",raw_switches," switches ",switches," pairs ",pairs," peak_mm ",peak*1000," rms_mm ",rms*1000," clipped ",clipped," bad ",bad_pose)
-	if clipped or bad_pose or switches or not pairs or (hold>0 and raw_switches==0): failures+=1
+	var near_boundary:=not sprinting or px==34
+	if clipped or bad_pose or switches or not pairs: failures+=1
+	if hold>0 and near_boundary and not raw_switches: failures+=1
+	if not near_boundary and raw_switches: failures+=1
 	if px==63 and not sprinting and (peak>.045 or rms>.024): failures+=1
 
 func run():
@@ -94,6 +97,12 @@ func run():
 		for reverse in [false,true]:
 			probe(63,hold,false,24,reverse)
 			probe(34,hold,false,8,reverse)
-			probe(64,hold,true,8,reverse)
+			# Cubic sprint reaches the 5.55 m/s boundary at 34–35 px.
+			probe(34,hold,true,8,reverse)
 	print("STRIDE samples ",samples," failures ",failures)
+	# Check the former threshold separately. It must now stay in sprint.
+	for hold in [1,3,6,7,8,9,12,15,24]:
+		for reverse in [false,true]:
+			probe(64,hold,true,8,reverse)
+	print("STRIDE including former boundary ",samples," failures ",failures)
 	quit(1 if failures else 0)
