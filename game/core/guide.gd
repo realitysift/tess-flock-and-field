@@ -48,13 +48,14 @@ func _process(_dt):
 	if game and game.screen=="active": queue_redraw()
 
 func guide_to_gap(world)->bool:
-	if world.gaps.size()<2 or not world.occupancy.is_empty(): return false
+	if world.gaps.size()<2: return false
 	if world.passed.is_empty(): return true
 	if world.passed.size()==world.sheep.size(): return false
 	# For a split drive, stay with the group the player is working.
 	var near_distance:=INF
 	var far_distance:=INF
 	for ewe in world.sheep:
+		if world.occupancy.has(ewe.id): continue
 		var d:float=ewe.p.distance_squared_to(world.dog.p)
 		if world.passed.has(ewe.id): far_distance=minf(far_distance,d)
 		else: near_distance=minf(near_distance,d)

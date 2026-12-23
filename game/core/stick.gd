@@ -5,6 +5,11 @@ var centre:=Vector2.ZERO
 var axis:=Vector2.ZERO
 var delta:=Vector2.ZERO
 var radius:=84.0
+var teach_walk:=false:
+	set(value):
+		if teach_walk==value: return
+		teach_walk=value
+		queue_redraw()
 
 func _ready():
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -45,6 +50,14 @@ func _draw():
 	var p:=centre if touch!=-1 else Vector2(145,size.y-145)
 	draw_circle(p,radius,Color(0.05,0.16,0.1,0.33),true,-1,true)
 	draw_arc(p,radius,0,TAU,72,Color(1,0.98,0.81,0.63),3,true)
+	# A short throw is walking pace. Keep the target relative to the
+	# floating origin so it stays accurate if the player starts elsewhere.
+	if teach_walk:
+		draw_arc(p,40,0,TAU,64,Color("ffda82"),3,true)
+		if touch==-1:
+			for offset in [49,61]:
+				var tip:Vector2=p+Vector2.UP*offset
+				draw_polyline(PackedVector2Array([tip+Vector2(-10,8),tip,tip+Vector2(10,8)]),Color("ffeaaf"),4,true)
 	draw_circle(p+axis*radius,34,Color(0.98,0.96,0.82,0.7),true,-1,true)
 
 # The input layer is registered after the HUD, so it sees owned touches

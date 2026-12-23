@@ -6,6 +6,7 @@ var settings:={"master":0.85,"sfx":0.8,"ambience":0.55,"music":0.0,"timer":false
 var selected_dog:="tess"
 var warning:=""
 var revision:=""
+var conflict:=false
 
 func _init(path:="user://fields-v1.json"):
 	file=path
@@ -40,8 +41,10 @@ func patch(values:Dictionary):
 			settings[key]=clampf(v,0.5,2.0) if key=="sensitivity" else clampf(v,0.0,1.0)
 
 func save()->bool:
+	conflict=false
 	if revision!=(FileAccess.get_sha256(file) if FileAccess.file_exists(file) else ""):
-		warning="Save changed elsewhere. Reload to continue."
+		conflict=true
+		warning="Unsaved. Another session changed this save. Reload before continuing."
 		return false
 	var body:=JSON.stringify({"version":1,"best":best,"settings":settings,"dog":selected_dog})
 	var stream:=FileAccess.open(file+".tmp",FileAccess.WRITE)

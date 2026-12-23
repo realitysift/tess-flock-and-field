@@ -47,6 +47,7 @@ func run():
 	game.command("play")
 	await process_frame
 	await process_frame
+	verify(game.stick.teach_walk and game.hint().contains("gold ring"),"short throw shown before movement")
 	var left:=Vector2(170,530)
 	var right:=Vector2(825,330)
 	var sprint_pos:Vector2=game.hud.action_buttons.sprint.get_global_rect().get_center()
@@ -96,6 +97,7 @@ func run():
 	for i in 850:
 		await physics_frame
 		if i==35: await capture("chase")
+		if i==60: verify(not game.stick.teach_walk and game.tutorial.has("move"),"walking dismisses short throw guide")
 		if i==466: await capture("gate")
 		if game.screen=="results": break
 	touch(3,left,false)
