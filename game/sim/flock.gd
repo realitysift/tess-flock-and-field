@@ -252,22 +252,31 @@ func steer(s:Animal,focus:bool):
 	if pressure<0.001 and s.alert<0.03 and v.length()<0.22: v=Vector2.ZERO
 	s.target=v.limit_length(4.6*s.trait_scale)
 
+# This is route guidance only. A drive around an open divider tip is
+# legitimate. A disconnected paddock beyond the same infinite line is not.
+func track_passage(id:String,prev:Vector2,p:Vector2):
+	var gap:=gaps[0]
+	var edge:=gap[1]-gap[0]
+	var destination:Vector2=(gaps[-1][0]+gaps[-1][1])*.5
+	var side:float=edge.cross(destination-gap[0])
+	var before:bool=edge.cross(prev-gap[0])*side>=0
+	var after:bool=edge.cross(p-gap[0])*side>=0
+	if before==after: return
+	if not after:
+		passed.erase(id)
+		return
+	var normal:=edge.orthogonal().normalized()
+	if normal.dot(destination-gap[0])<0: normal=-normal
+	var across:Vector2=(gap[0]+gap[1])*.5+normal*.55
+	# Offset beyond the rail before checking visibility along its far side.
+	if unobstructed(p+normal*.55,across): passed[id]=true
+
 func move_ewe(s:Animal):
 	var prev:=s.p
 	var p:=constrained(prev+s.v.move_toward(s.target,7.5*DT)*DT,EWE)
 	if p.distance_squared_to(dog.p)<(DOG+EWE)*(DOG+EWE):
 		p=constrained(dog.p+(p-dog.p).normalized()*(DOG+EWE),EWE)
-	# Track the first opening for survey guidance only. Reversing through it
-	# removes the ID. Victory remains entirely physical pen occupancy + dwell.
-	if gaps.size()>1 and p!=prev:
-		var gap:=gaps[0]
-		var edge:=gap[1]-gap[0]
-		var side:float=edge.cross((gaps[-1][0]+gaps[-1][1])*.5-gap[0])
-		var before:bool=edge.cross(prev-gap[0])*side>=0
-		var after:bool=edge.cross(p-gap[0])*side>=0
-		if before!=after and Geometry2D.segment_intersects_segment(prev,p,gap[0],gap[1])!=null:
-			if after: passed[s.id]=true
-			else: passed.erase(s.id)
+	if gaps.size()>1 and p!=prev: track_passage(s.id,prev,p)
 	s.p=p
 	s.v=(p-prev)/DT
 	s.speed=s.v.length()

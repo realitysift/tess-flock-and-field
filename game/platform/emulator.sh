@@ -99,3 +99,13 @@ node tools/qa/android_trace.mjs "$RUNNER_TEMP/fields-log.txt" first_paddock
 python3 game/platform/trace.py "$RUNNER_TEMP/fields-log.txt"
 test -s "$out/android-result.png"
 echo "Emulator trace passed through results. Inspect rendered evidence separately."
+# After a force-stop the next job must be unlocked on disk. A screenshot of
+# the title alone does not distinguish a saved profile from a fresh one.
+cold_pid="$(adb shell pidof "$pkg" | tr -d '\r')"
+adb shell input tap 348 242
+sleep 7
+capture_game saved
+adb logcat -d -v brief --pid="$cold_pid" > "$RUNNER_TEMP/cold-log"
+grep -F 'Fields screen active job market_garden ticks 0 distance 0' "$RUNNER_TEMP/cold-log"
+if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|[Gg]odot.*ERROR:|Fatal signal|Failed to load resource' "$RUNNER_TEMP/cold-log"; then exit 1; fi
+echo "Cold Continue entered the second job on PID $cold_pid"

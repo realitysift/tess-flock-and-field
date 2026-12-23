@@ -295,6 +295,9 @@ func hint()->String:
 	for s in sim.sheep: nearby=maxf(nearby,s.alert)
 	if sim.gaps.size()>1 and sim.passed.size()==sim.sheep.size():
 		return "The flock is through. Circle wide and guide them towards the pen."
+	if sim.gaps.size()>1 and not sim.passed.is_empty():
+		if guide.guide_to_gap(sim): return "Take the remaining sheep through the gap."
+		return "Guide this group to the pen, then circle back for the others."
 	for step in sim.level.tutorial:
 		if tutorial.has(step.trigger): continue
 		if step.trigger=="look" and sim.path_length>5: continue
