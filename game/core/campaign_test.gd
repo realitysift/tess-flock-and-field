@@ -50,7 +50,7 @@ func run():
 		for i in 3: await process_frame
 		if game.screen!="active" or game.sim.level.id!=id: break
 		if id=="hedge_bend": await capture_field("mereworth")
-		if id in ["orchard_edge","long_meadow"]: await capture_field(id)
+		if id in ["orchard_edge","long_meadow","orchard_rows"]: await capture_field(id)
 		var saw_rescue:=false
 		var saw_settle:=false
 		press(pad,true)
@@ -66,6 +66,7 @@ func run():
 				root.push_input(e,true)
 				game._physics_process(1.0/60)
 				if game.sim.ticks==3500 and id=="hedge_bend": await capture_field("hedge-gap")
+				if game.sim.ticks==3500 and id=="orchard_rows": await capture_field("lanes")
 				if game.sim.occupancy.size()>0 and not game.sim.won:
 					if game.sim.dwell_ticks>0:
 						saw_settle=saw_settle or game.hint()==("Hold back while the flock settles." if game.profile.settings.hints else "")
