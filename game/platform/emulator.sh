@@ -303,6 +303,11 @@ test "$(adb shell pidof "$pkg" | tr -d '\r')" = "$post_pid"
 capture_game released
 adb logcat -d -v brief --pid="$post_pid" > "$RUNNER_TEMP/finger-log"
 if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|[Gg]odot.*ERROR:|Fatal signal|Failed to load resource' "$RUNNER_TEMP/finger-log"; then exit 1; fi
+# The shutdown log is a rolling tail. Preserve the complete PID-scoped
+# control trace for independent review, including the initial walk.
+echo 'BEGIN cold Continue controls'
+grep -F 'Fields controls market_garden ' "$RUNNER_TEMP/finger-log"
+echo 'END cold Continue controls'
 python3 game/platform/fingers/verify.py "$RUNNER_TEMP/finger-log"
 
 # The fresh-install and lifecycle checks above are complete. On this job's

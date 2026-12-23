@@ -385,3 +385,61 @@ The header check measures authored guidance after resizing. The compact
 test also uses intentionally longer strings and needs an earned test save.
 Run the PCM mixer check in real time, without a fixed frame rate.
 A successful sample comparison does not assess the sound on a phone.
+
+## 07:46 UK · integrated gait and controller checkpoint
+
+Preserve the last signed DEV named in CURRENT.json. Its source is
+27e87aedacd85530cfc5b243133472e2f340fa23, integrated via #79 at
+fc9ba587f97562f6288d6e065afd5077c23d4252. Test job 158387739859.
+The first #79 run on 8f14e45e missed the expected walk band after
+sprint lift. A full-travel reading was followed by 0.185 and neutral.
+Drive.java now models a gradual return and continuing small movements.
+The same verifier saw 0.428 on tick 350, sprint with movement and
+orbit on 453, separate lifts on 605 and 757, neutral on 877.
+Use only the cold Continue PID for independent review. The shutdown
+tail alone drops the first few samples. Extract the block bounded by
+BEGIN and END cold Continue controls on newer runs.
+
+The extra final-field check used a desktop-earned profile after the
+independent first-win and practice path on the disposable Android 15
+x86-64 emulator. All 100 loaded, movement and orbit released, 5.605 m
+travel, first-win save restored byte for byte. This is a loading and
+input check. Only desktop has a complete campaign. Balanced software
+rendering took 547 ms median, 657 ms at p95 across 69 intervals.
+Severe stutter remains open. No physical phone or listening result.
+
+After that APK, #74 (39ad6fe8) supplies leg rotations during braking.
+#82 (f9bdacb6) binds the art pass and holds a gait within the overlap
+at three adjacent thresholds. #83 (1a9f7847) extends the same binding
+to reduce loaded-paw slip while steering. #80 (78b00057) changes four
+hints, and #81 (e8782946) adds the PID-scoped trace diagnostic.
+Use the actual tested SHA and verify all subsequent merges before
+comparing a package. The draft last six jobs remain outside the game.
+
+Run the following commands from a clean Godot 4.8 stable import.
+
+```sh
+godot --headless --fixed-fps 60 -s game/platform/stride_test.gd -- --test-profile
+godot --headless --fixed-fps 60 -s tools/art/paw_check.gd -- --test-profile
+godot --headless --fixed-fps 60 -s tools/art/gait_switch_probe.gd -- --test-profile
+godot --headless --fixed-fps 60 -s game/platform/turn_test.gd -- --wide
+node qa/instant/gesture_diagnose_test.mjs
+node tools/qa/gesture_diagnose.mjs cold-continue.log
+```
+
+The turn test compares the game to straight braking alone across 374
+steering cases, each repeated over 24 phases. The local comparison
+had 371 lower peaks and RMS values by more than 0.05 mm and no worse
+case, with unchanged contact counts and airborne streaks. Peak residual
+slip was 110.692 mm. This requires visual review. For a shorter gate,
+omit both -- and --wide. Do not pass --test-profile to the turn script,
+which accepts onset numbers. Use an earned test profile for compact
+touch, last field and live tests before practice resets the test save.
+Always run headless gameplay checks without FIELDS_CAPTURE unless a
+specific script supports it. Capture is for the separate rendered run.
+
+The shadow batch and lateral stride camera under game/platform are
+diagnostic only. The shipping render keeps the original shadows.
+Frame sequences recorded at a fixed step cannot establish live FPS.
+Recheck the final APK independently. Keep the source, version,
+size, digest, verdict, gameplay and previous signed fallback together.
