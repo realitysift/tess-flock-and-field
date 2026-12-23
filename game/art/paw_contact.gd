@@ -123,6 +123,7 @@ func bind(player:AnimationPlayer,model:Node):
 var pivot_prior:={}
 var pivot_now:={}
 var pivot_decay:=0
+var steering_ticks:=0
 var contact_age:={}
 var prior_age:={}
 
@@ -140,6 +141,7 @@ func apply():
     var advance:=moved>.00000001
     if moved>.04 or next in ["idle","celebrate"]:
         pivot_decay=0
+        steering_ticks=0
         contact_age.clear()
         prior_age.clear()
         pivot_prior.clear()
@@ -149,8 +151,15 @@ func apply():
         contact_age={}
         pivot_prior=pivot_now
         pivot_now={}
-        if bank<.9985 and bank>.96 and (pivot_decay>0 or loaded): pivot_decay=10
-        elif pivot_decay: pivot_decay-=1
+        # A sustained bank can blend down to walk and back into gallop
+        # after the yaw stops. Guard the new stance through that blend.
+        # Brief taps and the low Focus gait keep their short handoff.
+        if bank<.9985 and bank>.96 and (pivot_decay>0 or loaded):
+            steering_ticks=mini(steering_ticks+1,5)
+            pivot_decay=36 if steering_ticks==5 and next!="crouch" else 10
+        else:
+            steering_ticks=0
+            if pivot_decay: pivot_decay-=1
     # Require six straight sprint samples before rearming. Steering may
     # finish before the deceleration or interrupt it partway through.
     if bank<.9999:
