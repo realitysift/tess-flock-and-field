@@ -40,27 +40,15 @@ jobs:
             "$RUNNER_TEMP/$editor" --headless --path "$dir" --import
             "$RUNNER_TEMP/$editor" --headless --path "$dir" --export-pack Android "$RUNNER_TEMP/$version.zip" > "$RUNNER_TEMP/$version-export.log"
             cd "$RUNNER_TEMP"
-            xvfb-run -a "$RUNNER_TEMP/$editor" --main-pack "$RUNNER_TEMP/$version.zip" --audio-driver Dummy --fixed-fps 60 --resolution 1280x720 -s "$RUNNER_TEMP/compare.gd" -- --test-profile --stagger 2>&1 | tee "$frames/$version.log"
-            test "$(find "$FIELDS_CAPTURE" -name '*.png' | wc -l)" -eq 86
+            xvfb-run -a "$RUNNER_TEMP/$editor" --main-pack "$RUNNER_TEMP/$version.zip" --audio-driver Dummy --fixed-fps 60 --resolution 1280x720 -s "$RUNNER_TEMP/compare.gd" -- --test-profile --stagger --full 2>&1 | tee "$frames/$version.log"
+            test "$(find "$FIELDS_CAPTURE" -name '*.png' | wc -l)" -eq 194
             test -s "$FIELDS_CAPTURE/frame-354.png"
             cd "$root"
           done
           diff -u <(grep ^INPUT_COMPARE "$frames/before.log") <(grep ^INPUT_COMPARE "$frames/after.log")
-          # Inspect only the reviewed HUD blob from #96 in a disposable
-          # export. The exact before/after captures above stay untouched.
-          ui=eeec25d4c18d612fdc0ecc41bc7baaeb337e3895
-          git fetch --no-tags --depth=1 origin "$ui"
-          mkdir -p "$RUNNER_TEMP/glyph" "$frames/glyph"
-          git archive HEAD | tar -x -C "$RUNNER_TEMP/glyph"
-          hud="$RUNNER_TEMP/glyph/game/ui/hud.gd"
-          git show "$ui:game/ui/hud.gd" > "$hud"
-          test "$(git hash-object "$hud")" = 60e956c50c20b3aa64db723b1c1b23c4ca4cbe01
           cd "$RUNNER_TEMP"
-          export XDG_DATA_HOME="$RUNNER_TEMP/data-glyph"
-          "$RUNNER_TEMP/$editor" --headless --path glyph --import
-          "$RUNNER_TEMP/$editor" --headless --path glyph --export-pack Android "$RUNNER_TEMP/glyph.zip" > glyph-export.log
           for size in 960x540 1280x720; do
-            for sample in after glyph; do
+            for sample in before after; do
               export FIELDS_CAPTURE="$frames/glyph/$sample-$size"
               mkdir -p "$FIELDS_CAPTURE"
               xvfb-run -a "$RUNNER_TEMP/$editor" --main-pack "$RUNNER_TEMP/$sample.zip" --audio-driver Dummy --fixed-fps 60 --resolution "$size" -s "$RUNNER_TEMP/compare.gd" -- --test-profile --hud 2>&1 | tee "$FIELDS_CAPTURE/sample.log"
