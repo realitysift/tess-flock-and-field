@@ -11,35 +11,6 @@ var sampled:=false
 var offsets:={}
 var pending:={}
 
-func arc(a:Vector3,b:Vector3)->Quaternion:
-	var spin:=a.cross(b)
-	if spin.length_squared()<1e-16: return Quaternion.IDENTITY
-	return Quaternion(spin.normalized(),atan2(spin.length(),a.dot(b)))
-
-func solve(upper:int,lower:int,ankle:int,shift:Vector3):
-	var hip:=rig.get_bone_global_pose(upper)
-	var knee:=rig.get_bone_global_pose(lower)
-	var foot:=rig.get_bone_global_pose(ankle)
-	var a:=knee.origin-hip.origin
-	var b:=foot.origin-knee.origin
-	var d:=a+b+shift
-	var span:=d.length()
-	if span>=a.length()+b.length()-.0001 or span<=absf(a.length()-b.length())+.0001: return
-	var along:=(span*span+a.length_squared()-b.length_squared())/(2*span)
-	var axis:=d/span
-	var bend:=a-axis*axis.dot(a)
-	if bend.length_squared()<.00001: return
-	var joint:=axis*along+bend.normalized()*sqrt(maxf(0,a.length_squared()-along*along))
-	var turn_a:=arc(a,joint)
-	var turn_b:=arc(b,d-joint)
-	if turn_a.w<.975 or turn_b.w<.975: return
-	var thigh:=Basis(turn_a)*hip.basis
-	var shin:=Basis(turn_b)*knee.basis
-	var parent:=rig.get_bone_global_pose(rig.get_bone_parent(upper)).basis
-	rig.set_bone_pose_rotation(upper,(parent.inverse()*thigh).get_rotation_quaternion())
-	rig.set_bone_pose_rotation(lower,(thigh.inverse()*shin).get_rotation_quaternion())
-	rig.set_bone_pose_rotation(ankle,(shin.inverse()*foot.basis).get_rotation_quaternion())
-
 func apply():
 	standard()
 	if remaining_support>0 and resting<=20: recover()
@@ -73,7 +44,8 @@ func standard():
 		var height:=point.y-leg.floor_y
 		var at:=frame*point
 		at.y=height
-		if bank_ticks and prior.has(i) and absf(height)<.005 and absf(prior[i].y)<.005:
+		# The pivot already uses the full leg-reach budget.
+		if not pivot_decay and bank_ticks and prior.has(i) and absf(height)<.005 and absf(prior[i].y)<.005:
 			var diff:Vector3=prior[i]-at
 			diff.y=0
 			var distance:=diff.length()
@@ -84,7 +56,7 @@ func standard():
 				at.y=height
 		# Give the lifted paw up to three samples to rejoin its swing.
 		# Horizontal only, no planting during flight or landing.
-		elif height>.005 and offsets.has(i):
+		elif not pivot_decay and height>.005 and offsets.has(i):
 			var ease:Vector3=offsets[i].move_toward(Vector3.ZERO,.019)
 			if ease.length_squared()>.00000001:
 				solve(leg.upper,leg.lower,leg.ankle,frame.basis.inverse()*ease)

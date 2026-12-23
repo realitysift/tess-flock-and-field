@@ -37,8 +37,8 @@ var lead:=0.0
 var hint_closed:=false
 var has_looked:=false
 var calls=preload("res://game/core/flock_calls.gd").new()
-var sprint_loaded:=false
-var coast_tick:=false
+const COAST_TICKS:=6
+var sprint_coast:=0
 var step_distance:=0.0
 var stars:=0
 var countdown:=0
@@ -174,8 +174,7 @@ func resized_field():
 		$View.reset_physics_interpolation()
 
 func clear_inputs():
-	sprint_loaded=false
-	coast_tick=false
+	sprint_coast=0
 	portrait.cancel()
 	keys.clear()
 	orbit_remaining=0.0
@@ -540,13 +539,17 @@ func _physics_process(_dt):
 	var stalking:=focus or keys.has(KEY_CTRL) or keys.has(KEY_SPACE)
 	var old_yaw:float=sim.dog.yaw
 	var victory:bool=sim.step(move.rotated(-yaw),running,stalking,bark,nip)
-	# A thumb can leave Sprint one tick before the stick centres.
-	# Remember only an actual release from gallop while continuing straight.
-	# Never retain a grace tick through steering, Focus, pause or a new job.
+	# Keep the loaded stride for up to 100 ms if Sprint lifts first.
+	# Only visual support survives. Never extend the acceleration or
+	# let a turn, Focus, slow walk or input reset inherit the plant.
 	var straight:bool=not stalking and not running and absf(angle_difference(old_yaw,sim.dog.yaw))<.0001
-	var straight_release:bool=straight and coast_tick and move.is_zero_approx()
-	coast_tick=straight and sprint_loaded and not move.is_zero_approx()
-	sprint_loaded=running and not stalking and sim.dog.gait=="sprint"
+	var straight_release:bool=straight and sprint_coast>0 and move.is_zero_approx()
+	if running and not stalking and sim.dog.gait=="sprint":
+		sprint_coast=COAST_TICKS+1
+	elif straight and not move.is_zero_approx() and sim.dog.speed>=3.5:
+		sprint_coast=maxi(0,sprint_coast-1)
+	else:
+		sprint_coast=0
 	stick.show_pace(running and not stalking,sim.dog.speed,sim.dog.gait=="sprint")
 	bark=false
 	nip=false
