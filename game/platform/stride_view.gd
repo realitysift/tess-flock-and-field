@@ -69,3 +69,69 @@ func record(tree:SceneTree,dest:String)->int:
 	for i in 5: await tree.process_frame
 	print("STRIDE VIEW frames ",frames," repeated blends ",switches," failures ",failures)
 	return failures
+
+# Lateral inspection of the same two input edges as tools/art/sole_replay.
+# The independent skin measurements are taken in that test with its normal
+# chase camera. This pass only records visible motion for visual triage.
+func edges(tree:SceneTree,dest:String)->int:
+	var game=load("res://game/core/field.tscn").instantiate()
+	tree.root.add_child(game)
+	game.set_physics_process(false)
+	var view:Camera3D=game.get_node("View")
+	var pad:=Vector2(170,530)
+	var up:=Vector2(0,-84)
+	var rendered:=DisplayServer.get_name()!="headless"
+	var failures:=0
+	for reverse in [false,true]:
+		game.begin(0)
+		for i in 4: await tree.process_frame
+		var sprint:Vector2=game.hud.action_buttons.sprint.get_global_rect().get_center()
+		var focus:Vector2=game.hud.action_buttons.crouch.get_global_rect().get_center()
+		var start:=62 if reverse else 45
+		var label:="reverse" if reverse else "lift"
+		var frames:=0
+		await tree.physics_frame
+		press(tree,1,pad,true)
+		var move:=InputEventScreenDrag.new()
+		move.index=1
+		move.position=pad+up
+		move.relative=up
+		tree.root.push_input(move,true)
+		press(tree,2,sprint,true)
+		for tick in range(-start,45):
+			if tick==0:
+				if game.hero.pose!="sprint" or not game.sprint: failures+=1
+				press(tree,2,sprint,false)
+				if reverse:
+					move=InputEventScreenDrag.new()
+					move.index=1
+					move.position=pad-up
+					move.relative=-2*up
+					tree.root.push_input(move,true)
+					press(tree,3,focus,true)
+				else: press(tree,1,pad+up,false)
+				if game.sprint or game.focus!=reverse or game.stick.axis!=(Vector2.DOWN if reverse else Vector2.ZERO): failures+=1
+			game._physics_process(1./60)
+			if tick>=-8:
+				var centre:Vector3=game.hero.global_position+Vector3.UP*.31
+				view.position=centre+Vector3(-1.35,.08,.16)
+				view.look_at(centre,Vector3.UP)
+				view.reset_physics_interpolation()
+				if rendered:
+					await RenderingServer.frame_post_draw
+					var frame:=tree.root.get_texture().get_image()
+					if frame.save_png(dest+"/%s-%03d.png"%[label,tick+8])!=OK: failures+=1
+					else: frames+=1
+			await tree.physics_frame
+		if reverse:
+			press(tree,1,pad-up,false)
+			press(tree,3,focus,false)
+		if game.sim.ticks!=start+45 or game.focus or game.stick.touch!=-1: failures+=1
+		if game.hero.pose!=("crouch" if reverse else "idle") or (rendered and frames!=53): failures+=1
+		print("EDGE VIEW ",label," frames ",frames," failures ",failures)
+	game.sound.cue("pause",{})
+	game.sound.cue("ambience",{"enabled":false})
+	OS.delay_msec(150)
+	game.queue_free()
+	for i in 5: await tree.process_frame
+	return failures
