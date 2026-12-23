@@ -2,7 +2,7 @@ name: Camera comparison
 on:
   push:
     branches: [work/astra1-engine]
-    paths: ['.github/workflows/camera.yml', 'game/core/look_test.gd']
+    paths: ['.github/workflows/camera.yml', 'game/core/look_test.gd', 'game/platform/field_motion.gd']
 permissions:
   contents: read
 jobs:
@@ -47,12 +47,14 @@ jobs:
           done
           diff -u <(grep ^INPUT_COMPARE "$frames/before.log") <(grep ^INPUT_COMPARE "$frames/after.log")
           cd "$RUNNER_TEMP"
-          for size in 960x540 1280x720; do
+          for size in 854x480 960x540 1280x720 1600x720 1920x800; do
             for sample in before after; do
               export FIELDS_CAPTURE="$frames/glyph/$sample-$size"
               mkdir -p "$FIELDS_CAPTURE"
               xvfb-run -a "$RUNNER_TEMP/$editor" --main-pack "$RUNNER_TEMP/$sample.zip" --audio-driver Dummy --fixed-fps 60 --resolution "$size" -s "$RUNNER_TEMP/compare.gd" -- --test-profile --hud 2>&1 | tee "$FIELDS_CAPTURE/sample.log"
-              test -s "$FIELDS_CAPTURE/held.png"
+              for state in rest held lifted; do
+                test -s "$FIELDS_CAPTURE/$state.png"
+              done
             done
           done
           cd "$frames"
