@@ -68,6 +68,21 @@ grep -F 'pin pairs 297 failures 0' "$work/orbit"
 grep -F "MOTION failures 0" "$work/motion"
 if grep -E "SCRIPT ERROR|ERROR:" "$work/motion"; then exit 1; fi
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/orbit"; then exit 1; fi
+# Guard gait boundaries, braking and steering on the actual export tree.
+for probe in game/platform/stride_test tools/art/paw_check tools/art/gait_switch_probe; do
+  log="$work/${probe##*/}"
+  "$work/$editor" --headless --fixed-fps 60 -s "$probe.gd" -- --test-profile 2>&1 | tee "$log"
+  if grep -E 'SCRIPT ERROR|ERROR:|^FAIL |ObjectDB instances leaked' "$log"; then exit 1; fi
+done
+grep -Fx 'STRIDE samples 23040 failures 0' "$work/stride_test"
+grep -Fx 'PAW failures 0' "$work/paw_check"
+grep -Fx 'SWITCH failures 0' "$work/gait_switch_probe"
+# No test-profile flag here. This isolated test takes turn onset numbers.
+"$work/$editor" --headless --fixed-fps 60 -s game/platform/turn_test.gd 2>&1 | tee "$work/steering"
+if grep -E 'SCRIPT ERROR|ERROR:|^FAIL |ObjectDB instances leaked' "$work/steering"; then exit 1; fi
+grep -Fx 'TURN failures 0' "$work/steering"
+grep -E '^SUPPORT samples 194400 modified [1-9][0-9]* .* violations 0$' "$work/steering"
+
 test "$(grep -Ec '^assets/content/levels/.*[.]json$' "$work/names")" = 15
 "$work/$editor" --headless -s game/platform/meadows_test.gd
 # Run the exhaustive simulation replay and the no-hints campaign in a
