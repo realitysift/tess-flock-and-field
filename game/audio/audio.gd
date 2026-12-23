@@ -4,10 +4,6 @@ extends Node
 ## Synth animal approximations are provisional until listening review.
 const RATE := 22050
 const MAX_VOICES := 6
-const PRIVATE_BARK_DIR := "res://private/bark/"
-const PRIVATE_BARK_COUNT := 4
-var private_barks: Array[AudioStreamWAV] = []
-var private_bark_cursor := 0
 var clips: Dictionary = {}
 var voices: Array[AudioStreamPlayer] = []
 var ambience: AudioStreamPlayer
@@ -20,7 +16,6 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for name in ["wind","bark","bleat","footstep","nip","confirm","click"]:
 		clips[name] = _make(name)
-	_load_private_barks()
 	ambience = AudioStreamPlayer.new()
 	ambience.stream = clips.wind
 	add_child(ambience)
@@ -89,7 +84,7 @@ func cue(name:String,data:Dictionary) -> void:
 	if chosen == null:
 		return # bounded polyphony rather than clipping/voice accumulation
 	chosen.stream = _voice_for(name)
-	chosen.pitch_scale = 1.0 if name == "bark" and not private_barks.is_empty() else clampf(float(data.get("pitch",1.0)),0.85,1.15)
+	chosen.pitch_scale = clampf(float(data.get("pitch",1.0)),0.85,1.15)
 	var gain := clampf(float(data.get("gain",1)),0,1)
 	chosen.set_meta("cue_gain",gain)
 	chosen.volume_db = linear_to_db(maxf(0.0001,float(levels.master)*float(levels.sfx)*gain))
@@ -97,28 +92,7 @@ func cue(name:String,data:Dictionary) -> void:
 
 # Only pick a variation after mute, suspension, duplicate-event and
 # available-voice checks. A discarded event cannot advance the sequence.
-# Generic private build slot. Source checkout has no recordings; a private,
-# listening-approved build stage may supply four imported WAVs. Fail closed
-# to procedural fallback when ANY slot is absent or invalid.
-func _load_private_barks() -> void:
-	private_barks.clear()
-	private_bark_cursor = 0
-	var bank: Array[AudioStreamWAV] = []
-	for i in range(1, PRIVATE_BARK_COUNT + 1):
-		var path := PRIVATE_BARK_DIR + "bark_%02d.wav" % i
-		if not ResourceLoader.exists(path, "AudioStreamWAV"):
-			return
-		var stream := ResourceLoader.load(path, "AudioStreamWAV") as AudioStreamWAV
-		if stream == null or stream.get_length() < 0.1 or stream.get_length() > 1.5 or stream.loop_mode != AudioStreamWAV.LOOP_DISABLED:
-			return
-		bank.append(stream)
-	private_barks = bank
-
 func _voice_for(name:String) -> AudioStreamWAV:
-	if name == "bark" and not private_barks.is_empty():
-		var clip := private_barks[private_bark_cursor]
-		private_bark_cursor = (private_bark_cursor + 1) % private_barks.size()
-		return clip
 	return clips[name]
 
 func _make(name:String) -> AudioStreamWAV:
@@ -172,4 +146,3 @@ func _make(name:String) -> AudioStreamWAV:
 		stream.loop_begin = 0
 		stream.loop_end = n
 	return stream
-

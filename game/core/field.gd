@@ -36,6 +36,7 @@ var orbit_remaining:=0.0
 var lead:=0.0
 var hint_closed:=false
 var has_looked:=false
+var calls=preload("res://game/core/flock_calls.gd").new()
 var step_distance:=0.0
 var stars:=0
 var countdown:=0
@@ -143,6 +144,7 @@ func begin(i:int,title:=false,practice:=false):
 	group_driving_ticks=0
 	has_looked=false
 	step_distance=0
+	calls.reset()
 	sound.cue("reset",{})
 	sound.cue("resume",{})
 	sound.cue("ambience",{"enabled":not title})
@@ -542,11 +544,9 @@ func _physics_process(_dt):
 			print("Fields practice held ",sim.level.id," count ",sim.occupancy.size()," ticks ",sim.ticks," dwell ",sim.dwell_ticks," screen ",screen," won ",sim.won)
 	observe_tutorial()
 	if sim.action!="": sound.cue(sim.action,{"event_id":sim.action_id})
-	if sim.ticks%361==247:
-		for ewe in sim.sheep:
-			if ewe.alert>.08 and ewe.p.distance_squared_to(sim.dog.p)<81.0:
-				sound.cue("bleat",{"gain":.28,"pitch":ewe.trait_scale})
-				break
+	if not victory and (sim.ticks>=calls.next_tick or sim.action!=""):
+		var call_data:Dictionary=calls.advance(sim.ticks,sim.dog.p,sim.sheep,sim.action!="")
+		if not call_data.is_empty(): sound.cue("bleat",call_data)
 	step_distance+=sim.dog.speed/60.0
 	if step_distance>clampf(sim.dog.speed*0.22,0.40,1.7):
 		step_distance=0.0

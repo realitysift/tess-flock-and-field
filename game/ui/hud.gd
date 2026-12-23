@@ -24,6 +24,7 @@ var nip: Button
 var held := {"sprint": false, "crouch": false}
 var action_buttons: Dictionary = {}
 var action_touches: Dictionary = {}
+var glyph_textures: Dictionary = {}
 
 func _ready() -> void:
 	layer = 10
@@ -44,6 +45,7 @@ func _release_held() -> void:
 	for key in held:
 		if held[key]:
 			held[key] = false
+			_set_action_visual(key,false)
 			command.emit(key, false)
 
 
@@ -55,6 +57,41 @@ func _set_action_visual(key:String, active:bool) -> void:
 		b.add_theme_stylebox_override("normal", _action_style(active))
 		b.add_theme_color_override("font_color", GOLD if active else CREAM)
 		b.add_theme_color_override("font_hover_color", GOLD if active else CREAM)
+		_update_action_glyph(b,active)
+
+# Original vector symbols; decorative children deliberately do not participate
+# in Button minimum-size calculation or pointer handling. Text stays readable.
+func _add_action_glyph(b: Button, key: String) -> void:
+	if not glyph_textures.has(key):
+		var paths := {
+			"sprint":"M3 4 L9 8 L3 12 M9 4 L15 8 L9 12",
+			"crouch":"M2 8 H5 M11 8 H14 M8 2 V5 M8 11 V14 M5 5 H11 V11 H5 Z",
+			"bark":"M2 6 H5 L9 3 V13 L5 10 H2 Z M11 5 Q15 8 11 11",
+			"nip":"M2 4 L7 8 L2 12 M14 4 L9 8 L14 12",
+			"pause":"M5 3 V13 M11 3 V13",
+			"recenter":"M3 6 V3 H6 M10 3 H13 V6 M13 10 V13 H10 M6 13 H3 V10 M8 7 V9"
+		}
+		if not paths.has(key): return
+		var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="%s" fill="none" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' % paths[key]
+		var image := Image.new()
+		if image.load_svg_from_string(svg,2.0) != OK: return
+		glyph_textures[key] = ImageTexture.create_from_image(image)
+	var glyph := TextureRect.new()
+	glyph.name = "ActionGlyph"
+	glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	glyph.focus_mode = Control.FOCUS_NONE
+	glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	glyph.texture = glyph_textures[key]
+	b.add_child(glyph)
+	glyph.position = Vector2(4,3)
+	glyph.size = Vector2(14,14)
+	_update_action_glyph(b,false)
+
+func _update_action_glyph(b: Button, active: bool) -> void:
+	var glyph := b.get_node_or_null("ActionGlyph") as TextureRect
+	if glyph != null:
+		glyph.self_modulate = Color("#819087") if b.disabled else (GOLD if active else Color("#b9db85"))
 
 func _input(event: InputEvent) -> void:
 	if screen != "active":
@@ -208,6 +245,8 @@ func present(data: Dictionary) -> void:
 		bark.disabled = not bool(data.get("can_bark",true))
 		nip.disabled = not bool(data.get("can_nip",false))
 		nip.text = "Nip" if not nip.disabled else "Nip • wait"
+		_update_action_glyph(bark,action_touches.values().has("bark"))
+		_update_action_glyph(nip,action_touches.values().has("nip"))
 
 func _go(page: String) -> void:
 	local_page = page
@@ -458,8 +497,8 @@ func _build_hud() -> void:
 	top.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	var controls := HBoxContainer.new()
 	top.add_child(controls)
-	_button("Recenter",controls,func(): _send("reset_camera"))
-	_button("Pause",controls,func(): _send("pause"))
+	_add_action_glyph(_button("Recenter",controls,func(): _send("reset_camera")),"recenter")
+	_add_action_glyph(_button("Pause",controls,func(): _send("pause")),"pause")
 	# Bottom-anchor the panel to its two rows, rather than reserving empty space.
 	var actions := _panel(root,Vector4(0.73,0.97,0.98,0.97),Vector4(0,-136,0,0))
 	actions.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -475,11 +514,14 @@ func _build_hud() -> void:
 		var b := _button(pair[0],g,func(): pass)
 		action_buttons[key] = b
 		b.add_theme_stylebox_override("normal", _action_style(false))
-		b.button_down.connect(func(): held[key] = true; _send(key,true))
-		b.button_up.connect(func(): held[key] = false; _send(key,false))
+		_add_action_glyph(b,key)
+		b.button_down.connect(func(): held[key] = true; _set_action_visual(key,true); _send(key,true))
+		b.button_up.connect(func(): held[key] = false; _set_action_visual(key,false); _send(key,false))
 	bark = _button("Bark",g,func(): _send("bark"))
 	nip = _button("Nip",g,func(): _send("nip"))
 	action_buttons["bark"] = bark
 	action_buttons["nip"] = nip
+	_add_action_glyph(bark,"bark")
+	_add_action_glyph(nip,"nip")
 	for b in [bark,nip]:
 		b.add_theme_stylebox_override("normal", _action_style(false))
