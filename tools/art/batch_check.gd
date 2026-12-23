@@ -1,8 +1,10 @@
 extends SceneTree
 ## Geometry budget before culling, excludes animals, individual props and shadows.
 func _initialize():
-    for id in ["first_paddock","hedge_bend"]:
-        var data=JSON.parse_string(FileAccess.get_file_as_string("res://content/levels/"+id+".json"))
+    for id in ["first_paddock","hedge_bend","orchard_edge","long_meadow","orchard_rows"]:
+        var path:="res://content/levels/"+str(id)+".json"
+        if not FileAccess.file_exists(path): path="res://tools/content/fixtures/candidates/"+str(id)+".json"
+        var data=JSON.parse_string(FileAccess.get_file_as_string(path))
         var art=preload("res://game/core/lighting.gd").new()
         art.build(data)
         for q in 3:

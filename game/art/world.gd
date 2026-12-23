@@ -4,6 +4,10 @@ const GATE = preload("res://assets/gate.glb")
 var rng := RandomNumberGenerator.new()
 var bounds := Rect2()
 var batches := {}
+var orchard_rows:Dictionary={}
+var bed_cells:Dictionary={}
+var ground_detail:Array[MultiMeshInstance3D]=[]
+var last_sink:=-1.0
 var meadow := Color("a2b757")
 var canopy := Color("54783a")
 var farm := ""
@@ -74,12 +78,18 @@ func _flush():
     for kind in batches:
         var mesh:Mesh
         var mat := _paint()
-        if kind=="tuft":
+        if kind=="apple":
+            var source:=preload("res://assets/apple.glb").instantiate()
+            var tree:MeshInstance3D=source.find_children("*","MeshInstance3D",true,false)[0]
+            mesh=tree.mesh
+            mat=mesh.surface_get_material(0)
+            source.free()
+        elif kind=="tuft":
             mesh=_tuft()
             mat.cull_mode=BaseMaterial3D.CULL_DISABLED
         elif kind in ["crown","hedge","quickset","bramble"]:
             mesh=_leaves(kind=="crown",kind in ["quickset","bramble"])
-        elif kind in ["stone","bloom","fruit"]:
+        elif kind in ["stone","bloom"]:
             var s:=SphereMesh.new()
             s.radial_segments=4 if kind=="bloom" else 5
             s.rings=1 if kind=="bloom" else 2
@@ -107,8 +117,11 @@ func _flush():
         group.name=kind
         group.multimesh=mm
         group.material_override=mat
-        if kind in ["bloom","tuft","fruit","stone"]:
+        if kind in ["bloom","tuft","stone"]:
             group.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        if kind in ["tuft","bloom"]:
+            ground_detail.append(group)
+            group.physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
         add_child(group)
     batches.clear()
 
@@ -139,6 +152,14 @@ func _pasture(level:Dictionary):
             var h:=_height(p)
             var mottling:=noise.get_noise_2dv(p*2.5)*.39+noise.get_noise_2dv(p*18)*.13
             var color:=meadow.lerp(Color("437039"),clampf(.35+mottling,0,1))
+            if not orchard_rows.is_empty() and bounds.has_point(p):
+                # Mown lanes follow planted rows. No added walls or track collisions.
+                var band:float=.5+.5*cos(p.x*1.7)
+                color=color.lerp(Color("b4c470"),band*.14)
+                for row in orchard_rows:
+                    var span:Vector2=orchard_rows[row]
+                    if p.y>span.x-2 and p.y<span.y+2:
+                        color=color.lerp(Color("938443"),.49*(1.0-smoothstep(.6,2.2,absf(p.x-row))))
             if h>.1:
                 color=color.lerp(Color("759263"),.4+.2*sin(p.x*.2))
             for t in tracks:
@@ -161,7 +182,23 @@ func _pasture(level:Dictionary):
     ground.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     add_child(ground)
 
-func _tree(p:Vector3,scale_factor:float,orchard:=false):
+# Bin expanded bed footprints once per build instead of scanning the full
+# orchard for every tuft. Cell lookup is a broad phase, not a collider.
+func _index_bed(x:float,z:float,r:float):
+    for u in range(floori((x-r)/4),floori((x+r)/4)+1):
+        for v in range(floori((z-r)/4),floori((z+r)/4)+1):
+            var cell:=Vector2i(u,v)
+            if not bed_cells.has(cell): bed_cells[cell]=[]
+            bed_cells[cell].append(Vector3(x,z,r*r))
+
+func _in_planting_bed(pos:Vector3) -> bool:
+    var cell:=Vector2i(floori(pos.x/4),floori(pos.z/4))
+    if not bed_cells.has(cell): return false
+    for bed:Vector3 in bed_cells[cell]:
+        if Vector2(pos.x,pos.z).distance_squared_to(Vector2(bed.x,bed.y))<bed.z: return true
+    return false
+
+func _tree(p:Vector3,scale_factor:float):
     var wood:=Color("655039")
     var h:=scale_factor
     _put("trunk",p+Vector3.UP*1.43*h,Vector3(.57,3.02,.57)*h,wood)
@@ -173,11 +210,6 @@ func _tree(p:Vector3,scale_factor:float,orchard:=false):
         if i%2==0:
             var spray:=centre+Vector3(cos(a)*.88,.76,sin(a)*.88)*h
             _put("hedge",spray,Vector3(1.79,1.39,1.83)*h,canopy.lightened(.21+.05*sin(a)))
-        if orchard:
-            for j in 3:
-                var loc:=centre+Vector3(cos(a+j)*1.08,-.7,sin(a+j)*1.08)*h
-                _put("fruit",loc,Vector3.ONE*.15,Color("bc5035"))
-
 # Divide on internal stock lines only. Pen edges (including the two short
 # segments beside an entrance) and perimeter rails must stay legible.
 func _divider(a:Vector3,b:Vector3,pen:Array) -> bool:
@@ -289,12 +321,27 @@ func set_quality(value:int):
     if is_instance_valid(sun):
         sun.shadow_enabled=quality>0
         sun.directional_shadow_max_distance=55 if quality==2 else 38
-    for key in ["tuft","bloom","fruit"]:
+    for key in ["tuft","bloom"]:
         var node:=get_node_or_null(key) as MultiMeshInstance3D
         if node:
             node.multimesh.visible_instance_count=int(node.multimesh.instance_count*[.28,.72,1.0][quality])
 
+# Keep the mipmapped pasture at all distances. Sink the two cosmetic
+# batches through the flat field as the survey rises, then cull both.
+# No per-instance writes, alpha pass or change to gameplay obstacles.
+func _process(_delta:float):
+    var camera:=get_viewport().get_camera_3d()
+    if camera==null: return
+    var sink:=smoothstep(5.0,10.0,camera.global_position.y-global_position.y)
+    if is_equal_approx(sink,last_sink): return
+    last_sink=sink
+    for group in ground_detail:
+        group.position.y=-.16*sink
+        group.visible=sink<1.0
+
 func build(level:Dictionary):
+    ground_detail.clear()
+    last_sink=-1.0
     for child in get_children():
         remove_child(child)
         child.queue_free()
@@ -309,6 +356,16 @@ func build(level:Dictionary):
     meadow=Color("b8be72") if "Downs" in farm else Color("8cad69") if marsh else Color("9ab962")
     canopy=Color("6c9133") if orchard else Color("537635")
     var mere:bool="Mereworth" in farm or level.get("environment","")=="mereworth"
+    orchard_rows.clear()
+    bed_cells.clear()
+    if orchard and not mere:
+        meadow=Color("9cbe69")
+        for ob in level.get("obstacles",[]):
+            var x:=float(ob.p[0])
+            var z:=float(ob.p[1])
+            _index_bed(x,z,float(ob.r)+.18)
+            var span:Vector2=orchard_rows.get(x,Vector2(z,z))
+            orchard_rows[x]=Vector2(minf(span.x,z),maxf(span.y,z))
     if mere:
         meadow=Color("89b871")
         canopy=Color("426937")
@@ -339,7 +396,13 @@ func build(level:Dictionary):
         var pos:=_point(ob.p)
         var r:=float(ob.r)
         if mere:_copse(pos,r)
-        elif orchard:_tree(pos,minf(.8,r*1.4),true)
+        elif orchard:
+            # The GLB's 24-sided straw rim has a 1.30 m circumradius.
+            # Keep canopy within the existing round-obstacle camera envelope.
+            var scale_xz:=r/1.30
+            var scale_y:=minf(1.0,scale_xz)*_r(.91,1.0)
+            var tint:=Color.WHITE.lerp(Color("ffe4ad"),_r(0,.35))
+            _put("apple",pos,Vector3(scale_xz,scale_y,scale_xz),tint,Basis(Vector3.UP,_r(0,TAU)))
         else:_put("stone",pos+Vector3.UP*.25*r,Vector3(1.94,1.4,1.89)*r,Color("999682"))
     if "Estate" in farm:
         sun.light_color=Color("ffd6a3")
@@ -382,14 +445,25 @@ func build(level:Dictionary):
             if i%8==0 and not marsh and (edge!=0 or absf(v.x-bounds.get_center().x+9)>6):
                 var loc:=v+side*_r(2,6)
                 _tree(Vector3(loc.x,0,loc.y),_r(.78,1.42))
+    if orchard and not mere:
+        # Packing area beyond the north boundary. Keep stacked bins out of play.
+        for i in 8:
+            var base:=Vector3(bounds.get_center().x+3+i*1.54,0,bounds.position.y-3.4)
+            for j in (2 if i%3 else 1):
+                var p:=base+Vector3.UP*(.5+j*1.02)
+                _put("walls",p,Vector3(1.4,.94,1.28),Color("ae713a"))
+                for y in [-.35,0,.35]:
+                    _put("timber",p+Vector3(0,y,.66),Vector3(1.44,.093,.082),Color("ddb379"))
+                _put("hedge",p+Vector3.UP*.45,Vector3(1.25,.37,1.05),Color("b44624") if i%2 else Color("e5bc47"))
     if orchard or "Mereworth" in farm:
         for i in 7:
             for j in 3:
-                _tree(Vector3(bounds.end.x+4+j*3.6,0,bounds.get_center().y-12+i*4),.57 if orchard else .91,orchard)
+                _tree(Vector3(bounds.end.x+4+j*3.6,0,bounds.get_center().y-12+i*4),.57 if orchard else .91)
     for i in mini(6500,int(bounds.get_area()*2.6)):
         var x:=_r(bounds.position.x,bounds.end.x)
         var z:=_r(bounds.position.y,bounds.end.y)
         var pos:=Vector3(x,0,z)
+        if orchard and not mere and _in_planting_bed(pos): continue
         var k:=_r(.35,.91)
         _put("tuft",pos,Vector3.ONE*k,meadow.lerp(canopy,_r(.05,.48)),Basis(Vector3.UP,_r(0,TAU)))
         if i%17==0:
