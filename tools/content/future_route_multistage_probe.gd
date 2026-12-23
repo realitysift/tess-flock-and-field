@@ -24,12 +24,13 @@ func clearance(p:Vector2,r:float)->bool:
         if p.distance_to(Vector2(o.x,o.y))<o.z+r:return false
     return true
 func path_init():
-    nav.region=Rect2i(-81,-76,163,153)
+    var b=sim.level.bounds
+    nav.region=Rect2i(int(b[0])+1,int(b[1])+1,int(b[2]-b[0])-1,int(b[3]-b[1])-1)
     nav.cell_size=Vector2.ONE
     nav.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
     nav.update()
-    for x in range(-81,82):
-        for z in range(-76,77):
+    for x in range(nav.region.position.x,nav.region.end.x):
+        for z in range(nav.region.position.y,nav.region.end.y):
             if not clear(Vector2(x,z)): nav.set_point_solid(Vector2i(x,z),true)
 func visible_clear(a:Vector2,b:Vector2)->bool:
     if not sim.unobstructed(a,b):return false
@@ -39,7 +40,7 @@ func visible_clear(a:Vector2,b:Vector2)->bool:
         if not clearance(p,.42):return false
     return true
 func closest_cell(p:Vector2)->Vector2i:
-    var c:=Vector2i(p.round()).clamp(Vector2i(-81,-76),Vector2i(81,76))
+    var c:=Vector2i(p.round()).clamp(nav.region.position,nav.region.end-Vector2i.ONE)
     var best:=c
     var distance:=INF
     for radius in range(0,5):
@@ -129,7 +130,7 @@ func run():
     var args=OS.get_cmdline_user_args()
     var id=args[0]
     var limit:=int(args[1]) if args.size()>1 else 30000
-    var path:="res://tools/content/fixtures/alternatives/"+id+".json" if id.ends_with("_trial") else "res://tools/content/fixtures/future/"+id+".json"
+    var path:String="res://tools/content/fixtures/alternatives/"+id+".json" if id.ends_with("_trial") else "res://tools/content/fixtures/future/"+id+".json"
     var cfg=JSON.parse_string(FileAccess.get_file_as_string(path))
     sim=Flock.new()
     if not sim.setup(cfg):print("SETUP FAIL ",id);quit(2);return

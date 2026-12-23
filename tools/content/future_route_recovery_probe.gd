@@ -122,7 +122,7 @@ func run():
     var args=OS.get_cmdline_user_args()
     var id=args[0]
     var limit:=int(args[1]) if args.size()>1 else 30000
-    var path:="res://tools/content/fixtures/alternatives/"+id+".json" if id.ends_with("_trial") else "res://tools/content/fixtures/future/"+id+".json"
+    var path:String="res://tools/content/fixtures/alternatives/"+id+".json" if id.ends_with("_trial") else "res://tools/content/fixtures/future/"+id+".json"
     var cfg=JSON.parse_string(FileAccess.get_file_as_string(path))
     sim=Flock.new()
     if not sim.setup(cfg):print("SETUP FAIL ",id);quit(2);return

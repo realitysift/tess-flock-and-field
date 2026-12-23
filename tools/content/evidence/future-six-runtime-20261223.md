@@ -124,3 +124,25 @@ Aligned Woodland Margin trial preserves 110 sheep, original pen, gate, obstacles
 - `godot --headless --path . --script tools/content/future_route_recovery_probe.gd -- woodland_paddock_trial 42000`
 
 These runs prove actual simulation victory via normal dog axis, not human or device performance. Full scene touch-route and saved progression validation is a distinct follow-up. Other five alternative compact-bank starts remain experimental pending route wins. Do not silently reduce difficulty or promote unverified content.
+
+### Actual UI scene completion — Woodland Margin, aligned start
+In disposable checkout only, copied the six staged fixture definitions into content/levels with their original IDs. Used the alternate Woodland flock positions and dog spawn, keeping its original ID. The test script pre-seeded only 15 previous job results as an explicit unlock fixture, then issued Play, normal touch drag inputs and ran the real field physics. No synthetic Woodland completion. Isolate XDG_DATA_HOME/XDG_CONFIG_HOME and use `godot --headless --path . --script tools/content/future_woodland_ui_probe.gd -- --test-profile`.
+```
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Fields screen title job first_paddock ticks 0 distance 0.0
+Fields screen active job woodland_margin ticks 0 distance 0.0
+UI ROUTE 0 pen 0 dog (-22.0, 33.99597)
+UI ROUTE 3000 pen 34 dog (-4.244736, 4.144286)
+UI ROUTE 6000 pen 54 dog (-30.68241, 8.292958)
+UI ROUTE 9000 pen 75 dog (-12.91348, 28.13938)
+UI ROUTE 12000 pen 83 dog (-1.783034, 1.307165)
+UI ROUTE 15000 pen 90 dog (-56.62525, 8.925724)
+UI ROUTE 18000 pen 100 dog (-44.23623, 3.853528)
+UI ROUTE 21000 pen 109 dog (-21.62064, 4.013187)
+Fields screen results job woodland_margin ticks 21528 distance 1145.26888846999
+UI RESULT true pen 110 screen results saved true next true
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+Exit 0. 110/110 physical occupancy, actual results screen, stored result reload, next job unlocked. Four ObjectDB instance leaks reported on shutdown; not yet isolated. No human/device/visual test. The winning alternative remains isolated. The original 15 campaign levels have not changed in Git.
