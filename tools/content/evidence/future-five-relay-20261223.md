@@ -154,3 +154,33 @@ ASSET_AUDIT {"name": "gate", "mesh_objects": 1, "vertices": 1848, "armatures": 0
 ASSET_AUDIT {"name": "sheep", "mesh_objects": 2, "vertices": 2698, "armatures": 1, "world_bbox_blender_xyz": [1.902, 2.0, 2.0]}
 ASSET_AUDIT {"name": "tess", "mesh_objects": 2, "vertices": 12500, "armatures": 1, "world_bbox_blender_xyz": [1.902, 2.0, 2.0]}
 ASSET_AUDIT {"name": "smock_mill", "mesh_objects": 1, "vertices": 2296, "armatures": 0, "world_bbox_blender_xyz": [15.221, 9.56, 20.41]}
+
+## Confirmation: standard axis and bark corner pressure sweep
+
+All five pinned within 45–49 ticks and remained pinned throughout 12,000 ticks (200 seconds), despite alternating accessible approach positions and normal bark input. Rounded obstacle mitigation 0/15 successful; reject it.
+
+```
+CORNER_PRESSURE ditchside_gathering_north_corner_straggler_fixture_trial pinned_at=49 recovered=false max_after_pin=0.61277455091476 final=(-81.6, 76.6)
+CORNER_PRESSURE estate_roundup_north_corner_straggler_fixture_trial pinned_at=46 recovered=false max_after_pin=0.61445236206055 final=(-81.6, 76.6)
+CORNER_PRESSURE golden_hill_north_corner_straggler_fixture_trial pinned_at=45 recovered=false max_after_pin=0.61932533979416 final=(-81.6, 76.6)
+CORNER_PRESSURE marsh_patrol_north_corner_straggler_fixture_trial pinned_at=47 recovered=false max_after_pin=0.60003978013992 final=(-81.6, 76.6)
+CORNER_PRESSURE tess_grand_trial_north_corner_straggler_fixture_trial pinned_at=47 recovered=false max_after_pin=0.61572742462158 final=(-81.6, 76.6)
+```
+
+```
+RESULT ditchside_gathering_rounded_arc_straggler_fixture_trial won=false sheep=0/1 peak=0 ticks=18000 events=0 ms=22200 target_changes=1
+RESULT ditchside_gathering_rounded_side_join_straggler_fixture_trial won=false sheep=0/1 peak=0 ticks=18000 events=0 ms=22901 target_changes=1
+RESULT ditchside_gathering_rounded_wall_join_straggler_fixture_trial won=false sheep=0/1 peak=0 ticks=18000 events=0 ms=49744 target_changes=1
+RESULT estate_roundup_rounded_arc_straggler_fixture_trial won=false sheep=0/1 peak=0 ticks=18000 events=0 ms=21752 target_changes=1
+RESULT estate_roundup_rounded_side_join_straggler_fixture_trial won=false sheep=0/1 peak=0 ticks=18000 events=0 ms=20784 target_changes=1
+RESULT estate_roundup_rounded_wall_join_straggler_fixture_trial won=false sheep=0/1 peak=0 ticks=18000 events=0 ms=40764 target_changes=1
+RESULT golden_hill_rounded_arc_straggler_fixture_trial won=false sheep=0/1 peak=0 ticks=18000 events=0 ms=24089 target_changes=1
+RESULT golden_hill_rounded_side_join_straggler_fixture_trial won=false sheep=0/1 peak=0 ticks=18000 events=0 ms=20449 target_changes=1
+RESULT golden_hill_rounded_wall_join_straggler_fixture_trial won=false sheep=0/1 peak=0 ticks=18000 events=0 ms=38807 target_changes=1
+RESULT marsh_patrol_rounded_arc_straggler_fixture_trial won=false sheep=0/1 peak=0 ticks=18000 events=0 ms=21264 target_changes=1
+RESULT marsh_patrol_rounded_side_join_straggler_fixture_trial won=false sheep=0/1 peak=0 ticks=18000 events=0 ms=24605 target_changes=1
+RESULT marsh_patrol_rounded_wall_join_straggler_fixture_trial won=false sheep=0/1 peak=0 ticks=18000 events=0 ms=48102 target_changes=1
+RESULT tess_grand_trial_rounded_arc_straggler_fixture_trial won=false sheep=0/1 peak=0 ticks=18000 events=0 ms=30455 target_changes=1
+RESULT tess_grand_trial_rounded_side_join_straggler_fixture_trial won=false sheep=0/1 peak=0 ticks=18000 events=0 ms=38289 target_changes=1
+RESULT tess_grand_trial_rounded_wall_join_straggler_fixture_trial won=false sheep=0/1 peak=0 ticks=18000 events=0 ms=56507 target_changes=1
+```
