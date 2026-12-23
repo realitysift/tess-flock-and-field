@@ -39,6 +39,7 @@ var stars:=0
 var countdown:=0
 var tutorial:={}
 var peak_pressure:=0.0
+var group_driving_ticks:=0
 var hold_save:=0
 const RETRY_TICKS:=[60,120,240]
 var save_pending:=false
@@ -131,6 +132,7 @@ func begin(i:int,title:=false):
 	hint_closed=false
 	tutorial.clear()
 	peak_pressure=0
+	group_driving_ticks=0
 	has_looked=false
 	step_distance=0
 	sound.cue("reset",{})
@@ -334,6 +336,16 @@ func observe_tutorial():
 	if nearby>0.1: tutorial.approach=true
 	if nearby<0.06 and peak_pressure>0.15: tutorial.release=true
 	if spread<6.2: tutorial.gather=true
+	# A dispersed drive can have a useful working group without every
+	# animal crowding around the same centroid. Never award gather here.
+	if sim.sheep.size()>=18 and not tutorial.has("drive_group"):
+		var working:=0
+		var gap=sim.gaps[0]
+		var centre_gap:Vector2=(gap[0]+gap[1])*.5
+		for ewe in sim.sheep:
+			if ewe.alert>.04 and ewe.v.dot((centre_gap-ewe.p).normalized())>.45: working+=1
+		group_driving_ticks=clampi(group_driving_ticks+(4 if working>=3 else -4),0,48)
+		if group_driving_ticks==48: tutorial.drive_group=true
 
 func teaching_walk()->bool:
 	return index==0 and profile.settings.hints and not hint_closed and not tutorial.has("move")
@@ -346,7 +358,10 @@ func hint()->String:
 	if sim.gaps.size()>2 and not sim.passed.is_empty():
 		var goal:int=guide.next_opening(sim)
 		if goal<sim.gaps.size()-1:
-			return "Guide this group through gap %d of %d. Leave room for the turn." % [goal+1,sim.gaps.size()-1]
+			var through:=0
+			for stage in sim.passed.values():
+				if stage>goal: through+=1
+			return "%d/%d through gap %d of %d. Leave room for the turn." % [through,sim.sheep.size(),goal+1,sim.gaps.size()-1]
 		return "Guide this group into the pen. Check behind both fences for strays."
 	if sim.occupancy.size()>0:
 		for step in sim.level.tutorial:
@@ -358,10 +373,12 @@ func hint()->String:
 	if sim.gaps.size()>1 and sim.passed.size()==sim.sheep.size():
 		return "The flock is through. Circle wide and guide them towards the pen."
 	if sim.gaps.size()>1 and not sim.passed.is_empty():
-		if guide.guide_to_gap(sim): return "Take the remaining sheep through the gap."
-		return "Guide this group to the pen, then circle back for the others."
+		var progress:="%d/%d through the gap. " % [sim.passed.size(),sim.sheep.size()]
+		if guide.guide_to_gap(sim): return progress+"Walk behind the remaining group."
+		return progress+"Guide this group to the pen, then circle back."
 	for step in sim.level.tutorial:
 		if step.trigger=="win" or tutorial.has(step.trigger): continue
+		if step.trigger=="gather" and tutorial.has("drive_group"): continue
 		if step.trigger=="look" and sim.path_length>5: continue
 		if step.trigger=="release" and nearby<0.65: continue
 		if step.trigger=="focus" and sim.path_length>12: continue

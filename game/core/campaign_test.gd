@@ -77,6 +77,7 @@ func run():
 		if id in ["orchard_edge","long_meadow","orchard_rows","the_turning_gate","orchard_sweep","valley_gathering","streamside_drive","hill_and_hollow"]: await capture_field(id)
 		var saw_rescue:=false
 		var saw_settle:=false
+		var lane_tick:=0
 		press(pad,true)
 		for pt in routes[id]:
 			var dest:=Vector2(pt[0],pt[1])
@@ -89,6 +90,9 @@ func run():
 				e.position=pad+delta.normalized().rotated(game.yaw)*84*(.085+.915*strength)
 				root.push_input(e,true)
 				game._physics_process(1.0/60)
+				if id=="orchard_rows" and lane_tick==0 and not game.tutorial.has("gather") and game.hint()==game.sim.level.tutorial[1].text:
+					lane_tick=game.sim.ticks
+					print("Lane guidance while dispersed ",lane_tick)
 				if game.sim.ticks==3500 and id=="hedge_bend": await capture_field("hedge-gap")
 				if game.sim.ticks==3500 and id=="orchard_rows": await capture_field("lanes")
 				if game.sim.ticks==13170 and id=="the_turning_gate": await capture_field("turn")
@@ -108,7 +112,7 @@ func run():
 							for step in game.sim.level.tutorial:
 								if step.id=="rescue" and step.trigger=="win": expected=step.text
 						if game.sim.gaps.size()>2 and game.profile.settings.hints:
-							saw_rescue=saw_rescue or game.hint().begins_with("Guide this group")
+							saw_rescue=saw_rescue or game.hint().begins_with("Guide this group") or "through gap " in game.hint()
 						else: saw_rescue=saw_rescue or game.hint()==expected
 				if game.sim.won: break
 			if game.sim.won: break
@@ -125,6 +129,9 @@ func run():
 					push_error("Missed divider "+a.id)
 					quit(1)
 					return
+		if id=="orchard_rows" and game.profile.settings.hints and not lane_tick:
+			push_error("Missing dispersed group cue")
+			break
 		if not game.tutorial.has("gate") or not game.tutorial.has("win") or not saw_settle or not saw_rescue:
 			push_error("Incomplete pen feedback "+id)
 			break
