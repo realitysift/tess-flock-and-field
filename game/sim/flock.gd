@@ -233,11 +233,14 @@ func steer(s:Animal,focus:bool):
 	var align:=Vector2.ZERO
 	var centre:=Vector2.ZERO
 	var neighbours:=0
+	# Most bodies in the nine cells fall outside the five-metre circle.
+	# Reject those before allocating the directional difference.
+	var start:=s.p
 	for other:Animal in local_group(cell):
-		if other==s: continue
-		var diff:=s.p-other.p
-		var d2:=diff.length_squared()
-		if d2>25.0: continue
+		var pos:=other.p
+		var d2:=start.distance_squared_to(pos)
+		if d2>25.0 or other==s: continue
+		var diff:=start-pos
 		# Wool still occupies space on both sides of the rail. Keep
 		# the contact floor, but never seek a flockmate through it.
 		if d2<CONTACT_RANGE*CONTACT_RANGE: s.close.append(other)
