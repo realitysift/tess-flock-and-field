@@ -38,7 +38,7 @@ func bind(model:PackedScene,clips:Dictionary,start_phase:float):
 	if player.has_animation("bark") and player.has_animation("nip"):
 		gesture=preload("res://game/core/action.gd").new()
 		gesture.bind(player,mesh)
-		preload("res://game/art/paw_contact.gd").new().bind(player,mesh)
+		preload("res://game/core/stance.gd").new().bind(player,mesh)
 	for clip in player.get_animation_list():
 		var cfg:Dictionary=clips.get(clip,{})
 		speeds[clip]=cfg.get("speed",0)
