@@ -309,3 +309,79 @@ The pre-lift control had 242 affected ticks and the 0ac1b7f1 version had
 85. The separate follow-up easing trial had zero in that window. It is
 not in the APK built from 6150d73f. Neither a centre-distance heuristic
 nor this single pair establishes clearance everywhere.
+
+## Compact screens and private last-field check
+
+The unscaled compact check sends actual joystick and orbit touches while
+each starting objective and tutorial is on screen. Run after a completed
+campaign in the same disposable test profile. The lower left must work
+even when the panel grows. Skip hint must still accept a tap. Mix checks
+capture samples from the actual master bus and need a real-time mixer.
+Do not apply a fixed frame rate to that probe.
+
+```sh
+godot --headless --fixed-fps 60 -s game/platform/compact_touch.gd -- --test-profile
+godot --headless --fixed-fps 60 -s game/platform/last_field.gd -- --test-profile
+godot --headless -s game/platform/mix_test.gd
+python3 game/platform/test_heavy_trace.py
+```
+
+The emulator first runs fresh-install, reboot of the game process, Home,
+Practice and three-pointer checks using only its own save. A separate
+probe then imports the exact desktop-earned test save from the same
+checkout using the disposable debug emulator. It verifies bytes, opens
+the last field by tapping Continue, moves Tess, raises the camera and
+returns Home. Require the matching HEAVY_ANDROID log and visually inspect
+android-heavy.png and android-heavyplan.png. Restore the initial Android
+save and compare it byte for byte. The test does not demonstrate an
+Android campaign playthrough. No save belongs in the evidence archive.
+
+## Verify the compiled runtime
+
+Use the same Godot 4.8 build and a clean working tree from the source
+SHA in the sealed bundle. Keep the APK and comparison pack outside
+the checkout. In a separate directory for each build, run from the
+project root with APK and PACK set to absolute file paths.
+
+```sh
+godot --headless --import
+godot --headless --export-pack Android "$PACK"
+python3 game/platform/package_content.py "$APK"
+python3 game/platform/compare_export.py "$APK" "$PACK"
+```
+
+PACK must end in .zip. This verifies every compiled game script. The
+UID cache and imported scenes have generated identifiers across clean
+imports. Their names and non-empty content are checked separately
+from the byte comparison. Inspect the Android manifest, signature,
+checksum, source receipt and live runs independently.
+
+The clean job runs the two headless campaigns and the rendered campaign
+with three separate data directories. Both children must finish before
+the timed live GL test. The emulator uses its own fresh save first.
+
+## Fifteen-job verification
+
+The first fifteen-job APK verified on Android used e17601dd. See CURRENT.json.
+Do not ascribe later changes to that package. Review Android gestures separately
+from the desktop rehearsal. Only the emulator log establishes Android input.
+
+Run the pen audit without test profile flags. Optional job IDs can follow --.
+The audit compares each animal against the rectangular pen and actual gate
+segment on every tick of the input replay. At the end it uses a separate
+fixture to interrupt a 59-tick hold and require 60 fresh ticks. That synthetic
+check never contributes to campaign progression. The initial audit found four
+steering targets inside or too near solid scenery on Orchard Rows, The Turning
+Gate and Valley Gathering. Test waypoints now clear those obstructions.
+
+```sh
+godot --headless -s game/platform/pen_crossings.gd
+godot --headless --fixed-fps 60 -s game/platform/header_band.gd -- --test-profile
+godot --headless --fixed-fps 60 -s game/platform/settings_touch.gd -- --test-profile
+godot --headless --fixed-fps 60 -s game/platform/touch_orders.gd -- --test-profile
+```
+
+The header check measures authored guidance after resizing. The compact
+test also uses intentionally longer strings and needs an earned test save.
+Run the PCM mixer check in real time, without a fixed frame rate.
+A successful sample comparison does not assess the sound on a phone.

@@ -304,3 +304,49 @@ capture_game released
 adb logcat -d -v brief --pid="$post_pid" > "$RUNNER_TEMP/finger-log"
 if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|[Gg]odot.*ERROR:|Fatal signal|Failed to load resource' "$RUNNER_TEMP/finger-log"; then exit 1; fi
 python3 game/platform/fingers/verify.py "$RUNNER_TEMP/finger-log"
+
+# The fresh-install and lifecycle checks above are complete. On this job's
+# disposable AVD only, exercise the last field using a byte-for-byte copy
+# of the profile earned by campaign_test. Never include this in a win count.
+test "$ANDROID_AVD_HOME" = "$RUNNER_TEMP/fields-avd"
+adb get-serialno | grep -Ex 'emulator-[0-9]+'
+test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1 || test "$(adb shell getprop ro.boot.qemu | tr -d '\r')" = 1
+heavy_job="$(python3 game/platform/heavy_trace.py "$FIELDS_EARNED")"
+adb shell am force-stop "$pkg"
+adb exec-out run-as "$pkg" cat files/fields-v1.json > "$RUNNER_TEMP/first-win.json"
+test -s "$RUNNER_TEMP/first-win.json"
+adb shell run-as "$pkg" mv files/fields-v1.json files/fields-v1.original
+restore_first() {
+  adb shell am force-stop "$pkg"
+  adb shell run-as "$pkg" mv files/fields-v1.original files/fields-v1.json
+  adb exec-out run-as "$pkg" cat files/fields-v1.json | cmp - "$RUNNER_TEMP/first-win.json"
+}
+trap 'restore_first; finish' EXIT
+adb shell -T "run-as $pkg sh -c 'cat > files/fields-v1.json'" < "$FIELDS_EARNED"
+adb exec-out run-as "$pkg" cat files/fields-v1.json | cmp - "$FIELDS_EARNED"
+echo "Separate final field probe using desktop-earned profile"
+sha256sum "$FIELDS_EARNED"
+start_game
+wait_for_focus "$pkg"
+heavy_pid="$(adb shell pidof "$pkg" | tr -d '\r')"
+test -n "$heavy_pid"
+adb shell input tap 348 242
+sleep 10
+wait_for_focus "$pkg"
+adb logcat -d -v brief --pid="$heavy_pid" > "$RUNNER_TEMP/heavy"
+grep -F "Fields screen active job $heavy_job " "$RUNNER_TEMP/heavy"
+capture_game heavy
+adb shell input swipe 180 540 180 463 10500
+sleep 3
+adb shell input swipe 805 211 805 566 5500
+sleep 5
+capture_game heavyplan
+adb shell input keyevent KEYCODE_HOME
+wait_for_focus "$home"
+adb logcat -d -v brief --pid="$heavy_pid" > "$RUNNER_TEMP/heavy"
+grep -E 'Fields (draws|screen|controls)' "$RUNNER_TEMP/heavy"
+if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|[Gg]odot.*ERROR:|Fatal signal|Failed to load resource' "$RUNNER_TEMP/heavy"; then exit 1; fi
+python3 game/platform/heavy_trace.py "$FIELDS_EARNED" "$RUNNER_TEMP/heavy"
+restore_first
+trap finish EXIT
+echo 'Original Android first-win profile restored byte for byte'
