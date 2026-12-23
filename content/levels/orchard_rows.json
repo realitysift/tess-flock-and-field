@@ -509,6 +509,22 @@
   ],
   "dwell": 1,
   "objective": "Gather all 32 sheep from the orchard lanes into the open holding pen.",
-  "tutorial": [],
+  "tutorial": [
+    {
+      "id": "gather",
+      "text": "Gather along the open orchard lanes. Walk wide around isolated pairs to bring them back together.",
+      "trigger": "gather"
+    },
+    {
+      "id": "approach_gate",
+      "text": "Use the open lane between the trees. Line the flock up with the holding pen opening before moving closer.",
+      "trigger": "gate"
+    },
+    {
+      "id": "rescue",
+      "text": "Check the lanes for any strays. Circle behind them and guide the last sheep into the pen.",
+      "trigger": "win"
+    }
+  ],
   "environment": "faversham"
 }
