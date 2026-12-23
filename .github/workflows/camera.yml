@@ -8,7 +8,7 @@ permissions:
 jobs:
   frames:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
         with:
@@ -25,12 +25,28 @@ jobs:
           sha512sum -c --ignore-missing SHA512-SUMS.txt | grep -F "$editor.zip: OK"
           unzip -q "$editor.zip"
           cd "$root"
-          export FIELDS_CAPTURE="$RUNNER_TEMP/frames" LIBGL_ALWAYS_SOFTWARE=1
-          mkdir -p "$FIELDS_CAPTURE"
-          "$RUNNER_TEMP/$editor" --headless --import
-          xvfb-run -a "$RUNNER_TEMP/$editor" --audio-driver Dummy --fixed-fps 60 --resolution 960x540 -s game/core/look_test.gd -- --test-profile
-          cd "$FIELDS_CAPTURE"
-          tar cf ../shots.tar *.png
+          export LIBGL_ALWAYS_SOFTWARE=1
+          frames="$RUNNER_TEMP/frames"
+          mkdir -p "$frames" "$RUNNER_TEMP/before"
+          git fetch --no-tags --depth=1 origin b570cea73262efa3d25ef82d5bf198fc7c7ee77d 229074f7f761d14840fc969420b809a697a7a0b2
+          git archive b570cea73262efa3d25ef82d5bf198fc7c7ee77d | tar -x -C "$RUNNER_TEMP/before"
+          git show 229074f7f761d14840fc969420b809a697a7a0b2:qa/independent/daytime_input_compare.gd > "$RUNNER_TEMP/compare.gd"
+          test "$(git hash-object "$RUNNER_TEMP/compare.gd")" = f3130e3b79da80c639236bbf51b27c6e02383d18
+          for version in before after; do
+            dir="$root"
+            if [ "$version" = before ]; then dir="$RUNNER_TEMP/before"; fi
+            export FIELDS_CAPTURE="$frames/$version" XDG_DATA_HOME="$RUNNER_TEMP/data-$version"
+            mkdir -p "$FIELDS_CAPTURE"
+            "$RUNNER_TEMP/$editor" --headless --path "$dir" --import
+            "$RUNNER_TEMP/$editor" --headless --path "$dir" --export-pack Android "$RUNNER_TEMP/$version.zip" > "$RUNNER_TEMP/$version-export.log"
+            cd "$RUNNER_TEMP"
+            xvfb-run -a "$RUNNER_TEMP/$editor" --main-pack "$RUNNER_TEMP/$version.zip" --audio-driver Dummy --fixed-fps 60 --resolution 1280x720 -s "$RUNNER_TEMP/compare.gd" -- --test-profile 2>&1 | tee "$frames/$version.log"
+            test "$(find "$FIELDS_CAPTURE" -name '*.png' | wc -l)" -ge 70
+            test -s "$FIELDS_CAPTURE/frame-119.png"
+            cd "$root"
+          done
+          cd "$frames"
+          tar cf ../shots.tar before after before.log after.log
           openssl cms -encrypt -binary -aes-256-gcm -in ../shots.tar -outform DER -out "$root/frames.cms" "$root/game/platform/recipient.crt"
       - uses: actions/upload-artifact@v4
         with:

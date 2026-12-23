@@ -24,7 +24,7 @@ public final class Drive extends Instrumentation {
 
     private void checkField() {
         AccessibilityNodeInfo root = ui.getRootInActiveWindow();
-        if (root == null || !"uk.ajlabs.tess".contentEquals(String.valueOf(root.getPackageName())))
+        if (root == null || !"uk.ajlabs.tess.daytest".contentEquals(String.valueOf(root.getPackageName())))
             throw new IllegalStateException("Fields lost focus");
     }
 

@@ -40,11 +40,20 @@ sed -i -E "/^export\/android\/(android_sdk_path|java_sdk_path|debug_keystore) =/
 printf 'export/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\nexport/android/debug_keystore = "%s"\n' "$ANDROID_HOME" "$JAVA_HOME" "$key" >>"$settings"
 "$work/$editor" --headless --quit-after 12 2>&1 | tee "$work/startup"
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/startup"; then exit 1; fi
-"$work/$editor" --headless --export-debug Android "$work/Tess.apk"
+# Export the unsigned input once. The emulator uses a throwaway signer.
+# Keep only encrypted outputs. The private voice input and persistent
+# development signing identity never enter this runner.
+sed -i 's@^package/signed=true$@package/signed=false@' export_presets.cfg
+grep -Fx 'package/signed=false' export_presets.cfg
+"$work/$editor" --headless --export-debug Android "$work/unpacked.apk"
+git restore -- export_presets.cfg
+zipalign -f -P 16 4 "$work/unpacked.apk" "$work/DayInput.apk"
+zipalign -c -P 16 4 "$work/DayInput.apk"
+apksigner sign --ks "$key" --ks-key-alias androiddebugkey --ks-pass pass:android --out "$work/Tess.apk" "$work/DayInput.apk"
 cd "$work"
 apksigner verify --verbose --print-certs Tess.apk
 aapt dump badging Tess.apk >badging
-grep "^package: name='uk.ajlabs.tess'" badging
+grep "^package: name='uk.ajlabs.tess.daytest'" badging
 grep 'arm64-v8a' badging
 if grep -F android.permission.INTERNET badging; then exit 1; fi
 unzip -tq Tess.apk
@@ -54,6 +63,7 @@ git -C "$root" rev-parse HEAD
 # Only ciphertext can leave the job, addressed to the temporary QA public cert.
 mkdir "$work/check"
 cp Tess.apk "$work/check/Fields.apk"
+cp DayInput.apk "$work/check/"
 cd "$root"
 git rev-parse HEAD >"$work/check/source.txt"
 python3 tools/qa/apk_probe.py "$work/Tess.apk"
@@ -259,7 +269,7 @@ emulator_result=0
 timeout 720 bash game/platform/emulator.sh "$work/Tess.apk" "$work/check" || emulator_result=$?
 echo "Emulator exit $emulator_result"
 cd "$work/check"
-files=(Fields.apk *.png source.txt)
+files=(Fields.apk DayInput.apk *.png source.txt)
 if [ -s drive.mp4 ]; then files+=(drive.mp4); fi
 sha256sum "${files[@]}" >sha256.txt
 tar cf "$work/qa.tar" "${files[@]}" sha256.txt

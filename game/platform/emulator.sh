@@ -39,7 +39,7 @@ adb shell svc data disable
 adb shell getprop ro.product.cpu.abi
 adb shell dumpsys SurfaceFlinger | grep "GLES:" || true
 adb install --no-incremental -r "$apk"
-pkg=uk.ajlabs.tess
+pkg=uk.ajlabs.tess.daytest
 component="$(adb shell cmd package resolve-activity --brief "$pkg" | tail -1 | tr -d '\r')"
 # A resumed activity can be hidden behind a Quickstep ANR. Wait for the
 # freshly resized home screen to settle before starting Godot. Never
