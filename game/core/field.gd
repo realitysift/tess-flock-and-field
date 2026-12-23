@@ -48,14 +48,12 @@ var guide=preload("res://game/core/guide.gd").new()
 
 func _ready():
 	get_tree().quit_on_go_back=false
+	if OS.is_debug_build() and OS.has_feature("android"):
+		RenderingServer.frame_post_draw.connect(sample_draw)
 	profile=Profile.new("user://fields-test.json" if "--test-profile" in OS.get_cmdline_user_args() else "user://fields-v1.json")
 	for item in JSON.parse_string(FileAccess.get_file_as_string("res://assets/manifest.json")).assets:
 		manifest[item.id]=item.clips if item.has("clips") else {}
-	for file in DirAccess.get_files_at("res://content/levels"):
-		if not file.ends_with(".json"): continue
-		var lv=JSON.parse_string(FileAccess.get_file_as_string("res://content/levels/"+file))
-		if lv is Dictionary and lv.has("order"): levels.append(lv)
-	levels.sort_custom(func(a,b):return a.order<b.order)
+	levels=Profile.campaign()
 	# Godot dispatches input in reverse tree order. The stick must guard
 	# duplicate owned presses before HUD hit testing, regardless of draw layer.
 	add_child(hud)
@@ -83,9 +81,11 @@ func _ready():
 
 func refresh_jobs():
 	jobs.clear()
+	var available:=true
 	for i in levels.size():
 		var l=levels[i]
-		jobs.append({"id":l.id,"title":l.title,"farm":l.farm,"order":l.order,"unlocked":i==0 or profile.best.has(levels[i-1].id),"stars":profile.best.get(l.id,0),"completed":profile.best.has(l.id)})
+		jobs.append({"id":l.id,"title":l.title,"farm":l.farm,"order":l.order,"unlocked":available,"stars":profile.best.get(l.id,0),"completed":profile.best.has(l.id)})
+		available=available and profile.best.has(l.id)
 
 func height(p:Vector2)->float:
 	return world.ground_height(p) if world.has_method("ground_height") else 0.0
@@ -150,7 +150,31 @@ func clear_inputs():
 	nip=false
 	if hud.is_inside_tree() and hud.has_method("_release_held"): hud._release_held()
 
+# Debug timing uses actual draw completions. Never infer hardware speed
+# from the fixed physics clock, headless replay or screen recording.
+var draw_start:=0
+var intervals:=PackedInt64Array()
+func sample_draw():
+	if screen!="active": return
+	var now:=Time.get_ticks_usec()
+	if draw_start>0: intervals.append(now-draw_start)
+	draw_start=now
+	if intervals.size()>=240: report_draws()
+
+func report_draws():
+	var n:=intervals.size()
+	if n>=10:
+		intervals.sort()
+		var slow:=0
+		for us in intervals:
+			if us>50000: slow+=1
+		print("Fields draws ",sim.level.id," ",profile.settings.quality," n ",n," p50_us ",intervals[(n-1)>>1]," p95_us ",intervals[ceili(n*.95)-1]," above_50ms ",slow)
+	intervals.clear()
+
 func set_screen(name_:String):
+	if draw_start>0:
+		report_draws()
+		draw_start=0
 	screen=name_
 	if OS.is_debug_build(): print("Fields screen ",screen," job ",sim.level.id," ticks ",sim.ticks," distance ",sim.path_length)
 	clear_inputs()

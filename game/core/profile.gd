@@ -8,6 +8,18 @@ var warning:=""
 var revision:=""
 var conflict:=false
 
+# Installed levels define the v1 progression chain. Keep removed or newer
+# IDs round-trippable but never use them to unlock an installed job.
+static var installed:Array=[]
+static func campaign()->Array:
+	if installed.is_empty():
+		for name in DirAccess.get_files_at("res://content/levels"):
+			if not name.ends_with(".json"): continue
+			var data=JSON.parse_string(FileAccess.get_file_as_string("res://content/levels/"+name))
+			if data is Dictionary and data.has("order") and data.has("id"): installed.append(data)
+		installed.sort_custom(func(a,b):return a.order<b.order)
+	return installed.duplicate()
+
 func _init(path:="user://fields-v1.json"):
 	file=path
 	revision=FileAccess.get_sha256(file) if FileAccess.file_exists(file) else ""
@@ -18,6 +30,7 @@ func _init(path:="user://fields-v1.json"):
 			warning="Save unreadable. Checking the backup."
 			continue
 		best=raw.best
+		for id in best: best[id]=int(best[id])
 		patch(raw.settings)
 		if src!=file: warning="Recovered the last good save."
 		return
@@ -25,8 +38,18 @@ func _init(path:="user://fields-v1.json"):
 
 func valid(data:Variant)->bool:
 	if not data is Dictionary or data.get("version")!=1 or not data.get("best") is Dictionary or not data.get("settings") is Dictionary: return false
-	for value in data.best.values():
-		if not (value is float or value is int) or value<1 or value>3: return false
+	if not valid_scores(data.best): return false
+	return true
+
+func valid_scores(scores:Dictionary)->bool:
+	for id in scores:
+		if not id is String or id.strip_edges().is_empty(): return false
+		var value=scores[id]
+		if not (value is float or value is int) or not is_finite(value) or value<1 or value>3 or value!=floor(value): return false
+	var gap:=false
+	for level in campaign():
+		if not scores.has(level.id): gap=true
+		elif gap: return false
 	return true
 
 func patch(values:Dictionary):
@@ -46,6 +69,7 @@ func save()->bool:
 		conflict=true
 		warning="Unsaved. Another session changed this save. Reload before continuing."
 		return false
+	if not valid_scores(best): return false
 	var body:=JSON.stringify({"version":1,"best":best,"settings":settings,"dog":selected_dog})
 	var stream:=FileAccess.open(file+".tmp",FileAccess.WRITE)
 	if not stream: return false
