@@ -64,16 +64,19 @@ func shots()->Array:
     return [["drive",Vector2(-34,25),0,.355],["chalk",Vector2(-18,5.4),0,.355],
             ["mill",Vector2(-12,0),.08,.21],["survey",Vector2(-24,19),.18,1.08]]
 
+func stage(shot:Array):
+    game.sim.dog.p=shot[1]
+    game.sim.dog.yaw=shot[2]
+    game.yaw=shot[2]
+    game.pitch=shot[3]
+    game.paint()
+    game.camera(true)
+    game.field.reset_physics_interpolation()
+    game.get_node("View").reset_physics_interpolation()
+
 func downs_capture(dest:String,angles:Array):
     for shot in angles:
-        game.sim.dog.p=shot[1]
-        game.sim.dog.yaw=shot[2]
-        game.yaw=shot[2]
-        game.pitch=shot[3]
-        game.paint()
-        game.camera(true)
-        game.field.reset_physics_interpolation()
-        game.get_node("View").reset_physics_interpolation()
+        stage(shot)
         for i in 4: await RenderingServer.frame_post_draw
         var path:=dest+"/downs-"+str(shot[0])+".png"
         check(root.get_texture().get_image().save_png(path)==OK,"saved "+path)
@@ -98,17 +101,26 @@ func run():
             push_error("Expected North Downs data"); quit(2); return
         game.levels[0]=level
         game.begin(0)
+        # Orbit probes move the real hero and camera. Snapshot the spawn first.
+        var spawn:Vector2=game.sim.dog.p
+        var yaw:float=game.yaw
+        var view:Camera3D=game.get_node("View")
+        var original:=view.transform
+        var label:=str(level.id).validate_filename()
+        var start:=[label+"-start",spawn,yaw,game.pitch]
+        var survey:=[label+"-survey",spawn,yaw,1.08]
         art.build(level)
         check(game.sim.level.id==level.id and game.flock.size()==level.sheep.size() and game.world.has_node("smock_mill") and game.world.find_children("*","DirectionalLight3D",true,false).size()==1,"loaded "+level.id+" sheep "+str(game.flock.size()))
         scenery()
         outcrops("flint")
         camera_checks()
         budget()
+        stage(survey)
+        check(view.position.y>original.origin.y+5,"survey above start")
+        stage(start)
+        check(view.transform.is_equal_approx(original) and game.sim.dog.p==spawn and game.pitch<.48,"restored spawn and chase transform")
         if dest!="":
-            if not paths.is_empty():
-                var label:=str(level.id).validate_filename()
-                await downs_capture(dest,[[label+"-start",game.sim.dog.p,game.yaw,game.pitch],
-                                    [label+"-survey",game.sim.dog.p,game.yaw,1.08]])
+            if not paths.is_empty(): await downs_capture(dest,[start,survey])
             elif level.sheep.size()==80: await downs_capture(dest,shots())
     var other:=fixture(80)
     other.farm="Test"

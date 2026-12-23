@@ -15,6 +15,10 @@ var closest:=INF
 var peak:=0.0
 var example:=""
 var muzzle:=Vector3.ZERO
+var shell:="--shell" in OS.get_cmdline_user_args()
+var vertices:=PackedVector3Array()
+var shell_hits:=0
+var head_box:=AABB()
 
 func _initialize(): run.call_deferred()
 
@@ -28,10 +32,16 @@ func inspect(mesh:MeshInstance3D)->bool:
     for i in v.size():
         var bone:=mesh.skin.get_bind_name(a[Mesh.ARRAY_BONES][4*i])
         if a[Mesh.ARRAY_WEIGHTS][4*i]<.999: continue
-        if bone=="head" and v[i].z<muzzle.z: muzzle=v[i]
+        if bone=="head":
+            if v[i].z<muzzle.z: muzzle=v[i]
+            if shell and not vertices.has(v[i]): vertices.append(v[i])
         if bone!="spine": continue
         var p:=(v[i]-CENTRE)/RADII
         if absf(p.length()-1)<.0005: core[i]=p
+    if shell:
+        if vertices.is_empty(): return false
+        head_box=AABB(vertices[0],Vector3.ZERO)
+        for vtx in vertices: head_box=head_box.expand(vtx)
     var count:=0
     var planes:Array[Plane]=[]
     var edges:={}
@@ -72,10 +82,12 @@ func pressure(n:int,mirror:int):
 func replay(level:Dictionary,label:String,route:Array):
     var n:int=level.sheep.size()
     var actors:=[]
+    var field:=Node3D.new()
+    root.add_child(field)
     for entry in level.sheep:
         var id:String=entry.id
         var actor:=Actor.new()
-        root.add_child(actor)
+        field.add_child(actor)
         actor.bind(Ewe,clips,0.0)
         actor.phase=Coats.apply(actor.get_child(0),id)
         actor.player.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
@@ -83,8 +95,11 @@ func replay(level:Dictionary,label:String,route:Array):
         var spine:=rig.find_bone("spine")
         var head:=rig.find_bone("head")
         actors.append([actor,rig,spine,head,rig.get_bone_global_rest(spine).affine_inverse(),rig.get_bone_global_rest(head).affine_inverse()])
+    var poses=field.get_node("FlockPose")
+    var raw_clips:="--raw-clips" in OS.get_cmdline_user_args()
     var sim:=Flock.new()
     if not sim.setup(level): quit(2); return
+    var shell_start:=shell_hits
     var before:=total
     var start:=nose_hits
     var frames:=0
@@ -117,17 +132,21 @@ func replay(level:Dictionary,label:String,route:Array):
         var transforms:Array[Transform3D]=[]
         var centres:=PackedVector3Array()
         var noses:=PackedVector3Array()
+        var heads:Array[Transform3D]=[]
         var initial:=total
+        for i in n: actors[i][0].update_pose(sim.sheep[i],0)
+        if not raw_clips: poses._physics_process(1.0/60)
         for i in n:
             var row=actors[i]
             var rig:Skeleton3D=row[1]
-            row[0].update_pose(sim.sheep[i],0)
             row[0].player.advance(1.0/60)
             if not route.is_empty() and tick%6!=0: continue
             var t:Transform3D=rig.global_transform*rig.get_bone_global_pose(row[2])*row[4]
             centres.append(t*CENTRE)
             transforms.append(t.affine_inverse())
-            noses.append(rig.global_transform*rig.get_bone_global_pose(row[3])*row[5]*muzzle)
+            var head:Transform3D=rig.global_transform*rig.get_bone_global_pose(row[3])*row[5]
+            noses.append(head*muzzle)
+            if shell: heads.append(head)
             for j in i:
                 var d:=sim.sheep[i].p.distance_to(sim.sheep[j].p)
                 closest=minf(closest,d)
@@ -135,6 +154,14 @@ func replay(level:Dictionary,label:String,route:Array):
                 for pair in [Vector2i(i,j),Vector2i(j,i)]:
                     var point:=transforms[pair.x]*noses[pair.y]
                     if ((point-CENTRE)/RADII).length()<inner: nose_hits+=1
+                    if shell:
+                        # All rigid head vertices, one hit per directed pair and sample.
+                        var relative:=transforms[pair.x]*heads[pair.y]
+                        if not (relative*head_box).intersects(AABB(CENTRE-RADII,2*RADII)): continue
+                        for vertex in vertices:
+                            if ((relative*vertex-CENTRE)/RADII).length_squared()<inner*inner:
+                                shell_hits+=1
+                                break
                 if d>.88: continue
                 var margin:=0.0
                 for k in range(2,9):
@@ -150,10 +177,11 @@ func replay(level:Dictionary,label:String,route:Array):
         if total>initial: frames+=1
         if sim.won: break
     print(label," ticks ",sim.ticks," won ",sim.won," torso pair-samples ",total-before," affected samples ",frames," muzzle samples ",nose_hits-start," lower bound mm ",peak*RADII.x*1000," ",example)
+    if shell: print("Head vertices ",vertices.size()," pair-samples ",shell_hits-shell_start)
     if peak_before>peak:
         peak=peak_before
         example=prior_example
-    for row in actors: row[0].free()
+    field.free()
     if not route.is_empty() and not sim.won:
         push_error("Incomplete route "+label)
         incomplete=true
@@ -173,6 +201,8 @@ func run():
         var routes:Dictionary=preload("res://game/sim/routes.gd").ROUTES
         var selected:=Array(OS.get_cmdline_user_args())
         selected.erase("--routes")
+        selected.erase("--raw-clips")
+        selected.erase("--shell")
         if selected.is_empty(): selected=routes.keys()
         for id in selected:
             if not routes.has(id): quit(2); return
@@ -181,7 +211,8 @@ func run():
     else:
         for count in [8,16,32]:
             for side in [-1,1]: pressure(count,side)
+    if shell: print("All head pair-samples ",shell_hits)
     print("FLEECE minimum spacing ",closest," torso pair-samples ",total," muzzle samples ",nose_hits)
     print("Largest witnessed common interior ball >= %.2f mm at "%(peak*RADII.x*1000),example)
     # Diagnostic only. Return a distinct result for overlap vs invalid fixture.
-    quit(2 if incomplete else 1 if total or nose_hits else 0)
+    quit(2 if incomplete else 1 if total or nose_hits or shell_hits else 0)
