@@ -53,7 +53,7 @@ cd "$root"
 git rev-parse HEAD >"$work/check/source.txt"
 python3 tools/qa/apk_probe.py "$work/Tess.apk"
 unzip -Z1 "$work/Tess.apk" >"$work/names"
-for f in assets/assets/manifest.json assets/content/levels/{first_paddock,market_garden,meadow_gate,hedge_bend}.json assets/game/core/field.tscn.remap; do grep -Fx "$f" "$work/names"; done
+for f in assets/assets/manifest.json assets/content/levels/{first_paddock,market_garden,meadow_gate,hedge_bend,orchard_edge,long_meadow}.json assets/game/core/field.tscn.remap; do grep -Fx "$f" "$work/names"; done
 if grep -E "\.blend$|\.key$|\.crt$|^assets/qa/" "$work/names"; then exit 1; fi
 "$work/$editor" --headless --fixed-fps 60 -s game/core/play_test.gd -- --test-profile 2>&1 | tee "$work/test"
 grep -F 'INTEGRATED FAILURES 0' "$work/test"
@@ -64,13 +64,15 @@ grep -F 'pin pairs 297 failures 0' "$work/orbit"
 grep -F "MOTION failures 0" "$work/motion"
 if grep -E "SCRIPT ERROR|ERROR:" "$work/motion"; then exit 1; fi
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/orbit"; then exit 1; fi
+test "$(grep -Ec '^assets/content/levels/.*[.]json$' "$work/names")" = 6
+"$work/$editor" --headless -s game/platform/meadows_test.gd
 "$work/$editor" --headless -s game/sim/routes.gd
 "$work/$editor" --headless -s game/sim/regression.gd
 "$work/$editor" --headless --fixed-fps 60 -s game/core/campaign_test.gd -- --test-profile 2>&1 | tee "$work/campaign"
-grep -F "CAMPAIGN 4 reloaded 4" "$work/campaign"
+grep -F "CAMPAIGN 6 reloaded 6" "$work/campaign"
 if grep -E "SCRIPT ERROR|ERROR:" "$work/campaign"; then exit 1; fi
 "$work/$editor" --headless --fixed-fps 60 -s game/platform/hedge_test.gd -- --test-profile 2>&1 | tee "$work/hedge"
-grep -F "CAMPAIGN 4 reloaded 4" "$work/hedge"
+grep -F "CAMPAIGN 6 reloaded 6" "$work/hedge"
 if grep -E "SCRIPT ERROR|ERROR:" "$work/hedge"; then exit 1; fi
 export FIELDS_CAPTURE="$work/check"
 export LIBGL_ALWAYS_SOFTWARE=1
@@ -79,9 +81,12 @@ grep -F 'INTEGRATED FAILURES 0' "$work/render"
 render_result=0
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/render"; then render_result=1; fi
 xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 --resolution 960x540 -s game/core/campaign_test.gd -- --test-profile 2>&1 | tee "$work/farms"
-grep -F "CAMPAIGN 4 reloaded 4" "$work/farms"
-for view in mereworth hedge-gap; do test -s "$work/check/$view.png"; done
+grep -F "CAMPAIGN 6 reloaded 6" "$work/farms"
+for view in mereworth hedge-gap orchard_edge long_meadow; do test -s "$work/check/$view.png"; done
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/farms"; then render_result=1; fi
+xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 --resolution 960x540 -s tools/art/grass_check.gd -- --test-profile 2>&1 | tee "$work/blades"
+if grep -E 'SCRIPT ERROR|ERROR:' "$work/blades"; then render_result=1; fi
+for view in chase cross raised; do test -s "$work/check/$view-11.png"; done
 emulator_result=0
 timeout 360 bash game/platform/emulator.sh "$work/Tess.apk" "$work/check" || emulator_result=$?
 echo "Emulator exit $emulator_result"

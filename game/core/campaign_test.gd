@@ -50,6 +50,7 @@ func run():
 		for i in 3: await process_frame
 		if game.screen!="active" or game.sim.level.id!=id: break
 		if id=="hedge_bend": await capture_field("mereworth")
+		if id in ["orchard_edge","long_meadow"]: await capture_field(id)
 		var saw_rescue:=false
 		var saw_settle:=false
 		press(pad,true)
@@ -79,6 +80,9 @@ func run():
 		for i in 70: game._physics_process(1.0/60)
 		print("TOUCH ",id," ",game.screen," ",game.sim.occupancy.size()," / ",game.sim.sheep.size()," saved ",game.profile.best)
 		if game.screen not in ["results","summary"] or not game.profile.best.has(id): break
+		if game.sim.gaps.size()>1 and game.sim.passed.size()!=game.sim.sheep.size():
+			push_error("Missed passage "+id+" "+str(game.sim.passed.size()))
+			break
 		if not game.tutorial.has("gate") or not game.tutorial.has("win") or not saw_settle or not saw_rescue:
 			push_error("Incomplete pen feedback "+id)
 			break
@@ -88,6 +92,7 @@ func run():
 	game.sound.cue("pause",{})
 	game.sound.cue("ambience",{"enabled":false})
 	OS.delay_msec(140)
+	var inventory:int=game.levels.size()
 	game.queue_free()
 	for i in 4: await process_frame
-	quit(0 if completed==routes.size() and completed>=3 and saved.best.size()==completed else 1)
+	quit(0 if completed==routes.size() and completed==inventory and saved.best.size()==completed else 1)

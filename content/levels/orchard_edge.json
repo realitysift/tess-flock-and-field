@@ -394,6 +394,22 @@
   ],
   "dwell": 1,
   "objective": "Keep 22 sheep clear of the protected margin and guide them into the far holding pen.",
-  "tutorial": [],
+  "tutorial": [
+    {
+      "id": "gather",
+      "text": "Gather both groups on this side of the crop fence before moving towards the gap.",
+      "trigger": "gather"
+    },
+    {
+      "id": "gap",
+      "text": "Guide the flock through the wide gap in the crop fence. Give them space to turn.",
+      "trigger": "gate"
+    },
+    {
+      "id": "rescue",
+      "text": "If sheep stall at the crop fence end, circle well around its tip. Approach the strays from behind, then guide them into the pen.",
+      "trigger": "win"
+    }
+  ],
   "environment": "mereworth"
 }

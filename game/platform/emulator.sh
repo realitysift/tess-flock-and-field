@@ -41,6 +41,28 @@ adb shell dumpsys SurfaceFlinger | grep "GLES:" || true
 adb install --no-incremental -r "$apk"
 pkg=uk.ajlabs.tess
 component="$(adb shell cmd package resolve-activity --brief "$pkg" | tail -1 | tr -d '\r')"
+# A resumed activity can be hidden behind a Quickstep ANR. Wait for the
+# freshly resized home screen to settle before starting Godot. Never
+# dismiss an app error or count a tap aimed at another process.
+wait_for_focus() {
+  local target="$1" focus attempt consecutive=0
+  for attempt in $(seq 1 30); do
+    focus="$(adb shell dumpsys window | grep 'mCurrentFocus=' || true)"
+    if [[ "$focus" == *" $target/"* && "$focus" != *"Not Responding"* ]]; then
+      consecutive=$((consecutive + 1))
+      if [ "$consecutive" -ge 3 ]; then echo "Ready $focus"; return 0; fi
+    else
+      echo "Waiting for $target, saw $focus"
+      consecutive=0
+    fi
+    sleep 1
+  done
+  return 1
+}
+home="$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -1 | cut -d/ -f1 | tr -d '\r')"
+test -n "$home"
+adb shell input keyevent KEYCODE_HOME
+wait_for_focus "$home"
 adb logcat -c
 adb logcat -G 8M || true
 start_game() { adb shell am start -W -n "$component"; sleep 10; }
@@ -53,6 +75,7 @@ start_game
 # First-run AOSP can overlay its immersive help even with a running Activity.
 adb shell input tap 928 284
 sleep 3
+wait_for_focus "$pkg"
 capture_game title
 adb shell input tap 348 242
 sleep 7
@@ -61,7 +84,7 @@ adb shell input swipe 180 540 180 446 16000
 sleep 3
 capture_game drive
 adb shell input keyevent KEYCODE_HOME
-sleep 1
+wait_for_focus "$home"
 start_game
 capture_game resume
 adb logcat -d -v brief > "$RUNNER_TEMP/playlog"
@@ -91,6 +114,7 @@ if grep -Fq 'Fields screen paused' "$RUNNER_TEMP/playlog"; then
 fi
 adb shell am force-stop "$pkg"
 start_game
+wait_for_focus "$pkg"
 capture_game relaunch
 adb logcat -d -v brief >"$RUNNER_TEMP/fields-log.txt"
 
@@ -99,3 +123,13 @@ node tools/qa/android_trace.mjs "$RUNNER_TEMP/fields-log.txt" first_paddock
 python3 game/platform/trace.py "$RUNNER_TEMP/fields-log.txt"
 test -s "$out/android-result.png"
 echo "Emulator trace passed through results. Inspect rendered evidence separately."
+# After a force-stop the next job must be unlocked on disk. A screenshot of
+# the title alone does not distinguish a saved profile from a fresh one.
+cold_pid="$(adb shell pidof "$pkg" | tr -d '\r')"
+adb shell input tap 348 242
+sleep 7
+capture_game saved
+adb logcat -d -v brief --pid="$cold_pid" > "$RUNNER_TEMP/cold-log"
+grep -F 'Fields screen active job market_garden ticks 0 distance 0' "$RUNNER_TEMP/cold-log"
+if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|[Gg]odot.*ERROR:|Fatal signal|Failed to load resource' "$RUNNER_TEMP/cold-log"; then exit 1; fi
+echo "Cold Continue entered the second job on PID $cold_pid"

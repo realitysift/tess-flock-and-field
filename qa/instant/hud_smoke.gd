@@ -18,13 +18,16 @@ func touch(hud, button: Button, index: int, pressed: bool, canceled := false) ->
 func _initialize() -> void:
 	call_deferred("_run")
 func _run() -> void:
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	root.size = Vector2i(1280,720)
 	var hud = load("res://game/ui/hud.gd").new()
 	root.add_child(hud)
 	hud.command.connect(func(name,value): events.append([name,value]))
 	await process_frame
 	var state := {"screen":"active","objective":"Gather all sheep","count":2,"total":6,"calm":0.8,"hint":"Walk around the flock","can_bark":true,"can_nip":false}
 	hud.present(state)
-	await process_frame
+	for i in 12: await process_frame
+	check(hud.root.size == Vector2(1280,720),"explicit landscape viewport")
 	check(hud.count_label.text == "2 / 6 sheep","authoritative occupancy")
 	check(hud.nip.disabled,"invalid nip visibly disabled")
 	# Layout smoke: actual Godot geometry, not a handset/dp certification.
@@ -37,18 +40,21 @@ func _run() -> void:
 	for action in hud.action_buttons.values():
 		var rect: Rect2 = action.get_global_rect()
 		check(rect.size.x >= 112 and rect.size.y >= 56 and actions.encloses(rect),"action touch target fits: "+action.text)
-	state.objective = "Gather every sheep through the orchard gate and into the final pen"
-	state.hint = "Walk around the outside of the flock, then slow down behind the stragglers."
+	state.objective = "Keep 22 sheep clear of the protected margin and guide them into the far holding pen."
+	state.hint = "If sheep stall at the crop fence end, circle well around its tip. Approach the strays from behind, then guide them into the pen."
 	state.total = 160
 	state.count = 159
 	state.settings = {"timer":true}
 	state.seconds = 365
 	hud.present(state)
-	await process_frame
-	await process_frame
+	for i in 12: await process_frame
 	header = hud.root.get_child(0).get_global_rect()
 	check(header.size.y <= viewport_size.y * 0.28,"long objective and hint stay compact")
 	check(hud.timer_label.visible and hud.timer_label.text == "6:05","optional timer remains readable")
+	check(hud.count_label.get_global_rect().size.x > 100,"large count cannot collapse into one-pixel column")
+	for origin in [Vector2(145,575),Vector2(180,540),Vector2(170,350)]:
+		check(not header.has_point(origin),"hint panel leaves thumb origin open "+str(origin))
+	# Actual viewport touch dispatch is exercised by game/platform/thumb_test.gd.
 	state.total = 6
 	state.count = 2
 	state.settings = {}

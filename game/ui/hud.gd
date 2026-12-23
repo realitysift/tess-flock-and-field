@@ -300,8 +300,13 @@ func _build_hud() -> void:
 	stats.add_theme_constant_override("separation",10)
 	v.add_child(stats)
 	count_label = _label("",22)
+	# Inline statistics must retain their natural width: smart wrapping here
+	# can collapse a label to one pixel and block the joystick with the panel.
+	count_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	stats.add_child(count_label)
-	stats.add_child(_label("Calm",15))
+	var calm_label := _label("Calm",15)
+	calm_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	stats.add_child(calm_label)
 	calm_bar = ProgressBar.new()
 	calm_bar.max_value = 1
 	calm_bar.show_percentage = false
@@ -310,6 +315,7 @@ func _build_hud() -> void:
 	calm_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stats.add_child(calm_bar)
 	timer_label = _label("",16)
+	timer_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	stats.add_child(timer_label)
 	hint_row = HBoxContainer.new()
 	v.add_child(hint_row)
