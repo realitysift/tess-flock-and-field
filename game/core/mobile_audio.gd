@@ -15,3 +15,18 @@ func _make(name:String) -> AudioStreamWAV:
 	wav.stereo=true
 	wav.data=stereo
 	return wav
+
+# Keep the ambience loop in phase through a settings change, but deliver
+# digital zero at mute. The gain floor in the general mixer is nonzero.
+func _apply_levels() -> void:
+	super._apply_levels()
+	var silent:bool=levels.mute or levels.master<=0
+	if is_instance_valid(ambience) and (silent or levels.ambience<=0):
+		ambience.volume_linear=0.0
+	for voice in voices:
+		if silent or levels.sfx<=0 or voice.get_meta("cue_gain",1.0)<=0:
+			voice.volume_linear=0.0
+
+func cue(name:String,data:Dictionary) -> void:
+	if clips.has(name) and (levels.master<=0 or levels.sfx<=0 or data.get("gain",1.0)<=0): return
+	super.cue(name,data)
