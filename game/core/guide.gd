@@ -2,6 +2,7 @@ extends Control
 # Project a real world location to the screen. Use camera axes behind the eye
 # because perspective would point to the opposite side of the screen there.
 var game
+var plan=preload("res://game/core/survey.gd").new()
 var reserved:Array[Rect2]=[]
 var labels:Array[Rect2]=[]
 
@@ -64,11 +65,17 @@ func next_opening(world)->int:
 func guide_to_gap(world)->bool:
 	return next_opening(world)<world.gaps.size()-1
 
+func show_plan()->bool:
+	return game.screen=="active" and game.profile.settings.hints and game.camera_pitch>.7 and game.sim.sheep.size()>=18
+
 func _draw():
 	if not game or game.screen!="active" or not game.profile.settings.hints: return
 	prepare_layout()
 	var world=game.sim
 	var survey:bool=game.camera_pitch>.7
+	if show_plan() and plan.layout(world,game.yaw,size,reserved):
+		plan.paint(self,world,next_opening(world))
+		reserved.append(plan.area.grow(12))
 	var farthest:float=0.0
 	var stray
 	for ewe in world.sheep:

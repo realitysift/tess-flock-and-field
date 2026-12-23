@@ -70,6 +70,16 @@ test "$(grep -Ec '^assets/content/levels/.*[.]json$' "$work/names")" = 12
 "$work/$editor" --headless -s game/sim/routes.gd
 "$work/$editor" --headless -s game/sim/regression.gd
 "$work/$editor" --headless -s game/platform/pressure_test.gd
+for probe in game/platform/head_clearance qa/instant/audio_gain_probe; do
+  "$work/$editor" --headless --fixed-fps 60 -s "$probe.gd" 2>&1 | tee "$work/${probe##*/}"
+  if grep -E 'SCRIPT ERROR|ERROR:|^FAIL |ObjectDB instances leaked' "$work/${probe##*/}"; then exit 1; fi
+done
+grep -Fx 'AUDIO gain probe checks 15 failures 0' "$work/audio_gain_probe"
+grep -Fx 'HEAD triangles 720 each, 14/17 samples 281 crossings 0' "$work/head_clearance"
+"$work/$editor" --headless --fixed-fps 60 -s tools/art/fleece_pressure.gd -- --shell 2>&1 | tee "$work/poses"
+grep -Fx 'All head pair-samples 0' "$work/poses"
+grep -F 'torso pair-samples 0 muzzle samples 0' "$work/poses"
+if grep -E 'SCRIPT ERROR|ERROR:|^FAIL ' "$work/poses"; then exit 1; fi
 "$work/$editor" --headless --fixed-fps 60 -s game/core/campaign_test.gd -- --test-profile 2>&1 | tee "$work/campaign"
 grep -F "CAMPAIGN 12 reloaded 12" "$work/campaign"
 if grep -E "SCRIPT ERROR|ERROR:" "$work/campaign"; then exit 1; fi
@@ -96,6 +106,13 @@ xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibi
 grep -F "CAMPAIGN 12 reloaded 12" "$work/farms"
 for view in mereworth hedge-gap orchard_edge long_meadow orchard_rows lanes the_turning_gate turn orchard_sweep sweep valley_gathering valley streamside_drive stream hill_and_hollow hollow; do test -s "$work/check/$view.png"; done
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/farms"; then render_result=1; fi
+# Read the score file earned by the complete input replay above.
+for check in quality_test survey_test; do
+  xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 --resolution 1280x720 -s "game/platform/$check.gd" -- --test-profile 2>&1 | tee "$work/$check-gl"
+  if grep -E 'SCRIPT ERROR|ERROR:|^FAIL ' "$work/$check-gl"; then render_result=1; fi
+done
+test -s "$work/check/contact-low.png"
+test -s "$work/check/hollow-plan.png"
 # No fixed-FPS override here. Use the save just earned by the GL replay.
 xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibility --resolution 960x540 -s game/platform/live_test.gd -- --test-profile 2>&1 | tee "$work/live"
 grep -F 'LIVE failures 0' "$work/live"

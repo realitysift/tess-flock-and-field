@@ -11,6 +11,7 @@ var profile
 var screen:="title"
 var sim
 var world
+var grounding
 var field:Node3D
 var hero
 var flock:=[]
@@ -115,6 +116,7 @@ func begin(i:int,title:=false,practice:=false):
 	world=preload("res://game/core/lighting.gd").new()
 	field.add_child(world)
 	world.build(levels[i])
+	grounding=null
 	quality()
 	flock.clear()
 	hero=Actor.new()
@@ -323,6 +325,13 @@ func camera(snap:=false):
 func quality():
 	world.set_quality({"low":0,"balanced":1,"high":2}.get(profile.settings.quality,1))
 	apply_view_quality()
+	if world.quality==0 and grounding==null:
+		grounding=preload("res://game/core/grounding.gd").new()
+		field.add_child(grounding)
+		grounding.setup(sim.sheep.size())
+	if grounding!=null:
+		grounding.visible=world.quality==0
+		if grounding.visible: grounding.follow(sim,world,true)
 
 # Change the cost of the 3D pass only. The HUD, the stick dead zone
 # and pointer coordinates stay in the original canvas.
@@ -342,6 +351,7 @@ func observe_tutorial():
 	if focus or keys.has(KEY_CTRL) or keys.has(KEY_SPACE): tutorial.focus=true
 	if sim.ticks%4!=0: return
 	if sim.path_length>1.0: tutorial.move=true
+	if camera_pitch>.7: tutorial.survey=true
 	if has_looked: tutorial.look=true
 	var nearby:=0.0
 	var centre:=Vector2.ZERO
@@ -388,6 +398,8 @@ func hint()->String:
 		for step in sim.level.tutorial:
 			if step.trigger=="win" and step.id=="rescue": return step.text
 		return "Circle wide behind the sheep still outside."
+	if sim.sheep.size()>=18 and sim.passed.is_empty() and not tutorial.has("survey") and sim.ticks>=300 and sim.ticks<630 and not tutorial.has("approach"):
+		return "Pull down on the right to see the field map. Tap Recenter to come back."
 	if sim.dog.speed>4.3 and peak_pressure>0.1: return "Slow down near the flock. Give them room to stay together."
 	var nearby:=0.0
 	for s in sim.sheep: nearby=maxf(nearby,s.alert)
@@ -434,6 +446,7 @@ func persist():
 	after_write(profile.save())
 
 func paint():
+	if grounding!=null and grounding.visible: grounding.follow(sim,world,false)
 	hero.update_pose(sim.dog,height(sim.dog.p),sim.action,sim.action_id)
 	for i in flock.size():
 		var s=sim.sheep[i]

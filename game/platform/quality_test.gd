@@ -15,12 +15,30 @@ func run():
 		game.quality()
 		await process_frame
 		var sun:DirectionalLight3D=game.world.sun
+		verify(game.grounding.visible==(tier==0),mode+" contact batch")
+		if tier==0:
+			var marks:MultiMesh=game.grounding.multimesh
+			verify(marks.instance_count==game.sim.sheep.size()+1,"single batch for all animals")
+			for k in marks.instance_count:
+				var actor=game.hero if k==0 else game.flock[k-1]
+				var animal=game.sim.dog if k==0 else game.sim.sheep[k-1]
+				# The headless renderer always returns identity for a batch.
+				# Check the submitted pose math there and GPU buffer on GL.
+				var mark:Transform3D=game.grounding.placement(k,animal,game.height(animal.p)) if DisplayServer.get_name()=="headless" else marks.get_instance_transform(k)
+				verify(mark.origin.distance_to(actor.position+Vector3.UP*.012)<.0001,"contact position "+str(k))
 		verify(sun.shadow_enabled==(tier>0),mode+" shadow")
 		verify((sun.directional_shadow_mode==DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS)==(tier==2),mode+" splits")
 		if tier>0: verify(sun.directional_shadow_max_distance==(55 if tier==2 else 24),mode+" distance")
 		verify(is_equal_approx(root.mesh_lod_threshold,[2.4,1.5,1.0][tier]),mode+" lod")
 		verify(root.scaling_3d_scale>=.5 and root.scaling_3d_scale<=[.751,.901,1.001][tier],mode+" resolution")
 		verify(game.sim.dog.p==pos and root.get_visible_rect()==bounds,mode+" field and canvas unchanged")
+	if screen_dir!="":
+		game.profile.settings.quality="low"
+		game.quality()
+		game.field.reset_physics_interpolation()
+		game.get_node("View").reset_physics_interpolation()
+		await capture("contact-low")
+		RenderingServer.render_loop_enabled=true
 	game.sound.cue("pause",{})
 	game.sound.cue("ambience",{"enabled":false})
 	OS.delay_msec(140)
