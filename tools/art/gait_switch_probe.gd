@@ -55,7 +55,9 @@ func run():
     var level=JSON.parse_string(FileAccess.get_file_as_string("res://content/levels/first_paddock.json"))
     var stick:=Stick.new()
     root.add_child(stick)
-    if not stick.movement_zone(PAD): quit(2); return
+    stick.down(1,PAD)
+    if stick.touch!=1: quit(2); return
+    stick.reset()
     for row in [[0,63],[0,64],[3,63],[3,64],[6,63],[6,64]]:
         probe(level,stick,row[0],row[1])
     stick.free()
