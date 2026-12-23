@@ -216,3 +216,11 @@ TOUCH hedge_bend results 18 / 18 saved { "first_paddock": 3, "market_garden": 2,
 TOUCH orchard_edge results 22 / 22 saved { "first_paddock": 3, "market_garden": 2, "meadow_gate": 2, "hedge_bend": 2, "orchard_edge": 2 }
 TOUCH long_meadow results 26 / 26 saved { "first_paddock": 3, "market_garden": 2, "meadow_gate": 2, "hedge_bend": 2, "orchard_edge": 2, "long_meadow": 2 }
 ```
+
+## BREAKTHROUGH — Estate Roundup physical completion
+
+Exact aligned start candidate, original geometry/120 sheep/gates. Retention-aware driver kept already-crossed groups deeper rather than abandoning them at the threshold. Only ordinary Flock.step dog axis and sprint; no state writes. 45,283 physics ticks (754.72s), one actual victory event. Full scene touch/profile verification started in separate disposable checkout, not yet complete. Previous 16 jobs are explicitly preseeded for unlock test only. No promotion.
+
+```
+RESULT estate_roundup_trial won=true sheep=120/120 peak=120 ticks=45283 events=1 ms=546758 target_changes=35
+```
