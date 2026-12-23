@@ -13,7 +13,7 @@
   ],
   "dog": {
     "p": [
-      -12.0,
+      -12,
       31
     ],
     "yaw": 0
@@ -26,7 +26,7 @@
         17.06
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-002",
@@ -35,7 +35,7 @@
         17.072
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-003",
@@ -44,7 +44,7 @@
         17.013
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-004",
@@ -53,7 +53,7 @@
         16.925
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-005",
@@ -62,7 +62,7 @@
         17.018
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-006",
@@ -71,7 +71,7 @@
         17.03
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-007",
@@ -80,7 +80,7 @@
         17.046
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-008",
@@ -89,7 +89,7 @@
         17.061
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-009",
@@ -98,7 +98,7 @@
         16.96
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-010",
@@ -107,7 +107,7 @@
         16.94
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-011",
@@ -116,7 +116,7 @@
         18.468
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-012",
@@ -125,7 +125,7 @@
         18.449
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-013",
@@ -134,7 +134,7 @@
         18.452
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-014",
@@ -143,7 +143,7 @@
         18.501
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-015",
@@ -152,7 +152,7 @@
         18.456
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-016",
@@ -161,7 +161,7 @@
         18.494
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-017",
@@ -170,7 +170,7 @@
         18.57
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-018",
@@ -179,7 +179,7 @@
         18.523
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-019",
@@ -188,7 +188,7 @@
         18.526
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-020",
@@ -197,7 +197,7 @@
         18.421
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-021",
@@ -206,7 +206,7 @@
         20.022
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-022",
@@ -215,7 +215,7 @@
         19.94
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-023",
@@ -224,7 +224,7 @@
         19.943
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-024",
@@ -233,7 +233,7 @@
         19.989
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-025",
@@ -242,7 +242,7 @@
         20.077
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-026",
@@ -251,7 +251,7 @@
         19.945
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-027",
@@ -260,7 +260,7 @@
         19.962
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-028",
@@ -269,7 +269,7 @@
         20.029
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-029",
@@ -278,7 +278,7 @@
         20.002
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-030",
@@ -287,7 +287,7 @@
         20.03
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-031",
@@ -296,7 +296,7 @@
         21.549
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-032",
@@ -305,7 +305,7 @@
         21.53
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-033",
@@ -314,7 +314,7 @@
         21.469
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-034",
@@ -323,7 +323,7 @@
         21.517
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-035",
@@ -332,7 +332,7 @@
         21.527
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-036",
@@ -341,7 +341,7 @@
         21.453
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-037",
@@ -350,7 +350,7 @@
         21.498
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-038",
@@ -359,7 +359,7 @@
         21.572
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-039",
@@ -368,7 +368,7 @@
         21.43
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-040",
@@ -377,7 +377,7 @@
         21.575
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-041",
@@ -386,7 +386,7 @@
         22.924
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-042",
@@ -395,7 +395,7 @@
         23.038
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-043",
@@ -404,7 +404,7 @@
         22.99
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-044",
@@ -413,7 +413,7 @@
         22.995
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-045",
@@ -422,7 +422,7 @@
         22.99
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-046",
@@ -431,7 +431,7 @@
         22.96
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-047",
@@ -440,7 +440,7 @@
         22.995
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-048",
@@ -449,7 +449,7 @@
         23.026
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-049",
@@ -458,7 +458,7 @@
         23.004
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-050",
@@ -467,7 +467,7 @@
         22.987
       ],
       "yaw": 0,
-      "initial_stage": 0
+      "start_stage": 0
     },
     {
       "id": "ditchside_gathering-051",
@@ -476,7 +476,7 @@
         -8.521
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-052",
@@ -485,7 +485,7 @@
         -8.524
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-053",
@@ -494,7 +494,7 @@
         -8.496
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-054",
@@ -503,7 +503,7 @@
         -8.467
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-055",
@@ -512,7 +512,7 @@
         -8.446
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-056",
@@ -521,7 +521,7 @@
         -8.427
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-057",
@@ -530,7 +530,7 @@
         -8.513
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-058",
@@ -539,7 +539,7 @@
         -8.458
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-059",
@@ -548,7 +548,7 @@
         -8.573
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-060",
@@ -557,7 +557,7 @@
         -8.521
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-061",
@@ -566,7 +566,7 @@
         -6.965
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-062",
@@ -575,7 +575,7 @@
         -6.925
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-063",
@@ -584,7 +584,7 @@
         -7.067
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-064",
@@ -593,7 +593,7 @@
         -7.037
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-065",
@@ -602,7 +602,7 @@
         -7.009
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-066",
@@ -611,7 +611,7 @@
         -7.016
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-067",
@@ -620,7 +620,7 @@
         -6.987
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-068",
@@ -629,7 +629,7 @@
         -6.938
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-069",
@@ -638,7 +638,7 @@
         -7.022
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-070",
@@ -647,7 +647,7 @@
         -7.003
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-071",
@@ -656,7 +656,7 @@
         -5.513
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-072",
@@ -665,7 +665,7 @@
         -5.536
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-073",
@@ -674,7 +674,7 @@
         -5.485
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-074",
@@ -683,7 +683,7 @@
         -5.484
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-075",
@@ -692,7 +692,7 @@
         -5.507
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-076",
@@ -701,7 +701,7 @@
         -5.538
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-077",
@@ -710,7 +710,7 @@
         -5.421
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-078",
@@ -719,7 +719,7 @@
         -5.548
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-079",
@@ -728,7 +728,7 @@
         -5.478
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-080",
@@ -737,7 +737,7 @@
         -5.434
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-081",
@@ -746,7 +746,7 @@
         -4.024
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-082",
@@ -755,7 +755,7 @@
         -4.043
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-083",
@@ -764,7 +764,7 @@
         -4.062
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-084",
@@ -773,7 +773,7 @@
         -3.963
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-085",
@@ -782,7 +782,7 @@
         -3.964
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-086",
@@ -791,7 +791,7 @@
         -3.971
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-087",
@@ -800,7 +800,7 @@
         -4.069
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-088",
@@ -809,7 +809,7 @@
         -4.005
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-089",
@@ -818,7 +818,7 @@
         -3.937
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-090",
@@ -827,7 +827,7 @@
         -4.066
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-091",
@@ -836,7 +836,7 @@
         -2.529
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-092",
@@ -845,7 +845,7 @@
         -2.487
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-093",
@@ -854,7 +854,7 @@
         -2.523
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-094",
@@ -863,7 +863,7 @@
         -2.57
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-095",
@@ -872,7 +872,7 @@
         -2.535
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-096",
@@ -881,7 +881,7 @@
         -2.52
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-097",
@@ -890,7 +890,7 @@
         -2.477
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-098",
@@ -899,7 +899,7 @@
         -2.559
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-099",
@@ -908,7 +908,7 @@
         -2.505
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-100",
@@ -917,7 +917,7 @@
         -2.468
       ],
       "yaw": 0,
-      "initial_stage": 1
+      "start_stage": 1
     },
     {
       "id": "ditchside_gathering-101",
@@ -926,7 +926,7 @@
         -29.003
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-102",
@@ -935,7 +935,7 @@
         -29.033
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-103",
@@ -944,7 +944,7 @@
         -29.01
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-104",
@@ -953,7 +953,7 @@
         -29.069
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-105",
@@ -962,7 +962,7 @@
         -28.931
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-106",
@@ -971,7 +971,7 @@
         -28.984
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-107",
@@ -980,7 +980,7 @@
         -28.936
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-108",
@@ -989,7 +989,7 @@
         -29.026
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-109",
@@ -998,7 +998,7 @@
         -28.991
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-110",
@@ -1007,7 +1007,7 @@
         -28.992
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-111",
@@ -1016,7 +1016,7 @@
         -27.531
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-112",
@@ -1025,7 +1025,7 @@
         -27.573
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-113",
@@ -1034,7 +1034,7 @@
         -27.428
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-114",
@@ -1043,7 +1043,7 @@
         -27.437
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-115",
@@ -1052,7 +1052,7 @@
         -27.474
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-116",
@@ -1061,7 +1061,7 @@
         -27.466
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-117",
@@ -1070,7 +1070,7 @@
         -27.506
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-118",
@@ -1079,7 +1079,7 @@
         -27.578
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-119",
@@ -1088,7 +1088,7 @@
         -27.556
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-120",
@@ -1097,7 +1097,7 @@
         -27.578
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-121",
@@ -1106,7 +1106,7 @@
         -25.939
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-122",
@@ -1115,7 +1115,7 @@
         -25.944
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-123",
@@ -1124,7 +1124,7 @@
         -25.942
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-124",
@@ -1133,7 +1133,7 @@
         -25.959
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-125",
@@ -1142,7 +1142,7 @@
         -25.967
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-126",
@@ -1151,7 +1151,7 @@
         -25.944
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-127",
@@ -1160,7 +1160,7 @@
         -26.02
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-128",
@@ -1169,7 +1169,7 @@
         -26.006
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-129",
@@ -1178,7 +1178,7 @@
         -25.981
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-130",
@@ -1187,7 +1187,7 @@
         -25.959
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-131",
@@ -1196,7 +1196,7 @@
         -24.472
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-132",
@@ -1205,7 +1205,7 @@
         -24.505
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-133",
@@ -1214,7 +1214,7 @@
         -24.563
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-134",
@@ -1223,7 +1223,7 @@
         -24.509
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-135",
@@ -1232,7 +1232,7 @@
         -24.564
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-136",
@@ -1241,7 +1241,7 @@
         -24.469
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-137",
@@ -1250,7 +1250,7 @@
         -24.524
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-138",
@@ -1259,7 +1259,7 @@
         -24.561
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-139",
@@ -1268,7 +1268,7 @@
         -24.499
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-140",
@@ -1277,7 +1277,7 @@
         -24.489
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-141",
@@ -1286,7 +1286,7 @@
         -22.949
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-142",
@@ -1295,7 +1295,7 @@
         -22.982
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-143",
@@ -1304,7 +1304,7 @@
         -23.036
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-144",
@@ -1313,7 +1313,7 @@
         -23.022
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-145",
@@ -1322,7 +1322,7 @@
         -23.077
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-146",
@@ -1331,7 +1331,7 @@
         -23.073
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-147",
@@ -1340,7 +1340,7 @@
         -22.983
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-148",
@@ -1349,7 +1349,7 @@
         -23.043
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-149",
@@ -1358,7 +1358,7 @@
         -22.996
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     },
     {
       "id": "ditchside_gathering-150",
@@ -1367,7 +1367,7 @@
         -23.066
       ],
       "yaw": 0,
-      "initial_stage": 2
+      "start_stage": 2
     }
   ],
   "fences": [
@@ -1483,7 +1483,7 @@
     {
       "p": [
         30,
-        -26.0
+        -26
       ],
       "r": 2.5
     }

@@ -10,7 +10,7 @@ func run():
     if not config is Dictionary:quit(2);return
     var expected:={}
     for s in config.sheep:
-        if s.get("initial_stage",0)>0:expected[s.id]=int(s.initial_stage)
+        if s.get("start_stage",0)>0:expected[s.id]=int(s.start_stage)
     var failures:=0
     for attempt in 2:
         var sim=Flock.new()
