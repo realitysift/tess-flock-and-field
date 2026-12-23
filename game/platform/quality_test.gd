@@ -30,7 +30,14 @@ func run():
 		verify((sun.directional_shadow_mode==DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS)==(tier==2),mode+" splits")
 		if tier>0: verify(sun.directional_shadow_max_distance==(55 if tier==2 else 24),mode+" distance")
 		verify(is_equal_approx(root.mesh_lod_threshold,[2.4,1.5,1.0][tier]),mode+" lod")
-		verify(root.scaling_3d_scale>=.5 and root.scaling_3d_scale<=[.751,.901,1.001][tier],mode+" resolution")
+		var area:=float(root.size.x)*root.size.y
+		var ceiling:float=[.65,.85,1.0][tier]
+		var limit:float=[468.0,720.0,1080.0][tier]
+		var target:=clampf(limit/maxf(1.0,maxf(root.size.y,sqrt(area*9.0/16.0))),.5,ceiling)
+		verify(is_equal_approx(root.scaling_3d_scale,target),mode+" colour budget")
+		if tier>0:
+			var full:=int(ProjectSettings.get_setting_with_override("rendering/lights_and_shadows/directional_shadow/size"))
+			verify(game.world.atlas_size==(full if tier==2 else mini(1024,full)),mode+" shadow budget")
 		verify(game.sim.dog.p==pos and root.get_visible_rect()==bounds,mode+" field and canvas unchanged")
 	if screen_dir!="":
 		game.profile.settings.quality="low"

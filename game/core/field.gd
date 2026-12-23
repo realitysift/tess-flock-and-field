@@ -172,8 +172,20 @@ func clear_inputs():
 # from the fixed physics clock, headless replay or screen recording.
 var draw_start:=0
 var intervals:=PackedInt64Array()
+var control_sample:=-1
+func sample_controls():
+	# Only state changes on completed debug draws. Never store coordinates,
+	# raw events or pointer IDs. Sampling cannot drive or change the game.
+	var bits:=int(stick.touch!=-1)+2*int(stick.orbit!=-1)+4*int(sprint)
+	var radius:float=stick.axis.length()
+	var sample:=bits+8*int(radius>.1)+16*int(radius>.95)
+	if sample!=control_sample:
+		control_sample=sample
+		print("Fields controls ",sim.level.id," ",sim.ticks," ",bits," ",radius," ",yaw," ",sim.path_length)
+
 func sample_draw():
 	if screen!="active": return
+	sample_controls()
 	var now:=Time.get_ticks_usec()
 	if draw_start>0: intervals.append(now-draw_start)
 	draw_start=now
@@ -338,10 +350,12 @@ func quality():
 func apply_view_quality():
 	var vp:=get_viewport()
 	var tier:int=world.quality
-	var pixels:=maxi(1,vp.get_window().size.y)
-	var cap:float=[540.0,810.0,1080.0][tier]
+	# Limit total shaded pixels on wide screens as well as 16:9 phones.
+	var window:=vp.get_window().size
+	var pixels:=maxf(1.0,maxf(window.y,sqrt(float(window.x)*window.y*9.0/16.0)))
+	var cap:float=[468.0,720.0,1080.0][tier]
 	vp.mesh_lod_threshold=[2.4,1.5,1.0][tier]
-	vp.scaling_3d_scale=clampf(cap/pixels,.5,[.75,.90,1.0][tier])
+	vp.scaling_3d_scale=clampf(cap/pixels,.5,[.65,.85,1.0][tier])
 
 func observe_tutorial():
 	# Observe real events even when the player has turned the text off.
