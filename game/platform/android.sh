@@ -54,7 +54,7 @@ git rev-parse HEAD >"$work/check/source.txt"
 python3 tools/qa/apk_probe.py "$work/Tess.apk"
 python3 game/platform/package_content.py "$work/Tess.apk"
 unzip -Z1 "$work/Tess.apk" >"$work/names"
-for f in assets/assets/manifest.json assets/content/levels/{first_paddock,market_garden,meadow_gate,hedge_bend,orchard_edge,long_meadow,orchard_rows,the_turning_gate,orchard_sweep,valley_gathering,streamside_drive,hill_and_hollow}.json assets/game/core/field.tscn.remap; do grep -Fx "$f" "$work/names"; done
+for f in assets/assets/manifest.json assets/content/levels/{first_paddock,market_garden,meadow_gate,hedge_bend,orchard_edge,long_meadow,orchard_rows,the_turning_gate,orchard_sweep,valley_gathering,streamside_drive,hill_and_hollow,downland_drive,chalk_ridge,three_gate_trial}.json assets/game/core/field.tscn.remap; do grep -Fx "$f" "$work/names"; done
 if grep -E "\.blend$|\.key$|\.crt$|^assets/qa/" "$work/names"; then exit 1; fi
 "$work/$editor" --headless --fixed-fps 60 -s game/core/play_test.gd -- --test-profile 2>&1 | tee "$work/test"
 grep -F 'INTEGRATED FAILURES 0' "$work/test"
@@ -65,7 +65,7 @@ grep -F 'pin pairs 297 failures 0' "$work/orbit"
 grep -F "MOTION failures 0" "$work/motion"
 if grep -E "SCRIPT ERROR|ERROR:" "$work/motion"; then exit 1; fi
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/orbit"; then exit 1; fi
-test "$(grep -Ec '^assets/content/levels/.*[.]json$' "$work/names")" = 12
+test "$(grep -Ec '^assets/content/levels/.*[.]json$' "$work/names")" = 15
 "$work/$editor" --headless -s game/platform/meadows_test.gd
 # Run the exhaustive simulation replay and the no-hints campaign in a
 # separate user directory. The rendered replay still uses the actual save
@@ -81,7 +81,7 @@ test "$(grep -Ec '^assets/content/levels/.*[.]json$' "$work/names")" = 12
   if grep -E "SCRIPT ERROR|ERROR:" "$work/windows" "$work/foliage"; then exit 1; fi
   "$work/$editor" --headless -s game/sim/routes.gd
   "$work/$editor" --headless --fixed-fps 60 -s game/platform/hedge_test.gd -- --test-profile 2>&1 | tee "$work/hedge"
-  grep -F "CAMPAIGN 12 reloaded 12" "$work/hedge"
+  grep -F "CAMPAIGN 15 reloaded 15" "$work/hedge"
   if grep -E "SCRIPT ERROR|ERROR:" "$work/hedge"; then exit 1; fi
 ) &
 hidden_pid=$!
@@ -95,20 +95,26 @@ done
 "$work/$editor" --headless --fixed-fps 60 -s game/platform/fingers/rehearse.gd -- --test-profile 2>&1 | tee "$work/rehearsal"
 grep -Fx 'PASS neutral and braked' "$work/rehearsal"
 if grep -E 'SCRIPT ERROR|ERROR:|^FAIL ' "$work/rehearsal"; then exit 1; fi
-for probe in game/platform/head_clearance qa/instant/audio_gain_probe; do
+for probe in game/platform/neighbour_test game/platform/rail_spacing game/platform/head_clearance qa/instant/audio_gain_probe; do
   "$work/$editor" --headless --fixed-fps 60 -s "$probe.gd" 2>&1 | tee "$work/${probe##*/}"
   if grep -E 'SCRIPT ERROR|ERROR:|^FAIL |ObjectDB instances leaked' "$work/${probe##*/}"; then exit 1; fi
 done
 grep -Fx 'AUDIO gain probe checks 15 failures 0' "$work/audio_gain_probe"
+grep -Fx "PEN RAIL failures 0" "$work/rail_spacing"
+grep -E "^NEIGHBOURS ordered queries [1-9][0-9]* passes 45$" "$work/neighbour_test"
 grep -Fx 'HEAD triangles 720 each, 14/17 samples 281 crossings 0' "$work/head_clearance"
 "$work/$editor" --headless --fixed-fps 60 -s tools/art/fleece_pressure.gd -- --shell 2>&1 | tee "$work/poses"
 grep -Fx 'All head pair-samples 0' "$work/poses"
 grep -F 'torso pair-samples 0 muzzle samples 0' "$work/poses"
 if grep -E 'SCRIPT ERROR|ERROR:|^FAIL ' "$work/poses"; then exit 1; fi
 "$work/$editor" --headless --fixed-fps 60 -s game/core/campaign_test.gd -- --test-profile 2>&1 | tee "$work/campaign"
-grep -F "CAMPAIGN 12 reloaded 12" "$work/campaign"
+grep -F "CAMPAIGN 15 reloaded 15" "$work/campaign"
 if grep -E "SCRIPT ERROR|ERROR:" "$work/campaign"; then exit 1; fi
 wait "$hidden_pid"
+"$work/$editor" --headless --fixed-fps 60 -s game/platform/map_touch_test.gd -- --test-profile 2>&1 | tee "$work/unlocked"
+grep -Fx "PASS final job entered on earned save" "$work/unlocked"
+grep -Fx "MAP TOUCH failures 0" "$work/unlocked"
+if grep -E "SCRIPT ERROR|ERROR:|^FAIL " "$work/unlocked"; then exit 1; fi
 "$work/$editor" --headless -s qa/instant/hud_smoke.gd
 "$work/$editor" --headless -s qa/instant/map_results_probe.gd
 "$work/$editor" --headless -s game/platform/weald_drive.gd
@@ -126,8 +132,8 @@ grep -F 'INTEGRATED FAILURES 0' "$work/render"
 render_result=0
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/render"; then render_result=1; fi
 xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 --resolution 960x540 -s game/core/campaign_test.gd -- --test-profile 2>&1 | tee "$work/farms"
-grep -F "CAMPAIGN 12 reloaded 12" "$work/farms"
-for view in budget-balanced budget-balanced-reference budget-low budget-low-reference mereworth hedge-gap orchard_edge long_meadow orchard_rows lanes the_turning_gate turn orchard_sweep sweep valley_gathering valley streamside_drive stream hill_and_hollow hollow; do test -s "$work/check/$view.png"; done
+grep -F "CAMPAIGN 15 reloaded 15" "$work/farms"
+for view in budget-balanced budget-balanced-reference budget-low budget-low-reference mereworth hedge-gap orchard_edge long_meadow orchard_rows lanes the_turning_gate turn orchard_sweep sweep valley_gathering valley streamside_drive stream hill_and_hollow hollow downland_drive chalk_ridge three_gate_trial downs-pen ridge-pen gate-trial; do test -s "$work/check/$view.png"; done
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/farms"; then render_result=1; fi
 # Read the score file earned by the complete input replay above.
 for check in quality_test survey_test scenery_pair; do
@@ -138,6 +144,7 @@ test "$(grep -c '^SCENE_GL ' "$work/scenery_pair-gl")" = 4
 grep -F 'SCENERY failures 0' "$work/scenery_pair-gl"
 test -s "$work/check/contact-low.png"
 test -s "$work/check/hollow-plan.png"
+test -s "$work/check/trial-plan.png"
 # No fixed-FPS override here. Use the save just earned by the GL replay.
 xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibility --resolution 960x540 -s game/platform/live_test.gd -- --test-profile 2>&1 | tee "$work/live"
 grep -F 'LIVE failures 0' "$work/live"
@@ -155,12 +162,10 @@ if grep -E 'SCRIPT ERROR|ERROR:' "$work/portrait"; then render_result=1; fi
 xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 --resolution 960x540 -s tools/art/weald_check.gd -- --test-profile 2>&1 | tee "$work/weald"
 for view in ridge bank brook rock; do test -s "$work/check/weald-$view.png"; done
 if grep -E 'SCRIPT ERROR|ERROR:|^FAIL ' "$work/weald"; then render_result=1; fi
-# External layouts stay outside runtime content. Check them in a disposable
-# scene with the same farm meshes and cameras that the game uses.
+# Staged views use the installed layouts. Keep these separate from campaign captures.
 downs=()
 for id in downland_drive chalk_ridge three_gate_trial; do
-  path="tools/content/fixtures/candidates/$id.json"
-  if [ ! -f "$path" ]; then path="content/levels/$id.json"; fi
+  path="content/levels/$id.json"
   downs+=("$path")
 done
 xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 --resolution 960x540 -s tools/art/downs_check.gd -- --test-profile "${downs[@]}" 2>&1 | tee "$work/downs"

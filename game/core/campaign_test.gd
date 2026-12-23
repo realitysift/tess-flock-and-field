@@ -84,7 +84,7 @@ func run():
 		for i in 3: await process_frame
 		if game.screen!="active" or game.sim.level.id!=id: break
 		if id=="hedge_bend": await capture_field("mereworth")
-		if id in ["orchard_edge","long_meadow","orchard_rows","the_turning_gate","orchard_sweep","valley_gathering","streamside_drive","hill_and_hollow"]: await capture_field(id)
+		if id in ["orchard_edge","long_meadow","orchard_rows","the_turning_gate","orchard_sweep","valley_gathering","streamside_drive","hill_and_hollow","downland_drive","chalk_ridge","three_gate_trial"]: await capture_field(id)
 		var saw_rescue:=false
 		var saw_settle:=false
 		var lane_tick:=0
@@ -110,7 +110,10 @@ func run():
 				if game.sim.ticks==11181 and id=="valley_gathering": await capture_field("valley")
 				if game.sim.ticks==7713 and id=="streamside_drive": await capture_field("stream")
 				if game.sim.ticks==11000 and id=="hill_and_hollow": await capture_field("hollow")
-				if (game.sim.ticks==360 and id=="first_paddock") or (game.sim.ticks==28074 and id=="orchard_sweep") or (game.sim.ticks==22000 and id=="hill_and_hollow"):
+				if game.sim.ticks==11600 and id=="downland_drive": await capture_field("downs-pen")
+				if game.sim.ticks==17400 and id=="chalk_ridge": await capture_field("ridge-pen")
+				if game.sim.ticks==24300 and id=="three_gate_trial": await capture_field("gate-trial")
+				if (game.sim.ticks==360 and id=="first_paddock") or (game.sim.ticks==28074 and id=="orchard_sweep") or (game.sim.ticks==22000 and id=="hill_and_hollow") or (game.sim.ticks==24300 and id=="three_gate_trial"):
 					await measure_view()
 				if game.sim.occupancy.size()>0 and not game.sim.won:
 					if game.sim.dwell_ticks>0:

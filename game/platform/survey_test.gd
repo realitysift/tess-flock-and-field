@@ -53,10 +53,10 @@ func run():
 					if not plan.area.grow(-8).has_point(plan.project(pt)): errors+=1
 				var actual:Vector2=plan.project(sim.dog.p+Vector2.UP.rotated(-yaw))-plan.project(sim.dog.p)
 				if actual.normalized().distance_to(Vector2.UP)>.001: errors+=1
-		if job==game.jobs.size()-1 and screen_dir!="":
+		if sim.level.id in ["hill_and_hollow","three_gate_trial"] and screen_dir!="":
 			game.field.reset_physics_interpolation()
 			game.get_node("View").reset_physics_interpolation()
-			await capture("hollow-plan")
+			await capture("hollow-plan" if sim.level.id=="hill_and_hollow" else "trial-plan")
 			RenderingServer.render_loop_enabled=true
 		game.command("pause")
 		verify(not guide.show_plan(),"no overlay when paused")

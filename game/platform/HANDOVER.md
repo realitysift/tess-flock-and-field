@@ -172,7 +172,7 @@ nearest unpenned sheep with the ordered physical crossing record each tick.
 The Hill and Hollow steering trace should target opening two at
 tick 2600. Check that reversing back across a fence changes the target,
 without scoring. The separate full campaign must win with 54, 62 and 70
-and reload all twelve scores with hints both on and off. The replays
+and reload all installed scores with hints both on and off. The replays
 reached the last three holds at ticks 16140, 20730 and 22430. Confirm
 the total in the APK inventory check as well as the source manifest.
 
@@ -207,16 +207,40 @@ godot --headless -s qa/instant/practice_ui_probe.gd
 godot --headless --fixed-fps 60 -s game/platform/practice_test.gd -- --test-profile
 ```
 
-## Staged North Downs
+## North Downs chapter
 
-Run these only for excluded candidates or newly installed jobs.
-A steering win here cannot establish an installed job or a mobile win.
-Use the contact audit alongside renders and actual player timing.
+This source has fifteen jobs on five farms. CURRENT.json records the last
+verified APK separately. Only count the new jobs on Android when the
+matching signed export passes inventory and its private bytes are checked.
+
+The first twelve scores from an older profile must open Downland Drive.
+Run chapter_resume.gd with --test-profile on a disposable copy of that
+profile before replaying this campaign. Never overwrite a player save.
+Keep the same test profile for each full campaign and its map test. The
+last row must open Three-Gate Trial with no residual stick input. Downland
+Drive must never be mistaken for the Down control. The three original
+longer casts remain outside the export in tools/content/fixtures/long_course.
+Use downs_drive.gd only for those historical layouts. The shorter layouts
+keep the original gate, obstacle and pen geometry.
 
 ```sh
-godot --headless -s game/platform/downs_drive.gd -- --contact-detail
-godot --headless --fixed-fps 60 -s tools/art/downs_check.gd -- --test-profile tools/content/fixtures/candidates/{downland_drive,chalk_ridge,three_gate_trial}.json
+godot --headless -s game/platform/rail_spacing.gd
+godot --headless -s game/platform/neighbour_test.gd
+godot --headless -s game/platform/entry_test.gd -- --contact-detail
+godot --headless -s game/platform/downs_passage.gd -- chalk_ridge
+godot --headless -s game/platform/downs_passage.gd -- three_gate_trial
+godot --headless --fixed-fps 60 -s game/platform/map_touch_test.gd -- --test-profile
+godot --headless --fixed-fps 60 -s game/platform/crowd_test.gd
 ```
+
+The pen audit records every inward and outward crossing and independently
+evaluates the 60 consecutive ticks. Expected final holds are 15036, 20877
+and 33230 ticks for 80, 90 and 100 sheep. The separate divider check uses
+raw sheep positions and the original gate ends for every forward and
+reverse crossing on the two multi-gate jobs. Its pin check records draw
+requests, so also inspect trial-plan.png. The crowd test uses synthetic
+positions and measures local steering plus manually evaluated poses.
+It does not measure a displayed frame, a handset or a scored job.
 
 ## Android practice and graphics checks
 
@@ -268,10 +292,9 @@ complete heads against each other. Head contact can persist with nose
 centres more than 84 mm apart. Preserve both diagnostics.
 
 The optional pacing probe uses analogue inputs for a 3,300 tick first
-approach on the original and compact versions of each excluded Downs
+approach on the archived and installed versions of each Downs
 job. A zero first crossing means none occurred. The compact layouts
-improved the opening on two fields. Downland Drive still needs a different
-cast. Never count those tests as additional jobs on the installed map.
+improved the opening on two fields. Downland Drive needs a wide cast behind each group. Never count short probes as additional jobs on the installed map.
 
 For the independent crossing check run this command on a tree with
 game/platform/head_clearance.gd present.
