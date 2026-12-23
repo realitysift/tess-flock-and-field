@@ -37,7 +37,9 @@ func _apply_levels() -> void:
 	if is_instance_valid(ambience):
 		ambience.volume_db = linear_to_db(maxf(0.0001,master*float(levels.ambience)))
 	for p in voices:
-		p.volume_db = linear_to_db(maxf(0.0001,master*float(levels.sfx)))
+		# Preserve each cue’s relative gain when settings change mid-playback.
+		var gain := float(p.get_meta("cue_gain",1.0))
+		p.volume_db = linear_to_db(maxf(0.0001,master*float(levels.sfx)*gain))
 
 func cue(name:String,data:Dictionary) -> void:
 	if name == "settings":
@@ -83,7 +85,9 @@ func cue(name:String,data:Dictionary) -> void:
 		return # bounded polyphony rather than clipping/voice accumulation
 	chosen.stream = clips[name]
 	chosen.pitch_scale = clampf(float(data.get("pitch",1.0)),0.85,1.15)
-	chosen.volume_db = linear_to_db(maxf(0.0001,float(levels.master)*float(levels.sfx)*clampf(float(data.get("gain",1)),0,1)))
+	var gain := clampf(float(data.get("gain",1)),0,1)
+	chosen.set_meta("cue_gain",gain)
+	chosen.volume_db = linear_to_db(maxf(0.0001,float(levels.master)*float(levels.sfx)*gain))
 	chosen.play()
 
 func _make(name:String) -> AudioStreamWAV:
