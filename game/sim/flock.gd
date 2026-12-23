@@ -4,6 +4,8 @@ const DT := 1.0/60.0
 const DOG := 0.29
 const EWE := 0.40
 const CELL := 5.0
+const WOOL_CORE := .475
+const CONTACT_RANGE := .76
 const BARK_RANGE := 7.5
 const NIP_RANGE := 1.28
 const SPEEDS := {"idle":0.0,"walk":1.25,"trot":2.8,"run":5.0,"sprint":7.5,"crouch":0.85}
@@ -19,6 +21,7 @@ class Animal:
 	var trait_scale := 1.0
 	var regroup := Vector2.ZERO
 	var scan_tick := 0
+	var close:Array[Animal]=[]
 	var state := "graze"
 	var speed := 0.0
 	var gait := "idle"
@@ -188,6 +191,7 @@ func steer(s:Animal,focus:bool):
 				var d2:=diff.length_squared()
 				if d2>25.0: continue
 				if occupancy.has(s.id)!=occupancy.has(other.id) and not unobstructed(s.p,other.p): continue
+				if d2<CONTACT_RANGE*CONTACT_RANGE: s.close.append(other)
 				if d2<1.65*1.65:
 					avoid+=diff.normalized()*(1.65-sqrt(d2))*2.2
 				centre-=diff
@@ -276,6 +280,16 @@ func move_ewe(s:Animal):
 	var p:=constrained(prev+s.v.move_toward(s.target,7.5*DT)*DT,EWE)
 	if p.distance_squared_to(dog.p)<(DOG+EWE)*(DOG+EWE):
 		p=constrained(dog.p+(p-dog.p).normalized()*(DOG+EWE),EWE)
+	# Do not crowd a neighbour stuck at a fence. Reject the inward component
+	# at the wool core while preserving tangential travel and wall clearance.
+	for neighbour in s.close:
+		var sep:=p-neighbour.p
+		if sep.length_squared()<WOOL_CORE*WOOL_CORE:
+			var q:=constrained(neighbour.p+sep.normalized()*WOOL_CORE,EWE)
+			if q.distance_squared_to(dog.p)>=(DOG+EWE)*(DOG+EWE):
+				p=constrained(prev+(q-prev).limit_length(.10),EWE)
+	# The neighbour links are borrowed only for this tick.
+	s.close.clear()
 	if gaps.size()>1 and p!=prev: track_passage(s.id,prev,p)
 	s.p=p
 	s.v=(p-prev)/DT

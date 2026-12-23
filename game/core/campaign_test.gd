@@ -34,6 +34,30 @@ func capture_field(label:String):
 	if root.get_texture().get_image().save_png(dest+"/"+label+".png")!=OK:
 		push_error("Field capture failed")
 
+# The campaign pauses its input replay here. Compare the same scene at
+# all three presets, using real draw completion times on desktop software GL.
+# This isolates drawing plus idle work, not end-to-end Android performance.
+func measure_view():
+	if OS.get_environment("FIELDS_CAPTURE")=="" or DisplayServer.get_name()=="headless": return
+	var original:String=game.profile.settings.quality
+	game.field.reset_physics_interpolation()
+	game.get_node("View").reset_physics_interpolation()
+	for preset in ["low","balanced","high"]:
+		game.profile.settings.quality=preset
+		game.quality()
+		for i in 5: await RenderingServer.frame_post_draw
+		var times:=PackedInt64Array()
+		var last:=Time.get_ticks_usec()
+		for i in 30:
+			await RenderingServer.frame_post_draw
+			var now:=Time.get_ticks_usec()
+			times.append(now-last)
+			last=now
+		times.sort()
+		print("VIEW_GL ",game.sim.level.id," tick ",game.sim.ticks," ",preset," n 30 p50_us ",times[14]," p95_us ",times[28]," draw_calls ",Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)," primitives ",Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
+	game.profile.settings.quality=original
+	game.quality()
+
 func run():
 	if "--test-profile" not in OS.get_cmdline_user_args(): quit(2);return
 	for ext in ["",".bak",".tmp"]:
@@ -69,6 +93,8 @@ func run():
 				if game.sim.ticks==3500 and id=="orchard_rows": await capture_field("lanes")
 				if game.sim.ticks==13170 and id=="the_turning_gate": await capture_field("turn")
 				if game.sim.ticks==28074 and id=="orchard_sweep": await capture_field("sweep")
+				if (game.sim.ticks==360 and id=="first_paddock") or (game.sim.ticks==28074 and id=="orchard_sweep"):
+					await measure_view()
 				if game.sim.occupancy.size()>0 and not game.sim.won:
 					if game.sim.dwell_ticks>0:
 						saw_settle=saw_settle or game.hint()==("Hold back while the flock settles." if game.profile.settings.hints else "")

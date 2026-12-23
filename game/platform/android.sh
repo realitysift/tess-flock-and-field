@@ -68,6 +68,7 @@ test "$(grep -Ec '^assets/content/levels/.*[.]json$' "$work/names")" = 9
 "$work/$editor" --headless -s game/platform/meadows_test.gd
 "$work/$editor" --headless -s game/sim/routes.gd
 "$work/$editor" --headless -s game/sim/regression.gd
+"$work/$editor" --headless -s game/platform/pressure_test.gd
 "$work/$editor" --headless --fixed-fps 60 -s game/core/campaign_test.gd -- --test-profile 2>&1 | tee "$work/campaign"
 grep -F "CAMPAIGN 9 reloaded 9" "$work/campaign"
 if grep -E "SCRIPT ERROR|ERROR:" "$work/campaign"; then exit 1; fi
