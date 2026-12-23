@@ -45,14 +45,41 @@ func pair(tree:SceneTree,game,batch,dest:String,label:String):
 			print("SHADOW_GL ",label," batch ",i," n ",timings[i].size()," p50_us ",timings[i][24]," p95_us ",timings[i][47]," draws ",draws[i]," primitives ",primitives[i])
 	else: print("SHADOW headless state only ",label," instances ",batch.multimesh.instance_count)
 
-func run(tree:SceneTree,dest:String):
+# Use the same control events as the campaign replay. Keep the scene
+# alive and unchanged between the two draws. No spawn or score overrides.
+func approach(tree:SceneTree,game,id:String,limit:int):
+	var pad:=Vector2(170,530)
+	var press:=InputEventScreenTouch.new()
+	press.index=3
+	press.pressed=true
+	press.position=pad
+	tree.root.push_input(press,true)
+	for point in preload("res://game/sim/routes.gd").ROUTES[id]:
+		var target:=Vector2(point[0],point[1])
+		var power:float=point[2] if point.size()>2 else .4
+		for i in 1300:
+			var diff:Vector2=target-game.sim.dog.p
+			if diff.length()<.23 or game.sim.won or game.sim.ticks>=limit: break
+			var drag:=InputEventScreenDrag.new()
+			drag.index=3
+			drag.position=pad+diff.normalized().rotated(game.yaw)*84*(.085+.915*power)
+			tree.root.push_input(drag,true)
+			game._physics_process(1./60)
+		if game.sim.ticks>=limit or game.sim.won: break
+	press.pressed=false
+	tree.root.push_input(press,true)
+	print("GATE TEST ",id," tick ",game.sim.ticks," position ",game.sim.dog.p," home ",game.sim.occupancy.size()," path ",game.sim.path_length)
+	if game.sim.ticks!=limit or game.sim.won or game.stick.touch!=-1: failures+=1
+
+func run(tree:SceneTree,dest:String,late:=false):
 	var game=load("res://game/core/field.tscn").instantiate()
 	tree.root.add_child(game)
 	game.set_physics_process(false)
 	for i in 6: await tree.process_frame
 	# Isolated presentation fixtures. The source geometry and spawn positions
 	# are the authored jobs. Never unlock or persist a completed profile.
-	for id in ["first_paddock","streamside_drive","three_gate_trial"]:
+	var gates:={"hill_and_hollow":22000,"three_gate_trial":24300}
+	for id in (gates.keys() if late else ["first_paddock","streamside_drive","three_gate_trial"]):
 		game.levels[0]=JSON.parse_string(FileAccess.get_file_as_string("res://content/levels/"+id+".json"))
 		game.profile.settings.quality="balanced"
 		game.begin(0)
@@ -61,22 +88,27 @@ func run(tree:SceneTree,dest:String):
 		if not batch.bind(game.flock) or batch.multimesh.instance_count!=game.flock.size()*Batch.PARTS:
 			failures+=1
 			break
-		game.stick.touch=3
-		game.stick.axis=Vector2.UP
-		for tick in (120 if id=="first_paddock" else 295):
-			game._physics_process(1./60)
+		if late:
+			for i in 4: await tree.process_frame
+			approach(tree,game,id,gates[id])
+		else:
+			game.stick.touch=3
+			game.stick.axis=Vector2.UP
+			for tick in (120 if id=="first_paddock" else 295):
+				game._physics_process(1./60)
 		game.clear_inputs()
 		game.field.reset_physics_interpolation()
 		game.get_node("View").reset_physics_interpolation()
 		for i in 6: await tree.process_frame
 		game.field.process_mode=Node.PROCESS_MODE_DISABLED
 		batch.process_mode=Node.PROCESS_MODE_ALWAYS
-		await pair(tree,game,batch,dest,id)
+		var label:String=id+"-late" if late else id
+		await pair(tree,game,batch,dest,label)
 		if id=="three_gate_trial":
 			game.pitch=.97
 			game.camera(true)
 			game.get_node("View").reset_physics_interpolation()
-			await pair(tree,game,batch,dest,id+"-survey")
+			await pair(tree,game,batch,dest,label+"-survey")
 	game.sound.cue("pause",{})
 	game.sound.cue("ambience",{"enabled":false})
 	OS.delay_msec(150)

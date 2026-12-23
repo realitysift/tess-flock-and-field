@@ -4,7 +4,11 @@ func _initialize(): run.call_deferred()
 func run():
 	var dest:=OS.get_environment("FIELDS_CAPTURE")
 	if dest=="" or "--test-profile" not in OS.get_cmdline_user_args(): quit(2);return
-	var errors:int=await preload("res://game/platform/shadow_pair.gd").new().run(self,dest)
+	# Compare the late, crowded frames recorded by measure_view. Early
+	# field measurements cannot establish a saving at the gate.
+	var errors:int=await preload("res://game/platform/stride_view.gd").new().record(self,dest)
+	if not errors and not "--stride-only" in OS.get_cmdline_user_args():
+		errors+=await preload("res://game/platform/shadow_pair.gd").new().run(self,dest,true)
 	if errors or DisplayServer.get_name()=="headless":
 		quit(1 if errors else 0)
 		return
