@@ -93,9 +93,11 @@ func refresh_jobs():
 func height(p:Vector2)->float:
 	return world.ground_height(p) if world.has_method("ground_height") else 0.0
 
-func begin(i:int,title:=false):
+func begin(i:int,title:=false,practice:=false):
 	if i<0 or i>=jobs.size() or not jobs[i].unlocked: return
+	if practice and (title or not jobs[i].get("completed",false)): return
 	var fresh=Flock.new()
+	fresh.practice=practice
 	if not fresh.setup(levels[i]):
 		notice.text="That field could not be loaded."
 		return
@@ -217,7 +219,10 @@ func command(name_:String,value:Variant=true):
 				set_screen("active")
 		"next":
 			if screen=="results": begin(index+1)
-		"retry": begin(index)
+		"practice":
+			if screen in ["results","summary","paused"] and not sim.practice and jobs[index].get("completed",false):
+				begin(index,false,true)
+		"retry": begin(index,false,sim.practice)
 		"title": begin(0,true)
 		"settings":
 			profile.patch(value)
@@ -352,6 +357,8 @@ func teaching_walk()->bool:
 
 func hint()->String:
 	if not profile.settings.hints or hint_closed: return ""
+	if sim.practice and sim.occupancy.size()==sim.sheep.size():
+		return "Everyone is in. Keep exploring, or pause to restart practice."
 	if sim.won: return "All safely in."
 	if teaching_walk(): return "Move Tess at a walk. Slide the left stick up to the gold ring. Let go to stop."
 	if sim.occupancy.size()==sim.sheep.size(): return "Hold back while the flock settles."
@@ -391,7 +398,7 @@ func update_hud():
 	if not sim: return
 	notice.text=profile.warning
 	stick.teach_walk=teaching_walk()
-	hud.present({"screen":screen,"job_id":sim.level.id,"title":sim.level.title,"jobs":jobs,"dogs":[{"id":"tess","name":"Tess"}],"selected_dog":"tess","objective":sim.level.objective,"count":sim.occupancy.size(),"total":sim.sheep.size(),"seconds":sim.ticks/60.0,"calm":sim.calm,"stars":stars,"settings":profile.settings,"hint":hint(),"can_bark":not sim.bark_wait,"can_nip":not sim.nip_wait and sim.nip_target()!=null})
+	hud.present({"screen":screen,"job_id":sim.level.id,"title":sim.level.title,"jobs":jobs,"dogs":[{"id":"tess","name":"Tess"}],"selected_dog":"tess","practice":sim.practice,"can_practice":jobs[index].get("completed",false),"objective":("Practice • "+sim.level.title+" • No score" if sim.practice else sim.level.objective),"count":sim.occupancy.size(),"total":sim.sheep.size(),"seconds":sim.ticks/60.0,"calm":sim.calm,"stars":stars,"settings":profile.settings,"hint":hint(),"can_bark":not sim.bark_wait,"can_nip":not sim.nip_wait and sim.nip_target()!=null})
 
 # Keep the live result playable during a storage outage. Retry from the
 # latest profile, never a cached snapshot, and stop on a revision conflict.
