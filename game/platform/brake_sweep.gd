@@ -2,6 +2,7 @@ extends "res://tools/art/sole_replay.gd"
 ## Compare each four-paw take through a complete sprint brake, with
 ## optional restarts. Include time off the floor and successive airborne
 ## ticks to catch 'success' from simply lifting all four legs.
+var trace:="--trace-motion" in OS.get_cmdline_user_args()
 var trials:=0
 var slips:=0
 var sinks:=0
@@ -11,7 +12,7 @@ var longest:=0
 var contacts:=0
 var jump:=0.0
 
-func restart_case(start:int,delay:int):
+func restart_case(start:int,delay:int,travel:=84.0,separation:=0):
 	game.begin(0)
 	for i in 4: await process_frame
 	var view:Camera3D=game.get_node("View")
@@ -22,6 +23,7 @@ func restart_case(start:int,delay:int):
 		var foot:=Sole.new(game.hero,rig,part)
 		if foot.vertices.is_empty() or foot.joints.has(-1): failures+=1;return
 		paws.append(foot)
+	var push:=Vector2.UP*travel
 	var sprint:Vector2=game.hud.action_buttons.sprint.get_global_rect().get_center()
 	var active:=0
 	var streak:=0
@@ -36,21 +38,21 @@ func restart_case(start:int,delay:int):
 	var anchors:=[{}, {}, {}, {}]
 	await physics_frame
 	touch(1,PAD,true)
-	drag(1,PAD+UP,UP)
+	drag(1,PAD+push,push)
 	touch(2,sprint,true)
 	for t in range(-start,delay+70):
-		if t==0:
-			if game.hero.pose!="sprint" or not game.sprint: failures+=1
-			touch(2,sprint,false)
-			touch(1,PAD+UP,false)
+		if t==mini(0,separation) and (game.hero.pose!="sprint" or not game.sprint): failures+=1
+		if t==separation: touch(2,sprint,false)
+		if t==0: touch(1,PAD+push,false)
 		if delay>0 and t==delay:
 			if game.sprint or game.stick.touch!=-1: failures+=1
 			touch(1,PAD,true)
-			drag(1,PAD+UP,UP)
+			drag(1,PAD+push,push)
 			touch(2,sprint,true)
 		game._physics_process(DT)
 		if delay>0 and t>=delay and game.sprint and game.hero.pose=="sprint": active+=1
 		await physics_frame
+		if trace and t>=-2: print("TRACE ",trials," ",t," ",game.sim.dog.p," ",game.sim.dog.speed," ",game.sim.dog.yaw)
 		if t< -1: continue
 		var low:=INF
 		for i in 4:
@@ -91,7 +93,7 @@ func restart_case(start:int,delay:int):
 	sinks+=int(sink< -BAND)
 	drifts+=int(worst>.040)
 	print("RESTART hold %d delay %d gallop %d step_mm %.3f min_mm %.3f plant_mm %.3f"%[start,delay,active,peak*1000,sink*1000,worst*1000])
-	touch(1,PAD+UP,false)
+	touch(1,PAD+push,false)
 	touch(2,sprint,false)
 
 func run():
@@ -99,10 +101,18 @@ func run():
 	game=load("res://game/core/field.tscn").instantiate()
 	root.add_child(game)
 	game.set_physics_process(false)
-	for start in range(40,64):await restart_case(start,0)
+	# --orders adds partial throw and staggered finger lifts. Restart
+	# after the missed Sprint-first order, including immediate reinput.
+	var orders:="--orders" in OS.get_cmdline_user_args()
+	if orders:
+		for stagger in [-1,0,1]:
+			for pixels in [40.0,84.0]:
+				for start in range(40,64): await restart_case(start,0,pixels,stagger)
+	else:
+		for start in range(40,64): await restart_case(start,0)
 	for start in [40,45,52,62]:
 		for delay in [1,6,12,16,18,20,22,25,30]:
-			await restart_case(start,delay)
+			await restart_case(start,delay,84.0,-1 if orders else 0)
 	print("CONTACTS ",contacts," air ",unsupported," longest ",longest," jump ",jump*1000)
 	game.sound.cue("pause",{})
 	game.sound.cue("ambience",{"enabled":false})
@@ -111,6 +121,6 @@ func run():
 	game.queue_free()
 	for i in 4: await process_frame
 	print("RESTART cases ",trials," control failures ",failures," slip ",slips," depth ",sinks," plant ",drifts)
-	if trials!=60 or contacts<6200 or longest>8 or jump>.066: failures+=1
+	if trials!=(180 if orders else 60) or contacts<(18600 if orders else 6200) or longest>8 or jump>.066: failures+=1
 	if "--strict" in OS.get_cmdline_user_args(): failures+=slips+sinks+drifts
 	quit(failures)

@@ -37,6 +37,8 @@ var lead:=0.0
 var hint_closed:=false
 var has_looked:=false
 var calls=preload("res://game/core/flock_calls.gd").new()
+var sprint_loaded:=false
+var coast_tick:=false
 var step_distance:=0.0
 var stars:=0
 var countdown:=0
@@ -172,6 +174,8 @@ func resized_field():
 		$View.reset_physics_interpolation()
 
 func clear_inputs():
+	sprint_loaded=false
+	coast_tick=false
 	portrait.cancel()
 	keys.clear()
 	orbit_remaining=0.0
@@ -485,9 +489,9 @@ func after_write(ok:bool):
 func persist():
 	after_write(profile.save())
 
-func paint():
+func paint(straight_release:=false):
 	if grounding!=null and grounding.visible: grounding.follow(sim,world,false)
-	hero.update_pose(sim.dog,height(sim.dog.p),sim.action,sim.action_id)
+	hero.update_pose(sim.dog,height(sim.dog.p),sim.action,sim.action_id,straight_release)
 	for i in flock.size():
 		var s=sim.sheep[i]
 		flock[i].update_pose(s,height(s.p))
@@ -534,7 +538,15 @@ func _physics_process(_dt):
 	if stick.touch!=-1: move=stick.axis
 	var running:=sprint or keys.has(KEY_SHIFT)
 	var stalking:=focus or keys.has(KEY_CTRL) or keys.has(KEY_SPACE)
+	var old_yaw:float=sim.dog.yaw
 	var victory:bool=sim.step(move.rotated(-yaw),running,stalking,bark,nip)
+	# A thumb can leave Sprint one tick before the stick centres.
+	# Remember only an actual release from gallop while continuing straight.
+	# Never retain a grace tick through steering, Focus, pause or a new job.
+	var straight:bool=not stalking and not running and absf(angle_difference(old_yaw,sim.dog.yaw))<.0001
+	var straight_release:bool=straight and coast_tick and move.is_zero_approx()
+	coast_tick=straight and sprint_loaded and not move.is_zero_approx()
+	sprint_loaded=running and not stalking and sim.dog.gait=="sprint"
 	stick.show_pace(running and not stalking,sim.dog.speed,sim.dog.gait=="sprint")
 	bark=false
 	nip=false
@@ -561,6 +573,6 @@ func _physics_process(_dt):
 		sim.action_id+=1
 		sound.cue("confirm",{})
 		countdown=66
-	paint()
+	paint(straight_release)
 	camera()
 	if sim.ticks%4==0 or sim.action!="" or victory: update_hud()

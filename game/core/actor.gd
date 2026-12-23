@@ -48,14 +48,14 @@ func bind(model:PackedScene,clips:Dictionary,start_phase:float):
 		speeds[clip]=cfg.get("speed",0)
 		player.get_animation(clip).loop_mode=Animation.LOOP_LINEAR if cfg.get("loop",clip not in ["bark","nip","celebrate"]) else Animation.LOOP_NONE
 
-func update_pose(a,ground:float,action:="",event:=0):
+func update_pose(a,ground:float,action:="",event:=0,straight_release:=false):
 	position=Vector3(a.p.x,ground,a.p.y)
 	rotation.y=a.yaw
 	if gesture:
 		gesture.tick()
 		# Only acquire support from a loaded stride. A transition that
 		# was already slowing into Focus retains its authored exit.
-		support.step_pose(a.get("state")=="brake" and pose=="sprint" and last_speed>=prior_speed-.01,a.speed)
+		support.step_pose(a.get("state")=="brake" and pose=="sprint" and (last_speed>=prior_speed-.01 or straight_release),a.speed)
 	if action!="" and event!=last_event and player.has_animation(action):
 		last_event=event
 		if gesture: gesture.start(player,action)
