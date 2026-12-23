@@ -37,7 +37,7 @@ printf 'export/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/startup"; then exit 1; fi
 "$work/$editor" --headless --export-debug Android "$work/Tess.apk"
 cd "$work"
-apksigner verify --verbose Tess.apk
+apksigner verify --verbose --print-certs Tess.apk
 aapt dump badging Tess.apk >badging
 grep "^package: name='uk.ajlabs.tess'" badging
 grep 'arm64-v8a' badging
@@ -52,6 +52,7 @@ cp Tess.apk "$work/check/Fields.apk"
 cd "$root"
 git rev-parse HEAD >"$work/check/source.txt"
 python3 tools/qa/apk_probe.py "$work/Tess.apk"
+python3 game/platform/package_content.py "$work/Tess.apk"
 unzip -Z1 "$work/Tess.apk" >"$work/names"
 for f in assets/assets/manifest.json assets/content/levels/{first_paddock,market_garden,meadow_gate,hedge_bend,orchard_edge,long_meadow,orchard_rows,the_turning_gate,orchard_sweep,valley_gathering,streamside_drive,hill_and_hollow}.json assets/game/core/field.tscn.remap; do grep -Fx "$f" "$work/names"; done
 if grep -E "\.blend$|\.key$|\.crt$|^assets/qa/" "$work/names"; then exit 1; fi

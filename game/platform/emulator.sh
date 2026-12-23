@@ -251,13 +251,14 @@ wait_for_focus "$pkg"
 test "$(adb shell pidof "$pkg" | tr -d '\r')" = "$second_pid"
 capture_game replaypause
 if grep -q 'Fields screen results job first_paddock' "$RUNNER_TEMP/repeat-timing"; then
-  adb shell input tap 507 444
+  adb shell input tap 507 404
 else
   grep -F 'Fields screen paused job first_paddock' "$RUNNER_TEMP/repeat-timing"
-  adb shell input tap 358 440
+  adb shell input tap 358 400
   sleep 4
   capture_game practiceconfirm
-  adb shell input tap 358 242
+  if cmp -s "$out/android-replaypause.png" "$out/android-practiceconfirm.png"; then echo "Practice tap did not change the pause screen"; exit 1; fi
+  adb shell input tap 358 202
 fi
 sleep 6
 capture_game practice
