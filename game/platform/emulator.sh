@@ -85,8 +85,28 @@ sleep 3
 capture_game drive
 adb shell input keyevent KEYCODE_HOME
 wait_for_focus "$home"
+# A focused Launcher can still be transitioning away from the game's
+# surface. Finish Home before relaunch and require a rendered frame.
+home_pid="$(adb shell pidof "$pkg" | tr -d '\r')"
+for attempt in $(seq 1 15); do
+  adb logcat -d -v brief --pid="$home_pid" > "$RUNNER_TEMP/home-log"
+  if grep -Fq 'OnStop:' "$RUNNER_TEMP/home-log"; then break; fi
+  sleep 1
+done
+grep -E 'OnPause:|OnStop:|Fields screen paused' "$RUNNER_TEMP/home-log"
 start_game
-capture_game resume
+wait_for_focus "$pkg"
+test "$(adb shell pidof "$pkg" | tr -d '\r')" = "$home_pid"
+for attempt in $(seq 1 12); do
+  capture_game resume
+  # A solid black 1280x720 PNG was 5336 bytes on the API 35 runner.
+  # Reject blank captures before tapping. Still require the exact lifecycle
+  # trace and inspect the actual pause screen separately after the run.
+  if [ "$(stat -c %s "$out/android-resume.png")" -gt 30000 ]; then break; fi
+  echo "No rendered pause frame yet, attempt $attempt"
+  sleep 1
+done
+test "$(stat -c %s "$out/android-resume.png")" -gt 30000
 adb logcat -d -v brief > "$RUNNER_TEMP/playlog"
 if grep -Fq 'Fields screen paused' "$RUNNER_TEMP/playlog"; then
   adb shell input tap 349 148
@@ -120,6 +140,7 @@ adb logcat -d -v brief >"$RUNNER_TEMP/fields-log.txt"
 
 if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|[Gg]odot.*ERROR:|Fatal signal|Failed to load resource|Failed loading scene' "$RUNNER_TEMP/fields-log.txt" > "$RUNNER_TEMP/problems"; then head -25 "$RUNNER_TEMP/problems"; exit 1; fi
 node tools/qa/android_trace.mjs "$RUNNER_TEMP/fields-log.txt" first_paddock
+grep -F "Fields draws " "$RUNNER_TEMP/fields-log.txt" || true
 python3 game/platform/trace.py "$RUNNER_TEMP/fields-log.txt"
 test -s "$out/android-result.png"
 echo "Emulator trace passed through results. Inspect rendered evidence separately."
@@ -150,3 +171,21 @@ fi
 test "$(adb shell pidof "$pkg" | tr -d '\r')" = "$cold_pid"
 adb logcat -d -v brief --pid="$cold_pid" > "$RUNNER_TEMP/drive-log"
 if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|[Gg]odot.*ERROR:|Fatal signal|Failed to load resource' "$RUNNER_TEMP/drive-log"; then exit 1; fi
+
+# Check the selector separately after the save and resume assertions.
+adb shell am force-stop "$pkg"
+start_game
+wait_for_focus "$pkg"
+selector_pid="$(adb shell pidof "$pkg" | tr -d '\r')"
+adb shell input tap 350 371
+sleep 3
+capture_game portrait
+adb shell input swipe 1120 370 800 370 1500
+sleep 3
+capture_game rotated
+adb shell input tap 350 182
+sleep 3
+capture_game selected
+adb logcat -d -v brief --pid="$selector_pid" > "$RUNNER_TEMP/portrait-log"
+if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|[Gg]odot.*ERROR:|Fatal signal|Failed to load resource' "$RUNNER_TEMP/portrait-log"; then exit 1; fi
+grep -F 'Fields selected Tess after orbit radians' "$RUNNER_TEMP/portrait-log" | awk '{if ($NF < -1.3 && $NF > -1.8) ok=1; print} END {exit !ok}'
