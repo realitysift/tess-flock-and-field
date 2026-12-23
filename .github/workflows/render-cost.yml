@@ -30,10 +30,10 @@ jobs:
           export FIELDS_CAPTURE="$frames"
           mkdir -p "$frames"
           "$RUNNER_TEMP/$editor" --headless --import
-          xvfb-run -a "$RUNNER_TEMP/$editor" --audio-driver Dummy --rendering-method gl_compatibility --resolution 960x540 -s game/platform/render_cost.gd -- --test-profile --drive 2>&1 | tee "$frames/cost.log"
+          xvfb-run -a "$RUNNER_TEMP/$editor" --audio-driver Dummy --rendering-method gl_compatibility --resolution 960x540 -s game/platform/render_cost.gd -- --test-profile 2>&1 | tee "$frames/cost.log"
           grep -F 'RENDER CHECK drawn true failures 0' "$frames/cost.log"
-          test "$(grep -c '^DRIVE ' "$frames/cost.log")" -eq 12
-          test "$(find "$frames" -name '*.png' | wc -l)" -eq 12
+          test "$(grep -c '^COST ' "$frames/cost.log")" -eq 42
+          test "$(find "$frames" -name '*.png' | wc -l)" -eq 18
           if grep -E 'SHADER ERROR|SCRIPT ERROR|^ERROR:|^FAIL ' "$frames/cost.log"; then exit 1; fi
           cd "$frames"
           tar cf ../shots.tar cost.log *.png
