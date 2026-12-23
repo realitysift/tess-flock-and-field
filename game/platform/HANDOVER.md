@@ -3,7 +3,7 @@
 Use the actual heads of main and work/astra1-engine. Read AGENTS.md and issues 1 and 7, check outstanding reviews, current failures and the TF-01 work register. No gameplay branch is considered green on the strength of a filename, build start or emulator process check.
 
 ## Clean source
-Use verified TLS. When direct Git is unavailable, the GitHub connector can fetch_commit for each ref. Pin the returned SHA. Use compare_commits from bootstrap 7d4716425705ddfa3fd2ff571a599b9d085b1904 to that SHA for changed paths, plus unchanged bootstrap files. Skip removed paths. Use fetch_file with encoding base64, decode it to a clean tree and compare git hash-object to each returned blob SHA before import. If the comparison is incomplete use the full Git tree or a clean runner checkout. Never copy a stale generated .godot directory. Keep the private brief, reference media, local test keys and clear APK outside the repository.
+Use verified TLS. When direct Git is unavailable, the GitHub connector can fetch_commit for each ref. Pin the returned SHA. Use compare_commits from bootstrap 7d4716425705ddfa3fd2ff571a599b9d085b1904 to that SHA for changed paths, plus unchanged bootstrap files. Include .gitignore, README.md and AGENTS.md even if unchanged since bootstrap. Skip removed paths. Use fetch_file with encoding base64, decode it to a clean tree and compare git hash-object to each returned blob SHA before import. If the comparison is incomplete use the full Git tree or a clean runner checkout. Never copy a stale generated .godot directory. Keep the private brief, reference media, local test keys and clear APK outside the repository.
 
 ## Reproduce
 Run at repository root on Godot 4.8 stable. Test profiles are disposable. Check logs for script errors even when a command exits successfully.
@@ -217,3 +217,72 @@ Use the contact audit alongside renders and actual player timing.
 godot --headless -s game/platform/downs_drive.gd -- --contact-detail
 godot --headless --fixed-fps 60 -s tools/art/downs_check.gd -- --test-profile tools/content/fixtures/candidates/{downland_drive,chalk_ridge,three_gate_trial}.json
 ```
+
+## Android practice and graphics checks
+
+Run 51243236044 failed the new practice check. The first win, Home and
+cold Continue were real, but the four subsequent practice frames had the
+same digest and still showed Pause. The test tapped below the button.
+At 1280 by 720 the centre of the pause menu's Practice button is (358,400)
+and Confirm is (358,202). The alternative Results entry is (507,404).
+The desktop touch test now explicitly sets those window dimensions. Check
+the new hold log for six sheep, zero dwell and an active unscored session
+after 90 consecutive ticks. Verify a second cold Continue into Market
+Garden. Inspect the actual field and HUD alongside the log.
+
+Check the package with the exact matching checkout. Every installed job
+and the asset manifest must match byte for byte. The content probe also
+validates source model hashes, scene import remaps and the compiled script
+inventory. It does not compare compiled bytecode with GDScript or validate
+the APK signature. Use apksigner separately and match the hash logged by
+the clean workflow to the private file.
+
+```sh
+python3 tools/qa/apk_probe.py "$APK"
+python3 game/platform/package_content.py "$APK"
+apksigner verify --verbose --print-certs "$APK"
+godot --headless --fixed-fps 60 -s game/platform/quality_test.gd -- --test-profile
+```
+
+VIEW_GL prior_balanced restores the previous two shadow projections, 38 m
+range, unit mesh threshold and full resolution for a paired comparison.
+Balanced uses one 24 m projection. Low disables shadow maps. Compare
+actual draw times within a single run. The mobile renderer on API 35 uses
+software translation, so sustained long frames remain an open risk until
+a handset run. Keep failed evidence, especially missed taps and blank
+surfaces, separate from the most recent successful run.
+
+## Close contact and pacing
+
+```sh
+godot --headless --fixed-fps 60 -s tools/art/neck_check.gd -- --test-profile
+godot --headless --fixed-fps 60 -s tools/art/fleece_pressure.gd -- --shell
+godot --headless --fixed-fps 60 -s tools/art/fleece_pressure.gd -- --routes --shell
+godot --headless --fixed-fps 60 -s tools/art/fleece_pressure.gd -- --routes --shell --every-tick streamside_drive orchard_sweep
+godot --headless -s game/platform/pacing_opening.gd
+```
+
+The torso check uses a confirmed interior. The shell check places each
+rigid head vertex against the neighbouring torso. Neither tests two
+complete heads against each other. Head contact can persist with nose
+centres more than 84 mm apart. Preserve both diagnostics.
+
+The optional pacing probe uses analogue inputs for a 3,300 tick first
+approach on the original and compact versions of each excluded Downs
+job. A zero first crossing means none occurred. The compact layouts
+improved the opening on two fields. Downland Drive still needs a different
+cast. Never count those tests as additional jobs on the installed map.
+
+For the independent crossing check run this command on a tree with
+game/platform/head_clearance.gd present.
+
+```sh
+godot --headless --fixed-fps 60 -s game/platform/head_clearance.gd
+```
+
+It compares the 720 rigid triangles of each head in both directions on
+Streamside Drive for sheep indices 14 and 17 over ticks 7800 to 8080.
+The pre-lift control had 242 affected ticks and the 0ac1b7f1 version had
+85. The separate follow-up easing trial had zero in that window. It is
+not in the APK built from 6150d73f. Neither a centre-distance heuristic
+nor this single pair establishes clearance everywhere.
