@@ -15,6 +15,11 @@ func touch(hud, button: Button, index: int, pressed: bool, canceled := false) ->
 	e.pressed = pressed
 	e.canceled = canceled
 	hud._input(e)
+func menu_button(hud, text: String) -> Button:
+	for b in hud.root.find_children("*","Button",true,false):
+		if b.text == text and b.is_visible_in_tree(): return b
+	return null
+
 func _initialize() -> void:
 	call_deferred("_run")
 func _run() -> void:
@@ -94,9 +99,11 @@ func _run() -> void:
 	hud.present({"screen":"title","jobs":[{"id":"first_paddock","title":"First Paddock","unlocked":true},{"id":"locked","title":"Later Job","unlocked":false}]})
 	hud._go("jobs")
 	await process_frame
-	var jobs = hud.root.get_child(0).get_child(0).get_child(0)
-	check(jobs.get_child(2).disabled,"locked job disabled")
-	jobs.get_child(1).pressed.emit()
+	var later := menu_button(hud,"Later Job  • Locked")
+	var first := menu_button(hud,"First Paddock  • Ready")
+	check(later != null and later.disabled,"locked job disabled")
+	check(first != null and not first.disabled,"first job available")
+	if first != null and not first.disabled: first.pressed.emit()
 	check(events.back() == ["select_job","first_paddock"],"job selection emits exact ID")
 	hud.present({"screen":"title","settings":{"quality":"balanced","music":0.5}})
 	hud._go("settings")
@@ -112,8 +119,9 @@ func _run() -> void:
 		check(events.back()==["settings",{"quality":"high"}],"quality setting emits engine patch")
 	hud.present({"screen":"summary","title":"Final job","count":6,"total":6,"stars":3})
 	await process_frame
-	var final_menu = hud.root.get_child(0).get_child(0).get_child(0)
-	final_menu.get_child(2).pressed.emit()
+	var retry := menu_button(hud,"Retry")
+	check(retry != null and not retry.disabled,"retry control enabled")
+	if retry != null and not retry.disabled: retry.pressed.emit()
 	check(events.back()==["retry",true],"final job replay is available")
 	print("HUD fixture failures: ",failures.size())
 	quit(0 if failures.is_empty() else 1)
