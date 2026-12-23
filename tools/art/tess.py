@@ -254,7 +254,7 @@ def pose(p,t):
                 lift=(.118 if fast else .071 if name=='trot' else .048)*sin(pi*u)**1.2
         if joy:lift=.1*event
         solve(p,n,pts,offset,lift,bob)
-for name,frames,speed in [('idle',30,0),('walk',24,1.25),('trot',19,2.8),('run',14,5),('sprint',12,7.5),('crouch',29,.85),('bark',13,0),('nip',12,0),('celebrate',32,0)]:
+for name,frames,speed in [('idle',30,0),('walk',24,1.25),('trot',12,2.8),('run',14,5),('sprint',12,7.5),('crouch',29,.85),('bark',13,0),('nip',12,0),('celebrate',32,0)]:
     P.sc.render.fps=120
     P.clip(name,frames*4,pose,1 if speed else 4)
 P.export('tess')

@@ -12,7 +12,7 @@ var longest:=0
 var contacts:=0
 var jump:=0.0
 
-func restart_case(start:int,delay:int,travel:=84.0,separation:=0,reverse:=false,gallop:=true):
+func restart_case(start:int,delay:int,travel:=84.0,separation:=0,reverse:=false,gallop:=true,bank:=0,keep_sprint:=false):
 	game.begin(0)
 	for i in 4: await process_frame
 	var view:Camera3D=game.get_node("View")
@@ -41,13 +41,17 @@ func restart_case(start:int,delay:int,travel:=84.0,separation:=0,reverse:=false,
 	touch(1,PAD,true)
 	drag(1,PAD+push,push)
 	if gallop: touch(2,sprint,true)
-	for t in range(-start,45 if reverse else delay+70):
+	var bent:=push.rotated(deg_to_rad(bank))
+	var duration:=85 if bank else (45 if reverse else delay+70)
+	for t in range(-start,duration):
 		if t==mini(0,separation):
 			if game.sprint!=gallop or game.stick.touch!=1: failures+=1
 			if gallop and game.hero.pose!="sprint": failures+=1
 			if not gallop and (game.hero.pose=="sprint" or game.sim.dog.speed<1.0): failures+=1
-		if gallop and t==separation: touch(2,sprint,false)
-		if t==0 and reverse:
+		if gallop and not keep_sprint and t==separation: touch(2,sprint,false)
+		if t==0 and bank:
+			drag(1,PAD+bent,bent-push)
+		elif t==0 and reverse:
 			drag(1,PAD-push,-2*push)
 			touch(3,focus,true)
 		elif t==0: touch(1,PAD+push,false)
@@ -57,6 +61,8 @@ func restart_case(start:int,delay:int,travel:=84.0,separation:=0,reverse:=false,
 			drag(1,PAD+push,push)
 			touch(2,sprint,true)
 		game._physics_process(DT)
+		if bank and t>=0:
+			if game.focus or game.sprint!=keep_sprint or game.stick.touch!=1: failures+=1
 		if delay>0 and t>=delay and game.sprint and game.hero.pose=="sprint": active+=1
 		await physics_frame
 		if trace and t>=-2: print("TRACE ",trials," ",t," ",game.sim.dog.p," ",game.sim.dog.speed," ",game.sim.dog.yaw)
@@ -103,7 +109,10 @@ func restart_case(start:int,delay:int,travel:=84.0,separation:=0,reverse:=false,
 	if reverse:
 		if game.hero.pose!="crouch" or not game.focus: failures+=1
 		touch(3,focus,false)
-	touch(1,PAD-push if reverse else PAD+push,false)
+	if bank:
+		touch(1,PAD+bent,false)
+	else:
+		touch(1,PAD-push if reverse else PAD+push,false)
 	touch(2,sprint,false)
 
 func run():
@@ -118,7 +127,19 @@ func run():
 	var expected:=180 if orders else 60
 	var pivot:="--pivot" in args or "--pivot-gaps" in args or "--pivot-cruise" in args
 	var minimum_pairs:=18600 if orders else 6200
-	if "--cruise" in args:
+	var steer:=("--steer" in args or "--steer-coast" in args)
+	if steer:
+		# Separate free steering from the existing Focus reversal. Sample
+		# the return to steady stride as well as the actual change in yaw.
+		expected=192
+		minimum_pairs=5000
+		for angle in [30,60,90,120,150,180]:
+			for side in [1,-1]:
+				for pixels in [40.0,84.0]:
+					print("TURN ",angle*side," throw ",pixels," held ","--steer" in args)
+					for start in range(40,64,3):
+						await restart_case(start,0,pixels,0,false,true,side*angle,"--steer" in args)
+	elif "--cruise" in args:
 		expected=96
 		minimum_pairs=9000
 		for pixels in [24.0,40.0,64.0,84.0]:
@@ -173,6 +194,6 @@ func run():
 	for i in 4: await process_frame
 	print("RESTART cases ",trials," control failures ",failures," slip ",slips," depth ",sinks," plant ",drifts)
 	if trials!=expected or contacts<minimum_pairs or longest>8: failures+=1
-	if jump>(.100 if pivot else .066): failures+=1
+	if jump>(.100 if pivot or steer else .066): failures+=1
 	if "--strict" in OS.get_cmdline_user_args(): failures+=slips+sinks+drifts
 	quit(failures)
