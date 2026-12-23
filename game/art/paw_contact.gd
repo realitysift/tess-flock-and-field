@@ -8,6 +8,8 @@ var clip:=""
 var last:=Transform3D.IDENTITY
 var remaining:=0
 var stride:=0.0
+var turning:=false
+var straight:=0
 
 class Leg:
     var upper:int
@@ -50,7 +52,7 @@ class Leg:
         s.set_bone_pose_rotation(lower,(thigh.inverse()*shin).get_rotation_quaternion())
         s.set_bone_pose_rotation(ankle,(shin.inverse()*heel.basis).get_rotation_quaternion())
 
-    func sample(s:Skeleton3D,frame:Transform3D,advance:bool,ticks:int):
+    func sample(s:Skeleton3D,frame:Transform3D,advance:bool,ticks:int,release:bool,sprint:bool):
         if advance:
             previous=raw
             planted=output
@@ -63,6 +65,26 @@ class Leg:
         var travel:=absf(pos.z-anchor.z)
         var target:=pos
         var prior:=inv*previous
+        if release:
+            # Never acquire a new plant while steering. Only unwind a
+            # previously displaced paw if the authored foot is still low.
+            if absf(anchor.y-floor_y)>.005 or absf(pos.y-floor_y)>.005: return
+            var residual:=anchor.z-prior.z
+            if absf(residual)<.0001 and absf(prior.y-floor_y)<.005: return
+            var shift:=Vector3.ZERO
+            var dz:=pos.z-anchor.z
+            var budget:=minf(.050,.012*ticks)
+            # Give back up to 12 mm per tick. If a lateral step cannot be
+            # held by the sagittal chain, lift the toe instead of twisting it.
+            shift.z=clampf(clampf(dz,-.045,.045)-dz,-budget,budget)
+            if Vector2(pos.x-anchor.x,dz+shift.z).length()>.060:
+                shift=Vector3.UP*(floor_y+.024-pos.y)
+            if shift.length_squared()>.00000001:
+                solve(s,shift)
+                output=frame*s.get_bone_global_pose(paw).origin
+            return
+        # Leave the original sprint touchdown alone until weight is on it.
+        if sprint and anchor.y>floor_y+.005: return
         var drift:=absf(pos.z-prior.z)
         # Pin a loaded foot inside a 51 mm reach budget, returning up to
         # 9 mm per tick near release. Leave the outgoing toe free to lift.
@@ -102,19 +124,33 @@ func apply():
     # Keep one contact history entry per moving root position.
     var moved:=frame.origin.distance_squared_to(last.origin)
     var advance:=moved>.00000001
+    # Require six straight sprint samples before rearming. Steering may
+    # finish before the deceleration or interrupt it partway through.
+    if frame.basis.z.dot(last.basis.z)<.9999:
+        turning=true
+        straight=0
+    elif advance and next=="sprint" and stride<=sqrt(moved)+.003:
+        straight=mini(straight+1,6)
+        if straight>=6: turning=false
+    else:
+        straight=0
     if advance:
         remaining=maxi(remaining-1,0)
         var step:=sqrt(moved)
-        if clip=="sprint" and next==clip and stride-step>.003: remaining=7
+        if not turning and clip=="sprint" and next==clip and stride-step>.003: remaining=7
         stride=step
     if next!=clip:
-        if clip=="sprint" and next=="run": remaining=10
-        elif remaining and next in ["trot","walk","crouch"]: remaining=13
+        if clip=="sprint" and next=="run":
+            if not turning: remaining=10
+        elif remaining and next in ["trot","walk","crouch"]:
+            if not turning: remaining=13
         else: remaining=0
         clip=next
-    if moved>.04 or frame.basis.z.dot(last.basis.z)<.99:
+    if turning:
+        remaining=mini(remaining,5)
+    if moved>.04:
         remaining=0
         stride=0
     last=frame
     if remaining or clip=="sprint":
-        for leg in legs: leg.sample(rig,frame,advance,remaining)
+        for leg in legs: leg.sample(rig,frame,advance,remaining,turning,next=="sprint")
