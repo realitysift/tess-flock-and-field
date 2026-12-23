@@ -207,16 +207,35 @@ func _rebuild() -> void:
 	if local_page == "jobs":
 		v.add_child(_label("Choose a job", 32))
 		var jobs: Array = snapshot.get("jobs",[])
-		if jobs.is_empty():
+		var done := 0
+		var available := 0
+		for j in jobs:
+			if not j is Dictionary or str(j.get("id","")).is_empty(): continue
+			available += 1
+			if bool(j.get("completed",false)): done += 1
+		v.add_child(_label("%d / %d available jobs complete" % [done,available],19))
+		v.add_child(_label("Swipe for more • finish each job to unlock the next.",16))
+		if available == 0:
 			v.add_child(_label("No jobs available yet."))
+		var farm := ""
+		var chapter := 0
 		for j in jobs:
 			if not j is Dictionary: continue
 			var id := str(j.get("id",""))
 			if id.is_empty(): continue
+			var group := str(j.get("farm","Countryside"))
+			if chapter == 0 or group != farm:
+				farm = group
+				chapter += 1
+				if chapter > 1: v.add_child(HSeparator.new())
+				var heading := _label("%02d  /  %s" % [chapter,farm],20)
+				heading.add_theme_color_override("font_color",Color("#cbdc9c"))
+				v.add_child(heading)
 			var unlocked := bool(j.get("unlocked", false))
+			var completed := bool(j.get("completed",false))
 			var name := str(j.get("title",id))
-			var status := "  • Locked" if not unlocked else ("  • %d/3 stars" % int(j.get("stars",0)) if bool(j.get("completed",false)) else "  • Ready")
-			var job_button := _button(name + status,v,func(): _send("select_job",id),true)
+			var status := "  • Locked" if not unlocked else ("  • %d/3 stars" % int(j.get("stars",0)) if completed else "  • Ready")
+			var job_button := _button(name + status,v,func(): _send("select_job",id),unlocked and not completed)
 			job_button.disabled = not unlocked
 		_button("Back",v,func(): _go(""))
 	elif local_page == "confirm_retry" or local_page == "confirm_title":
@@ -273,7 +292,31 @@ func _rebuild() -> void:
 		_button("Main menu",v,func(): _go("confirm_title"))
 	elif screen == "results" or screen == "summary":
 		v.add_child(_label("Job complete" if screen == "results" else "Campaign summary",36))
-		v.add_child(_label("%s\n%d / %d sheep • %d stars" % [str(snapshot.get("title","")),int(snapshot.get("count",0)),int(snapshot.get("total",0)),int(snapshot.get("stars",0))],22))
+		var earned := clampi(int(snapshot.get("stars",0)),0,3)
+		v.add_child(_label("%s\n%d / %d sheep • %d stars" % [str(snapshot.get("title","")),int(snapshot.get("count",0)),int(snapshot.get("total",0)),earned],22))
+		var best := earned
+		var done := 0
+		var available := 0
+		for j in snapshot.get("jobs",[]):
+			if not j is Dictionary or str(j.get("id","")).is_empty(): continue
+			available += 1
+			if bool(j.get("completed",false)): done += 1
+			if str(j.get("id","")) == str(snapshot.get("job_id","")):
+				best = maxi(earned,int(j.get("stars",0)))
+		v.add_child(_label("★".repeat(earned) + "☆".repeat(3-earned),34))
+		v.add_child(_label("Best: %d / 3 stars • %d / %d jobs complete" % [best,done,available],18))
+		var calm := clampf(float(snapshot.get("calm",0)),0,1)
+		if earned == 3:
+			v.add_child(_label("Excellent calm, efficient handling.",18))
+		elif calm < 0.65:
+			v.add_child(_label("All sheep gathered. Next time, approach more gently and give the flock space.",18))
+		else:
+			v.add_child(_label("All sheep gathered. Aim for a calm flock and an efficient route for the third star.",18))
+		if bool(snapshot.get("settings",{}).get("timer",false)):
+			var elapsed := maxi(0,int(snapshot.get("seconds",0)))
+			v.add_child(_label("Time: %d:%02d" % [elapsed/60,elapsed%60],18))
+		if screen == "summary":
+			v.add_child(_label("You finished the available campaign. Replay jobs to improve your stars.",18))
 		if screen == "results":
 			_button("Next job",v,func(): _send("next"),true)
 		_button("Retry",v,func(): _send("retry"))
