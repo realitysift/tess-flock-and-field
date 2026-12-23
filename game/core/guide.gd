@@ -47,6 +47,19 @@ func _ready():
 func _process(_dt):
 	if game and game.screen=="active": queue_redraw()
 
+func guide_to_gap(world)->bool:
+	if world.gaps.size()<2 or not world.occupancy.is_empty(): return false
+	if world.passed.is_empty(): return true
+	if world.passed.size()==world.sheep.size(): return false
+	# For a split drive, stay with the group the player is working.
+	var near_distance:=INF
+	var far_distance:=INF
+	for ewe in world.sheep:
+		var d:float=ewe.p.distance_squared_to(world.dog.p)
+		if world.passed.has(ewe.id): far_distance=minf(far_distance,d)
+		else: near_distance=minf(near_distance,d)
+	return near_distance<far_distance
+
 func _draw():
 	if not game or game.screen!="active" or not game.profile.settings.hints: return
 	prepare_layout()
@@ -65,7 +78,7 @@ func _draw():
 	if survey or out<=maxi(2,world.sheep.size()/4) or (world.ticks>240 and farthest>324):
 		pin(stray.p,1.18,CREAM,"Sheep",survey or out<=2)
 	if survey and not world.gaps.is_empty():
-		var first:bool=world.gaps.size()>1 and world.passed.size()<world.sheep.size() and world.occupancy.is_empty()
+		var first:bool=guide_to_gap(world)
 		var gap=world.gaps[0 if first else -1]
 		pin((gap[0]+gap[1])*.5,1.85,GOLD,"Gap" if first else "Pen",true)
 

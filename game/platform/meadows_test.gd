@@ -1,48 +1,31 @@
-extends "res://game/core/campaign_test.gd"
-# Optional engineering rehearsal. Never unlock or inject candidates in the game.
-const EXTRA:={
-	"orchard_edge":[
-		[-40,12,1],[-41,-25,1],[-32,-24,0.9],[-32,-19],[-28,-14],[-22,-13],
-		[-15,-12],[-12,-7],[-11,-1],[-12,2],[-18,-6,1],[-34,-17,1],
-		[-36,-12],[-35,-5],[-34,0],[-36,8],[-33,12],[-26,11],
-		[-20,9],[-15,9],[-22,9,1],[-34,8,1],[-34,0,0.7],[-28,0],
-		[-22,1],[-16,3],[-14,6],[-10,5],[-5,4],[0,4],
-		[6,4],[11,3],[0,0,1],[-4,13,1],[-1,19,1],[1,14],
-		[5,12],[8,9],[10,5],[11,1],[11,-3],[7,-4],
-		[2,-7,0.8],[3,-11],[8,-10],[14,-9],[19,-7],[24,-6],
-		[28,-5],[29,-9],[22,-4,1],[10,-10,1],[14,-23,1],[19,-21],
-		[18,-16],[17,-11],[16,-6],[22,-4,0.8],[34,-5,1],[36,5,1],
-		[14,6,1],[8,4],[9,0],[9,-5],[13,-9],[17,-9],
-		[21,-7],[25,-6],[29,-6],[29,-10],[20,-5,1],[11,-8,1],
-		[12,-22,1],[19,-21],[18,-16],[18,-13],[12,-12,0.85],[12,-8,0.75],
-		[18,-6],[22,-5],[29,-5],[32,-5],[33,-6],[32,-9],
+extends SceneTree
+# Geometry-only diagnostics. No position or result overrides in the campaign.
+const Flock=preload("res://game/sim/flock.gd")
+const Guide=preload("res://game/core/guide.gd")
+var failures:=0
+func check(ok:bool,label:String):
+	if not ok: failures+=1
+	print("PASS " if ok else "FAIL ",label)
 
-	],
-	"long_meadow":[
-		[-31,23,1],[-31,4],[-34,-5],[-32,-11],[-39,-3,1],[-47,-10,1],
-		[-46,-20,0.9],[-43,-17],[-39,-15],[-34,-18],[-28,-19],[-22,-17],
-		[-17,-15],[-16,-5,0.8],[-9,-5,0.8],[-9,-10],[-8,-14],[-6,-17],
-		[-2,-19],[-13,-11,1],[-30,-14,1],[-30,-25,1],[-24,-24],[-20,-23],
-		[-15,-22],[-9,-24],[-6,-24],[-3,-20],[2,-19],[10,-19],
-		[17,-18],[24,-18],[28,-18],[25,-33,1],[6,-32,1],[7,-26],
-		[12,-26],[17,-24],[21,-21],[25,-18],[28,-18],[18,-10,1],
-		[17,3,1],[2,4,1],[1,-6,0.7],[1,-10],[5,-11],[9,-12],
-		[14,-14],[18,-15],[23,-17],[27,-18],[29,-18],[19,-30,1],
-		[2,-31,1],[1,-21,0.8],[6,-20],[11,-19],[16,-19],[23,-16],
-		[27,-16],[29,-18],[30,-17],
-	]
-}
-
-func test_routes()->Dictionary:
-	var routes:=ROUTES.duplicate(true)
-	for id in EXTRA:
-		if not FileAccess.file_exists("res://content/levels/"+id+".json"):
-			var path:String="res://tools/content/fixtures/candidates/"+id+".json"
-			var job=JSON.parse_string(FileAccess.get_file_as_string(path))
-			if not job is Dictionary or job.id!=id or job.order!=game.levels.size()+1:
-				push_error("Candidate out of order "+id)
-				return {}
-			game.levels.append(job)
-		routes[id]=EXTRA[id]
-	game.refresh_jobs()
-	return routes
+func _initialize():
+	var sim=Flock.new()
+	var guide=Guide.new()
+	var cfg=JSON.parse_string(FileAccess.get_file_as_string("res://content/levels/orchard_edge.json"))
+	if not sim.setup(cfg): quit(2); return
+	var id=sim.sheep[0].id
+	sim.track_passage(id,Vector2(-14,-2.96),Vector2(-14,-3.04))
+	check(sim.passed.is_empty(),"west field is separated by the crop wall")
+	sim.track_passage(id,Vector2(34,-2.96),Vector2(34,-3.04))
+	check(sim.passed.has(id),"east cast around free tip")
+	sim.track_passage(id,Vector2(34,-3.04),Vector2(34,-2.96))
+	check(sim.passed.is_empty(),"reverse east cast")
+	sim.track_passage(id,Vector2(12,-2.96),Vector2(12,-3.04))
+	check(sim.passed.has(id),"direct crossing")
+	sim.dog.p=sim.sheep[0].p
+	check(not guide.guide_to_gap(sim),"working a far-side group points to pen")
+	sim.dog.p=sim.sheep[1].p
+	check(guide.guide_to_gap(sim),"working an approach group points to gap")
+	for s in sim.sheep: sim.track_passage(s.id,Vector2(34,-2.95),Vector2(34,-3.05))
+	check(not guide.guide_to_gap(sim) and not sim.won and sim.occupancy.is_empty(),"all past divider, no false score")
+	guide.free()
+	quit(1 if failures else 0)

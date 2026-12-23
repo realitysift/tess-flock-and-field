@@ -53,8 +53,10 @@ Match source.txt to the exact tested commit and the APK digest to the build log.
 ## Motion and next-farm checks
 
 Use a disposable test profile. The default campaign is the shipped inventory.
-Hedge Bend is now installed. Its replay disables hint text. The optional
-meadows test adds Orchard Edge and Long Meadow to the test runner only. It uses the real start, Next job and joystick path.
+Offham and Mereworth now have three installed jobs each. The hedge test
+replays the six-job campaign with hints disabled. The meadows test checks
+divider crossings, the open crop fence tip and split-flock survey guidance.
+The Android check must also continue into Market Garden after a cold start.
 Never count a fixture-only result towards installed jobs. The motion test
 compares a barking dog with a silent control at the same speed. The separate
 brake probe measures near-floor travel, which also includes paws in motion.
