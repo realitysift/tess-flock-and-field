@@ -65,7 +65,7 @@
       "path": "assets/tess.glb",
       "source": "tools/art/source/tess.blend",
       "license": "AJ Labs original game asset. All rights reserved.",
-      "triangles": 24112,
+      "triangles": 24432,
       "materials": [
         "TessSoftCoat"
       ],
@@ -125,7 +125,7 @@
           "loop": true
         }
       },
-      "sha256": "bb347f83e75d019923e343550a07eb5b477a6b4200e1991ab95ea22b5a1141aa"
+      "sha256": "6505aea09b9ff468c2276d6e1a5c4f02ff7788f22fda30989b52e5b342f278d1"
     }
   ],
   "textures": [

@@ -40,7 +40,7 @@ P.finish()
 V=[];F=[];W=[];C=[]
 ink=(.026,.025,.031)
 cream=(.77,.697,.60)
-slate=(.205,.187,.179)
+slate=(.24,.224,.212)
 nose=(.009,.007,.009)
 def clamp(t):return min(1,max(0,t))
 def mix(a,b,t):return tuple(u+(v-u)*clamp(t) for u,v in zip(a,b))
@@ -90,27 +90,27 @@ def coat(x,y,z):
         stem=clamp((.021-abs(y+.106+.28*(z-.39))+ripple)*180)*clamp((.399-z)*110)
         bib=max(bib,loop,stem)
     return mix(dark(ink, .62+.88*clamp((z-.32)*5)+.14*sin(z*123+y*39)+.09*sin(x*226+y*61)),cream,bib)
-tube([(0,y,z,r*1.085,q,n) for y,z,r,q,n in [
-(-.327,.377,.004,.011,'spine'),(-.30,.376,.078,.097,'spine'),(-.241,.378,.119,.133,'spine'),(-.166,.388,.121,.132,'spine'),(-.076,.385,.105,.119,'spine'),(.012,.367,.112,.137,'spine'),(.104,.36,.132,.152,'spine'),(.179,.369,.135,.155,{'chest':.5,'spine':.5}),(.236,.393,.121,.15,'chest'),(.298,.419,.084,.108,'chest'),(.322,.435,.008,.021,'chest')]],coat,46,8)
-tube([(0,y,z,r,q,n) for y,z,r,q,n in [(.163,.44,.043,.05,'chest'),(.212,.451,.108,.09,'chest'),(.269,.469,.116,.127,'neck'),(.327,.51,.099,.111,'neck'),(.375,.544,.088,.081,'head'),(.404,.55,.04,.052,'head')]],cream,24,3)
+tube([(0,y,z,r*1.125,q,n) for y,z,r,q,n in [
+(-.327,.377,.004,.011,'spine'),(-.30,.376,.078,.097,'spine'),(-.241,.375,.121,.141,'spine'),(-.166,.382,.121,.14,'spine'),(-.076,.376,.111,.134,'spine'),(.012,.361,.12,.151,'spine'),(.104,.351,.131,.168,'spine'),(.179,.357,.136,.172,{'chest':.5,'spine':.5}),(.236,.371,.129,.172,'chest'),(.298,.392,.101,.128,'chest'),(.345,.405,.008,.021,'chest')]],coat,46,8)
+tube([(0,y,z,r,q,n) for y,z,r,q,n in [(.163,.44,.043,.05,'chest'),(.212,.451,.108,.09,'chest'),(.269,.468,.123,.137,'neck'),(.327,.499,.11,.122,'neck'),(.375,.535,.091,.091,'head'),(.404,.55,.04,.052,'head')]],cream,24,3)
 def mask(x,y,z):
-    blaze=.024+.034*clamp((.594-z)*15)+.011*clamp((z-.61)*30)+.002*sin(z*155)
+    blaze=.024+.034*clamp((.594-z)*17)+.011*clamp((z-.61)*30)+.002*sin(z*155)
     shade=exp(-((abs(x)-.067)/.033)**2-((z-.567)/.034)**2)
-    base=mix(ink,slate,shade*(.68+.24*sin(390*z+87*x)))
+    base=mix(ink,slate,shade*(.76+.18*sin(390*z+87*x)))
     return mix(base,cream,max(clamp((blaze-abs(x))*250+.5)*clamp((y-.354)*34),clamp((.487-z)*125)))
 tube([(0,y,z,r,q,'head') for y,z,r,q in [(.293,.559,.005,.012),(.331,.564,.076,.073),(.372,.565,.107,.095),(.412,.561,.106,.095),(.446,.551,.092,.078),(.47,.539,.074,.055),(.502,.533,.061,.044),(.546,.533,.049,.036),(.564,.538,.023,.022)]],mask,36,5)
 oval((0,.508,.502),(.047,.052,.003),nose,'jaw')
 oval((0,.503,.493),(.044,.057,.015),cream,'jaw')
-oval((0,.556,.546),(.033,.026,.026),(.021,.017,.019),'muzzle',20)
+oval((0,.556,.546),(.033,.026,.026),(.029,.024,.025),'muzzle',20)
 for s in [-1,1]:
     oval((s*.015,.579,.545),(.008,.004,.005),(.001,.001,.001),'muzzle')
     ear='ear_'+('r' if s>0 else 'l')
     for inner in [False,True]:
-        rows=[(.161,.322,.684,.004,.005),(.134,.337,.681,.028,.022),(.108,.351,.654,.041,.031),(.091,.365,.613,.039,.027),(.076,.37,.588,.015,.012)]
-        tube([(s*x,y+(.024 if inner else 0),z+(.012 if s<0 else 0),r*(.53 if inner else 1),q*(.26 if inner else 1),ear) for x,y,z,r,q in rows],(.059,.039,.035) if inner else ink,12,3,True)
-    for y,z,r,c in [(.459,.578,(.019,.013,.016),nose),(.466,.577,(.014,.01,.014),(.245,.092,.026)),(.471,.58,(.010,.007,.011),nose)]:
+        rows=[(.157,.328,.67,.005,.006),(.132,.341,.669,.029,.024),(.108,.354,.65,.042,.031),(.091,.365,.613,.039,.027),(.076,.37,.588,.015,.012)]
+        tube([(s*x,y+(.024 if inner else 0),z+(.018 if s<0 else 0),r*(.53 if inner else 1),q*(.26 if inner else 1),ear) for x,y,z,r,q in rows],(.059,.039,.035) if inner else ink,12,3,True)
+    for y,z,r,c in [(.459,.578,(.020,.014,.017),nose),(.466,.577,(.015,.011,.014),(.28,.116,.035)),(.471,.58,(.010,.007,.011),nose)]:
         oval((s*.054,y+.004,z),r,c,'head',14)
-    oval((s*.051,.482,.585),(.0035,.002,.0035),(1,1,1),'head',8,5)
+    oval((s*.051,.482,.585),(.0042,.0024,.0042),(1,1,1),'head',8,5)
     for j in range(5):
         oval((s*(.025+.004*(j%2)),.548-j*.006,.526+.003*sin(j*2)),(.0018,.0015,.0017),slate,'head',6,4)
     for j in range(3):
@@ -123,11 +123,11 @@ for n,(x,pts) in legs.items():
         if not front:
             sock=clamp((.213+(Y+.22)*.45+.005*sin(Y*86)-Z)*120)
             # Continue the stem across the top of the moving right haunch.
-            return mix(coat(X,Y,Z) if X>0 and Y>-.163 else ink,cream,sock)
+            return mix(coat(X,Y,Z) if X>0 and Y>-.152 else ink,cream,sock)
         dots=sum(exp(-((Z-h)/.008)**2-((Y-u)/.016)**2) for h,u in [(.156,.197),(.185,.199),(.186,.18),(.133,.211),(.2,.178),(.125,.201)])
         return mix(cream,slate,dots*.89)
     tube([(x,y,z,r,q,w) for y,z,r,q,w in [
-    (y0,z0+.046,.014,.019,a),(y0,z0-.02,.058,.073 if front else .097,a),((y0+y1)/2,.325,.059,.068 if front else .097,a),(y1,z1,.043,.049 if front else .065,{a:.45,bn:.55}),((y1+y2)/2,(z1+z2)/2,.029 if front else .038,.034 if front else .055,bn),(y2,z2,.025,.031,{bn:.45,c:.55}),((y2+y3)/2,(z2+z3)/2,.023,.024,c),(y3,z3,.022,.023,c),(y3,.023,.012,.015,paw)]],legpaint,12,4,True)
+    (y0,z0+.046,.014,.019,a),(y0,z0-.02,.061,.077 if front else .104,a),((y0+y1)/2,.325,.062,.073 if front else .099,a),(y1,z1,.043,.049 if front else .065,{a:.45,bn:.55}),((y1+y2)/2,(z1+z2)/2,.032 if front else .039,.034 if front else .055,bn),(y2,z2,.027,.032,{bn:.45,c:.55}),((y2+y3)/2,(z2+z3)/2,.023,.024,c),(y3,z3,.022,.023,c),(y3,.023,.012,.015,paw)]],legpaint,12,4,True)
     oval((x,y3+.014,.027),(.035,.046,.027),cream,paw)
     for j in [-1,0,1]:
         oval((x+j*.018,y3+.045-.005*abs(j),.017),(.015,.023,.017),cream,paw,8,6)
@@ -154,19 +154,24 @@ for s in [-1,1]:
     for i in range(5):
         y=.318+i*.018
         z=.60-.011*i
-        lock((s*.071,y,z),(s*(.108+.005*sin(i)),y-.038,z-.046+rng.uniform(-.01,.01)),.021,ink,'head')
+        lock((s*.071,y,z),(s*(.106+.004*sin(i)),y-.033,z-.044+rng.uniform(-.01,.01)),.021,ink,'head')
     for i in range(6):
         y=.216+.019*i
         z=.493-.018*i
-        lock((s*.087,y,z),(s*(.133+.007*sin(i)),y-.044,z-.059+rng.uniform(-.016,.016)),.029,cream,'chest' if i<3 else 'neck')
+        lock((s*.087,y,z),(s*(.14+.006*sin(i)),y-.034,z-.068+rng.uniform(-.016,.016)),.029,cream,'chest' if i<3 else 'neck')
     for i in range(6):
         y=.231+.016*i
         z=.52-.022*i
-        lock((s*.071,y,z),(s*.123,y-.043,z-.055+rng.uniform(-.01,.01)),.026,cream,'neck')
+        lock((s*.071,y,z),(s*.132,y-.035,z-.060+rng.uniform(-.01,.01)),.026,cream,'neck')
     for i in range(5):
         x=s*(.009+.017*i)
-        y=.309-.46*abs(x)
-        lock((x,y,.414),(x*1.30,y+.019,.313+rng.uniform(-.012,.012)),.026,cream,'chest')
+        y=.324-.34*abs(x)
+        lock((x,y,.414),(x*1.4,y+.002,.284+.36*abs(x)+rng.uniform(-.016,.016)),.03,cream,'chest')
+    # Short, swept throat locks bridge the jaw and the lower bib.
+    for i in range(5):
+        x=s*(.011+.018*i)
+        y=.376-.44*abs(x)
+        lock((x,y,.496),(x*1.38,y-.018,.37+.52*abs(x)+rng.uniform(-.018,.015)),.024,cream,'neck')
     for i in range(5):
         z=.393-.047*i
         y=-.309-.54*(.393-z)

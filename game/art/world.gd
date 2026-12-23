@@ -40,29 +40,29 @@ func _timber(a:Vector3,b:Vector3,width:float,depth:float,color:Color):
 func _tuft() -> ArrayMesh:
     var st:=SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    for i in 7:
+    for i in 5:
         var d:=Vector3(cos(i*2.4),0,sin(i*2.4))
         var root:=d*(.045+.014*i)
-        var side:=d.cross(Vector3.UP)*.014
+        var side:=d.cross(Vector3.UP)*.019
         for p in [root-side,root+side,root+d*.062+Vector3.UP*(.064+.011*i)]:
             st.set_normal(Vector3.UP)
-            st.set_color(Color.WHITE if p.y>0 else Color(.76,.83,.66))
+            st.set_color(Color.WHITE if p.y>0 else Color(.87,.91,.78))
             st.add_vertex(p)
     return st.commit()
 
 # Deform a shared mesh once per batch. Shared pole and seam positions must
 # sample identical noise. Dark undersides give volume even on shadowless Low.
-func _leaves(crown:bool) -> ArrayMesh:
+func _leaves(crown:bool,clipped:=false) -> ArrayMesh:
     var ball:=SphereMesh.new()
-    ball.radial_segments=9 if crown else 7
-    ball.rings=4 if crown else 3
+    ball.radial_segments=8 if crown else 7 if clipped else 6
+    ball.rings=4 if crown else 3 if clipped else 2
     var arrays:=ball.get_mesh_arrays()
     var verts:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
     var shades:=PackedColorArray()
     for i in verts.size():
         var p:=verts[i]
         var n:=noise.get_noise_3dv(p*105)
-        verts[i]=p*(1.0+n*.26)
+        verts[i]=p*(clampf(1.0+n*.16,.87,1.0) if clipped else 1.0+n*.31)
         shades.append(Color("9eac89").lerp(Color.WHITE,clampf(.55+p.y+n*.36,0,1)))
     arrays[Mesh.ARRAY_VERTEX]=verts
     arrays[Mesh.ARRAY_COLOR]=shades
@@ -77,21 +77,21 @@ func _flush():
         if kind=="tuft":
             mesh=_tuft()
             mat.cull_mode=BaseMaterial3D.CULL_DISABLED
-        elif kind in ["crown","hedge"]:
-            mesh=_leaves(kind=="crown")
+        elif kind in ["crown","hedge","quickset","bramble"]:
+            mesh=_leaves(kind=="crown",kind in ["quickset","bramble"])
         elif kind in ["stone","bloom","fruit"]:
             var s:=SphereMesh.new()
-            s.radial_segments=5
-            s.rings=2
+            s.radial_segments=4 if kind=="bloom" else 5
+            s.rings=1 if kind=="bloom" else 2
             s.radius=.5
             s.height=1
             mesh=s
-        elif kind in ["trunk","bale"]:
+        elif kind in ["trunk","bale","spire"]:
             var c:=CylinderMesh.new()
             c.radial_segments=9
             c.rings=0
             c.height=1
-            c.top_radius=.32 if kind=="trunk" else .5
+            c.top_radius=.32 if kind=="trunk" else .085 if kind=="spire" else .5
             mesh=c
         else:
             mesh=BoxMesh.new()
@@ -170,10 +170,63 @@ func _tree(p:Vector3,scale_factor:float,orchard:=false):
         var centre:=p+Vector3(cos(a)*1.15,3.35+.26*i,sin(a)*1.15)*h
         _timber(p+Vector3.UP*1.67*h,centre,.205*h,.19*h,wood)
         _put("crown",centre,Vector3(_r(2,3.35),_r(2,3.14),_r(2.4,3.1))*h,canopy.lightened(_r(.01,.12)))
+        if i%2==0:
+            var spray:=centre+Vector3(cos(a)*.88,.76,sin(a)*.88)*h
+            _put("hedge",spray,Vector3(1.79,1.39,1.83)*h,canopy.lightened(.21+.05*sin(a)))
         if orchard:
             for j in 3:
                 var loc:=centre+Vector3(cos(a+j)*1.08,-.7,sin(a+j)*1.08)*h
                 _put("fruit",loc,Vector3.ONE*.15,Color("bc5035"))
+
+# Divide on internal stock lines only. Pen edges (including the two short
+# segments beside an entrance) and perimeter rails must stay legible.
+func _divider(a:Vector3,b:Vector3,pen:Array) -> bool:
+    var mid:=Vector2(a.x+b.x,a.z+b.z)*.5
+    if not bounds.grow(-.01).has_point(mid): return false
+    for i in pen.size():
+        var u:=Vector2(pen[i][0],pen[i][1])
+        var v:=Vector2(pen[i-1][0],pen[i-1][1])
+        if Geometry2D.get_closest_point_to_segment(mid,u,v).distance_to(mid)<.01:
+            return false
+    return true
+
+func _quickset(a:Vector3,b:Vector3):
+    var length:=a.distance_to(b)
+    if length<1.22:
+        _fence(a,b)
+        return
+    var line:=Basis.looking_at(b-a,Vector3.UP)
+    var n:=ceili(length/.68)
+    for i in n:
+        # Upright, narrow bushes. Leave headroom under the camera boom and
+        # inset each end so even the outermost leaves miss the gate opening.
+        var d:=lerpf(.61,length-.61,float(i)/(n-1))
+        var p:=a+(b-a)*d/length
+        var wave:=sin(p.x*2.1+p.z*1.41)
+        _put("quickset",p+Vector3.UP*.45,Vector3(.39,1.02+.09*wave,1.16),canopy.darkened(.08+.07*wave),line)
+        _put("quickset",p+Vector3.UP*(.87+.06*wave),Vector3(.32,.50,.91),canopy.lightened(.13+.07*cos(d*3)),line)
+
+func _copse(p:Vector3,r:float):
+    # Broad blackberry clumps follow the circular solid at ground level.
+    _put("bramble",p+Vector3.UP*r*.14,Vector3(1.83,.83,1.83)*r,canopy.darkened(.14))
+    for i in 9:
+        var a:=TAU*i/9
+        var pos:=p+Vector3(sin(a)*.66,.18,cos(a)*.66)*r
+        _put("bramble",pos,Vector3(.68,.69+.18*sin(i*4.0),.68)*r,canopy.lightened(.05+.05*cos(a*3)))
+
+func _oast(p:Vector3):
+    # Paired brick kilns with slate spires and white wind cowls beyond the field.
+    for i in 2:
+        var base:=p+Vector3.RIGHT*i*5.3
+        _put("bale",base+Vector3.UP*3.4,Vector3(4.8,6.8,4.8),Color("a65e40"))
+        _put("bale",base+Vector3.UP*6.68,Vector3(5.15,.26,5.15),Color("513935"))
+        _put("spire",base+Vector3.UP*9.05,Vector3(5.36,4.6,5.36),Color("465866"))
+        _put("bale",base+Vector3.UP*11.9,Vector3(1.12,1.25,1.12),Color("f6edca"))
+        _put("spire",base+Vector3.UP*12.83,Vector3(1.55,.74,1.55),Color("fff8da"))
+        _timber(base+Vector3(0,12.1,0),base+Vector3(1.55,12.74,0),.35,.27,Color("f6edca"))
+        for y in [2.2,4.8]:
+            _put("walls",base+Vector3(0,y,2.36),Vector3(.79,1.11,.12),Color("3e443f"))
+            _put("timber",base+Vector3(0,y-.59,2.39),Vector3(1.02,.14,.22),Color("d8bc8a"))
 
 func _fence(a:Vector3,b:Vector3):
     var count:=ceili(a.distance_to(b)/2.5)
@@ -255,9 +308,22 @@ func build(level:Dictionary):
     var marsh:="Marsh" in farm
     meadow=Color("b8be72") if "Downs" in farm else Color("8cad69") if marsh else Color("9ab962")
     canopy=Color("6c9133") if orchard else Color("537635")
+    var mere:bool="Mereworth" in farm or level.get("environment","")=="mereworth"
+    if mere:
+        meadow=Color("89b871")
+        canopy=Color("426937")
     _light()
+    # Front three-quarter light on the title pose. Preserve the integrated
+    # factory's energy, fog, shadow budget and sky.
+    sun.rotation_degrees.y=123
     _pasture(level)
-    for seg in level.get("fences",[]):_fence(_point(seg.a),_point(seg.b))
+    for seg in level.get("fences",[]):
+        var start:=_point(seg.a)
+        var end:=_point(seg.b)
+        if mere and _divider(start,end,level.get("pen",[])):
+            _quickset(start,end)
+        else:
+            _fence(start,end)
     for gate in level.get("gates",[]):
         var a:=_point(gate.a)
         var d:=_point(gate.b)-a
@@ -272,12 +338,18 @@ func build(level:Dictionary):
     for ob in level.get("obstacles",[]):
         var pos:=_point(ob.p)
         var r:=float(ob.r)
-        if orchard:_tree(pos,minf(.8,r*1.4),true)
+        if mere:_copse(pos,r)
+        elif orchard:_tree(pos,minf(.8,r*1.4),true)
         else:_put("stone",pos+Vector3.UP*.25*r,Vector3(1.94,1.4,1.89)*r,Color("999682"))
     if "Estate" in farm:
         sun.light_color=Color("ffd6a3")
         sun.rotation_degrees.x=-29
         _barn(Vector3(bounds.get_center().x+8,0,bounds.position.y-6))
+    if mere:
+        _oast(Vector3(bounds.get_center().x-21,0,bounds.position.y-7))
+        for i in 11:
+            var x:=bounds.position.x+2+i*2.65
+            _put("crop",Vector3(x,.26,bounds.end.y+8),Vector3(2.25,.56,11),Color("c4ae56") if i%2 else Color("ab9f4b"))
     if not marsh:
         _barn(Vector3(bounds.get_center().x-9,0,bounds.position.y-6))
     if "Weald" in farm or "Estate" in farm:
@@ -307,7 +379,7 @@ func build(level:Dictionary):
                 _put("hedge",Vector3(v.x,.54,v.y),Vector3(_r(1.65,2.2),_r(1.4,2.1),_r(1.7,2.1)),canopy.darkened(_r(0,.24)))
                 var shoulder:=v+dir*.43-side*.33
                 _put("hedge",Vector3(shoulder.x,.84+.23*sin(i*1.72),shoulder.y),Vector3(1.32,1.07,1.25),canopy.lightened(.06+.05*cos(i*2.37)))
-            if i%8==0 and not marsh and edge!=0:
+            if i%8==0 and not marsh and (edge!=0 or absf(v.x-bounds.get_center().x+9)>6):
                 var loc:=v+side*_r(2,6)
                 _tree(Vector3(loc.x,0,loc.y),_r(.78,1.42))
     if orchard or "Mereworth" in farm:
@@ -319,7 +391,7 @@ func build(level:Dictionary):
         var z:=_r(bounds.position.y,bounds.end.y)
         var pos:=Vector3(x,0,z)
         var k:=_r(.35,.91)
-        _put("tuft",pos,Vector3.ONE*k,meadow.lerp(canopy,_r(.08,.63)),Basis(Vector3.UP,_r(0,TAU)))
+        _put("tuft",pos,Vector3.ONE*k,meadow.lerp(canopy,_r(.05,.48)),Basis(Vector3.UP,_r(0,TAU)))
         if i%17==0:
             _put("bloom",pos+Vector3.UP*.086*k,Vector3(.052,.035,.05),Color("f9dd64") if i%3 else Color("fff8eb"))
     _flush()
