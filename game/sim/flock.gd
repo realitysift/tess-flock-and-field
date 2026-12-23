@@ -24,6 +24,8 @@ class Animal:
 	var trait_scale := 1.0
 	var regroup := Vector2.ZERO
 	var scan_tick := 0
+	var escape_ticks:=0
+	var escape_axis:=Vector2.ZERO
 	var in_pen := false
 	var close:Array[Animal]=[]
 	var state := "graze"
@@ -235,6 +237,36 @@ func local_group(cell:Vector2i)->Array:
 	neighbourhoods[cell]=result
 	return result
 
+# A stationary ewe driven into two meeting rails cannot go farther
+# from Tess on the direct line. Choose a clear flank once, then travel
+# along that rail under normal acceleration and collision constraints.
+func flank(s:Animal,away:Vector2)->Vector2:
+	var first:=Vector2.ZERO
+	for wall in walls:
+		var offset:=s.p-Geometry2D.get_closest_point_to_segment(s.p,wall[0],wall[1])
+		if offset.length_squared()>(EWE+.012)*(EWE+.012): continue
+		var normal:=offset.normalized()
+		if normal.dot(away)>=-.04: continue
+		if first==Vector2.ZERO:
+			first=normal
+			continue
+		if absf(first.dot(normal))>.01: continue
+		# The inward normal at one wall runs parallel to the other.
+		var best:=-INF
+		var lane:=Vector2.ZERO
+		for axis:Vector2 in [first,normal]:
+			var end:=s.p+axis*2.65
+			var near:=Geometry2D.get_closest_point_to_segment(dog.p,s.p,end)
+			var clearance:=dog.p.distance_squared_to(near)
+			if clearance<(EWE+DOG+.08)*(EWE+DOG+.08): continue
+			if not unobstructed(s.p,end): continue
+			var quality:=axis.dot(away)+minf(1.0,clearance*.25)
+			if quality>best:
+				best=quality
+				lane=axis
+		return lane
+	return Vector2.ZERO
+
 func steer(s:Animal,focus:bool):
 	var cell:=Vector2i((s.p/CELL).floor())
 	var avoid:=Vector2.ZERO
@@ -309,6 +341,14 @@ func steer(s:Animal,focus:bool):
 			var lateral:=towards.dot(tangent)
 			var width:float=gap[0].distance_to(gap[1])*0.5-0.65
 			v+=tangent*clampf(lateral-clampf(lateral,-width,width),-1.25,1.25)*1.7
+	if s.in_pen or neighbours>0:
+		s.escape_ticks=0
+	elif s.escape_ticks==0 and s.speed<.06 and pressure>.05 and occupied_tiles.has(Vector2i((s.p/TILE).floor())):
+		s.escape_axis=flank(s,direction)
+		if s.escape_axis!=Vector2.ZERO: s.escape_ticks=90
+	if s.escape_ticks>0:
+		v=s.escape_axis*(2.55*s.trait_scale)
+		s.escape_ticks-=1
 	v+=avoid
 	if s.alert>0.73: s.state="flight"
 	elif s.alert>0.14: s.state="drive"
