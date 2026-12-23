@@ -15,6 +15,7 @@ var grounding
 var field:Node3D
 var hero
 var flock:=[]
+var flock_shadow
 var index:=0
 var levels:=[]
 var manifest:={}
@@ -117,6 +118,7 @@ func begin(i:int,title:=false,practice:=false):
 	field.add_child(world)
 	world.build(levels[i])
 	grounding=null
+	flock_shadow=null
 	quality()
 	flock.clear()
 	hero=Actor.new()
@@ -149,6 +151,16 @@ func begin(i:int,title:=false,practice:=false):
 	camera(true)
 	field.reset_physics_interpolation()
 	$View.reset_physics_interpolation()
+	# Trials on the 70 and 100 sheep jobs support reserving
+	# a second representation. Keep all lit models and animation intact.
+	if flock.size()>=70:
+		var batch:=preload("res://game/core/flock_shadow.gd").new()
+		field.add_child(batch)
+		if batch.bind(flock):
+			flock_shadow=batch
+			batch.enable(world.quality==1)
+		else:
+			batch.free()
 
 func resized_field():
 	if world!=null: apply_view_quality()
@@ -347,6 +359,7 @@ func camera(snap:=false):
 func quality():
 	world.set_quality({"low":0,"balanced":1,"high":2}.get(profile.settings.quality,1))
 	apply_view_quality()
+	if flock_shadow!=null: flock_shadow.enable(world.quality==1)
 	if world.quality==0 and grounding==null:
 		grounding=preload("res://game/core/grounding.gd").new()
 		field.add_child(grounding)

@@ -71,6 +71,37 @@ func approach(tree:SceneTree,game,id:String,limit:int):
 	print("GATE TEST ",id," tick ",game.sim.ticks," position ",game.sim.dog.p," home ",game.sim.occupancy.size()," path ",game.sim.path_length)
 	if game.sim.ticks!=limit or game.sim.won or game.stick.touch!=-1: failures+=1
 
+# Restore normal animation and advance 48 fixed ticks after the paired
+# frames. Check both ends of the instance buffer against the interpolated
+# skeleton on a real renderer. Headless does not return drawn transforms.
+func moving(tree:SceneTree,game,batch):
+	game.field.process_mode=Node.PROCESS_MODE_INHERIT
+	batch.process_mode=Node.PROCESS_MODE_INHERIT
+	game.quality()
+	var rendered:=DisplayServer.get_name()!="headless"
+	var count:=0
+	var start:int=game.sim.ticks
+	if not batch.active: failures+=1;return
+	game.stick.touch=3
+	for i in 48:
+		game.stick.axis=Vector2.UP.rotated(.02*i)*.45
+		game._physics_process(1./60)
+		if not rendered:
+			await tree.process_frame
+			continue
+		await RenderingServer.frame_post_draw
+		for idx in [0,batch.rigs.size()-1]:
+			var rig:Skeleton3D=batch.rigs[idx]
+			var basis:Transform3D=batch.global_transform.affine_inverse()*rig.get_global_transform_interpolated()
+			for k in batch.PARTS:
+				var expected:Transform3D=basis*rig.get_bone_global_pose(batch.ids[k])*batch.offsets[k]
+				var actual:Transform3D=batch.multimesh.get_instance_transform(idx*batch.PARTS+k)
+				if actual.origin.distance_to(expected.origin)>.003 or not actual.is_finite(): failures+=1
+				count+=1
+	game.clear_inputs()
+	if game.sim.ticks!=start+48 or game.sim.won or (rendered and count!=672): failures+=1
+	print("SHADOW MOVE ",game.sim.level.id," ticks ",game.sim.ticks-start," drawn anchors ",count," failures ",failures)
+
 func run(tree:SceneTree,dest:String,late:=false):
 	var game=load("res://game/core/field.tscn").instantiate()
 	tree.root.add_child(game)
@@ -83,9 +114,12 @@ func run(tree:SceneTree,dest:String,late:=false):
 		game.levels[0]=JSON.parse_string(FileAccess.get_file_as_string("res://content/levels/"+id+".json"))
 		game.profile.settings.quality="balanced"
 		game.begin(0)
-		var batch:=Batch.new()
-		game.field.add_child(batch)
-		if not batch.bind(game.flock) or batch.multimesh.instance_count!=game.flock.size()*Batch.PARTS:
+		var batch=game.flock_shadow
+		if game.flock.size()<70:
+			batch=Batch.new()
+			game.field.add_child(batch)
+			if not batch.bind(game.flock): failures+=1;break
+		if batch==null or batch.multimesh.instance_count!=game.flock.size()*Batch.PARTS:
 			failures+=1
 			break
 		if late:
@@ -109,6 +143,7 @@ func run(tree:SceneTree,dest:String,late:=false):
 			game.camera(true)
 			game.get_node("View").reset_physics_interpolation()
 			await pair(tree,game,batch,dest,label+"-survey")
+		if late: await moving(tree,game,batch)
 	game.sound.cue("pause",{})
 	game.sound.cue("ambience",{"enabled":false})
 	OS.delay_msec(150)
