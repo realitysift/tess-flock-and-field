@@ -613,7 +613,7 @@
   "tutorial": [
     {
       "id": "gather",
-      "text": "Gather the smaller groups in the western lanes first.",
+      "text": "Gather the smaller groups in the orchard lanes on the starting side of the middle gate.",
       "trigger": "gather"
     },
     {
