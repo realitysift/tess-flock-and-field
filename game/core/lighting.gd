@@ -127,13 +127,13 @@ void fragment(){
 # second draw of every distant tree, rail and moving animal.
 func set_quality(value:int):
 	super.set_quality(value)
-	# Preserve grass texture detail at grazing angles without changing
+	# Reserve anisotropic turf filtering for High without changing
 	# animal, fence, HUD or Low quality samplers.
 	var field:=get_node_or_null("Pasture") as MeshInstance3D
 	if field and field.material_override is BaseMaterial3D:
 		var turf:=field.material_override as BaseMaterial3D
 		turf.albedo_color=Color("e2efd9")
-		turf.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC if quality>0 else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		turf.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC if quality==2 else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	shadow_budget(quality)
 	if not is_instance_valid(sun): return
 	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if quality==2 else DirectionalLight3D.SHADOW_ORTHOGONAL
