@@ -74,7 +74,7 @@ func run():
 		for i in 3: await process_frame
 		if game.screen!="active" or game.sim.level.id!=id: break
 		if id=="hedge_bend": await capture_field("mereworth")
-		if id in ["orchard_edge","long_meadow","orchard_rows","the_turning_gate","orchard_sweep"]: await capture_field(id)
+		if id in ["orchard_edge","long_meadow","orchard_rows","the_turning_gate","orchard_sweep","valley_gathering","streamside_drive","hill_and_hollow"]: await capture_field(id)
 		var saw_rescue:=false
 		var saw_settle:=false
 		press(pad,true)
@@ -93,7 +93,10 @@ func run():
 				if game.sim.ticks==3500 and id=="orchard_rows": await capture_field("lanes")
 				if game.sim.ticks==13170 and id=="the_turning_gate": await capture_field("turn")
 				if game.sim.ticks==28074 and id=="orchard_sweep": await capture_field("sweep")
-				if (game.sim.ticks==360 and id=="first_paddock") or (game.sim.ticks==28074 and id=="orchard_sweep"):
+				if game.sim.ticks==11181 and id=="valley_gathering": await capture_field("valley")
+				if game.sim.ticks==7713 and id=="streamside_drive": await capture_field("stream")
+				if game.sim.ticks==11000 and id=="hill_and_hollow": await capture_field("hollow")
+				if (game.sim.ticks==360 and id=="first_paddock") or (game.sim.ticks==28074 and id=="orchard_sweep") or (game.sim.ticks==22000 and id=="hill_and_hollow"):
 					await measure_view()
 				if game.sim.occupancy.size()>0 and not game.sim.won:
 					if game.sim.dwell_ticks>0:
@@ -104,7 +107,9 @@ func run():
 							expected="Circle wide behind the sheep still outside."
 							for step in game.sim.level.tutorial:
 								if step.id=="rescue" and step.trigger=="win": expected=step.text
-						saw_rescue=saw_rescue or game.hint()==expected
+						if game.sim.gaps.size()>2 and game.profile.settings.hints:
+							saw_rescue=saw_rescue or game.hint().begins_with("Guide this group")
+						else: saw_rescue=saw_rescue or game.hint()==expected
 				if game.sim.won: break
 			if game.sim.won: break
 		press(pad,false)
@@ -114,6 +119,12 @@ func run():
 		if game.sim.gaps.size()>1 and game.sim.passed.size()!=game.sim.sheep.size():
 			push_error("Missed passage "+id+" "+str(game.sim.passed.size()))
 			break
+		if game.sim.gaps.size()>2:
+			for a in game.sim.sheep:
+				if game.sim.passed.get(a.id,0)!=game.sim.gaps.size()-1:
+					push_error("Missed divider "+a.id)
+					quit(1)
+					return
 		if not game.tutorial.has("gate") or not game.tutorial.has("win") or not saw_settle or not saw_rescue:
 			push_error("Incomplete pen feedback "+id)
 			break

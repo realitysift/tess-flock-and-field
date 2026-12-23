@@ -83,6 +83,7 @@ capture_game field
 adb shell input swipe 180 540 180 446 16000
 sleep 3
 capture_game drive
+primary_pid="$(adb shell pidof "$pkg" | tr -d '\r')"
 adb shell input keyevent KEYCODE_HOME
 wait_for_focus "$home"
 # A focused Launcher can still be transitioning away from the game's
@@ -201,3 +202,44 @@ capture_game mapplay
 adb logcat -d -v brief --pid="$selector_pid" > "$RUNNER_TEMP/map-log"
 grep -F 'Fields screen active job market_garden ticks 0 distance 0' "$RUNNER_TEMP/map-log"
 if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|[Gg]odot.*ERROR:|Fatal signal|Failed to load resource' "$RUNNER_TEMP/map-log"; then exit 1; fi
+
+# Measure the initial active window separately from the pause. Log elapsed
+# monotonic time, so a fixed-step simulation cannot conceal dropped steps.
+adb logcat -d -v monotonic --pid="$primary_pid" > "$RUNNER_TEMP/balanced-timing"
+grep -F "Fields screen" "$RUNNER_TEMP/balanced-timing" || true
+# Optional A/B trial. Choose Low through the actual settings menu, save,
+# restart, open the same job from the map, then repeat the original drag.
+# No timing verdict without a matching quality label in the draw trace.
+adb shell am force-stop "$pkg"
+start_game
+wait_for_focus "$pkg"
+adb shell input tap 350 435
+sleep 3
+adb shell input tap 350 492
+sleep 2
+capture_game presets
+adb shell input keyevent KEYCODE_DPAD_UP
+sleep 1
+adb shell input keyevent KEYCODE_DPAD_CENTER
+sleep 5
+capture_game quality
+adb shell am force-stop "$pkg"
+start_game
+wait_for_focus "$pkg"
+second_pid="$(adb shell pidof "$pkg" | tr -d '\r')"
+adb shell input tap 350 305
+sleep 4
+adb shell input tap 350 242
+sleep 7
+capture_game repeat
+adb shell input swipe 180 540 180 446 16000
+sleep 3
+capture_game repeatdrive
+adb shell input keyevent KEYCODE_HOME
+wait_for_focus "$home"
+adb logcat -d -v monotonic --pid="$second_pid" > "$RUNNER_TEMP/repeat-timing"
+grep -E 'Fields (screen|draws)' "$RUNNER_TEMP/repeat-timing" || true
+if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|[Gg]odot.*ERROR:|Fatal signal|Failed to load resource' "$RUNNER_TEMP/repeat-timing"; then exit 1; fi
+if ! grep -q 'Fields draws first_paddock low ' "$RUNNER_TEMP/repeat-timing"; then
+  echo 'LOW TRIAL UNVERIFIED. Do not compare presets.'
+fi

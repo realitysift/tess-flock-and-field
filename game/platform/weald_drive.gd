@@ -1,6 +1,7 @@
 extends SceneTree
-## Staged pressure and navigation checks only. No unlocks or save writes.
+## Partial pressure and navigation checks only. No unlocks or save writes.
 const Flock=preload("res://game/sim/flock.gd")
+var guide=preload("res://game/core/guide.gd").new()
 const ROUTES={
 	"valley_gathering":[[10, 30, 1], [10, 23], [9, 19], [8, 15], [7, 11], [8, 7], [7, 3], [6, -1], [4, -5], [2, -9], [1, -13]],
 	"streamside_drive":[[14,33,1],[16,18,1],[18,17],[20,20],[22,24],[24,27],[28,28],[26,36,1],[49,37,1],[53,21,1],[50,20],[48,23],[45,27],[42,31],[39,32],[37,29],[36,26],[35,22],[33,18],[34,14],[33,10],[33,6],[33,2],[33,-3],[34,-7],[35,-11],[35,-14]],
@@ -19,6 +20,7 @@ func probe(id:String)->bool:
 	for g in sim.gaps:
 		peaks.append(0)
 		crossings.append({})
+	var middle:=0
 	var last:=PackedVector2Array()
 	for a in sim.sheep: last.append(a.p)
 	var pad:=Vector2(170,530)
@@ -30,6 +32,8 @@ func probe(id:String)->bool:
 			if delta.length()<.23: break
 			var raw:=(pad+delta.normalized()*84*(.085+.915*strength)-pad)/84
 			sim.step(raw.normalized()*clampf((raw.length()-.085)/.915,0,1))
+			var best:=INF
+			var next:int=sim.gaps.size()-1
 			for i in sim.sheep.size():
 				var pos:Vector2=sim.sheep[i].p
 				if not pos.is_finite() or pos.distance_to(last[i])>.127: return false
@@ -44,10 +48,22 @@ func probe(id:String)->bool:
 						peaks[k]=maxi(peaks[k],crossings[k].size())
 					elif k<sim.gaps.size()-1: return false
 				if sim.occupancy.has(sim.sheep[i].id) and not crossings.back().has(i): return false
+				if not sim.occupancy.has(sim.sheep[i].id):
+					var d:=pos.distance_squared_to(sim.dog.p)
+					var stage:=0
+					while stage<sim.gaps.size()-1 and crossings[stage].has(i): stage+=1
+					if d<best or (d==best and stage>next):
+						best=d
+						next=stage
 				last[i]=pos
+			if guide.next_opening(sim)!=next: return false
+			if sim.gaps.size()==3:
+				if sim.ticks==2600: print("HOLLOW 2600 checked opening ",next+1)
+				if next==1: middle+=1
 			if sim.won: break
 		if sim.won: break
-	print("WEALD DRIVE ",id," peaks ",peaks," inside ",sim.occupancy.size(),"/",sim.sheep.size()," tick ",sim.ticks," won ",sim.won)
+	if sim.gaps.size()==3 and middle==0: return false
+	print("WEALD DRIVE ",id," middle ticks ",middle," peaks ",peaks," inside ",sim.occupancy.size(),"/",sim.sheep.size()," tick ",sim.ticks," won ",sim.won)
 	return peaks.min()>0 and not sim.won and sim.dwell_ticks==0 and sim.occupancy.size()>0 and sim.occupancy.size()<sim.sheep.size()
 func _initialize():
 	var failures:=0
@@ -55,4 +71,5 @@ func _initialize():
 		if not probe(id):
 			print("FAIL ",id)
 			failures+=1
+	guide.free()
 	quit(failures)

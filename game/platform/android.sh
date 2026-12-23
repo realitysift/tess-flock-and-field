@@ -53,7 +53,7 @@ cd "$root"
 git rev-parse HEAD >"$work/check/source.txt"
 python3 tools/qa/apk_probe.py "$work/Tess.apk"
 unzip -Z1 "$work/Tess.apk" >"$work/names"
-for f in assets/assets/manifest.json assets/content/levels/{first_paddock,market_garden,meadow_gate,hedge_bend,orchard_edge,long_meadow,orchard_rows,the_turning_gate,orchard_sweep}.json assets/game/core/field.tscn.remap; do grep -Fx "$f" "$work/names"; done
+for f in assets/assets/manifest.json assets/content/levels/{first_paddock,market_garden,meadow_gate,hedge_bend,orchard_edge,long_meadow,orchard_rows,the_turning_gate,orchard_sweep,valley_gathering,streamside_drive,hill_and_hollow}.json assets/game/core/field.tscn.remap; do grep -Fx "$f" "$work/names"; done
 if grep -E "\.blend$|\.key$|\.crt$|^assets/qa/" "$work/names"; then exit 1; fi
 "$work/$editor" --headless --fixed-fps 60 -s game/core/play_test.gd -- --test-profile 2>&1 | tee "$work/test"
 grep -F 'INTEGRATED FAILURES 0' "$work/test"
@@ -64,21 +64,21 @@ grep -F 'pin pairs 297 failures 0' "$work/orbit"
 grep -F "MOTION failures 0" "$work/motion"
 if grep -E "SCRIPT ERROR|ERROR:" "$work/motion"; then exit 1; fi
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/orbit"; then exit 1; fi
-test "$(grep -Ec '^assets/content/levels/.*[.]json$' "$work/names")" = 9
+test "$(grep -Ec '^assets/content/levels/.*[.]json$' "$work/names")" = 12
 "$work/$editor" --headless -s game/platform/meadows_test.gd
 "$work/$editor" --headless -s game/sim/routes.gd
 "$work/$editor" --headless -s game/sim/regression.gd
 "$work/$editor" --headless -s game/platform/pressure_test.gd
 "$work/$editor" --headless --fixed-fps 60 -s game/core/campaign_test.gd -- --test-profile 2>&1 | tee "$work/campaign"
-grep -F "CAMPAIGN 9 reloaded 9" "$work/campaign"
+grep -F "CAMPAIGN 12 reloaded 12" "$work/campaign"
 if grep -E "SCRIPT ERROR|ERROR:" "$work/campaign"; then exit 1; fi
 "$work/$editor" --headless --fixed-fps 60 -s game/platform/hedge_test.gd -- --test-profile 2>&1 | tee "$work/hedge"
-grep -F "CAMPAIGN 9 reloaded 9" "$work/hedge"
+grep -F "CAMPAIGN 12 reloaded 12" "$work/hedge"
 if grep -E "SCRIPT ERROR|ERROR:" "$work/hedge"; then exit 1; fi
 "$work/$editor" --headless -s qa/instant/hud_smoke.gd
 "$work/$editor" --headless -s qa/instant/map_results_probe.gd
 "$work/$editor" --headless -s game/platform/weald_drive.gd
-for check in save_test thumb_test framing_test map_touch_test; do
+for check in divider_test save_test thumb_test framing_test map_touch_test; do
   "$work/$editor" --headless --fixed-fps 60 -s "game/platform/$check.gd" -- --test-profile 2>&1 | tee "$work/$check"
   if grep -E 'SCRIPT ERROR|ERROR:|^FAIL ' "$work/$check"; then exit 1; fi
 done
@@ -89,8 +89,8 @@ grep -F 'INTEGRATED FAILURES 0' "$work/render"
 render_result=0
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/render"; then render_result=1; fi
 xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 --resolution 960x540 -s game/core/campaign_test.gd -- --test-profile 2>&1 | tee "$work/farms"
-grep -F "CAMPAIGN 9 reloaded 9" "$work/farms"
-for view in mereworth hedge-gap orchard_edge long_meadow orchard_rows lanes the_turning_gate turn orchard_sweep sweep; do test -s "$work/check/$view.png"; done
+grep -F "CAMPAIGN 12 reloaded 12" "$work/farms"
+for view in mereworth hedge-gap orchard_edge long_meadow orchard_rows lanes the_turning_gate turn orchard_sweep sweep valley_gathering valley streamside_drive stream hill_and_hollow hollow; do test -s "$work/check/$view.png"; done
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/farms"; then render_result=1; fi
 xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 --resolution 960x540 -s tools/art/grass_check.gd -- --test-profile 2>&1 | tee "$work/blades"
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/blades"; then render_result=1; fi
@@ -105,7 +105,7 @@ xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibi
 for view in ridge bank brook rock; do test -s "$work/check/weald-$view.png"; done
 if grep -E 'SCRIPT ERROR|ERROR:|^FAIL ' "$work/weald"; then render_result=1; fi
 emulator_result=0
-timeout 360 bash game/platform/emulator.sh "$work/Tess.apk" "$work/check" || emulator_result=$?
+timeout 540 bash game/platform/emulator.sh "$work/Tess.apk" "$work/check" || emulator_result=$?
 echo "Emulator exit $emulator_result"
 cd "$work/check"
 files=(Fields.apk *.png source.txt)
