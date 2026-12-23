@@ -6,30 +6,47 @@ const BANK_SHA:="3ded65506693fecaaa13151cb0578cbf249345355a15900ed90d1598e8cc263
 const BYTES_PER_CALL:=38400
 var calls:Array[AudioStreamWAV]=[]
 var last_call:=-1
+const SHEEP_PATH:="res://assets/sheep.bank"
+const SHEEP_SHA:="1105e19a6b4541cd0bea6271d22d0d86cc9a22eb7fd7b3727c8b4356bc818600"
+const SHEEP_BYTES:=[84450,84374,64584]
+var bleats:Array[AudioStreamWAV]=[]
+var last_bleat:=-1
 var chooser:=RandomNumberGenerator.new()
 
 func _ready() -> void:
 	super._ready()
-	if not FileAccess.file_exists(BANK_PATH): return
-	var file:=FileAccess.open(BANK_PATH,FileAccess.READ)
-	if not file or file.get_length()!=3*BYTES_PER_CALL or FileAccess.get_sha256(BANK_PATH)!=BANK_SHA:
-		push_warning("Voice bank mismatch. Using built-in effects.")
+	chooser.randomize()
+	load_bank(BANK_PATH,BANK_SHA,[BYTES_PER_CALL,BYTES_PER_CALL,BYTES_PER_CALL],calls)
+	load_bank(SHEEP_PATH,SHEEP_SHA,SHEEP_BYTES,bleats)
+
+func load_bank(path:String,pin:String,sizes:Array,target:Array[AudioStreamWAV]):
+	if not FileAccess.file_exists(path): return
+	var expected:=0
+	for size in sizes: expected+=size
+	var file:=FileAccess.open(path,FileAccess.READ)
+	if not file or file.get_length()!=expected or FileAccess.get_sha256(path)!=pin:
+		push_warning("Voice bank mismatch. Using built-in effect.")
 		return
-	for i in 3:
+	for size in sizes:
 		var wav:=AudioStreamWAV.new()
 		wav.format=AudioStreamWAV.FORMAT_16_BITS
 		wav.mix_rate=48000
-		wav.data=file.get_buffer(BYTES_PER_CALL)
-		calls.append(_guarded(wav))
-	chooser.randomize()
+		wav.data=file.get_buffer(size)
+		target.append(_guarded(wav))
+
+func choose(count:int,last:int)->int:
+	# Independent of simulation randomness. Never immediately repeat.
+	var index:=chooser.randi_range(0,count-1-int(last>=0))
+	return index+1 if last>=0 and index>=last else index
 
 func _voice_for(name:String) -> AudioStreamWAV:
-	if name!="bark" or calls.is_empty(): return super._voice_for(name)
-	# Local audio randomness never consumes the simulation's random state.
-	var index:=chooser.randi_range(0,calls.size()-1-int(last_call>=0))
-	if last_call>=0 and index>=last_call: index+=1
-	last_call=index
-	return calls[index]
+	if name=="bark" and not calls.is_empty():
+		last_call=choose(calls.size(),last_call)
+		return calls[last_call]
+	if name=="bleat" and not bleats.is_empty():
+		last_bleat=choose(bleats.size(),last_bleat)
+		return bleats[last_bleat]
+	return super._voice_for(name)
 
 # Pre-expand mono PCM once. Keep a silent guard region beyond the loop end
 # so the Android mixer can interpolate across the final block of wind safely.
@@ -63,4 +80,8 @@ func _apply_levels() -> void:
 
 func cue(name:String,data:Dictionary) -> void:
 	if clips.has(name) and (levels.master<=0 or levels.sfx<=0 or data.get("gain",1.0)<=0): return
+	# Keep recorded calls at their source pitch. Distance still controls gain.
+	if name=="bleat" and not bleats.is_empty():
+		data=data.duplicate()
+		data.erase("pitch")
 	super.cue(name,data)

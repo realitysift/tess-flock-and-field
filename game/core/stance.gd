@@ -41,6 +41,10 @@ func solve(upper:int,lower:int,ankle:int,shift:Vector3):
 	rig.set_bone_pose_rotation(ankle,(shin.inverse()*foot.basis).get_rotation_quaternion())
 
 func apply():
+	standard()
+	if remaining_support>0 and resting<=20: recover()
+
+func standard():
 	var frame:=rig.global_transform
 	var moved:=frame.origin.distance_squared_to(last.origin)
 	var bank:=frame.basis.z.dot(last.basis.z)
@@ -90,3 +94,71 @@ func apply():
 		delta.y=0
 		if delta.length_squared()>.00000001: pending[i]=delta
 		latest[i]=at
+
+# Only after a sprint release. Keep one world-space support sample per
+# simulation tick even when play/seek emits several mixer callbacks.
+# Do not advance the recovery window while a player stays at rest.
+var previous_feet:={}
+var feet:={}
+var remaining_support:=0
+var resting:=0
+
+func step_pose(brake:bool,speed:float):
+	if brake: remaining_support=60
+	if not remaining_support: return
+	if resting>20:
+		if speed<=.001: return
+		feet={}
+	resting=resting+1 if speed<=.001 else 0
+	if speed>.001: remaining_support-=1
+	previous_feet=feet
+	if not remaining_support: clear_support()
+
+func clear_support():
+	resting=0
+	remaining_support=0
+	previous_feet={}
+	feet={}
+
+func recover():
+	if clip=="celebrate" or turning:
+		clear_support()
+		return
+	var root:=rig.global_transform
+	var inv:=root.basis.inverse()
+	feet={}
+	for leg in legs:
+		var i:=leg.paw
+		var pos:=rig.get_bone_global_pose(i).origin
+		var at:=root*pos
+		var h:=pos.y-leg.floor_y
+		var prev:Vector3=previous_feet.get(i,at)
+		var drift:=prev-at
+		drift.y=0
+		var shift:=Vector3.ZERO
+		var above:=prev.y-root.origin.y-leg.floor_y
+		if resting>8:
+			# Return diagonally paired paws to the authored idle position.
+			var age:=resting-9-(6 if leg==legs[1] or leg==legs[2] else 0)
+			if age>=0:
+				if age<5:
+					shift=inv*drift*(1.0-1.0/(5-age))
+					shift.y=.021*sin(PI*(age+1)/6.0)-h
+					leg.solve(rig,shift)
+				feet[i]=root*rig.get_bone_global_pose(i).origin
+				continue
+		if remaining_support>4 and previous_feet.has(i) and h<=.014 and above<=.006:
+			# Give up the plant before the leg overextends. Lift the toe
+			# and follow the stride without moving the actor or the floor.
+			if drift.length()>.052:
+				shift.y=maxf(0,.014-h)
+				shift.z=clampf((inv*drift).z,-.036,.036)
+			else:
+				shift=inv*drift
+				shift.y=-h
+		elif h<-.001 or (h<.035 and above>h and above>.006 and above<.060):
+			shift.y=-h
+		if shift.length_squared()>.00000001:
+			leg.solve(rig,shift)
+			at=root*rig.get_bone_global_pose(i).origin
+		feet[i]=at

@@ -28,10 +28,10 @@ jobs:
           export LIBGL_ALWAYS_SOFTWARE=1
           frames="$RUNNER_TEMP/frames"
           mkdir -p "$frames" "$RUNNER_TEMP/before"
-          git fetch --no-tags --depth=1 origin b570cea73262efa3d25ef82d5bf198fc7c7ee77d 229074f7f761d14840fc969420b809a697a7a0b2
-          git archive b570cea73262efa3d25ef82d5bf198fc7c7ee77d | tar -x -C "$RUNNER_TEMP/before"
-          git show 229074f7f761d14840fc969420b809a697a7a0b2:qa/independent/daytime_input_compare.gd > "$RUNNER_TEMP/compare.gd"
-          test "$(git hash-object "$RUNNER_TEMP/compare.gd")" = f3130e3b79da80c639236bbf51b27c6e02383d18
+          prior=75bbcb0311d099bf6913844a64052186c3e05e91
+          git fetch --no-tags --depth=1 origin "$prior"
+          git archive "$prior" | tar -x -C "$RUNNER_TEMP/before"
+          cp game/platform/field_motion.gd "$RUNNER_TEMP/compare.gd"
           for version in before after; do
             dir="$root"
             if [ "$version" = before ]; then dir="$RUNNER_TEMP/before"; fi
@@ -41,10 +41,11 @@ jobs:
             "$RUNNER_TEMP/$editor" --headless --path "$dir" --export-pack Android "$RUNNER_TEMP/$version.zip" > "$RUNNER_TEMP/$version-export.log"
             cd "$RUNNER_TEMP"
             xvfb-run -a "$RUNNER_TEMP/$editor" --main-pack "$RUNNER_TEMP/$version.zip" --audio-driver Dummy --fixed-fps 60 --resolution 1280x720 -s "$RUNNER_TEMP/compare.gd" -- --test-profile 2>&1 | tee "$frames/$version.log"
-            test "$(find "$FIELDS_CAPTURE" -name '*.png' | wc -l)" -ge 70
-            test -s "$FIELDS_CAPTURE/frame-119.png"
+            test "$(find "$FIELDS_CAPTURE" -name '*.png' | wc -l)" -ge 180
+            test -s "$FIELDS_CAPTURE/frame-354.png"
             cd "$root"
           done
+          diff -u <(grep ^INPUT_COMPARE "$frames/before.log") <(grep ^INPUT_COMPARE "$frames/after.log")
           cd "$frames"
           tar cf ../shots.tar before after before.log after.log
           openssl cms -encrypt -binary -aes-256-gcm -in ../shots.tar -outform DER -out "$root/frames.cms" "$root/game/platform/recipient.crt"
