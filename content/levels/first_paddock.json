@@ -222,8 +222,8 @@
       "trigger": "gate"
     },
     {
-      "id": "finish",
-      "text": "Keep all six sheep inside the pen together.",
+      "id": "rescue",
+      "text": "Only sheep fully inside count. Walk wide behind any still outside.",
       "trigger": "win"
     }
   ],
