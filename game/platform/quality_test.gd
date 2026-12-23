@@ -31,10 +31,11 @@ func run():
 		if tier>0: verify(sun.directional_shadow_max_distance==(55 if tier==2 else 24),mode+" distance")
 		verify(is_equal_approx(root.mesh_lod_threshold,[2.4,1.5,1.0][tier]),mode+" lod")
 		var area:=float(root.size.x)*root.size.y
-		var ceiling:float=[.65,.85,1.0][tier]
-		var limit:float=[468.0,720.0,1080.0][tier]
+		var ceiling:float=[.65,1.0,1.0][tier]
+		var limit:float=[468.0,900.0,1440.0][tier]
 		var target:=clampf(limit/maxf(1.0,maxf(root.size.y,sqrt(area*9.0/16.0))),.5,ceiling)
 		verify(is_equal_approx(root.scaling_3d_scale,target),mode+" colour budget")
+		verify(root.msaa_3d==(Viewport.MSAA_2X if tier==2 else Viewport.MSAA_DISABLED),mode+" edge sampling")
 		if tier>0:
 			var full:=int(ProjectSettings.get_setting_with_override("rendering/lights_and_shadows/directional_shadow/size"))
 			verify(game.world.atlas_size==(full if tier==2 else mini(1024,full)),mode+" shadow budget")
