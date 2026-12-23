@@ -15,6 +15,10 @@ func _action_style(active:bool,glyph:=false)->StyleBoxFlat:
 func _build_hud()->void:
 	super._build_hud()
 	var grid:=bark.get_parent() as GridContainer
+	# Expanding each column to fill an ultrawide viewport moves the
+	# first column over the old second-column target. Keep both rows
+	# at their natural width, anchored to the existing tray origin.
+	grid.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
 	var tray:=grid.get_parent() as PanelContainer
 	# Transparent backing keeps the same reserved space for hint placement.
 	var frame:=tray.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
