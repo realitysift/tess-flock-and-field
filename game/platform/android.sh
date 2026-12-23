@@ -78,7 +78,10 @@ if grep -E "SCRIPT ERROR|ERROR:" "$work/hedge"; then exit 1; fi
 "$work/$editor" --headless -s qa/instant/hud_smoke.gd
 "$work/$editor" --headless -s qa/instant/map_results_probe.gd
 "$work/$editor" --headless -s game/platform/weald_drive.gd
-for check in divider_test save_test thumb_test framing_test map_touch_test; do
+"$work/$editor" --headless -s qa/instant/practice_ui_probe.gd 2>&1 | tee "$work/practice-ui"
+grep -F "PRACTICE UI failures 0" "$work/practice-ui"
+if grep -E 'SCRIPT ERROR|ERROR:|^FAIL ' "$work/practice-ui"; then exit 1; fi
+for check in practice_test quality_test divider_test save_test thumb_test framing_test map_touch_test; do
   "$work/$editor" --headless --fixed-fps 60 -s "game/platform/$check.gd" -- --test-profile 2>&1 | tee "$work/$check"
   if grep -E 'SCRIPT ERROR|ERROR:|^FAIL ' "$work/$check"; then exit 1; fi
 done
@@ -123,7 +126,7 @@ for id in downland_drive chalk_ridge three_gate_trial; do
 done
 if grep -E 'SCRIPT ERROR|ERROR:|^FAIL ' "$work/downs"; then render_result=1; fi
 emulator_result=0
-timeout 540 bash game/platform/emulator.sh "$work/Tess.apk" "$work/check" || emulator_result=$?
+timeout 720 bash game/platform/emulator.sh "$work/Tess.apk" "$work/check" || emulator_result=$?
 echo "Emulator exit $emulator_result"
 cd "$work/check"
 files=(Fields.apk *.png source.txt)

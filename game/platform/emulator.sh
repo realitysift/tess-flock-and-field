@@ -243,3 +243,46 @@ if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|[Gg]odot.*ERROR:|Fatal signal|Failed to
 if ! grep -q 'Fields draws first_paddock low ' "$RUNNER_TEMP/repeat-timing"; then
   echo 'LOW TRIAL UNVERIFIED. Do not compare presets.'
 fi
+
+# Open the previously earned unscored replay via the real pause menu.
+# Keep this separate from the strict first-win lifecycle trace above.
+start_game
+wait_for_focus "$pkg"
+test "$(adb shell pidof "$pkg" | tr -d '\r')" = "$second_pid"
+capture_game replaypause
+if grep -q 'Fields screen results job first_paddock' "$RUNNER_TEMP/repeat-timing"; then
+  adb shell input tap 507 444
+else
+  grep -F 'Fields screen paused job first_paddock' "$RUNNER_TEMP/repeat-timing"
+  adb shell input tap 358 440
+  sleep 4
+  capture_game practiceconfirm
+  adb shell input tap 358 242
+fi
+sleep 6
+capture_game practice
+adb shell input motionevent DOWN 180 540
+adb shell input motionevent MOVE 180 500
+for attempt in $(seq 1 100); do
+  adb logcat -d -v brief --pid="$second_pid" > "$RUNNER_TEMP/practice-log"
+  if grep -q 'Fields practice held first_paddock count 6 ticks .* dwell 0 screen active won false' "$RUNNER_TEMP/practice-log"; then break; fi
+  sleep 1
+done
+adb shell input motionevent UP 180 500
+sleep 2
+capture_game practicehold
+grep -F 'Fields practice held first_paddock count 6' "$RUNNER_TEMP/practice-log"
+grep -q 'dwell 0 screen active won false' "$RUNNER_TEMP/practice-log"
+if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|[Gg]odot.*ERROR:|Fatal signal|Failed to load resource' "$RUNNER_TEMP/practice-log"; then exit 1; fi
+adb shell am force-stop "$pkg"
+start_game
+wait_for_focus "$pkg"
+post_pid="$(adb shell pidof "$pkg" | tr -d '\r')"
+test "$post_pid" != "$second_pid"
+adb shell input tap 348 242
+sleep 7
+capture_game afterpractice
+adb logcat -d -v brief --pid="$post_pid" > "$RUNNER_TEMP/after-log"
+grep -F 'Fields screen active job market_garden ticks 0 distance 0' "$RUNNER_TEMP/after-log"
+if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|[Gg]odot.*ERROR:|Fatal signal|Failed to load resource' "$RUNNER_TEMP/after-log"; then exit 1; fi
+echo "Cold Continue after practice entered Market Garden on PID $post_pid"
