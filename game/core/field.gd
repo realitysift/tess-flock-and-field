@@ -4,7 +4,7 @@ const Actor=preload("res://game/core/actor.gd")
 const Profile=preload("res://game/core/profile.gd")
 const DogScene=preload("res://assets/tess.glb")
 const SheepScene=preload("res://assets/sheep.glb")
-var hud=preload("res://game/ui/hud.gd").new()
+var hud=preload("res://game/core/field_hud.gd").new()
 var sound=preload("res://game/core/mobile_audio.gd").new()
 var stick=preload("res://game/core/stick.gd").new()
 var profile
