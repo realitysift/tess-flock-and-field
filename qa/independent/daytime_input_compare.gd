@@ -1,0 +1,35 @@
+extends SceneTree
+# External QA: unchanged scene/camera, repeat exact viewport touch on two builds.
+const PAD:=Vector2(170,530)
+var game
+func _initialize(): run.call_deferred()
+func touch(id:int,p:Vector2,down:bool):
+ var e:=InputEventScreenTouch.new(); e.index=id; e.position=p; e.pressed=down; root.push_input(e,true)
+func drag(id:int,p:Vector2,delta:Vector2):
+ var e:=InputEventScreenDrag.new(); e.index=id; e.position=p; e.relative=delta; root.push_input(e,true)
+func run():
+ if "--test-profile" not in OS.get_cmdline_user_args(): quit(2);return
+ game=load("res://game/core/field.tscn").instantiate(); root.add_child(game); game.set_physics_process(false); game.begin(0)
+ for i in 6: await process_frame
+ var sprint:Vector2=game.hud.action_buttons.sprint.get_global_rect().get_center()
+ var out:=OS.get_environment("FIELDS_CAPTURE")
+ var drawn:=DisplayServer.get_name()!="headless"
+ var last:=Vector2.ZERO
+ for t in 210:
+  if t==0: touch(1,PAD,true)
+  var target:=Vector2.UP*24 if t<30 else (Vector2.UP*40 if t<120 else (Vector2.RIGHT*40 if t<150 else Vector2.DOWN*40))
+  if t==60: touch(2,sprint,true)
+  if t==120: touch(2,sprint,false)
+  if t==180: touch(1,PAD+last,false)
+  if t<180 and last!=target: drag(1,PAD+target,target-last);last=target
+  game._physics_process(1.0/60)
+  if t in [0,29,59,82,119,149,179,209]:
+   print("INPUT_COMPARE tick=%d pose=%s speed=%.4f travel=%.4f sprint=%s axis=%s"%[t,game.hero.pose,game.sim.dog.speed,game.sim.path_length,game.sprint,game.stick.axis])
+  if drawn and out!="" and (t%3==0 or t in [29,59,82,119,149,179,209]):
+   await RenderingServer.frame_post_draw
+   root.get_texture().get_image().save_png(out+"/frame-%03d.png"%t)
+  else: await process_frame
+ if game.stick.touch!=-1 or game.sprint or game.sim.dog.speed>.01: quit(1);return
+ game.sound.cue("pause",{});game.sound.cue("ambience",{"enabled":false});game.queue_free()
+ for i in 4: await process_frame
+ quit(0)
