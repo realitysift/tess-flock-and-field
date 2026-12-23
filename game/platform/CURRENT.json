@@ -1,15 +1,15 @@
 {
   "game": "Fields",
-  "checkpoint": "Six jobs in Offham and Mereworth, development",
-  "tested_source": "22941b07c9e59ea6b3c53057d292103c7e89525b",
-  "merged_main": "f6fb254bee9495a56779b926d50543a721bbf010",
-  "apk_sha256": "336d57ff923aff4061da32768e5879e24ece3a9d6d0395be761d077b53cc831a",
-  "android_run": 51204947502,
-  "android": "API 35 x86_64 offline. PID 2231 paused and resumed tick 435, 11.334 m. First Paddock 6/6 with three stars, results at tick 829. Cold PID 2522 entered Market Garden via Continue.",
-  "limitations": "Six installed jobs, two farms. Independent exact APK QA pending. No physical phone or FPS verdict. Debug signatures can differ across runners.",
+  "checkpoint": "Seven installed jobs across Offham, Mereworth and Faversham, development",
+  "tested_source": "00fd12a078f4706d87c0cc346e6c9ba3ac3b8868",
+  "merged_main": "8c62d638377f78ecc476a2dffae6067259ebad44",
+  "apk_sha256": "4338371f0fd032cc9a47ac56540c982b4f3f1d85f36acba727df82666991ccf2",
+  "android_run": 51214203828,
+  "android": "API 35 x86_64 offline. PID 2290 paused and resumed tick 650, 17.502 m. First Paddock 6/6 three stars at tick 887. Cold PID 2514 entered Market Garden via Continue. Private software-emulator recording is choppy.",
+  "limitations": "Seven installed jobs of 21. Independent exact APK QA pending. No physical phone or FPS verdict. Disposable debug signatures can differ.",
   "recovery": "game/platform/HANDOVER.md",
-  "apk_bytes": 55496874,
-  "input": "Six touch victories and scores reloaded with and without hints. Orchard Rows isolated test 32/32, seven scores reloaded. Two-finger timer and rescue test passed 12 checks on current HUD.",
-  "next": "Review Faversham promotion and art. Recheck compact HUD PR against thumb_test.gd. See issue #1 for later receipts.",
-  "android_job": 158156959841
+  "apk_bytes": 55542206,
+  "input": "Seven consecutive touch victories and scores reloaded with and without hints. Staged Turning Gate and Orchard Sweep also won via touch with nine scores reloaded. Storage interruption and stale writer tests passed.",
+  "next": "Review promotion of jobs 8 and 9 and their pacing. Continue coaching, visual identity and higher counts. Check issues 1 and 7 and independent QA.",
+  "android_job": 158188055892
 }

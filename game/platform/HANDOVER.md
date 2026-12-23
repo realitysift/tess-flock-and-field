@@ -54,7 +54,7 @@ Match source.txt to the exact tested commit and the APK digest to the build log.
 
 Use a disposable test profile. The default campaign is the shipped inventory.
 Offham and Mereworth now have three installed jobs each. The hedge test
-replays the six-job campaign with hints disabled. The meadows test checks
+replays the seven-job campaign with hints disabled. The meadows test checks
 divider crossings, the open crop fence tip and split-flock survey guidance.
 The Android check must also continue into Market Garden after a cold start.
 Never count a fixture-only result towards installed jobs. The motion test
@@ -81,15 +81,29 @@ voices. Accelerated headless time can exit before the audio thread drains.
 ```sh
 godot --headless --fixed-fps 60 -s game/platform/thumb_test.gd -- --test-profile
 godot --headless --fixed-fps 60 -s game/platform/orchard_test.gd -- --test-profile
+godot --headless --fixed-fps 60 -s game/platform/save_test.gd -- --test-profile
+godot --headless --fixed-fps 60 -s game/platform/turn_test.gd -- --test-profile
+godot --headless --fixed-fps 60 -s game/platform/sweep_test.gd -- --test-profile
 ```
 
 The first check uses the Orchard Edge rescue copy, timer and a 19/22 count.
 At 1280×720, three thumb origins must all support movement during a second
-finger orbit and release independently. The second check loads Orchard Rows
-into the disposable campaign only when it is still staged. It uses screen
-touches through seven jobs, 32 sheep in the last pen and seven scores after
-reload. The seventh route is long. Review pacing and hints before promotion.
-Do not count this fixture as a shipped job until it is present in the APK.
+finger orbit and release independently. Orchard Rows now ships as the seventh job.
+The orchard test replays with the timer on and hints off. The storage test
+covers transient and persistent write errors and a concurrent revision.
+Recheck independent SAVE-06 from 1213de07715aa778e5e5a30999870f86b9d056de
+with its own disposable profile. An interrupted write can still lose progress
+if Android kills the app before storage becomes writable again.
+
+Turning Gate and Orchard Sweep are staged. The last two commands append their
+fixtures to the test campaign only. The nine-job replay should reach 38/38
+at tick 20978 and 46/46 at tick 28215 and reload all nine scores. The routes
+are long. Review pacing before promotion. Move the points into ROUTES and
+update the inventory and campaign checks at the same time as promotion.
+The lane capture is from actual campaign input. Images prefixed fixture-
+are staged camera checks. The Android drive clip is a separate silent
+software-emulator recording after a cold restart, unsuitable for phone
+performance estimates.
 
 Android automation waits for launcher and game focus. A resumed Activity may
 be covered by another process. Inspect the screenshots and logcat. The
