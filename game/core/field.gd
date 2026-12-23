@@ -529,7 +529,10 @@ func _physics_process(_dt):
 	pitch=clampf(pitch+drag.y*0.003,0.21,1.16)
 	var move:=Vector2(int(keys.has(KEY_D) or keys.has(KEY_RIGHT))-int(keys.has(KEY_A) or keys.has(KEY_LEFT)),int(keys.has(KEY_S) or keys.has(KEY_DOWN))-int(keys.has(KEY_W) or keys.has(KEY_UP)))
 	if stick.touch!=-1: move=stick.axis
-	var victory:bool=sim.step(move.rotated(-yaw),sprint or keys.has(KEY_SHIFT),focus or keys.has(KEY_CTRL) or keys.has(KEY_SPACE),bark,nip)
+	var running:=sprint or keys.has(KEY_SHIFT)
+	var stalking:=focus or keys.has(KEY_CTRL) or keys.has(KEY_SPACE)
+	var victory:bool=sim.step(move.rotated(-yaw),running,stalking,bark,nip)
+	stick.show_pace(running and not stalking,sim.dog.speed,sim.dog.gait=="sprint")
 	bark=false
 	nip=false
 	if OS.is_debug_build() and sim.practice:

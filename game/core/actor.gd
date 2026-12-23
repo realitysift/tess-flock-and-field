@@ -26,7 +26,9 @@ func stride(request:String,speed:float)->String:
 	last_speed=speed
 	if request!=pose and TRANSITIONS.has(pose):
 		var edge:float=TRANSITIONS[pose].get(request,-1.0)
-		if edge>0 and absf(speed-edge)<=.11 and absf(prior_speed-edge)<=.11 and absf(earlier-edge)<=.11:
+		# One stick pixel spans 0.121 m/s at the new sprint threshold.
+		var band:=.125 if edge==Motion.SPRINT_AT else .11
+		if edge>0 and absf(speed-edge)<=band and absf(prior_speed-edge)<=band and absf(earlier-edge)<=band:
 			return pose
 	return request
 
