@@ -1,0 +1,629 @@
+{
+  "version": 1,
+  "id": "valley_gathering",
+  "title": "Valley Gathering",
+  "farm": "Weald Valley Farm",
+  "order": 10,
+  "seed": 210310,
+  "bounds": [
+    -52,
+    -42,
+    52,
+    42
+  ],
+  "dog": {
+    "p": [
+      -30,
+      34
+    ],
+    "yaw": 0
+  },
+  "sheep": [
+    {
+      "id": "valley_gathering-001",
+      "p": [
+        -31,
+        13
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-002",
+      "p": [
+        -29.2,
+        13
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-003",
+      "p": [
+        -27.4,
+        13
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-004",
+      "p": [
+        -25.6,
+        13
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-005",
+      "p": [
+        -23.8,
+        13
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-006",
+      "p": [
+        -22,
+        13
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-007",
+      "p": [
+        -31,
+        14.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-008",
+      "p": [
+        -29.2,
+        14.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-009",
+      "p": [
+        -27.4,
+        14.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-010",
+      "p": [
+        -25.6,
+        14.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-011",
+      "p": [
+        -23.8,
+        14.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-012",
+      "p": [
+        -22,
+        14.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-013",
+      "p": [
+        -31,
+        16.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-014",
+      "p": [
+        -29.2,
+        16.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-015",
+      "p": [
+        -27.4,
+        16.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-016",
+      "p": [
+        -25.6,
+        16.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-017",
+      "p": [
+        -23.8,
+        16.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-018",
+      "p": [
+        -22,
+        16.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-019",
+      "p": [
+        -31,
+        18.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-020",
+      "p": [
+        -29.2,
+        18.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-021",
+      "p": [
+        -27.4,
+        18.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-022",
+      "p": [
+        -25.6,
+        18.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-023",
+      "p": [
+        -23.8,
+        18.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-024",
+      "p": [
+        -22,
+        18.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-025",
+      "p": [
+        -31,
+        20.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-026",
+      "p": [
+        -29.2,
+        20.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-027",
+      "p": [
+        -27.4,
+        20.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-028",
+      "p": [
+        -25.6,
+        20.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-029",
+      "p": [
+        -23.8,
+        20.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-030",
+      "p": [
+        -22,
+        20.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-031",
+      "p": [
+        5,
+        15
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-032",
+      "p": [
+        6.8,
+        15
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-033",
+      "p": [
+        8.6,
+        15
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-034",
+      "p": [
+        10.4,
+        15
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-035",
+      "p": [
+        12.2,
+        15
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-036",
+      "p": [
+        14,
+        15
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-037",
+      "p": [
+        5,
+        16.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-038",
+      "p": [
+        6.8,
+        16.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-039",
+      "p": [
+        8.6,
+        16.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-040",
+      "p": [
+        10.4,
+        16.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-041",
+      "p": [
+        12.2,
+        16.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-042",
+      "p": [
+        14,
+        16.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-043",
+      "p": [
+        5,
+        18.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-044",
+      "p": [
+        6.8,
+        18.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-045",
+      "p": [
+        8.6,
+        18.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-046",
+      "p": [
+        10.4,
+        18.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-047",
+      "p": [
+        12.2,
+        18.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-048",
+      "p": [
+        14,
+        18.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-049",
+      "p": [
+        5,
+        20.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-050",
+      "p": [
+        6.8,
+        20.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-051",
+      "p": [
+        8.6,
+        20.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-052",
+      "p": [
+        10.4,
+        20.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-053",
+      "p": [
+        12.2,
+        20.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "valley_gathering-054",
+      "p": [
+        14,
+        20.4
+      ],
+      "yaw": 0
+    }
+  ],
+  "fences": [
+    {
+      "a": [
+        -52,
+        -42
+      ],
+      "b": [
+        52,
+        -42
+      ]
+    },
+    {
+      "a": [
+        52,
+        -42
+      ],
+      "b": [
+        52,
+        42
+      ]
+    },
+    {
+      "a": [
+        52,
+        42
+      ],
+      "b": [
+        -52,
+        42
+      ]
+    },
+    {
+      "a": [
+        -52,
+        42
+      ],
+      "b": [
+        -52,
+        -42
+      ]
+    },
+    {
+      "a": [
+        -14,
+        -35
+      ],
+      "b": [
+        14,
+        -35
+      ]
+    },
+    {
+      "a": [
+        14,
+        -35
+      ],
+      "b": [
+        14,
+        -13
+      ]
+    },
+    {
+      "a": [
+        14,
+        -13
+      ],
+      "b": [
+        7,
+        -13
+      ]
+    },
+    {
+      "a": [
+        -7,
+        -13
+      ],
+      "b": [
+        -14,
+        -13
+      ]
+    },
+    {
+      "a": [
+        -14,
+        -13
+      ],
+      "b": [
+        -14,
+        -35
+      ]
+    }
+  ],
+  "obstacles": [
+    {
+      "p": [
+        -7,
+        12
+      ],
+      "r": 2.5
+    },
+    {
+      "p": [
+        -24,
+        -4
+      ],
+      "r": 3
+    },
+    {
+      "p": [
+        25,
+        -5
+      ],
+      "r": 3
+    },
+    {
+      "p": [
+        30,
+        25
+      ],
+      "r": 2
+    }
+  ],
+  "gates": [
+    {
+      "id": "pen_entry",
+      "a": [
+        -7,
+        -13
+      ],
+      "b": [
+        7,
+        -13
+      ],
+      "open": true
+    }
+  ],
+  "pen": [
+    [
+      -14,
+      -35
+    ],
+    [
+      14,
+      -35
+    ],
+    [
+      14,
+      -13
+    ],
+    [
+      -14,
+      -13
+    ]
+  ],
+  "dwell": 1,
+  "objective": "Gather 54 sheep from two valley groups and drive them through the broad north pen.",
+  "tutorial": [
+    {
+      "id": "orient",
+      "trigger": "move",
+      "text": "Look for both groups first. Use the open middle ground to gather them without chasing into the rocks."
+    },
+    {
+      "id": "lane",
+      "trigger": "gate",
+      "text": "Approach the broad pen from the south; leave room on both flanks."
+    },
+    {
+      "id": "finish",
+      "trigger": "win",
+      "text": "Nice work gathering the valley flock."
+    }
+  ],
+  "environment": "weald"
+}
