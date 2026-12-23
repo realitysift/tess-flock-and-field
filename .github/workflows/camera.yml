@@ -28,7 +28,7 @@ jobs:
           export LIBGL_ALWAYS_SOFTWARE=1
           frames="$RUNNER_TEMP/frames"
           mkdir -p "$frames" "$RUNNER_TEMP/before"
-          prior=0c129d3aaf0cc06403363d9a19cf51e77d687296
+          prior=9c33818f3fa388fabca82048df0f51df470a2348
           git fetch --no-tags --depth=1 origin "$prior"
           git archive "$prior" | tar -x -C "$RUNNER_TEMP/before"
           cp game/platform/field_motion.gd "$RUNNER_TEMP/compare.gd"
@@ -40,21 +40,21 @@ jobs:
             "$RUNNER_TEMP/$editor" --headless --path "$dir" --import
             "$RUNNER_TEMP/$editor" --headless --path "$dir" --export-pack Android "$RUNNER_TEMP/$version.zip" > "$RUNNER_TEMP/$version-export.log"
             cd "$RUNNER_TEMP"
-            xvfb-run -a "$RUNNER_TEMP/$editor" --main-pack "$RUNNER_TEMP/$version.zip" --audio-driver Dummy --fixed-fps 60 --resolution 1280x720 -s "$RUNNER_TEMP/compare.gd" -- --test-profile 2>&1 | tee "$frames/$version.log"
-            test "$(find "$FIELDS_CAPTURE" -name '*.png' | wc -l)" -ge 180
+            xvfb-run -a "$RUNNER_TEMP/$editor" --main-pack "$RUNNER_TEMP/$version.zip" --audio-driver Dummy --fixed-fps 60 --resolution 1280x720 -s "$RUNNER_TEMP/compare.gd" -- --test-profile --stagger 2>&1 | tee "$frames/$version.log"
+            test "$(find "$FIELDS_CAPTURE" -name '*.png' | wc -l)" -eq 86
             test -s "$FIELDS_CAPTURE/frame-354.png"
             cd "$root"
           done
           diff -u <(grep ^INPUT_COMPARE "$frames/before.log") <(grep ^INPUT_COMPARE "$frames/after.log")
           # Inspect only the reviewed HUD blob from #96 in a disposable
           # export. The exact before/after captures above stay untouched.
-          ui=5bdafbd4892eb4942e1e58320bf0b5557d6bac08
+          ui=eeec25d4c18d612fdc0ecc41bc7baaeb337e3895
           git fetch --no-tags --depth=1 origin "$ui"
           mkdir -p "$RUNNER_TEMP/glyph" "$frames/glyph"
           git archive HEAD | tar -x -C "$RUNNER_TEMP/glyph"
           hud="$RUNNER_TEMP/glyph/game/ui/hud.gd"
           git show "$ui:game/ui/hud.gd" > "$hud"
-          test "$(git hash-object "$hud")" = d78324e8b114be7e4daa621c7fa5f7d53b165008
+          test "$(git hash-object "$hud")" = 60e956c50c20b3aa64db723b1c1b23c4ca4cbe01
           cd "$RUNNER_TEMP"
           export XDG_DATA_HOME="$RUNNER_TEMP/data-glyph"
           "$RUNNER_TEMP/$editor" --headless --path glyph --import
