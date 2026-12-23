@@ -47,6 +47,8 @@ func run():
 	check(absf(first.volume_db-linear_to_db(0.3))<0.02,"reused voice overwrites old gain")
 	audio.cue("ambience",{"enabled":false})
 	check(not audio.ambience.playing,"disable ambience stops loop")
+	audio.cue("pause",{})
+	OS.delay_msec(160)
 	audio.queue_free()
 	await process_frame
 	print("AUDIO gain probe checks ",checks," failures ",failures)
