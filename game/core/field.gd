@@ -178,7 +178,9 @@ func sample_controls():
 	# raw events or pointer IDs. Sampling cannot drive or change the game.
 	var bits:=int(stick.touch!=-1)+2*int(stick.orbit!=-1)+4*int(sprint)
 	var radius:float=stick.axis.length()
-	var sample:=bits+8*int(radius>.1)+16*int(radius>.95)
+	# Log a settled analogue value even if ownership was unchanged.
+	# Keep this quantisation completely outside the movement solver.
+	var sample:=bits+8*roundi(radius*32.0)
 	if sample!=control_sample:
 		control_sample=sample
 		print("Fields controls ",sim.level.id," ",sim.ticks," ",bits," ",radius," ",yaw," ",sim.path_length)
@@ -279,6 +281,14 @@ func _input(e):
 		if portrait.pointer(e,hud.root.size.x): get_viewport().set_input_as_handled()
 		return
 	if screen!="active": return
+	# Long instructions can extend into the movement zone on a short
+	# screen. Accept touches through passive text before GUI dispatch.
+	# A button always keeps its tap, including Skip hint and Pause.
+	if e is InputEventScreenTouch and e.pressed and not e.canceled and stick.movement_zone(e.position):
+		for button in hud.root.find_children("*","BaseButton",true,false):
+			if button.is_visible_in_tree() and button.get_global_rect().has_point(e.position): return
+		stick.down(e.index,e.position)
+		get_viewport().set_input_as_handled()
 	if e is InputEventScreenDrag: stick.drag(e.index,e.position,e.relative)
 	if e is InputEventMouseButton and not e.pressed and e.device!=InputEvent.DEVICE_ID_EMULATION: stick.up(1000)
 	if e is InputEventMouseMotion and e.device!=InputEvent.DEVICE_ID_EMULATION: stick.drag(1000,e.position,e.relative)

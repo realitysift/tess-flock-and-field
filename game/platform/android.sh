@@ -111,6 +111,9 @@ if grep -E 'SCRIPT ERROR|ERROR:|^FAIL ' "$work/poses"; then exit 1; fi
 grep -F "CAMPAIGN 15 reloaded 15" "$work/campaign"
 if grep -E "SCRIPT ERROR|ERROR:" "$work/campaign"; then exit 1; fi
 wait "$hidden_pid"
+"$work/$editor" --headless --fixed-fps 60 -s game/platform/compact_touch.gd -- --test-profile 2>&1 | tee "$work/touch-band"
+grep -E "^COMPACT TOUCH checks [1-9][0-9]* failures 0$" "$work/touch-band"
+if grep -E "SCRIPT ERROR|ERROR:" "$work/touch-band"; then exit 1; fi
 "$work/$editor" --headless --fixed-fps 60 -s game/platform/map_touch_test.gd -- --test-profile 2>&1 | tee "$work/unlocked"
 grep -Fx "PASS final job entered on earned save" "$work/unlocked"
 grep -Fx "MAP TOUCH failures 0" "$work/unlocked"

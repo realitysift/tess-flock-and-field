@@ -52,6 +52,15 @@ public final class Drive extends Instrumentation {
         }
     }
 
+    // Repeat the same physical contact through several draws. A single
+    // injected MOVE can be resampled before the first GL draw completes.
+    private void hold(int... ids) {
+        for (int i = 0; i < 24; i++) {
+            SystemClock.sleep(125);
+            send(MotionEvent.ACTION_MOVE, ids);
+        }
+    }
+
     @Override public void onStart() {
         Bundle report = new Bundle();
         try {
@@ -61,10 +70,11 @@ public final class Drive extends Instrumentation {
             start = SystemClock.uptimeMillis();
             int shift = MotionEvent.ACTION_POINTER_INDEX_SHIFT;
             send(MotionEvent.ACTION_DOWN, 0);
+            SystemClock.sleep(250);
             y[0] = 500;
             send(MotionEvent.ACTION_MOVE, 0);
             send(MotionEvent.ACTION_POINTER_DOWN | (1 << shift), 0, 1);
-            SystemClock.sleep(1850);
+            hold(0, 1);
             checkField();
             send(MotionEvent.ACTION_POINTER_DOWN | (2 << shift), 0, 1, 2);
             y[0] = 456;
@@ -73,15 +83,15 @@ public final class Drive extends Instrumentation {
                 send(MotionEvent.ACTION_MOVE, 0, 1, 2);
                 SystemClock.sleep(150);
             }
-            SystemClock.sleep(1500);
+            hold(0, 1, 2);
             checkField();
             // Lift the middle pointer first. Sprint must stay owned by ID 2.
             send(MotionEvent.ACTION_POINTER_UP | (1 << shift), 0, 1, 2);
-            SystemClock.sleep(1700);
+            hold(0, 2);
             send(MotionEvent.ACTION_POINTER_UP | (1 << shift), 0, 2);
             y[0] = 500;
             send(MotionEvent.ACTION_MOVE, 0);
-            SystemClock.sleep(1700);
+            hold(0);
             send(MotionEvent.ACTION_UP, 0);
             SystemClock.sleep(1600);
             checkField();
