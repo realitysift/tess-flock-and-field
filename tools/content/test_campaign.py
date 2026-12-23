@@ -10,7 +10,7 @@ class CampaignTests(unittest.TestCase):
     def test_active_tutorial_contract(self):
         for j in load(ACTIVE):
             with self.subTest(job=j["id"]):
-                self.assertIn(j.get("environment"),{"offham","mereworth","faversham","weald"})
+                self.assertIn(j.get("environment"),{"offham","mereworth","faversham","weald","north_downs"})
                 steps=j["tutorial"]
                 self.assertEqual(len({s["id"] for s in steps}),len(steps))
                 for s in steps:
@@ -50,6 +50,19 @@ class CampaignTests(unittest.TestCase):
                 self.assertEqual(j["environment"],"weald")
                 self.assertEqual(j["gates"][-1]["id"],"pen_entry")
                 self.assertEqual([s["trigger"] for s in j["tutorial"]],["move","gate","win"])
+    def test_north_downs_progression(self):
+        jobs={j["id"]:j for j in load(ACTIVE)+load(CANDIDATES)}
+        expected=[("downland_drive",13,80,1),("chalk_ridge",14,90,2),("three_gate_trial",15,100,3)]
+        for key,order,count,gates in expected:
+            self.assertIn(key,jobs)
+            j=jobs[key]
+            with self.subTest(job=key):
+                self.assertEqual((j["order"],len(j["sheep"]),len(j["gates"])),(order,count,gates))
+                self.assertEqual(j["environment"],"north_downs")
+                self.assertEqual(j["farm"],"North Downs Chalk Farm")
+                self.assertEqual(j["gates"][-1]["id"],"pen_entry")
+                self.assertEqual([s["trigger"] for s in j["tutorial"]],["move","gate","win"])
+                self.assertIn("pen",j["tutorial"][-1]["text"])
     def test_candidate_geometry(self):
         for j in load(CANDIDATES):
             with self.subTest(job=j["id"]):
