@@ -17,7 +17,7 @@ class CampaignTests(unittest.TestCase):
                     self.assertEqual(set(s),{"id","text","trigger"})
                     self.assertTrue(s["text"].strip())
                     self.assertIn(s["trigger"],TRIGGERS)
-                if j["order"] <= 6:
+                if j["order"] <= 7:
                     self.assertTrue(steps)
                     self.assertEqual(steps[-1]["trigger"],"win")
     def test_active_geometry(self):
@@ -30,6 +30,15 @@ class CampaignTests(unittest.TestCase):
                 with self.subTest(job=j["id"]):
                     self.assertEqual([s["trigger"] for s in j["tutorial"]], ["gather", "gate", "win"])
                     self.assertIn("pen", j["tutorial"][-1]["text"])
+    def test_orchard_progression(self):
+        jobs={j["id"]:j for j in load(ACTIVE)+load(CANDIDATES)}
+        for key, order, count, gates in [("orchard_rows",7,32,1),("the_turning_gate",8,38,2),("orchard_sweep",9,46,2)]:
+            if key not in jobs: continue
+            j=jobs[key]
+            with self.subTest(job=key):
+                self.assertEqual((j["order"],len(j["sheep"]),len(j["gates"])),(order,count,gates))
+                self.assertEqual(j["environment"],"faversham")
+                self.assertEqual([s["trigger"] for s in j["tutorial"]],["gather","gate","win"])
     def test_candidate_geometry(self):
         for j in load(CANDIDATES):
             with self.subTest(job=j["id"]):

@@ -1,0 +1,631 @@
+{
+  "version": 1,
+  "id": "the_turning_gate",
+  "title": "The Turning Gate",
+  "farm": "Faversham Orchard Farm",
+  "order": 8,
+  "seed": 210308,
+  "bounds": [
+    -50,
+    -42,
+    50,
+    42
+  ],
+  "dog": {
+    "p": [
+      -40,
+      32
+    ],
+    "yaw": 0
+  },
+  "sheep": [
+    {
+      "id": "the_turning_gate-001",
+      "p": [
+        -38,
+        15
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-002",
+      "p": [
+        -36,
+        15
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-003",
+      "p": [
+        -34,
+        15
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-004",
+      "p": [
+        -32,
+        15
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-005",
+      "p": [
+        -30,
+        15
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-006",
+      "p": [
+        -28,
+        15
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-007",
+      "p": [
+        -38,
+        17
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-008",
+      "p": [
+        -36,
+        17
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-009",
+      "p": [
+        -34,
+        17
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-010",
+      "p": [
+        -32,
+        17
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-011",
+      "p": [
+        -30,
+        17
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-012",
+      "p": [
+        -28,
+        17
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-013",
+      "p": [
+        -38,
+        19
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-014",
+      "p": [
+        -36,
+        19
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-015",
+      "p": [
+        -34,
+        19
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-016",
+      "p": [
+        -32,
+        19
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-017",
+      "p": [
+        -30,
+        19
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-018",
+      "p": [
+        -28,
+        19
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-019",
+      "p": [
+        -35,
+        -18
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-020",
+      "p": [
+        -33,
+        -18
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-021",
+      "p": [
+        -31,
+        -18
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-022",
+      "p": [
+        -29,
+        -18
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-023",
+      "p": [
+        -27,
+        -18
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-024",
+      "p": [
+        -35,
+        -16
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-025",
+      "p": [
+        -33,
+        -16
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-026",
+      "p": [
+        -31,
+        -16
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-027",
+      "p": [
+        -29,
+        -16
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-028",
+      "p": [
+        -27,
+        -16
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-029",
+      "p": [
+        -15,
+        10
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-030",
+      "p": [
+        -13,
+        10
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-031",
+      "p": [
+        -11,
+        10
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-032",
+      "p": [
+        -9,
+        10
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-033",
+      "p": [
+        -15,
+        12
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-034",
+      "p": [
+        -13,
+        12
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-035",
+      "p": [
+        -11,
+        12
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-036",
+      "p": [
+        -9,
+        12
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-037",
+      "p": [
+        -42,
+        -28
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "the_turning_gate-038",
+      "p": [
+        -40,
+        -28
+      ],
+      "yaw": 0
+    }
+  ],
+  "fences": [
+    {
+      "a": [
+        -50,
+        -42
+      ],
+      "b": [
+        50,
+        -42
+      ]
+    },
+    {
+      "a": [
+        50,
+        -42
+      ],
+      "b": [
+        50,
+        42
+      ]
+    },
+    {
+      "a": [
+        50,
+        42
+      ],
+      "b": [
+        -50,
+        42
+      ]
+    },
+    {
+      "a": [
+        -50,
+        42
+      ],
+      "b": [
+        -50,
+        -42
+      ]
+    },
+    {
+      "a": [
+        0,
+        -42
+      ],
+      "b": [
+        0,
+        -10
+      ]
+    },
+    {
+      "a": [
+        0,
+        0
+      ],
+      "b": [
+        0,
+        42
+      ]
+    },
+    {
+      "a": [
+        30,
+        12
+      ],
+      "b": [
+        45,
+        12
+      ]
+    },
+    {
+      "a": [
+        45,
+        12
+      ],
+      "b": [
+        45,
+        34
+      ]
+    },
+    {
+      "a": [
+        45,
+        34
+      ],
+      "b": [
+        30,
+        34
+      ]
+    },
+    {
+      "a": [
+        30,
+        12
+      ],
+      "b": [
+        30,
+        18
+      ]
+    },
+    {
+      "a": [
+        30,
+        28
+      ],
+      "b": [
+        30,
+        34
+      ]
+    }
+  ],
+  "obstacles": [
+    {
+      "p": [
+        -23,
+        -28
+      ],
+      "r": 1.3
+    },
+    {
+      "p": [
+        -23,
+        -16
+      ],
+      "r": 1.3
+    },
+    {
+      "p": [
+        -23,
+        -4
+      ],
+      "r": 1.3
+    },
+    {
+      "p": [
+        -23,
+        20
+      ],
+      "r": 1.3
+    },
+    {
+      "p": [
+        -23,
+        32
+      ],
+      "r": 1.3
+    },
+    {
+      "p": [
+        -10,
+        -28
+      ],
+      "r": 1.3
+    },
+    {
+      "p": [
+        -10,
+        -16
+      ],
+      "r": 1.3
+    },
+    {
+      "p": [
+        -10,
+        -4
+      ],
+      "r": 1.3
+    },
+    {
+      "p": [
+        -10,
+        20
+      ],
+      "r": 1.3
+    },
+    {
+      "p": [
+        -10,
+        32
+      ],
+      "r": 1.3
+    },
+    {
+      "p": [
+        14,
+        -28
+      ],
+      "r": 1.3
+    },
+    {
+      "p": [
+        14,
+        -16
+      ],
+      "r": 1.3
+    },
+    {
+      "p": [
+        14,
+        4
+      ],
+      "r": 1.3
+    },
+    {
+      "p": [
+        14,
+        36
+      ],
+      "r": 1.3
+    },
+    {
+      "p": [
+        24,
+        -28
+      ],
+      "r": 1.3
+    },
+    {
+      "p": [
+        24,
+        -16
+      ],
+      "r": 1.3
+    },
+    {
+      "p": [
+        24,
+        4
+      ],
+      "r": 1.3
+    },
+    {
+      "p": [
+        24,
+        36
+      ],
+      "r": 1.3
+    }
+  ],
+  "gates": [
+    {
+      "id": "orchard_turn",
+      "a": [
+        0,
+        -10
+      ],
+      "b": [
+        0,
+        0
+      ],
+      "open": true
+    },
+    {
+      "id": "pen_entry",
+      "a": [
+        30,
+        18
+      ],
+      "b": [
+        30,
+        28
+      ],
+      "open": true
+    }
+  ],
+  "pen": [
+    [
+      30,
+      12
+    ],
+    [
+      45,
+      12
+    ],
+    [
+      45,
+      34
+    ],
+    [
+      30,
+      34
+    ]
+  ],
+  "dwell": 1,
+  "objective": "Gather 38 sheep, pass through the orchard gate and turn towards the far holding pen.",
+  "tutorial": [
+    {
+      "id": "gather",
+      "text": "Gather the smaller groups in the western lanes first.",
+      "trigger": "gather"
+    },
+    {
+      "id": "turn",
+      "text": "Drive through the middle gate, then make a wide turn towards the pen.",
+      "trigger": "gate"
+    },
+    {
+      "id": "rescue",
+      "text": "Leave room around the gate and check behind each tree row for strays before finishing.",
+      "trigger": "win"
+    }
+  ],
+  "environment": "faversham"
+}
