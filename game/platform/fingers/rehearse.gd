@@ -39,8 +39,15 @@ func run():
 	touch(1,orbit,false)
 	frames(24)
 	touch(2,run_button,false)
-	drag(0,move+Vector2.UP*40,Vector2.DOWN*44)
-	frames(24)
+	# Simulate the missed hold from the previous Android run. The
+	# verifier must still see an independent walking sample before UP.
+	frames(2)
+	drag(0,move+Vector2.UP*21.35,Vector2.DOWN*62.65)
+	frames(4)
+	for i in 24:
+		var travel:=39 if i%2==0 else 40
+		drag(0,move+Vector2.UP*travel,Vector2.UP*(1 if i%2 else -1))
+		frames(2)
 	touch(0,move+Vector2.UP*40,false)
 	frames(30)
 	verify(not game.sprint and game.stick.orbit<0 and game.stick.touch<0 and game.sim.dog.speed<.05,"neutral and braked")
