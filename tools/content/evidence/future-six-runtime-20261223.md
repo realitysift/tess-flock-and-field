@@ -146,3 +146,26 @@ WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for deta
    at: cleanup (core/object/object.cpp:2609)
 ```
 Exit 0. 110/110 physical occupancy, actual results screen, stored result reload, next job unlocked. Four ObjectDB instance leaks reported on shutdown; not yet isolated. No human/device/visual test. The winning alternative remains isolated. The original 15 campaign levels have not changed in Git.
+
+### Multi-gate recovery experiments — no promotion
+
+Aligned compact starts, 60,000 ticks (16m40 simulation) each:
+```
+RESULT ditchside_gathering_trial won=false sheep=76/150 peak=76 ticks=60000 events=0 ms=201708 target_changes=78
+RESULT estate_roundup_trial won=false sheep=93/120 peak=94 ticks=60000 events=0 ms=158638 target_changes=127
+RESULT golden_hill_trial won=false sheep=83/130 peak=88 ticks=60000 events=0 ms=176597 target_changes=80
+RESULT marsh_patrol_trial won=false sheep=79/140 peak=84 ticks=60000 events=0 ms=194193 target_changes=100
+RESULT tess_grand_trial_trial won=false sheep=0/160 peak=0 ticks=60000 events=0 ms=191878 target_changes=65
+```
+
+Wider gates and full-width receiving paddocks, 42,000 ticks (11m) each:
+```
+RESULT ditchside_gathering_paddock_trial won=false sheep=49/150 peak=50 ticks=42000 events=0 ms=138443 target_changes=51
+RESULT estate_roundup_paddock_trial won=false sheep=84/120 peak=88 ticks=42000 events=0 ms=103521 target_changes=58
+RESULT golden_hill_paddock_trial won=false sheep=42/130 peak=44 ticks=42000 events=0 ms=114517 target_changes=56
+RESULT marsh_patrol_paddock_trial won=false sheep=84/140 peak=89 ticks=42000 events=0 ms=120639 target_changes=67
+RESULT tess_grand_trial_paddock_trial won=false sheep=0/160 peak=0 ticks=42000 events=0 ms=132995 target_changes=48
+RESULT woodland_paddock_trial won=true sheep=110/110 peak=110 ticks=11854 events=1 ms=27385 target_changes=23
+```
+
+Woodland aligned variant also passed static clearance/ID/reachability: 97,952/97,952 reachable cells, 1,166 conservative pen slots. None of the five other variants achieved a win, so do not promote them. The heuristic selects earlier gate passage before later tasks; its timeouts do not prove a human cannot win. Investigate herd-wide pressure, separation and route recovery before further layout changes. No change to active mission content or production engine.
