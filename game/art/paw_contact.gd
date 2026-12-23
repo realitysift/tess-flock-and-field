@@ -117,16 +117,40 @@ func bind(player:AnimationPlayer,model:Node):
     for suffix in ["fl","fr","bl","br"]: legs.append(Leg.new(rig,suffix))
     mixer.mixer_applied.connect(apply)
 
+# A sharp turn out of gallop needs an earlier toe lift than a straight
+# brake. Track one world-space anchor per paw and per moving physics
+# sample, including when play/seek causes a second mixer callback.
+var pivot_prior:={}
+var pivot_now:={}
+var pivot_decay:=0
+var contact_age:={}
+var prior_age:={}
+
+
 func apply():
     var frame:=rig.global_transform
     var next:=mixer.current_animation
     # play and seek can both emit before the actual animation sample.
     # Keep one contact history entry per moving root position.
     var moved:=frame.origin.distance_squared_to(last.origin)
+    var bank:=frame.basis.z.dot(last.basis.z)
     var advance:=moved>.00000001
+    if moved>.04 or next in ["idle","celebrate"]:
+        pivot_decay=0
+        contact_age.clear()
+        prior_age.clear()
+        pivot_prior.clear()
+        pivot_now.clear()
+    elif (advance or bank<.999999) and (pivot_decay>0 or clip=="sprint" or next=="sprint"):
+        prior_age=contact_age
+        contact_age={}
+        pivot_prior=pivot_now
+        pivot_now={}
+        if bank<.9985 and bank>.96 and (pivot_decay>0 or clip=="sprint"): pivot_decay=10
+        elif pivot_decay: pivot_decay-=1
     # Require six straight sprint samples before rearming. Steering may
     # finish before the deceleration or interrupt it partway through.
-    if frame.basis.z.dot(last.basis.z)<.9999:
+    if bank<.9999:
         turning=true
         straight=0
     elif advance and next=="sprint" and stride<=sqrt(moved)+.003:
@@ -154,3 +178,79 @@ func apply():
     last=frame
     if remaining or clip=="sprint":
         for leg in legs: leg.sample(rig,frame,advance,remaining,turning,next=="sprint")
+    if pivot_decay: pivot()
+    elif clip=="sprint":
+        for leg in legs:
+            pivot_now[leg.paw]=frame*rig.get_bone_global_pose(leg.paw).origin
+
+func aim_leg(a:Vector3,b:Vector3)->Quaternion:
+    var spin:=a.cross(b)
+    if spin.length_squared()<1e-16: return Quaternion.IDENTITY
+    return Quaternion(spin.normalized(),atan2(spin.length(),a.dot(b)))
+
+# Rotate the two bones around the existing knee plane and counterrotate
+# the ankle. Clamp reach for a lifting toe. Banking can decline a shift.
+func solve(upper:int,lower:int,ankle:int,shift:Vector3,allow_lift:=false):
+    var hip:=rig.get_bone_global_pose(upper)
+    var knee:=rig.get_bone_global_pose(lower)
+    var foot:=rig.get_bone_global_pose(ankle)
+    var a:=knee.origin-hip.origin
+    var b:=foot.origin-knee.origin
+    var d:=a+b+shift
+    var span:=d.length()
+    if span<.0001: return
+    var safe:=clampf(span,absf(a.length()-b.length())+.0001,a.length()+b.length()-.0001)
+    if allow_lift:
+        span=safe
+        d=d.normalized()*span
+    elif safe!=span: return
+    var along:=(span*span+a.length_squared()-b.length_squared())/(2*span)
+    var axis:=d/span
+    var bend:=a-axis*axis.dot(a)
+    if bend.length_squared()<.00001: return
+    var joint:=axis*along+bend.normalized()*sqrt(maxf(0,a.length_squared()-along*along))
+    var turn_a:=aim_leg(a,joint)
+    var turn_b:=aim_leg(b,d-joint)
+    if turn_a.w<.975 or turn_b.w<.975: return
+    var thigh:=Basis(turn_a)*hip.basis
+    var shin:=Basis(turn_b)*knee.basis
+    var parent:=rig.get_bone_global_pose(rig.get_bone_parent(upper)).basis
+    rig.set_bone_pose_rotation(upper,(parent.inverse()*thigh).get_rotation_quaternion())
+    rig.set_bone_pose_rotation(lower,(thigh.inverse()*shin).get_rotation_quaternion())
+    rig.set_bone_pose_rotation(ankle,(shin.inverse()*foot.basis).get_rotation_quaternion())
+
+
+func pivot():
+    var root:=rig.global_transform
+    var inverse:=root.basis.inverse()
+    for leg in legs:
+        var i:=leg.paw
+        var pos:=rig.get_bone_global_pose(i).origin
+        var world:=root*pos
+        var h:=pos.y-leg.floor_y
+        var prev:Vector3=pivot_prior.get(i,world)
+        var prev_h:=prev.y-root.origin.y-leg.floor_y
+        var drift:=prev-world
+        drift.y=0
+        var horizontal:=inverse*drift
+        var lift:=0.0
+        var distance:=drift.length()
+        if h<.029:
+            var shift:=Vector3.ZERO
+            if pivot_prior.has(i) and absf(prev_h)<.006:
+                # Even at small displacements the toes twist about the
+                # paw centre. Release after five loaded steps at most.
+                if prior_age.get(i,0)<5 and distance<minf(.035,.014*pivot_decay):
+                    shift=horizontal
+                else:
+                    lift=.012
+                    shift=horizontal.limit_length(.015)
+            elif h>.012 and (prev_h<=h or prev_h>.060): lift=h
+            if pivot_decay<3 and h>.005: lift=h
+            shift.y=lift-h
+            if shift.length_squared()>.00000001:
+                solve(leg.upper,leg.lower,leg.ankle,shift.limit_length(.055),true)
+        pivot_now[i]=root*rig.get_bone_global_pose(i).origin
+        if absf(pivot_now[i].y-root.origin.y-leg.floor_y)<.006:
+            contact_age[i]=prior_age.get(i,0)+1
+        else: contact_age[i]=0

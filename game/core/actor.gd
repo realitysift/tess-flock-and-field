@@ -55,7 +55,7 @@ func update_pose(a,ground:float,action:="",event:=0,straight_release:=false):
 		gesture.tick()
 		# Only acquire support from a loaded stride. A transition that
 		# was already slowing into Focus retains its authored exit.
-		support.step_pose(a.get("state")=="brake" and pose=="sprint" and (last_speed>=prior_speed-.01 or straight_release),a.speed)
+		support.step_pose(a.get("state")=="brake" and ((pose=="sprint" and last_speed>=prior_speed-.01) or straight_release),a.speed)
 	if action!="" and event!=last_event and player.has_animation(action):
 		last_event=event
 		if gesture: gesture.start(player,action)
