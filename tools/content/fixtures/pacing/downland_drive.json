@@ -1,0 +1,830 @@
+{
+  "version": 1,
+  "id": "downland_drive",
+  "title": "Downland Drive",
+  "farm": "North Downs Chalk Farm",
+  "order": 13,
+  "seed": 210413,
+  "bounds": [
+    -65,
+    -55,
+    65,
+    55
+  ],
+  "dog": {
+    "p": [
+      0,
+      20
+    ],
+    "yaw": 0
+  },
+  "sheep": [
+    {
+      "id": "downland_drive-001",
+      "p": [
+        -14.25,
+        2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-002",
+      "p": [
+        -12.75,
+        2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-003",
+      "p": [
+        -11.25,
+        2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-004",
+      "p": [
+        -9.75,
+        2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-005",
+      "p": [
+        -8.25,
+        2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-006",
+      "p": [
+        -6.75,
+        2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-007",
+      "p": [
+        -5.25,
+        2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-008",
+      "p": [
+        -3.75,
+        2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-009",
+      "p": [
+        -14.25,
+        3.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-010",
+      "p": [
+        -12.75,
+        3.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-011",
+      "p": [
+        -11.25,
+        3.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-012",
+      "p": [
+        -9.75,
+        3.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-013",
+      "p": [
+        -8.25,
+        3.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-014",
+      "p": [
+        -6.75,
+        3.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-015",
+      "p": [
+        -5.25,
+        3.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-016",
+      "p": [
+        -3.75,
+        3.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-017",
+      "p": [
+        -14.25,
+        5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-018",
+      "p": [
+        -12.75,
+        5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-019",
+      "p": [
+        -11.25,
+        5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-020",
+      "p": [
+        -9.75,
+        5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-021",
+      "p": [
+        -8.25,
+        5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-022",
+      "p": [
+        -6.75,
+        5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-023",
+      "p": [
+        -5.25,
+        5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-024",
+      "p": [
+        -3.75,
+        5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-025",
+      "p": [
+        -14.25,
+        6.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-026",
+      "p": [
+        -12.75,
+        6.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-027",
+      "p": [
+        -11.25,
+        6.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-028",
+      "p": [
+        -9.75,
+        6.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-029",
+      "p": [
+        -8.25,
+        6.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-030",
+      "p": [
+        -6.75,
+        6.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-031",
+      "p": [
+        -5.25,
+        6.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-032",
+      "p": [
+        -3.75,
+        6.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-033",
+      "p": [
+        -14.25,
+        8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-034",
+      "p": [
+        -12.75,
+        8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-035",
+      "p": [
+        -11.25,
+        8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-036",
+      "p": [
+        -9.75,
+        8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-037",
+      "p": [
+        -8.25,
+        8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-038",
+      "p": [
+        -6.75,
+        8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-039",
+      "p": [
+        -5.25,
+        8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-040",
+      "p": [
+        -3.75,
+        8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-041",
+      "p": [
+        3.75,
+        2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-042",
+      "p": [
+        5.25,
+        2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-043",
+      "p": [
+        6.75,
+        2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-044",
+      "p": [
+        8.25,
+        2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-045",
+      "p": [
+        9.75,
+        2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-046",
+      "p": [
+        11.25,
+        2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-047",
+      "p": [
+        12.75,
+        2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-048",
+      "p": [
+        14.25,
+        2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-049",
+      "p": [
+        3.75,
+        3.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-050",
+      "p": [
+        5.25,
+        3.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-051",
+      "p": [
+        6.75,
+        3.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-052",
+      "p": [
+        8.25,
+        3.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-053",
+      "p": [
+        9.75,
+        3.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-054",
+      "p": [
+        11.25,
+        3.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-055",
+      "p": [
+        12.75,
+        3.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-056",
+      "p": [
+        14.25,
+        3.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-057",
+      "p": [
+        3.75,
+        5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-058",
+      "p": [
+        5.25,
+        5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-059",
+      "p": [
+        6.75,
+        5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-060",
+      "p": [
+        8.25,
+        5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-061",
+      "p": [
+        9.75,
+        5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-062",
+      "p": [
+        11.25,
+        5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-063",
+      "p": [
+        12.75,
+        5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-064",
+      "p": [
+        14.25,
+        5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-065",
+      "p": [
+        3.75,
+        6.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-066",
+      "p": [
+        5.25,
+        6.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-067",
+      "p": [
+        6.75,
+        6.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-068",
+      "p": [
+        8.25,
+        6.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-069",
+      "p": [
+        9.75,
+        6.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-070",
+      "p": [
+        11.25,
+        6.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-071",
+      "p": [
+        12.75,
+        6.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-072",
+      "p": [
+        14.25,
+        6.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-073",
+      "p": [
+        3.75,
+        8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-074",
+      "p": [
+        5.25,
+        8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-075",
+      "p": [
+        6.75,
+        8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-076",
+      "p": [
+        8.25,
+        8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-077",
+      "p": [
+        9.75,
+        8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-078",
+      "p": [
+        11.25,
+        8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-079",
+      "p": [
+        12.75,
+        8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "downland_drive-080",
+      "p": [
+        14.25,
+        8
+      ],
+      "yaw": 0
+    }
+  ],
+  "fences": [
+    {
+      "a": [
+        -65,
+        -55
+      ],
+      "b": [
+        65,
+        -55
+      ]
+    },
+    {
+      "a": [
+        65,
+        -55
+      ],
+      "b": [
+        65,
+        55
+      ]
+    },
+    {
+      "a": [
+        65,
+        55
+      ],
+      "b": [
+        -65,
+        55
+      ]
+    },
+    {
+      "a": [
+        -65,
+        55
+      ],
+      "b": [
+        -65,
+        -55
+      ]
+    },
+    {
+      "a": [
+        -22,
+        -46
+      ],
+      "b": [
+        22,
+        -46
+      ]
+    },
+    {
+      "a": [
+        22,
+        -46
+      ],
+      "b": [
+        22,
+        -18
+      ]
+    },
+    {
+      "a": [
+        22,
+        -18
+      ],
+      "b": [
+        13,
+        -18
+      ]
+    },
+    {
+      "a": [
+        -13,
+        -18
+      ],
+      "b": [
+        -22,
+        -18
+      ]
+    },
+    {
+      "a": [
+        -22,
+        -18
+      ],
+      "b": [
+        -22,
+        -46
+      ]
+    }
+  ],
+  "obstacles": [
+    {
+      "p": [
+        -48,
+        8
+      ],
+      "r": 3
+    },
+    {
+      "p": [
+        48,
+        3
+      ],
+      "r": 4
+    },
+    {
+      "p": [
+        0,
+        -2
+      ],
+      "r": 2.5
+    }
+  ],
+  "gates": [
+    {
+      "id": "pen_entry",
+      "a": [
+        -13,
+        -18
+      ],
+      "b": [
+        13,
+        -18
+      ],
+      "open": true
+    }
+  ],
+  "pen": [
+    [
+      -22,
+      -46
+    ],
+    [
+      22,
+      -46
+    ],
+    [
+      22,
+      -18
+    ],
+    [
+      -22,
+      -18
+    ]
+  ],
+  "dwell": 1,
+  "objective": "Gather 80 sheep from two broad chalk pastures and drive both groups into the north pen.",
+  "tutorial": [
+    {
+      "id": "orient",
+      "trigger": "move",
+      "text": "Bring each group towards the middle with broad arcs; do not charge the centre."
+    },
+    {
+      "id": "lane",
+      "trigger": "gate",
+      "text": "Line up the flock with the wide opening. Leave room for the rear animals to follow."
+    },
+    {
+      "id": "finish",
+      "trigger": "win",
+      "text": "Check the remaining sheep outside the pen. Walk around each stray and guide it through the opening."
+    }
+  ],
+  "environment": "north_downs"
+}
