@@ -184,3 +184,35 @@ RESULT tess_grand_trial_rounded_arc_straggler_fixture_trial won=false sheep=0/1 
 RESULT tess_grand_trial_rounded_side_join_straggler_fixture_trial won=false sheep=0/1 peak=0 ticks=18000 events=0 ms=38289 target_changes=1
 RESULT tess_grand_trial_rounded_wall_join_straggler_fixture_trial won=false sheep=0/1 peak=0 ticks=18000 events=0 ms=56507 target_changes=1
 ```
+
+## Active campaign regression: corner vulnerability
+
+All 15 active level definitions were independently copied to isolated one-sheep fixtures, using original geometry and a valid initial sheep/dog position near the NW corner. Actual axis and bark input (same probe) pushed every sheep to contact with both outer walls in 46–50 ticks. 15/15 failed to recover in 12,000 ticks. This demonstrates a general core recovery defect in shipped geometry, not failure of normal campaign routes.
+
+```
+CORNER_PRESSURE chalk_ridge_active_north_corner_straggler_fixture_trial pinned_at=47 recovered=false max_after_pin=0.59680813550949 final=(-69.6, 59.6)
+CORNER_PRESSURE downland_drive_active_north_corner_straggler_fixture_trial pinned_at=48 recovered=false max_after_pin=0.59444802999496 final=(-64.6, 54.6)
+CORNER_PRESSURE first_paddock_active_north_corner_straggler_fixture_trial pinned_at=49 recovered=false max_after_pin=0.5969158411026 final=(-24.6, 22.1)
+CORNER_PRESSURE hedge_bend_active_north_corner_straggler_fixture_trial pinned_at=47 recovered=false max_after_pin=0.60607755184174 final=(-39.6, 32.6)
+CORNER_PRESSURE hill_and_hollow_active_north_corner_straggler_fixture_trial pinned_at=46 recovered=false max_after_pin=0.5949250459671 final=(-59.6, 49.6)
+CORNER_PRESSURE long_meadow_active_north_corner_straggler_fixture_trial pinned_at=48 recovered=false max_after_pin=0.60367673635483 final=(-47.6, 35.6)
+CORNER_PRESSURE market_garden_active_north_corner_straggler_fixture_trial pinned_at=49 recovered=false max_after_pin=0.60428857803345 final=(-29.6, 26.6)
+CORNER_PRESSURE meadow_gate_active_north_corner_straggler_fixture_trial pinned_at=48 recovered=false max_after_pin=0.60883218050003 final=(-34.6, 29.6)
+CORNER_PRESSURE orchard_edge_active_north_corner_straggler_fixture_trial pinned_at=47 recovered=false max_after_pin=0.61569261550903 final=(-41.6, 33.6)
+CORNER_PRESSURE orchard_rows_active_north_corner_straggler_fixture_trial pinned_at=48 recovered=false max_after_pin=0.6189438700676 final=(-44.6, 37.6)
+CORNER_PRESSURE orchard_sweep_active_north_corner_straggler_fixture_trial pinned_at=47 recovered=false max_after_pin=0.61293345689774 final=(-55.6, 44.6)
+CORNER_PRESSURE streamside_drive_active_north_corner_straggler_fixture_trial pinned_at=46 recovered=false max_after_pin=0.60231798887253 final=(-54.6, 45.6)
+CORNER_PRESSURE the_turning_gate_active_north_corner_straggler_fixture_trial pinned_at=47 recovered=false max_after_pin=0.61097609996796 final=(-49.6, 41.6)
+CORNER_PRESSURE three_gate_trial_active_north_corner_straggler_fixture_trial pinned_at=47 recovered=false max_after_pin=0.60843974351883 final=(-74.6, 64.6)
+CORNER_PRESSURE valley_gathering_active_north_corner_straggler_fixture_trial pinned_at=50 recovered=false max_after_pin=0.59763807058334 final=(-51.6, 41.6)
+```
+
+Full normal touch campaign regression in progress; current snapshot:
+```
+TOUCH first_paddock results 6 / 6 saved { "first_paddock": 3 }
+TOUCH market_garden results 10 / 10 saved { "first_paddock": 3, "market_garden": 2 }
+TOUCH meadow_gate results 14 / 14 saved { "first_paddock": 3, "market_garden": 2, "meadow_gate": 2 }
+TOUCH hedge_bend results 18 / 18 saved { "first_paddock": 3, "market_garden": 2, "meadow_gate": 2, "hedge_bend": 2 }
+TOUCH orchard_edge results 22 / 22 saved { "first_paddock": 3, "market_garden": 2, "meadow_gate": 2, "hedge_bend": 2, "orchard_edge": 2 }
+TOUCH long_meadow results 26 / 26 saved { "first_paddock": 3, "market_garden": 2, "meadow_gate": 2, "hedge_bend": 2, "orchard_edge": 2, "long_meadow": 2 }
+```
