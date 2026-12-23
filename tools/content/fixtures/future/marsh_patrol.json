@@ -1,0 +1,1335 @@
+{
+  "version": 1,
+  "id": "marsh_patrol",
+  "title": "Marsh Patrol",
+  "farm": "Romney Marsh Sheep Farm",
+  "order": 19,
+  "seed": 210419,
+  "bounds": [
+    -82,
+    -77,
+    82,
+    77
+  ],
+  "dog": {
+    "p": [
+      0,
+      42
+    ],
+    "yaw": 0
+  },
+  "sheep": [
+    {
+      "id": "marsh_patrol-001",
+      "p": [
+        -36.4,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-002",
+      "p": [
+        -34.8,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-003",
+      "p": [
+        -33.2,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-004",
+      "p": [
+        -31.6,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-005",
+      "p": [
+        -30,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-006",
+      "p": [
+        -28.4,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-007",
+      "p": [
+        -26.8,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-008",
+      "p": [
+        -25.2,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-009",
+      "p": [
+        -23.6,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-010",
+      "p": [
+        -36.4,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-011",
+      "p": [
+        -34.8,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-012",
+      "p": [
+        -33.2,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-013",
+      "p": [
+        -31.6,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-014",
+      "p": [
+        -30,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-015",
+      "p": [
+        -28.4,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-016",
+      "p": [
+        -26.8,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-017",
+      "p": [
+        -25.2,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-018",
+      "p": [
+        -23.6,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-019",
+      "p": [
+        -36.4,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-020",
+      "p": [
+        -34.8,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-021",
+      "p": [
+        -33.2,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-022",
+      "p": [
+        -31.6,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-023",
+      "p": [
+        -30,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-024",
+      "p": [
+        -28.4,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-025",
+      "p": [
+        -26.8,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-026",
+      "p": [
+        -25.2,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-027",
+      "p": [
+        -23.6,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-028",
+      "p": [
+        -36.4,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-029",
+      "p": [
+        -34.8,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-030",
+      "p": [
+        -33.2,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-031",
+      "p": [
+        -31.6,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-032",
+      "p": [
+        -30,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-033",
+      "p": [
+        -28.4,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-034",
+      "p": [
+        -26.8,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-035",
+      "p": [
+        -25.2,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-036",
+      "p": [
+        -23.6,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-037",
+      "p": [
+        -36.4,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-038",
+      "p": [
+        -34.8,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-039",
+      "p": [
+        -33.2,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-040",
+      "p": [
+        -31.6,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-041",
+      "p": [
+        -30,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-042",
+      "p": [
+        -28.4,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-043",
+      "p": [
+        -26.8,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-044",
+      "p": [
+        -25.2,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-045",
+      "p": [
+        -23.6,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-046",
+      "p": [
+        -36.4,
+        32
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-047",
+      "p": [
+        -34.8,
+        32
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-048",
+      "p": [
+        -33.2,
+        32
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-049",
+      "p": [
+        -31.6,
+        32
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-050",
+      "p": [
+        -30,
+        32
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-051",
+      "p": [
+        -8.4,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-052",
+      "p": [
+        -6.800000000000001,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-053",
+      "p": [
+        -5.2,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-054",
+      "p": [
+        -3.6,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-055",
+      "p": [
+        -2,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-056",
+      "p": [
+        -0.3999999999999999,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-057",
+      "p": [
+        1.2000000000000002,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-058",
+      "p": [
+        2.8000000000000007,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-059",
+      "p": [
+        4.4,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-060",
+      "p": [
+        -8.4,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-061",
+      "p": [
+        -6.800000000000001,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-062",
+      "p": [
+        -5.2,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-063",
+      "p": [
+        -3.6,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-064",
+      "p": [
+        -2,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-065",
+      "p": [
+        -0.3999999999999999,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-066",
+      "p": [
+        1.2000000000000002,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-067",
+      "p": [
+        2.8000000000000007,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-068",
+      "p": [
+        4.4,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-069",
+      "p": [
+        -8.4,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-070",
+      "p": [
+        -6.800000000000001,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-071",
+      "p": [
+        -5.2,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-072",
+      "p": [
+        -3.6,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-073",
+      "p": [
+        -2,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-074",
+      "p": [
+        -0.3999999999999999,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-075",
+      "p": [
+        1.2000000000000002,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-076",
+      "p": [
+        2.8000000000000007,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-077",
+      "p": [
+        4.4,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-078",
+      "p": [
+        -8.4,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-079",
+      "p": [
+        -6.800000000000001,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-080",
+      "p": [
+        -5.2,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-081",
+      "p": [
+        -3.6,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-082",
+      "p": [
+        -2,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-083",
+      "p": [
+        -0.3999999999999999,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-084",
+      "p": [
+        1.2000000000000002,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-085",
+      "p": [
+        2.8000000000000007,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-086",
+      "p": [
+        4.4,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-087",
+      "p": [
+        -8.4,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-088",
+      "p": [
+        -6.800000000000001,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-089",
+      "p": [
+        -5.2,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-090",
+      "p": [
+        -3.6,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-091",
+      "p": [
+        -2,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-092",
+      "p": [
+        -0.3999999999999999,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-093",
+      "p": [
+        1.2000000000000002,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-094",
+      "p": [
+        2.8000000000000007,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-095",
+      "p": [
+        4.4,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-096",
+      "p": [
+        19.6,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-097",
+      "p": [
+        21.2,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-098",
+      "p": [
+        22.8,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-099",
+      "p": [
+        24.4,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-100",
+      "p": [
+        26,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-101",
+      "p": [
+        27.6,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-102",
+      "p": [
+        29.2,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-103",
+      "p": [
+        30.8,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-104",
+      "p": [
+        32.4,
+        24
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-105",
+      "p": [
+        19.6,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-106",
+      "p": [
+        21.2,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-107",
+      "p": [
+        22.8,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-108",
+      "p": [
+        24.4,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-109",
+      "p": [
+        26,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-110",
+      "p": [
+        27.6,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-111",
+      "p": [
+        29.2,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-112",
+      "p": [
+        30.8,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-113",
+      "p": [
+        32.4,
+        25.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-114",
+      "p": [
+        19.6,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-115",
+      "p": [
+        21.2,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-116",
+      "p": [
+        22.8,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-117",
+      "p": [
+        24.4,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-118",
+      "p": [
+        26,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-119",
+      "p": [
+        27.6,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-120",
+      "p": [
+        29.2,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-121",
+      "p": [
+        30.8,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-122",
+      "p": [
+        32.4,
+        27.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-123",
+      "p": [
+        19.6,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-124",
+      "p": [
+        21.2,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-125",
+      "p": [
+        22.8,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-126",
+      "p": [
+        24.4,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-127",
+      "p": [
+        26,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-128",
+      "p": [
+        27.6,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-129",
+      "p": [
+        29.2,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-130",
+      "p": [
+        30.8,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-131",
+      "p": [
+        32.4,
+        28.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-132",
+      "p": [
+        19.6,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-133",
+      "p": [
+        21.2,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-134",
+      "p": [
+        22.8,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-135",
+      "p": [
+        24.4,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-136",
+      "p": [
+        26,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-137",
+      "p": [
+        27.6,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-138",
+      "p": [
+        29.2,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-139",
+      "p": [
+        30.8,
+        30.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "marsh_patrol-140",
+      "p": [
+        32.4,
+        30.4
+      ],
+      "yaw": 0
+    }
+  ],
+  "fences": [
+    {
+      "a": [
+        -82,
+        -77
+      ],
+      "b": [
+        82,
+        -77
+      ]
+    },
+    {
+      "a": [
+        82,
+        -77
+      ],
+      "b": [
+        82,
+        77
+      ]
+    },
+    {
+      "a": [
+        82,
+        77
+      ],
+      "b": [
+        -82,
+        77
+      ]
+    },
+    {
+      "a": [
+        -82,
+        77
+      ],
+      "b": [
+        -82,
+        -77
+      ]
+    },
+    {
+      "a": [
+        -82,
+        -6
+      ],
+      "b": [
+        -14,
+        -6
+      ]
+    },
+    {
+      "a": [
+        22,
+        -6
+      ],
+      "b": [
+        82,
+        -6
+      ]
+    },
+    {
+      "a": [
+        -19,
+        -55
+      ],
+      "b": [
+        35,
+        -55
+      ]
+    },
+    {
+      "a": [
+        35,
+        -55
+      ],
+      "b": [
+        35,
+        -32
+      ]
+    },
+    {
+      "a": [
+        35,
+        -32
+      ],
+      "b": [
+        25,
+        -32
+      ]
+    },
+    {
+      "a": [
+        -9,
+        -32
+      ],
+      "b": [
+        -19,
+        -32
+      ]
+    },
+    {
+      "a": [
+        -19,
+        -32
+      ],
+      "b": [
+        -19,
+        -55
+      ]
+    }
+  ],
+  "obstacles": [
+    {
+      "p": [
+        -69,
+        53
+      ],
+      "r": 3
+    },
+    {
+      "p": [
+        69,
+        48
+      ],
+      "r": 3
+    }
+  ],
+  "gates": [
+    {
+      "id": "field_passage_1",
+      "a": [
+        -14,
+        -6
+      ],
+      "b": [
+        22,
+        -6
+      ],
+      "open": true
+    },
+    {
+      "id": "pen_entry",
+      "a": [
+        -9,
+        -32
+      ],
+      "b": [
+        25,
+        -32
+      ],
+      "open": true
+    }
+  ],
+  "pen": [
+    [
+      -19,
+      -55
+    ],
+    [
+      35,
+      -55
+    ],
+    [
+      35,
+      -32
+    ],
+    [
+      -19,
+      -32
+    ]
+  ],
+  "dwell": 1,
+  "objective": "Gather 140 sheep from three groups and guide them through the open field passages and into the final pen.",
+  "tutorial": [
+    {
+      "id": "orient",
+      "trigger": "move",
+      "text": "Cast wide behind the three groups. Gather at walking pace before driving the flock."
+    },
+    {
+      "id": "lane",
+      "trigger": "gate",
+      "text": "Leave room to turn at each opening. Use the far side to regroup before moving on."
+    },
+    {
+      "id": "rescue",
+      "trigger": "win",
+      "text": "Check every field for strays; circle behind them and guide them into the pen."
+    }
+  ],
+  "environment": "romney_marsh"
+}
