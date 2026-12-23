@@ -40,8 +40,8 @@ func run():
 			check(b.icon_alignment == HORIZONTAL_ALIGNMENT_LEFT and b.vertical_icon_alignment == VERTICAL_ALIGNMENT_CENTER,"native centred icon "+b.text)
 			check(b.get_node_or_null("ActionGlyph") == null,"no decorative hit target "+b.text)
 			check(bounds.encloses(b.get_global_rect()) and b.size.x>=112 and b.size.y>=56,"inside viewport, preserved minimum touch area "+b.text)
-			var style := b.get_theme_stylebox("normal")
-			var width := b.get_theme_font("font").get_string_size(b.text,HORIZONTAL_ALIGNMENT_LEFT,-1,b.get_theme_font_size("font_size")).x
+			var style: StyleBox = b.get_theme_stylebox("normal")
+			var width: float = b.get_theme_font("font").get_string_size(b.text,HORIZONTAL_ALIGNMENT_LEFT,-1,b.get_theme_font_size("font_size")).x
 			check(b.get_theme_constant("icon_max_width")==20 and b.size.x>=width+20+6+style.get_margin(SIDE_LEFT)+style.get_margin(SIDE_RIGHT)-0.01,"full icon and text space "+b.text)
 		check(icons.size()==6,"six icons")
 		var sprint: Button = hud.action_buttons["sprint"]
