@@ -2,6 +2,18 @@
   "version": 1,
   "assets": [
     {
+      "id": "apple",
+      "path": "assets/apple.glb",
+      "source": "tools/art/source/apple.blend",
+      "license": "AJ Labs original game asset. All rights reserved.",
+      "triangles": 1102,
+      "materials": [
+        "KentApple"
+      ],
+      "clips": {},
+      "sha256": "9dbc8b4acf4555beb089b795bd32f7dace73fd554799316470f6011c26137f6d"
+    },
+    {
       "id": "gate",
       "path": "assets/gate.glb",
       "source": "tools/art/source/gate.blend",
