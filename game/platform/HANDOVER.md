@@ -75,3 +75,25 @@ review, check the separate android-result capture and logs. Desktop result.png
 alone cannot establish an emulator victory. Check real tick and distance match
 on both sides of resume. Normal audio_smoke.gd runs in real time to drain mixer
 voices. Accelerated headless time can exit before the audio thread drains.
+
+## Third farm and touch controls
+
+```sh
+godot --headless --fixed-fps 60 -s game/platform/thumb_test.gd -- --test-profile
+godot --headless --fixed-fps 60 -s game/platform/orchard_test.gd -- --test-profile
+```
+
+The first check uses the Orchard Edge rescue copy, timer and a 19/22 count.
+At 1280×720, three thumb origins must all support movement during a second
+finger orbit and release independently. The second check loads Orchard Rows
+into the disposable campaign only when it is still staged. It uses screen
+touches through seven jobs, 32 sheep in the last pen and seven scores after
+reload. The seventh route is long. Review pacing and hints before promotion.
+Do not count this fixture as a shipped job until it is present in the APK.
+
+Android automation waits for launcher and game focus. A resumed Activity may
+be covered by another process. Inspect the screenshots and logcat. The
+first six-job run 51203994814 failed behind a Quickstep dialog. Retain that
+failure in the history. For cold save verification require a different PID
+at relaunch, then a real Play / Continue tap opening Market Garden on that
+new PID, in addition to uninterrupted first-job pause and resume.
