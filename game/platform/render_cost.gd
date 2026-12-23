@@ -65,10 +65,11 @@ func route(job:int,reference:bool,pass_id:int)->String:
 	game.jobs[job].unlocked=true
 	game.begin(job)
 	await process_frame
-	var turf:BaseMaterial3D=game.world.get_node("Pasture").material_override
 	verify(game.index==job and game.world.quality==1,"balanced course")
-	verify(turf.texture_filter==BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS,"balanced sampler")
-	if reference: turf.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	if game.flock_shadow:
+		for body in game.flock_shadow.bodies:
+			verify(is_equal_approx(body.lod_bias,.45),"dense field default")
+			if reference: body.lod_bias=1.
 	var label:="reference" if reference else "balanced"
 	for i in 10:
 		if drawn: await RenderingServer.frame_post_draw
@@ -117,7 +118,7 @@ func run():
 	root.add_child(game)
 	game.set_physics_process(false)
 	for i in 5: await process_frame
-	for job in [0,11,14]:
+	for job in [11,13,14]:
 		if "--drive" in OS.get_cmdline_user_args(): await moving(job)
 		else: await field_test(job)
 	game.sound.cue("pause",{})

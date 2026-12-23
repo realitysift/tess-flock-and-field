@@ -35,6 +35,7 @@ func run():
 			if dense:
 				if batch.active!=active or batch.visible!=active or batch.is_processing()!=active: failures+=1
 				for mesh in batch.bodies:
+					if not is_equal_approx(mesh.lod_bias,.45 if active else 1.): failures+=1
 					if mesh.cast_shadow!=int(not active) or not mesh.is_visible_in_tree(): failures+=1
 			if (game.grounding!=null and game.grounding.visible)!=(tier=="low"): failures+=1
 			if game.world.sun.shadow_enabled!=(tier!="low"): failures+=1
