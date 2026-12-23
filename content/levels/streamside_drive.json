@@ -718,7 +718,7 @@
     {
       "id": "rescue",
       "trigger": "win",
-      "text": "Stray at the rail? Move well left of it, then circle across behind it towards the gate."
+      "text": "Stray at the rail? Circle to the side away from the opening, then walk behind the sheep towards the gate."
     }
   ],
   "environment": "weald"
