@@ -73,6 +73,27 @@ func run():
 		state(0,"sprint")
 		for i in 3: lift(IDS[i],Vector2.ZERO,true)
 		state(0,"sprint")
+	# Recorded centres in the 0.4 unscaled canvas. Keep a 40px square
+	# around each familiar target, including on ultrawide phones.
+	var reach:=0
+	for row in [
+		[960, 540, 755, 50, 871, 50, 746, 424, 868, 424, 746, 488, 868, 488],
+		[1280, 720, 992, 54, 1108, 54, 1004, 598, 1127, 598, 1004, 662, 1127, 662],
+		[1600, 720, 1222, 54, 1338, 54, 1238, 598, 1360, 598, 1238, 662, 1360, 662],
+		[1440, 720, 1107, 54, 1223, 54, 1121, 598, 1244, 598, 1121, 662, 1244, 662],
+		[1920, 1080, 1452, 63, 1568, 63, 1472, 948, 1594, 948, 1472, 1012, 1594, 1012],
+		[854, 480, 651, 48, 767, 48, 642, 366, 764, 366, 642, 430, 764, 430],
+	]:
+		root.size=Vector2i(row[0],row[1])
+		for i in 6: await process_frame
+		var tags:=["Recenter","Pause","Sprint","Focus","Bark","Nip"]
+		for b in game.hud.root.find_children("*","Button",true,false):
+			var slot:=tags.find(b.text.get_slice(" ",0))
+			if slot<0 or not b.is_visible_in_tree(): continue
+			var centre:=Vector2(row[2+slot*2],row[3+slot*2])
+			if not b.get_global_rect().grow(-20).has_point(centre): failures+=1
+			reach+=1
+	verify(reach==36,"six action centres on six canvases")
 	game.sound.cue("pause",{})
 	game.sound.cue("ambience",{"enabled":false})
 	OS.delay_msec(160)

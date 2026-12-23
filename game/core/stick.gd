@@ -63,8 +63,20 @@ func up(id:int):
 
 func _draw():
 	var p:=centre if touch!=-1 else Vector2(145,size.y-145)
-	draw_circle(p,radius,Color(0.05,0.16,0.1,0.33),true,-1,true)
-	draw_arc(p,radius,0,TAU,72,Color(1,0.98,0.81,0.63),3,true)
+	var ivory:=Color("fff4d2")
+	var dark:=Color("11322c")
+	var knob:=p+axis*radius
+	draw_circle(p+Vector2.DOWN*4,radius+3,Color("0a271c55"),true,-1,true)
+	draw_circle(p,radius,Color("0e302a82"),true,-1,true)
+	draw_arc(p,radius,0,TAU,80,Color("f2e7bbcf"),2.5,true)
+	for i in 16:
+		var direction:=Vector2.UP.rotated(i*TAU/16.0)
+		var major:=i%4==0
+		draw_line(p+direction*(65 if major else 72),p+direction*78,ivory if major else Color("e9eed48c"),3 if major else 1.5,true)
+	if axis.length()>.1:
+		draw_line(p,knob,Color("fff1c559"),10,true)
+		var heading:=axis.angle()
+		draw_arc(p,radius-4,heading-.30,heading+.30,20,Color("ffdb7e"),5,true)
 	# A short throw is walking pace. Keep the target relative to the
 	# floating origin so it stays accurate if the player starts elsewhere.
 	if pace>=0:
@@ -82,7 +94,16 @@ func _draw():
 			for offset in [49,61]:
 				var tip:Vector2=p+Vector2.UP*offset
 				draw_polyline(PackedVector2Array([tip+Vector2(-10,8),tip,tip+Vector2(10,8)]),Color("ffeaaf"),4,true)
-	draw_circle(p+axis*radius,34,Color(0.98,0.96,0.82,0.7),true,-1,true)
+	draw_circle(knob+Vector2.DOWN*4,34,Color("061d19a3"),true,-1,true)
+	draw_circle(knob,34,dark,true,-1,true)
+	draw_circle(knob,31,Color("ffda82") if gallop else ivory,true,-1,true)
+	draw_arc(knob,28,PI,TAU,40,Color("ffffffaa"),2,true)
+	# Raised paw on the thumb cap, with separate toes for legibility.
+	draw_circle(knob+Vector2(0,6),8,dark,true,-1,true)
+	for side in [-1,1]:
+		draw_circle(knob+Vector2(side*5,10),5,dark,true,-1,true)
+		draw_circle(knob+Vector2(side*5,-11),4.4,dark,true,-1,true)
+		draw_circle(knob+Vector2(side*14,-4),4,dark,true,-1,true)
 
 # The input layer is registered after the HUD, so it sees owned touches
 # before action hit testing. A duplicate press cannot create a second owner.

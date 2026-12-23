@@ -59,7 +59,7 @@ func run():
   if stagger or t in [0,29,59,82,119,149,179,209,254,274,315,336,354,389]:
    print("INPUT_COMPARE tick=%d pose=%s speed=%.4f travel=%.4f sprint=%s axis=%s"%[t,game.hero.pose,game.sim.dog.speed,game.sim.path_length,game.sprint,game.stick.axis])
   var frame:=(t>=246 and t<=300) or (t>=335 and t<=365)
-  if not stagger: frame=frame or t%3==0 or t in [29,59,82,119,149,179,209]
+  if not stagger or "--full" in OS.get_cmdline_user_args(): frame=frame or t%3==0 or t in [29,59,82,119,149,179,209]
   if drawn and out!="" and frame:
    await RenderingServer.frame_post_draw
    root.get_texture().get_image().save_png(out+"/frame-%03d.png"%t)
