@@ -816,7 +816,7 @@
     {
       "id": "lane",
       "trigger": "gate",
-      "text": "The next opening is slightly east of the first. Allow the flock to spread and turn, then gather again."
+      "text": "Beyond the first opening, find the next gap. Give the flock room to turn and regroup."
     },
     {
       "id": "finish",
