@@ -6,6 +6,7 @@ var speeds:={}
 var pose:=""
 var phase:=0.0
 var gesture
+var support
 const Motion=preload("res://game/sim/flock.gd")
 const TRANSITIONS={
 	"walk":{"trot":Motion.TROT_AT},
@@ -40,7 +41,8 @@ func bind(model:PackedScene,clips:Dictionary,start_phase:float):
 	if player.has_animation("bark") and player.has_animation("nip"):
 		gesture=preload("res://game/core/action.gd").new()
 		gesture.bind(player,mesh)
-		preload("res://game/core/stance.gd").new().bind(player,mesh)
+		support=preload("res://game/core/stance.gd").new()
+		support.bind(player,mesh)
 	for clip in player.get_animation_list():
 		var cfg:Dictionary=clips.get(clip,{})
 		speeds[clip]=cfg.get("speed",0)
@@ -49,7 +51,11 @@ func bind(model:PackedScene,clips:Dictionary,start_phase:float):
 func update_pose(a,ground:float,action:="",event:=0):
 	position=Vector3(a.p.x,ground,a.p.y)
 	rotation.y=a.yaw
-	if gesture: gesture.tick()
+	if gesture:
+		gesture.tick()
+		# Only acquire support from a loaded stride. A transition that
+		# was already slowing into Focus retains its authored exit.
+		support.step_pose(a.state=="brake" and pose=="sprint" and last_speed>=prior_speed-.01,a.speed)
 	if action!="" and event!=last_event and player.has_animation(action):
 		last_event=event
 		if gesture: gesture.start(player,action)
