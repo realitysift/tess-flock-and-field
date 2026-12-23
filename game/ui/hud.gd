@@ -199,9 +199,13 @@ func _rebuild() -> void:
 		return
 	# Menu floats over the real game scene; the engine owns backdrop and dog preview.
 	var p := _panel(root, Vector4(0.04,0.07,0.52,0.93), Vector4.ZERO)
+	var menu_parent: Control = p
+	if local_page == "jobs":
+		menu_parent = _column(p)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	p.add_child(scroll)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	menu_parent.add_child(scroll)
 	var v := _column(scroll)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if local_page == "jobs":
@@ -213,8 +217,8 @@ func _rebuild() -> void:
 			if not j is Dictionary or str(j.get("id","")).is_empty(): continue
 			available += 1
 			if bool(j.get("completed",false)): done += 1
-		v.add_child(_label("%d / %d available jobs complete" % [done,available],19))
-		v.add_child(_label("Swipe for more • finish each job to unlock the next.",16))
+		v.add_child(_label("%d / %d jobs complete" % [done,available],19))
+		v.add_child(_label("Swipe or use Up / Down • finish each job to unlock the next.",16))
 		if available == 0:
 			v.add_child(_label("No jobs available yet."))
 		var farm := ""
@@ -237,7 +241,22 @@ func _rebuild() -> void:
 			var status := "  • Locked" if not unlocked else ("  • %d/3 stars" % int(j.get("stars",0)) if completed else "  • Ready")
 			var job_button := _button(name + status,v,func(): _send("select_job",id),unlocked and not completed)
 			job_button.disabled = not unlocked
-		_button("Back",v,func(): _go(""))
+		# Keep navigation accessible even with the full 21-job campaign.
+		var footer := HBoxContainer.new()
+		menu_parent.add_child(footer)
+		var up := _button("Up",footer,func(): scroll.scroll_vertical -= maxi(1,int(scroll.size.y*0.8)))
+		var down := _button("Down",footer,func(): scroll.scroll_vertical += maxi(1,int(scroll.size.y*0.8)))
+		var back := _button("Back",footer,func(): _go(""))
+		for b in [up,down,back]:
+			b.custom_minimum_size.x = 72
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var bar := scroll.get_v_scroll_bar()
+		var refresh := func():
+			up.disabled = bar.value <= bar.min_value
+			down.disabled = bar.value >= bar.max_value-bar.page-0.5
+		bar.value_changed.connect(func(_value): refresh.call())
+		bar.changed.connect(refresh)
+		refresh.call_deferred()
 	elif local_page == "confirm_retry" or local_page == "confirm_title":
 		v.add_child(_label("Leave this attempt?",32))
 		v.add_child(_label("Your current attempt will be lost. If a save warning is visible, cancel and follow its instructions before leaving."))
