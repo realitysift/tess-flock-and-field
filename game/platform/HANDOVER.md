@@ -477,3 +477,27 @@ changed scene hierarchy requires review before changing the counts.
 Neither comparison replaces signature, install or gesture checks.
 Never identify a build by size alone. Two older signed builds shared a
 byte count but differed in compiled scripts and digests.
+
+## 09:00 clean package and recovery
+
+The release job runs with a fresh recipient and no changes to shipped
+gameplay. CURRENT.json names the verified predecessor, never a speculative
+result of this run. For this run match the pinned push SHA to source.txt,
+the workflow job and the local build. Verify the checksum against the
+clear package only in private storage. Keep the last green if any check
+fails. New debug certificates can prevent in-place updates. Removing
+a previous installation can erase local progress.
+
+Run the mixer with wall time. Accelerating simulation alone can leave
+audio buffers empty. The separate diagnostic below is expected to return
+nonzero while visible contact issues remain. Keep those failures in the
+release report even if the regular regression suite succeeds.
+
+```sh
+godot --headless -s game/platform/mix_test.gd
+godot --headless --fixed-fps 60 -s tools/art/sole_replay.gd -- --test-profile --strict
+```
+
+For the optional local pack, open the intact Android export ZIP with
+Godot 4.8 stable via `godot --main-pack ../local-pack.zip`. This is a
+desktop compatibility check. Keep the separate Android install evidence.
