@@ -32,11 +32,9 @@
       "path": "assets/sheep.glb",
       "source": "tools/art/source/sheep.blend",
       "license": "AJ Labs original game asset. All rights reserved.",
-      "triangles": 3040,
+      "triangles": 3112,
       "materials": [
-        "Oat",
-        "Moor",
-        "Hoof"
+        "Oat"
       ],
       "clips": {
         "alert": {
@@ -70,7 +68,7 @@
           "loop": true
         }
       },
-      "sha256": "da5eff2794e53f1c7f8ca91b074b679e2e58dddd46e60143d4034494b29f80b6"
+      "sha256": "aba6a38f76be5e6db7b039f6f2685e2e2e43bd0933c952b2b0806abd7e029326"
     },
     {
       "id": "tess",
