@@ -2,7 +2,10 @@ extends "res://game/core/play_test.gd"
 ## Uses the existing disposable campaign save. Does not set scores or unlocks.
 func find_button(prefix:String)->Button:
 	for node in game.hud.root.find_children("*","Button",true,false):
-		if node.is_visible_in_tree() and node.text.begins_with(prefix): return node
+		# Match navigation literally. "Downland Drive" is a job, not the
+		# Down control. Only job rows have a changing score / lock suffix.
+		if not node.is_visible_in_tree(): continue
+		if node.text==prefix or (prefix.ends_with("  •") and node.text.begins_with(prefix)): return node
 	return null
 
 func tap(prefix:String):
@@ -25,6 +28,9 @@ func run():
 		await tap("Choose a job")
 		var list=game.hud.root.find_children("*","ScrollContainer",true,false)[0]
 		var original=game.profile.best.duplicate(true)
+		if list.get_v_scroll_bar().max_value>list.get_v_scroll_bar().page:
+			var nav:=find_button("Down")
+			verify(nav!=null and nav.text=="Down" and not nav.disabled,"scroll control is not a job")
 		for tick in 20:
 			var down:=find_button("Down")
 			if not down or down.disabled: break
@@ -40,6 +46,16 @@ func run():
 		await tap("Back")
 		verify(game.hud.local_page=="" and game.profile.best==original,"return without writes")
 	await tap("Choose a job")
+	if game.jobs.back().unlocked:
+		for tick in 20:
+			var down:=find_button("Down")
+			if not down or down.disabled: break
+			await tap("Down")
+		await tap(game.jobs.back().title+"  •")
+		verify(game.screen=="active" and game.index==game.jobs.size()-1 and game.stick.touch==-1,"final job entered on earned save")
+		game.command("title")
+		for i in 5: await process_frame
+		await tap("Choose a job")
 	await tap(game.jobs[0].title+"  •")
 	verify(game.screen=="active" and game.index==0 and game.stick.touch==-1,"first job entered without stray input")
 	game.sound.cue("pause",{})

@@ -1,5 +1,5 @@
 extends "res://game/platform/entry_test.gd"
-## North Downs candidate input trials. No unlocks or production save.
+## Original North Downs long-course input trials. No unlocks or production save.
 const CASTS={
 	"downland_drive":[
 		[-41,35,1],[-42,15,1],[-36,14],[-36,20],[-35,24],[-32,28],[-28,29],
@@ -268,7 +268,7 @@ func _initialize():
 	var failures:=0
 	for id in args:
 		if not CASTS.has(id): quit(2); return
-		var folder:="res://tools/content/fixtures/candidates/"
+		var folder:="res://tools/content/fixtures/long_course/"
 		if not FileAccess.file_exists(folder+id+".json"): folder="res://content/levels/"
 		if not audit(id,CASTS[id],folder):
 			print("FAIL Downs audit ",id)

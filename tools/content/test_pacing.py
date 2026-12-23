@@ -1,4 +1,4 @@
-"""Alternative pacing fixtures only. No promotion or runtime pass implied."""
+"""Compare the installed short casts with archived longer routes."""
 import json
 import math
 import pathlib
@@ -10,8 +10,8 @@ class PacingTests(unittest.TestCase):
     def test_alternatives(self):
         for name in ("downland_drive", "chalk_ridge", "three_gate_trial"):
             with self.subTest(job=name):
-                original = json.loads((ROOT / "candidates" / (name + ".json")).read_text())
-                variant = json.loads((ROOT / "pacing" / (name + ".json")).read_text())
+                original = json.loads((ROOT / "long_course" / (name + ".json")).read_text())
+                variant = json.loads((pathlib.Path("content/levels") / (name + ".json")).read_text())
                 self.assertEqual(check(variant)[0], [])
                 self.assertEqual({k:v for k,v in original.items() if k not in ("dog","sheep")}, {k:v for k,v in variant.items() if k not in ("dog","sheep")})
                 self.assertEqual([s["id"] for s in original["sheep"]], [s["id"] for s in variant["sheep"]])

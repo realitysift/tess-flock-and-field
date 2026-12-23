@@ -22,9 +22,12 @@ func reset():
 	delta=Vector2.ZERO
 	queue_redraw()
 
+func movement_zone(p:Vector2)->bool:
+	return p.x<size.x*0.42 and p.y>size.y*0.4
+
 func down(id:int,p:Vector2):
 	if id==touch or id==orbit: return
-	if p.x<size.x*0.42 and p.y>size.y*0.4:
+	if movement_zone(p):
 		if touch==-1:
 			touch=id
 			centre=p

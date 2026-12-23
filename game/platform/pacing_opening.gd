@@ -1,11 +1,11 @@
 extends SceneTree
-## Compare only the opening drive of two excluded layouts. The player
+## Compare only the opening drive of the installed levels and archived layouts. The player
 ## walks a shallow S in camera space down the central line of the first
 ## gate, stops on its near side and releases pressure. No position writes.
 const Flock=preload("res://game/sim/flock.gd")
 
 func trial(id:String,folder:String)->bool:
-	var path:="res://tools/content/fixtures/"+folder+"/"+id+".json"
+	var path:="res://"+folder+"/"+id+".json"
 	var level=JSON.parse_string(FileAccess.get_file_as_string(path))
 	var sim:=Flock.new()
 	if not sim.setup(level): return false
@@ -42,6 +42,6 @@ func trial(id:String,folder:String)->bool:
 func _initialize():
 	var failures:=0
 	for id in ["downland_drive","chalk_ridge","three_gate_trial"]:
-		for folder in ["candidates","pacing"]:
+		for folder in ["tools/content/fixtures/long_course","content/levels"]:
 			if not trial(id,folder): failures+=1
 	quit(failures)

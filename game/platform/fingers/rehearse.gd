@@ -22,8 +22,12 @@ func run():
 	var run_button:=Vector2(1000,596)
 	verify(game.hud.action_buttons.sprint.get_global_rect().has_point(run_button),"Sprint target")
 	touch(0,move,true)
-	drag(0,move+Vector2.UP*40,Vector2.UP*40)
+	# Begin with the out-of-band sample observed on the first 15-job
+	# build. A corrected sample must be logged under the same owners.
+	drag(0,move+Vector2.UP*53,Vector2.UP*53)
 	touch(1,orbit,true)
+	frames(4)
+	drag(0,move+Vector2.UP*40,Vector2.DOWN*13)
 	frames(24)
 	touch(2,run_button,true)
 	drag(0,move+Vector2.UP*84,Vector2.UP*44)
