@@ -1,0 +1,46 @@
+name: Camera render cost
+on:
+  push:
+    branches: [work/astra1-engine]
+    paths: ['game/platform/render_cost.gd', '.github/workflows/render-cost.yml']
+permissions:
+  contents: read
+jobs:
+  frames:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Profile real Godot draws
+        run: |
+          set -euo pipefail
+          root="$PWD"
+          cd "$RUNNER_TEMP"
+          editor=Godot_v4.8-stable_linux.x86_64
+          for file in SHA512-SUMS.txt "$editor.zip"; do
+            curl -fsSL --retry 3 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$file" -o "$file"
+          done
+          sha512sum -c --ignore-missing SHA512-SUMS.txt | grep -F "$editor.zip: OK"
+          unzip -q "$editor.zip"
+          cd "$root"
+          export LIBGL_ALWAYS_SOFTWARE=1
+          frames="$RUNNER_TEMP/frames"
+          export FIELDS_CAPTURE="$frames"
+          mkdir -p "$frames"
+          "$RUNNER_TEMP/$editor" --headless --import
+          xvfb-run -a "$RUNNER_TEMP/$editor" --audio-driver Dummy --rendering-method gl_compatibility --resolution 960x540 -s game/platform/render_cost.gd -- --test-profile 2>&1 | tee "$frames/cost.log"
+          grep -F 'RENDER CHECK drawn true failures 0' "$frames/cost.log"
+          test "$(grep -c '^COST ' "$frames/cost.log")" -eq 42
+          test "$(find "$frames" -name '*.png' | wc -l)" -eq 18
+          if grep -E 'SHADER ERROR|SCRIPT ERROR|^ERROR:|^FAIL ' "$frames/cost.log"; then exit 1; fi
+          cd "$frames"
+          tar cf ../shots.tar cost.log *.png
+          openssl cms -encrypt -binary -aes-256-gcm -in ../shots.tar -outform DER -out "$root/frames.cms" "$root/game/platform/recipient.crt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sealed-frames
+          path: frames.cms
+          compression-level: 0
+          retention-days: 1
