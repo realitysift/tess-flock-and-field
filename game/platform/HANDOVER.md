@@ -438,8 +438,66 @@ touch, last field and live tests before practice resets the test save.
 Always run headless gameplay checks without FIELDS_CAPTURE unless a
 specific script supports it. Capture is for the separate rendered run.
 
-The shadow batch and lateral stride camera under game/platform are
-diagnostic only. The shipping render keeps the original shadows.
+Balanced uses a bone-following shadow batch for flocks of 70 and above.
+High keeps original shadow casting. Low uses contact marks. The lit
+models and gameplay remain identical across shadow treatments.
+The paired comparisons and lateral stride camera are diagnostic only.
 Frame sequences recorded at a fixed step cannot establish live FPS.
 Recheck the final APK independently. Keep the source, version,
 size, digest, verdict, gameplay and previous signed fallback together.
+
+
+## Clean verification before handoff
+
+Start in a fresh Git checkout of the exact build SHA with no edits or
+untracked files. The Android job checks the revision before Godot import.
+Use a separate checkout for local work. On Ubuntu 24.04 with libzstd,
+compare the APK to a clean Godot 4.8 export of the same revision. Keep
+the package, output ZIP and any credentials outside the checkout.
+
+```sh
+blender --background --factory-startup --disable-autoexec --python-exit-code 2 --python game/platform/source_check.py
+godot --headless --import
+godot --headless --export-pack Android ../local-pack.zip
+python3 game/platform/package_content.py ../Fields.apk
+python3 game/platform/compare_export.py ../Fields.apk ../local-pack.zip
+python3 game/platform/scene_check.py ../Fields.apk ../local-pack.zip
+```
+
+The Blender check uses 4.3.2 on the local review host and requires all
+seven editable projects. It checks external dependencies, compares the exported triangle counts
+and materials with the manifest and checks the named bones and clips
+against the editable projects.
+It cannot prove an identical re-export. The runner checks the shipped
+payload separately. The second comparison opens seven compressed models
+and one field scene. It checks every expanded byte except the 22 generated
+node IDs, checks their counts and uniqueness within each scene and compares
+resource path-to-ID mappings independently of their record order. A
+changed scene hierarchy requires review before changing the counts.
+Neither comparison replaces signature, install or gesture checks.
+Never identify a build by size alone. Two older signed builds shared a
+byte count but differed in compiled scripts and digests.
+
+## 09:00 clean package and recovery
+
+The release job runs with a fresh recipient and no changes to shipped
+gameplay. CURRENT.json names the verified predecessor, never a speculative
+result of this run. For this run match the pinned push SHA to source.txt,
+the workflow job and the local build. Verify the checksum against the
+clear package only in private storage. Keep the last green if any check
+fails. New debug certificates can prevent in-place updates. Removing
+a previous installation can erase local progress.
+
+Run the mixer with wall time. Accelerating simulation alone can leave
+audio buffers empty. The separate diagnostic below is expected to return
+nonzero while visible contact issues remain. Keep those failures in the
+release report even if the regular regression suite succeeds.
+
+```sh
+godot --headless -s game/platform/mix_test.gd
+godot --headless --fixed-fps 60 -s tools/art/sole_replay.gd -- --test-profile --strict
+```
+
+For the optional local pack, open the intact Android export ZIP with
+Godot 4.8 stable via `godot --main-pack ../local-pack.zip`. This is a
+desktop compatibility check. Keep the separate Android install evidence.
