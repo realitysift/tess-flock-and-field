@@ -85,8 +85,28 @@ sleep 3
 capture_game drive
 adb shell input keyevent KEYCODE_HOME
 wait_for_focus "$home"
+# A focused Launcher can still be transitioning away from the game's
+# surface. Finish Home before relaunch and require a rendered frame.
+home_pid="$(adb shell pidof "$pkg" | tr -d '\r')"
+for attempt in $(seq 1 15); do
+  adb logcat -d -v brief --pid="$home_pid" > "$RUNNER_TEMP/home-log"
+  if grep -Fq 'OnStop:' "$RUNNER_TEMP/home-log"; then break; fi
+  sleep 1
+done
+grep -E 'OnPause:|OnStop:|Fields screen paused' "$RUNNER_TEMP/home-log"
 start_game
-capture_game resume
+wait_for_focus "$pkg"
+test "$(adb shell pidof "$pkg" | tr -d '\r')" = "$home_pid"
+for attempt in $(seq 1 12); do
+  capture_game resume
+  # A solid black 1280x720 PNG was 5336 bytes on the API 35 runner.
+  # Reject blank captures before tapping. Still require the exact lifecycle
+  # trace and inspect the actual pause screen separately after the run.
+  if [ "$(stat -c %s "$out/android-resume.png")" -gt 30000 ]; then break; fi
+  echo "No rendered pause frame yet, attempt $attempt"
+  sleep 1
+done
+test "$(stat -c %s "$out/android-resume.png")" -gt 30000
 adb logcat -d -v brief > "$RUNNER_TEMP/playlog"
 if grep -Fq 'Fields screen paused' "$RUNNER_TEMP/playlog"; then
   adb shell input tap 349 148
