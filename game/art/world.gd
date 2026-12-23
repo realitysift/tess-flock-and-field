@@ -58,6 +58,47 @@ func _tuft() -> ArrayMesh:
             st.add_vertex(p)
     return st.commit()
 
+# These untextured, instanced meshes use position, normal and optional
+# colour only. SphereMesh duplicates both poles for every longitude and
+# wraps a UV seam. Weld only matching attributes, preserving face order.
+func _compact_foliage(source:Array) -> ArrayMesh:
+    var points:PackedVector3Array=source[Mesh.ARRAY_VERTEX]
+    var normals:PackedVector3Array=source[Mesh.ARRAY_NORMAL]
+    var indices:PackedInt32Array=source[Mesh.ARRAY_INDEX]
+    var shaded:=source[Mesh.ARRAY_COLOR]!=null
+    var lookup:={}
+    var remap:=PackedInt32Array()
+    var verts:=PackedVector3Array()
+    var dirs:=PackedVector3Array()
+    var colors:=PackedColorArray()
+    var faces:=PackedInt32Array()
+    for i in points.size():
+        var tint:Color=source[Mesh.ARRAY_COLOR][i] if shaded else Color.WHITE
+        var key:=[points[i],normals[i],tint]
+        if not lookup.has(key):
+            lookup[key]=verts.size()
+            verts.append(points[i])
+            dirs.append(normals[i])
+            if shaded: colors.append(tint)
+        remap.append(lookup[key])
+    for i in range(0,indices.size(),3):
+        var a:=remap[indices[i]]
+        var b:=remap[indices[i+1]]
+        var c:=remap[indices[i+2]]
+        if a==b or a==c or b==c: continue
+        faces.append(a)
+        faces.append(b)
+        faces.append(c)
+    var arrays:=[]
+    arrays.resize(Mesh.ARRAY_MAX)
+    arrays[Mesh.ARRAY_VERTEX]=verts
+    arrays[Mesh.ARRAY_NORMAL]=dirs
+    if shaded: arrays[Mesh.ARRAY_COLOR]=colors
+    arrays[Mesh.ARRAY_INDEX]=faces
+    var out:=ArrayMesh.new()
+    out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+    return out
+
 # Deform a shared mesh once per batch. Shared pole and seam positions must
 # sample identical noise. Dark undersides give volume even on shadowless Low.
 func _leaves(crown:bool,clipped:=false) -> ArrayMesh:
@@ -74,9 +115,7 @@ func _leaves(crown:bool,clipped:=false) -> ArrayMesh:
         shades.append(Color("9eac89").lerp(Color.WHITE,clampf(.55+p.y+n*.36,0,1)))
     arrays[Mesh.ARRAY_VERTEX]=verts
     arrays[Mesh.ARRAY_COLOR]=shades
-    var out:=ArrayMesh.new()
-    out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-    return out
+    return _compact_foliage(arrays)
 
 func _flush():
     for kind in batches:
@@ -105,7 +144,7 @@ func _flush():
             s.rings=1 if kind=="bloom" else 2
             s.radius=.5
             s.height=1
-            mesh=s
+            mesh=_compact_foliage(s.get_mesh_arrays())
         elif kind in ["trunk","bale","spire"]:
             var c:=CylinderMesh.new()
             c.radial_segments=9
