@@ -152,7 +152,12 @@ func unobstructed(a:Vector2,b:Vector2) -> bool:
 func advance_dog(axis:Vector2,sprint:bool,focus:bool):
 	var strength:=minf(axis.length(),1.0)
 	var prev:=dog.p
-	var speed:=strength*(1.05 if focus else (7.5 if sprint else 5.0))
+	var speed:=strength*(1.05 if focus else SPEEDS.run)
+	# A held sprint must reach gallop even at the tutorial ring. Keep a
+	# continuous response above the dead zone and the same physical cap.
+	if sprint and not focus:
+		var slack:=1.0-strength
+		speed=SPEEDS.sprint*(1.0-slack*slack*slack)
 	if strength>0.001:
 		var desired:=atan2(-axis.x,-axis.y)
 		var turn:=lerpf(10.5,3.6,clampf(dog.speed/7.5,0,1))

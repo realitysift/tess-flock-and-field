@@ -135,3 +135,44 @@ func edges(tree:SceneTree,dest:String)->int:
 	game.queue_free()
 	for i in 5: await tree.process_frame
 	return failures
+
+# Equal left-thumb input from First Paddock spawn. Keep the gameplay view
+# and HUD intact. No camera override or animation seek in this comparison.
+func ring(tree:SceneTree,dest:String)->int:
+	var game=load("res://game/core/field.tscn").instantiate()
+	tree.root.add_child(game)
+	game.set_physics_process(false)
+	var pad:=Vector2(170,530)
+	var rendered:=DisplayServer.get_name()!="headless"
+	var failures:=0
+	for boost in [false,true]:
+		game.begin(0)
+		for i in 5: await tree.process_frame
+		var button:Vector2=game.hud.action_buttons.sprint.get_global_rect().get_center()
+		var label:="boost" if boost else "normal"
+		press(tree,1,pad,true)
+		var drag:=InputEventScreenDrag.new()
+		drag.index=1
+		drag.position=pad+Vector2.UP*40
+		drag.relative=Vector2.UP*40
+		tree.root.push_input(drag,true)
+		if boost: press(tree,2,button,true)
+		for i in 96:
+			if i==68:
+				if game.hero.pose!=("sprint" if boost else "trot"): failures+=1
+				print("RING ",label," speed ",game.sim.dog.speed," travel ",game.sim.path_length)
+				if boost: press(tree,2,button,false)
+				press(tree,1,drag.position,false)
+			game._physics_process(1./60)
+			if rendered:
+				await RenderingServer.frame_post_draw
+				var frame:=tree.root.get_texture().get_image()
+				if frame.save_png(dest+"/%s-%03d.png"%[label,i])!=OK: failures+=1
+			else: await tree.process_frame
+		if game.hero.pose!="idle" or game.stick.pace>=0: failures+=1
+	game.sound.cue("pause",{})
+	game.sound.cue("ambience",{"enabled":false})
+	OS.delay_msec(150)
+	game.queue_free()
+	for i in 5: await tree.process_frame
+	return failures

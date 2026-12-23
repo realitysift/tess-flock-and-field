@@ -5,6 +5,8 @@ var centre:=Vector2.ZERO
 var axis:=Vector2.ZERO
 var delta:=Vector2.ZERO
 var radius:=84.0
+var pace:=-1
+var gallop:=false
 var teach_walk:=false:
 	set(value):
 		if teach_walk==value: return
@@ -15,7 +17,17 @@ func _ready():
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 
+# A held button arms the rim. Fill it from actual motion, so a blocked
+# dog never shows full pace. The twin tips require a real sprint stride.
+func show_pace(held:bool,speed:float,fast:bool):
+	var next:=clampi(roundi(32.0*speed/7.5),0,32) if held else -1
+	if pace==next and gallop==(held and fast): return
+	pace=next
+	gallop=held and fast
+	queue_redraw()
+
 func reset():
+	show_pace(false,0,false)
 	touch=-1
 	orbit=-1
 	axis=Vector2.ZERO
@@ -55,7 +67,16 @@ func _draw():
 	draw_arc(p,radius,0,TAU,72,Color(1,0.98,0.81,0.63),3,true)
 	# A short throw is walking pace. Keep the target relative to the
 	# floating origin so it stays accurate if the player starts elsewhere.
-	if teach_walk:
+	if pace>=0:
+		var amber:=Color("ffda82")
+		draw_arc(p,radius+8,0,TAU,80,Color("173b32"),10,true)
+		if pace>0: draw_arc(p,radius+8,-PI/2,-PI/2+TAU*pace/32,80,amber,6,true)
+		for i in (2 if gallop else 1):
+			var tip:=p+Vector2.UP*(105+i*12)
+			var points:=PackedVector2Array([tip+Vector2(-14,8),tip,tip+Vector2(14,8)])
+			draw_polyline(points,Color("173b32"),10,true)
+			draw_polyline(points,amber,5,true)
+	elif teach_walk:
 		draw_arc(p,40,0,TAU,64,Color("ffda82"),3,true)
 		if touch==-1:
 			for offset in [49,61]:
