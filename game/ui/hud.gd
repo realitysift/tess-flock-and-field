@@ -200,7 +200,7 @@ func _rebuild() -> void:
 	# Menu floats over the real game scene; the engine owns backdrop and dog preview.
 	var p := _panel(root, Vector4(0.04,0.07,0.52,0.93), Vector4.ZERO)
 	var menu_parent: Control = p
-	if local_page == "jobs":
+	if local_page in ["jobs","settings"]:
 		menu_parent = _column(p)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -268,6 +268,18 @@ func _rebuild() -> void:
 		var action := "retry" if local_page == "confirm_retry" else "title"
 		_button("Confirm",v,func(): _send(action),true)
 		_button("Cancel",v,func(): _go(""))
+	elif local_page == "confirm_settings_reset":
+		v.add_child(_label("Restore default settings?",32))
+		v.add_child(_label("Only sound, camera, hints, timer and graphics settings change. Your jobs and best stars stay saved."))
+		_button("Restore defaults",v,func():
+			# Defaults mirror Profile v1; do not send progression or hidden keys.
+			var defaults := {"master":0.85,"ambience":0.55,"sfx":0.8,"sensitivity":1.0,"quality":"balanced","mute":false,"hints":true,"timer":false}
+			var patch := {}
+			for key in defaults:
+				if snapshot.get("settings",{}).has(key): patch[key] = defaults[key]
+			_send("settings",patch)
+			_go("settings"),true)
+		_button("Cancel",v,func(): _go("settings"))
 	elif local_page == "settings":
 		v.add_child(_label("Settings",32))
 		var settings: Dictionary = snapshot.get("settings",{})
@@ -302,7 +314,8 @@ func _rebuild() -> void:
 			toggle.custom_minimum_size.y = 48
 			v.add_child(toggle)
 			toggle.toggled.connect(func(value): _send("settings",{key:value}))
-		_button("Back",v,func(): _go(""))
+		_button("Reset settings",v,func(): _go("confirm_settings_reset"))
+		_button("Back",menu_parent,func(): _go(""))
 	elif local_page == "dogs":
 		v.add_child(_label("Your working dog",32))
 		v.add_child(_label("Tess • Border Collie",24))
@@ -403,12 +416,15 @@ func _build_hud() -> void:
 	skip.custom_minimum_size = Vector2(92,48)
 	skip.add_theme_font_size_override("font_size",16)
 	var top := _panel(root,Vector4(0.72,0.025,0.98,0.025),Vector4.ZERO)
+	# Expand toward the centre instead of clipping off the right edge.
+	top.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	var controls := HBoxContainer.new()
 	top.add_child(controls)
 	_button("Recenter",controls,func(): _send("reset_camera"))
 	_button("Pause",controls,func(): _send("pause"))
 	# Bottom-anchor the panel to its two rows, rather than reserving empty space.
 	var actions := _panel(root,Vector4(0.73,0.97,0.98,0.97),Vector4(0,-136,0,0))
+	actions.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	actions.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	actions.add_theme_stylebox_override("panel", _box_color(Color(0.07,0.15,0.11,0.84)))
 	var g := GridContainer.new()
