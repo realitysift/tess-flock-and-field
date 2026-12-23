@@ -57,6 +57,20 @@ void fragment(){
 # second draw of every distant tree, rail and moving animal.
 func set_quality(value:int):
 	super.set_quality(value)
+	shadow_budget(quality)
 	if not is_instance_valid(sun): return
 	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if quality==2 else DirectionalLight3D.SHADOW_ORTHOGONAL
 	if quality==1: sun.directional_shadow_max_distance=24
+
+
+# There is one game viewport. Keep a single near shadow on Balanced,
+# and reserve the platform's large atlas for the two High cascades.
+# Skip reallocation on sliders and level changes. Low has no sun shadows.
+static var atlas_size:=0
+func shadow_budget(tier:int):
+	if tier==0: return
+	var full:=int(ProjectSettings.get_setting_with_override("rendering/lights_and_shadows/directional_shadow/size"))
+	var pixels:=mini(1024,full) if tier==1 else full
+	if pixels!=atlas_size:
+		RenderingServer.directional_shadow_atlas_set_size(pixels,true)
+		atlas_size=pixels

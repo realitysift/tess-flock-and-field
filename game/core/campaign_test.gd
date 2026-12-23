@@ -42,14 +42,19 @@ func measure_view():
 	var original:String=game.profile.settings.quality
 	game.field.reset_physics_interpolation()
 	game.get_node("View").reset_physics_interpolation()
-	for preset in ["low","prior_balanced","balanced","high"]:
-		game.profile.settings.quality="balanced" if preset=="prior_balanced" else preset
+	# Use the same geometry, pose and controls as 91cf5dbe. The atlas-only
+	# comparison isolates shadow resolution from the reduced colour pass.
+	for preset in ["low_reference","low","balanced_reference","atlas_only","balanced","high"]:
+		var mode:String=preset.trim_suffix("_reference")
+		if mode=="atlas_only": mode="balanced"
+		game.profile.settings.quality=mode
 		game.quality()
-		if preset=="prior_balanced":
-			root.mesh_lod_threshold=1.0
-			root.scaling_3d_scale=1.0
-			game.world.sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-			game.world.sun.directional_shadow_max_distance=38
+		if preset=="balanced_reference": game.world.shadow_budget(2)
+		if preset.ends_with("_reference") or preset=="atlas_only":
+			var cap:float=540.0 if mode=="low" else 810.0
+			root.scaling_3d_scale=clampf(cap/maxi(root.size.y,1),.5,.75 if mode=="low" else .90)
+		if game.sim.level.id=="first_paddock" and preset in ["balanced_reference","balanced","low_reference","low"]:
+			await capture_field("budget-"+preset.replace("_","-"))
 		for i in 5: await RenderingServer.frame_post_draw
 		var times:=PackedInt64Array()
 		var last:=Time.get_ticks_usec()
@@ -59,7 +64,7 @@ func measure_view():
 			times.append(now-last)
 			last=now
 		times.sort()
-		print("VIEW_GL ",game.sim.level.id," tick ",game.sim.ticks," ",preset," n 30 p50_us ",times[14]," p95_us ",times[28]," draw_calls ",Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)," primitives ",Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
+		print("VIEW_GL ",game.sim.level.id," tick ",game.sim.ticks," ",preset," n 30 p50_us ",times[14]," p95_us ",times[28]," draw_calls ",Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)," primitives ",Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)," scale ",root.scaling_3d_scale," atlas ",game.world.atlas_size if game.world.sun.shadow_enabled else 0)
 	game.profile.settings.quality=original
 	game.quality()
 

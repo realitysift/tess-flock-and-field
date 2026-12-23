@@ -381,6 +381,10 @@ func _rebuild() -> void:
 func _build_hud() -> void:
 	# The lead owns lower-left joystick and remaining open-space camera input.
 	var p := _panel(root,Vector4(0.02,0.025,0.49,0.025),Vector4.ZERO)
+	var fit_header := func():
+		p.anchor_right=clampf(0.02+600.0/maxf(root.size.x,1.0),0.49,0.65)
+	p.resized.connect(fit_header)
+	fit_header.call()
 	p.add_theme_stylebox_override("panel", _box_color(Color(0.07,0.15,0.11,0.84)))
 	var v := _column(p)
 	v.add_theme_constant_override("separation",5)

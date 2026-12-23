@@ -53,7 +53,7 @@ func run():
 			events.clear()
 			await press("Settings")
 			var back := button("Back")
-			var scrolls: Array = hud.root.find_children("*","ScrollContainer",true,false)
+			var scrolls: Array = hud.root.find_children("*","ScrollContainer",true,false).filter(func(s): return s.is_visible_in_tree())
 			check(back != null and scrolls.size()==1,"settings footer present "+origin)
 			if back != null and scrolls.size()==1:
 				check(not scrolls[0].is_ancestor_of(back),"Back outside scrolling area")

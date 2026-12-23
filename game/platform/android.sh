@@ -67,9 +67,34 @@ if grep -E "SCRIPT ERROR|ERROR:" "$work/motion"; then exit 1; fi
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/orbit"; then exit 1; fi
 test "$(grep -Ec '^assets/content/levels/.*[.]json$' "$work/names")" = 12
 "$work/$editor" --headless -s game/platform/meadows_test.gd
-"$work/$editor" --headless -s game/sim/routes.gd
+# Run the exhaustive simulation replay and the no-hints campaign in a
+# separate user directory. The rendered replay still uses the actual save
+# unlocked by its own viewport touches. Propagate either child failure.
+(
+  set -euo pipefail
+  export XDG_DATA_HOME="$work/independent-data" XDG_CONFIG_HOME="$work/independent-config"
+  mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME"
+  "$work/$editor" --headless -s tools/art/foliage_check.gd 2>&1 | tee "$work/foliage"
+  grep -E '^FOLIAGE jobs [0-9]+ matching corners tested [1-9][0-9]* failures 0' "$work/foliage"
+  "$work/$editor" --headless --fixed-fps 60 -s tools/art/head_windows.gd 2>&1 | tee "$work/windows"
+  test "$(grep -c 'crossings 0/281' "$work/windows")" = 4
+  if grep -E "SCRIPT ERROR|ERROR:" "$work/windows" "$work/foliage"; then exit 1; fi
+  "$work/$editor" --headless -s game/sim/routes.gd
+  "$work/$editor" --headless --fixed-fps 60 -s game/platform/hedge_test.gd -- --test-profile 2>&1 | tee "$work/hedge"
+  grep -F "CAMPAIGN 12 reloaded 12" "$work/hedge"
+  if grep -E "SCRIPT ERROR|ERROR:" "$work/hedge"; then exit 1; fi
+) &
+hidden_pid=$!
 "$work/$editor" --headless -s game/sim/regression.gd
 "$work/$editor" --headless -s game/platform/pressure_test.gd
+for hold in 2 3; do
+  FIELDS_GROUP_HOLD=$hold "$work/$editor" --headless --fixed-fps 60 -s game/platform/group_test.gd 2>&1 | tee "$work/groups-$hold"
+  grep -E "^GROUP hold $hold .* mismatches 0 misses 0 in 62 dwell 60 wins 1" "$work/groups-$hold"
+  if grep -E 'SCRIPT ERROR|ERROR:|^FAIL ' "$work/groups-$hold"; then exit 1; fi
+done
+"$work/$editor" --headless --fixed-fps 60 -s game/platform/fingers/rehearse.gd -- --test-profile 2>&1 | tee "$work/rehearsal"
+grep -Fx 'PASS neutral and braked' "$work/rehearsal"
+if grep -E 'SCRIPT ERROR|ERROR:|^FAIL ' "$work/rehearsal"; then exit 1; fi
 for probe in game/platform/head_clearance qa/instant/audio_gain_probe; do
   "$work/$editor" --headless --fixed-fps 60 -s "$probe.gd" 2>&1 | tee "$work/${probe##*/}"
   if grep -E 'SCRIPT ERROR|ERROR:|^FAIL |ObjectDB instances leaked' "$work/${probe##*/}"; then exit 1; fi
@@ -83,9 +108,7 @@ if grep -E 'SCRIPT ERROR|ERROR:|^FAIL ' "$work/poses"; then exit 1; fi
 "$work/$editor" --headless --fixed-fps 60 -s game/core/campaign_test.gd -- --test-profile 2>&1 | tee "$work/campaign"
 grep -F "CAMPAIGN 12 reloaded 12" "$work/campaign"
 if grep -E "SCRIPT ERROR|ERROR:" "$work/campaign"; then exit 1; fi
-"$work/$editor" --headless --fixed-fps 60 -s game/platform/hedge_test.gd -- --test-profile 2>&1 | tee "$work/hedge"
-grep -F "CAMPAIGN 12 reloaded 12" "$work/hedge"
-if grep -E "SCRIPT ERROR|ERROR:" "$work/hedge"; then exit 1; fi
+wait "$hidden_pid"
 "$work/$editor" --headless -s qa/instant/hud_smoke.gd
 "$work/$editor" --headless -s qa/instant/map_results_probe.gd
 "$work/$editor" --headless -s game/platform/weald_drive.gd
@@ -104,13 +127,15 @@ render_result=0
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/render"; then render_result=1; fi
 xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 --resolution 960x540 -s game/core/campaign_test.gd -- --test-profile 2>&1 | tee "$work/farms"
 grep -F "CAMPAIGN 12 reloaded 12" "$work/farms"
-for view in mereworth hedge-gap orchard_edge long_meadow orchard_rows lanes the_turning_gate turn orchard_sweep sweep valley_gathering valley streamside_drive stream hill_and_hollow hollow; do test -s "$work/check/$view.png"; done
+for view in budget-balanced budget-balanced-reference budget-low budget-low-reference mereworth hedge-gap orchard_edge long_meadow orchard_rows lanes the_turning_gate turn orchard_sweep sweep valley_gathering valley streamside_drive stream hill_and_hollow hollow; do test -s "$work/check/$view.png"; done
 if grep -E 'SCRIPT ERROR|ERROR:' "$work/farms"; then render_result=1; fi
 # Read the score file earned by the complete input replay above.
-for check in quality_test survey_test; do
+for check in quality_test survey_test scenery_pair; do
   xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 --resolution 1280x720 -s "game/platform/$check.gd" -- --test-profile 2>&1 | tee "$work/$check-gl"
   if grep -E 'SCRIPT ERROR|ERROR:|^FAIL ' "$work/$check-gl"; then render_result=1; fi
 done
+test "$(grep -c '^SCENE_GL ' "$work/scenery_pair-gl")" = 4
+grep -F 'SCENERY failures 0' "$work/scenery_pair-gl"
 test -s "$work/check/contact-low.png"
 test -s "$work/check/hollow-plan.png"
 # No fixed-FPS override here. Use the save just earned by the GL replay.
@@ -143,6 +168,15 @@ for id in downland_drive chalk_ridge three_gate_trial; do
   for angle in start survey; do test -s "$work/check/downs-$id-$angle.png"; done
 done
 if grep -E 'SCRIPT ERROR|ERROR:|^FAIL ' "$work/downs"; then render_result=1; fi
+# Self-contained instrument APK exists only on the disposable test runner.
+# Keep core install and emulator receipts even if instrument compilation fails.
+mkdir "$work/touch"
+if bash game/platform/fingers/build.sh "$work/touch" "$key"; then
+  export FIELDS_FINGERS="$work/touch/fingers.apk"
+else
+  echo "Touch instrumentation compilation failed"
+  render_result=1
+fi
 emulator_result=0
 timeout 720 bash game/platform/emulator.sh "$work/Tess.apk" "$work/check" || emulator_result=$?
 echo "Emulator exit $emulator_result"

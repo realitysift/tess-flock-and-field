@@ -287,3 +287,20 @@ adb logcat -d -v brief --pid="$post_pid" > "$RUNNER_TEMP/after-log"
 grep -F 'Fields screen active job market_garden ticks 0 distance 0' "$RUNNER_TEMP/after-log"
 if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|[Gg]odot.*ERROR:|Fatal signal|Failed to load resource' "$RUNNER_TEMP/after-log"; then exit 1; fi
 echo "Cold Continue after practice entered Market Garden on PID $post_pid"
+
+# Run only on this fresh API 35 test emulator with the verified game in front.
+# The test package targets itself, so it cannot restart the saved game process.
+test -n "${FIELDS_FINGERS:-}"
+adb get-serialno | grep -Ex 'emulator-[0-9]+'
+adb shell getprop | grep -E '^\[ro\.(boot|kernel)\.qemu\]: \[1\]'
+adb install --no-incremental "$FIELDS_FINGERS"
+wait_for_focus "$pkg"
+test "$(adb shell pidof "$pkg" | tr -d '\r')" = "$post_pid"
+adb shell am instrument -w uk.ajlabs.fieldschecks/.Drive > "$RUNNER_TEMP/finger-result"
+cat "$RUNNER_TEMP/finger-result"
+grep -q 'fields_gesture=complete' "$RUNNER_TEMP/finger-result"
+test "$(adb shell pidof "$pkg" | tr -d '\r')" = "$post_pid"
+capture_game released
+adb logcat -d -v brief --pid="$post_pid" > "$RUNNER_TEMP/finger-log"
+if grep -E 'FATAL EXCEPTION|SCRIPT ERROR|[Gg]odot.*ERROR:|Fatal signal|Failed to load resource' "$RUNNER_TEMP/finger-log"; then exit 1; fi
+python3 game/platform/fingers/verify.py "$RUNNER_TEMP/finger-log"
