@@ -44,6 +44,7 @@ const RETRY_TICKS:=[60,120,240]
 var save_pending:=false
 var retries:=0
 var notice:Label
+var portrait=preload("res://game/core/portrait.gd").new()
 var guide=preload("res://game/core/guide.gd").new()
 
 func _ready():
@@ -62,6 +63,7 @@ func _ready():
 	overlay.add_child(stick)
 	guide.game=self
 	overlay.add_child(guide)
+	overlay.add_child(portrait)
 	add_child(sound)
 	notice=Label.new()
 	notice.position=Vector2(54,0)
@@ -71,7 +73,7 @@ func _ready():
 	notice.add_theme_constant_override("outline_size",5)
 	hud.add_child(notice)
 	hud.command.connect(command)
-	get_viewport().size_changed.connect(clear_inputs)
+	get_viewport().size_changed.connect(resized_field)
 	sound.cue("settings",profile.settings)
 	refresh_jobs()
 	if levels.is_empty():
@@ -140,7 +142,14 @@ func begin(i:int,title:=false):
 	field.reset_physics_interpolation()
 	$View.reset_physics_interpolation()
 
+func resized_field():
+	clear_inputs()
+	if screen=="title" and is_instance_valid(hero):
+		camera(true)
+		$View.reset_physics_interpolation()
+
 func clear_inputs():
+	portrait.cancel()
 	keys.clear()
 	orbit_remaining=0.0
 	stick.reset()
@@ -175,6 +184,7 @@ func set_screen(name_:String):
 	if draw_start>0:
 		report_draws()
 		draw_start=0
+	portrait.close()
 	screen=name_
 	if OS.is_debug_build(): print("Fields screen ",screen," job ",sim.level.id," ticks ",sim.ticks," distance ",sim.path_length)
 	clear_inputs()
@@ -214,7 +224,10 @@ func command(name_:String,value:Variant=true):
 			hold_save=12
 			update_hud()
 		"dog":
-			if value=="tess": profile.selected_dog="tess";hold_save=1
+			if value=="tess":
+				if OS.is_debug_build(): print("Fields selected Tess after orbit radians ",portrait.angle)
+				profile.selected_dog="tess"
+				hold_save=1
 		_:
 			if screen!="active" or sim.won: return
 			match name_:
@@ -238,6 +251,9 @@ func _notification(what):
 		elif screen=="paused" and what==NOTIFICATION_WM_GO_BACK_REQUEST: command("resume")
 
 func _input(e):
+	if screen=="title" and hud.local_page=="dogs":
+		if portrait.pointer(e,hud.root.size.x): get_viewport().set_input_as_handled()
+		return
 	if screen!="active": return
 	if e is InputEventScreenDrag: stick.drag(e.index,e.position,e.relative)
 	if e is InputEventMouseButton and not e.pressed and e.device!=InputEvent.DEVICE_ID_EMULATION: stick.up(1000)
@@ -265,8 +281,13 @@ func _unhandled_input(e):
 func camera(snap:=false):
 	var p:Vector3=hero.position
 	if screen=="title":
-		$View.position=p+Vector3(1.3,0.82,-1.56)
-		$View.look_at(p+Vector3(.57,.36,.46))
+		# Keep the dog on the clear side of the menu on tablets and phones.
+		var aspect:=get_viewport().get_visible_rect().size.aspect()
+		var distance:=maxf(1.06,1.95/aspect)
+		var shift:=clampf(aspect*.622,.75,1.45)
+		var centre:=p+Vector3.UP*.36
+		$View.position=centre+Vector3(1.3,.46,-1.56).rotated(Vector3.UP,portrait.angle)*distance
+		$View.look_at(centre+Vector3(.57,0,.46).rotated(Vector3.UP,portrait.angle)*shift*distance)
 		return
 	var back:=Vector3(sin(yaw),0,cos(yaw))
 	var pivot:=p+Vector3.UP*0.63
@@ -379,6 +400,15 @@ func _physics_process(_dt):
 	if hold_save>0:
 		hold_save-=1
 		if hold_save==0: persist()
+	if screen=="title":
+		if hud.local_page=="dogs":
+			portrait.advance()
+			camera()
+		elif portrait.visible or portrait.owner_id!=-1:
+			portrait.close()
+			camera()
+			$View.reset_physics_interpolation()
+		return
 	if screen!="active": return
 	if countdown>0:
 		countdown-=1
