@@ -5,6 +5,9 @@ signal command(name: String, value: Variant)
 const CREAM := Color("#fff7e5")
 const MOSS := Color("#365a40")
 const INK := Color("#152c22")
+const GOLD := Color("#ffda82")
+const ACTION_IDLE := Color("#263d35")
+const ACTION_HELD := Color("#415a32")
 var snapshot: Dictionary = {}
 var screen := ""
 var local_page := ""
@@ -49,7 +52,9 @@ func _release_held() -> void:
 func _set_action_visual(key:String, active:bool) -> void:
 	if action_buttons.has(key):
 		var b: Button = action_buttons[key]
-		b.add_theme_stylebox_override("normal", _box_color(Color("#769259") if active else Color("#304237")))
+		b.add_theme_stylebox_override("normal", _action_style(active))
+		b.add_theme_color_override("font_color", GOLD if active else CREAM)
+		b.add_theme_color_override("font_hover_color", GOLD if active else CREAM)
 
 func _input(event: InputEvent) -> void:
 	if screen != "active":
@@ -107,11 +112,22 @@ func _box_color(color: Color, radius: int = 12) -> StyleBoxFlat:
 	var b := StyleBoxFlat.new()
 	b.bg_color = color
 	b.set_corner_radius_all(radius)
+	# Explicit content margins keep existing compact-screen hit geometry unchanged.
+	b.set_border_width_all(2)
+	b.border_color = Color(0.67,0.75,0.57,0.28)
+	b.shadow_color = Color(0.02,0.06,0.04,0.42)
+	b.shadow_size = 3
+	b.shadow_offset = Vector2(0,2)
 	b.content_margin_left = 14
 	b.content_margin_right = 14
 	b.content_margin_top = 8
 	b.content_margin_bottom = 8
 	return b
+
+func _action_style(active: bool) -> StyleBoxFlat:
+	var style := _box_color(ACTION_HELD if active else ACTION_IDLE, 16)
+	style.border_color = GOLD if active else Color("#77917d")
+	return style
 
 func _button(txt: String, parent: Node, callback: Callable, primary := false) -> Button:
 	var b := Button.new()
@@ -119,10 +135,15 @@ func _button(txt: String, parent: Node, callback: Callable, primary := false) ->
 	b.custom_minimum_size = Vector2(112, 56)
 	b.add_theme_font_size_override("font_size", 19)
 	b.add_theme_color_override("font_color", CREAM)
-	b.add_theme_stylebox_override("normal", _box_color(MOSS if primary else Color("#304237")))
-	b.add_theme_stylebox_override("hover", _box_color(Color("#557c55")))
-	b.add_theme_stylebox_override("pressed", _box_color(Color("#769259")))
+	var face := _box_color(MOSS if primary else ACTION_IDLE)
+	if primary:
+		face.border_color = GOLD
+	b.add_theme_stylebox_override("normal", face)
+	b.add_theme_stylebox_override("hover", _action_style(false))
+	b.add_theme_stylebox_override("pressed", _action_style(true))
 	b.add_theme_stylebox_override("disabled", _box_color(Color("#26322b")))
+	b.add_theme_color_override("font_pressed_color", GOLD)
+	b.add_theme_color_override("font_hover_color", CREAM)
 	b.mouse_filter = Control.MOUSE_FILTER_STOP
 	parent.add_child(b)
 	b.pressed.connect(callback)
@@ -370,7 +391,11 @@ func _rebuild() -> void:
 		_button("Job map",v,func(): _go("jobs"))
 		_button("Main menu",v,func(): _send("title"))
 	else:
-		v.add_child(_label("FIELDS",54))
+		var masthead := _label("FIELDS",54)
+		masthead.add_theme_color_override("font_color", GOLD)
+		masthead.add_theme_color_override("font_outline_color", INK)
+		masthead.add_theme_constant_override("outline_size", 2)
+		v.add_child(masthead)
 		v.add_child(_label("With Tess the border collie",23))
 		v.add_child(_label("A countryside adventure",19))
 		_button("Play / Continue",v,func(): _send("play"),true)
@@ -397,6 +422,7 @@ func _build_hud() -> void:
 	# Inline statistics must retain their natural width: smart wrapping here
 	# can collapse a label to one pixel and block the joystick with the panel.
 	count_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	count_label.add_theme_color_override("font_color", GOLD)
 	stats.add_child(count_label)
 	var calm_label := _label("Calm",15)
 	calm_label.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -405,6 +431,14 @@ func _build_hud() -> void:
 	calm_bar.max_value = 1
 	calm_bar.show_percentage = false
 	calm_bar.custom_minimum_size = Vector2(72,8)
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color("#263d35")
+	track.set_corner_radius_all(4)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color("#b9db85")
+	fill.set_corner_radius_all(4)
+	calm_bar.add_theme_stylebox_override("background", track)
+	calm_bar.add_theme_stylebox_override("fill", fill)
 	calm_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	calm_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stats.add_child(calm_bar)
@@ -440,9 +474,12 @@ func _build_hud() -> void:
 		var key: String = pair[1]
 		var b := _button(pair[0],g,func(): pass)
 		action_buttons[key] = b
+		b.add_theme_stylebox_override("normal", _action_style(false))
 		b.button_down.connect(func(): held[key] = true; _send(key,true))
 		b.button_up.connect(func(): held[key] = false; _send(key,false))
 	bark = _button("Bark",g,func(): _send("bark"))
 	nip = _button("Nip",g,func(): _send("nip"))
 	action_buttons["bark"] = bark
 	action_buttons["nip"] = nip
+	for b in [bark,nip]:
+		b.add_theme_stylebox_override("normal", _action_style(false))
