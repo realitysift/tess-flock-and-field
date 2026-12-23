@@ -4,6 +4,11 @@ set -euo pipefail
 export JAVA_HOME="${JAVA_HOME_17_X64:-$JAVA_HOME}"
 export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 root="$PWD"
+# Capture source identity before importing Godot or generating test files.
+revision=$(git rev-parse HEAD)
+test "$revision" = "${GITHUB_SHA:-$revision}"
+test -z "$(git status --porcelain=v1 --untracked-files=normal)"
+echo "CLEAN SOURCE $revision"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 export XDG_DATA_HOME="$work/data" XDG_CONFIG_HOME="$work/config"
@@ -56,6 +61,8 @@ python3 game/platform/package_content.py "$work/Tess.apk"
 "$work/$editor" --headless --export-pack Android "$work/compiled.zip" >"$work/pack-check" 2>&1
 if grep -E "SCRIPT ERROR|ERROR:" "$work/pack-check"; then exit 1; fi
 python3 game/platform/compare_export.py "$work/Tess.apk" "$work/compiled.zip"
+python3 game/platform/scene_check.py "$work/Tess.apk" "$work/compiled.zip"
+node qa/instant/gesture_diagnose_test.mjs
 unzip -Z1 "$work/Tess.apk" >"$work/names"
 for f in assets/assets/manifest.json assets/content/levels/{first_paddock,market_garden,meadow_gate,hedge_bend,orchard_edge,long_meadow,orchard_rows,the_turning_gate,orchard_sweep,valley_gathering,streamside_drive,hill_and_hollow,downland_drive,chalk_ridge,three_gate_trial}.json assets/game/core/field.tscn.remap; do grep -Fx "$f" "$work/names"; done
 if grep -E "\.blend$|\.key$|\.crt$|^assets/qa/" "$work/names"; then exit 1; fi
@@ -199,10 +206,11 @@ test "$(grep -c '^HEADER .* checks 51 bad 0 ' "$work/header_band")" = 4
 "$work/$editor" --headless -s qa/instant/practice_ui_probe.gd 2>&1 | tee "$work/practice-ui"
 grep -F "PRACTICE UI failures 0" "$work/practice-ui"
 if grep -E 'SCRIPT ERROR|ERROR:|^FAIL ' "$work/practice-ui"; then exit 1; fi
-for check in practice_test quality_test divider_test save_test thumb_test framing_test map_touch_test; do
+for check in practice_test quality_test shadow_switch divider_test save_test thumb_test framing_test map_touch_test; do
   "$work/$editor" --headless --fixed-fps 60 -s "game/platform/$check.gd" -- --test-profile 2>&1 | tee "$work/$check"
   if grep -E 'SCRIPT ERROR|ERROR:|^FAIL ' "$work/$check"; then exit 1; fi
 done
+grep -Fx 'CAST updates 672 toggles 56 failures 0' "$work/shadow_switch"
 # Every parallel child must succeed before the live, unpaced GL
 # measurement. Keep its own earned profile for subsequent views.
 wait "$views_pid"
