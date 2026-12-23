@@ -12,7 +12,7 @@ var longest:=0
 var contacts:=0
 var jump:=0.0
 
-func restart_case(start:int,delay:int,travel:=84.0,separation:=0,reverse:=false):
+func restart_case(start:int,delay:int,travel:=84.0,separation:=0,reverse:=false,gallop:=true):
 	game.begin(0)
 	for i in 4: await process_frame
 	var view:Camera3D=game.get_node("View")
@@ -40,10 +40,13 @@ func restart_case(start:int,delay:int,travel:=84.0,separation:=0,reverse:=false)
 	await physics_frame
 	touch(1,PAD,true)
 	drag(1,PAD+push,push)
-	touch(2,sprint,true)
+	if gallop: touch(2,sprint,true)
 	for t in range(-start,45 if reverse else delay+70):
-		if t==mini(0,separation) and (game.hero.pose!="sprint" or not game.sprint): failures+=1
-		if t==separation: touch(2,sprint,false)
+		if t==mini(0,separation):
+			if game.sprint!=gallop or game.stick.touch!=1: failures+=1
+			if gallop and game.hero.pose!="sprint": failures+=1
+			if not gallop and (game.hero.pose=="sprint" or game.sim.dog.speed<1.0): failures+=1
+		if gallop and t==separation: touch(2,sprint,false)
 		if t==0 and reverse:
 			drag(1,PAD-push,-2*push)
 			touch(3,focus,true)
@@ -110,13 +113,43 @@ func run():
 	game.set_physics_process(false)
 	# --orders adds partial throw and staggered finger lifts. Restart
 	# after the missed Sprint-first order, including immediate reinput.
-	var orders:="--orders" in OS.get_cmdline_user_args()
+	var args:=OS.get_cmdline_user_args()
+	var orders:="--orders" in args
 	var expected:=180 if orders else 60
-	var pivot:="--pivot" in OS.get_cmdline_user_args()
-	if pivot:
+	var pivot:="--pivot" in args or "--pivot-gaps" in args or "--pivot-cruise" in args
+	var minimum_pairs:=18600 if orders else 6200
+	if "--cruise" in args:
+		expected=96
+		minimum_pairs=9000
+		for pixels in [24.0,40.0,64.0,84.0]:
+			for start in range(40,64): await restart_case(start,0,pixels,0,false,false)
+	elif "--late" in args:
+		expected=240
+		minimum_pairs=24000
+		for gap in [7,10,15,30,60]:
+			for pixels in [40.0,84.0]:
+				# Always reach gallop before the coast starts.
+				for start in range(40,64): await restart_case(start+gap,0,pixels,-gap)
+	elif "--pivot-cruise" in args:
+		# Once the gallop has fully blended to run or trot, the
+		# previous contact must still be valid on reversal.
+		expected=192
+		minimum_pairs=5800
+		for gap in [16,24,35,60]:
+			for pixels in [40.0,84.0]:
+				for start in range(40,64): await restart_case(start+gap,0,pixels,-gap,true)
+	elif "--pivot-gaps" in args:
+		expected=432
+		minimum_pairs=14400
+		for gap in [14,10,7,6,5,3,2,1,0]:
+			for pixels in [40.0,84.0]:
+				for start in range(40,64): await restart_case(start,0,pixels,-gap,true)
+	elif pivot:
+		minimum_pairs=800
 		expected=24
 		for start in range(40,64): await restart_case(start,0,84.0,0,true)
-	elif "--coast" in OS.get_cmdline_user_args():
+	elif "--coast" in args:
+		minimum_pairs=14000
 		expected=144
 		for gap in [2,3,5]:
 			for pixels in [40.0,84.0]:
@@ -139,9 +172,7 @@ func run():
 	game.queue_free()
 	for i in 4: await process_frame
 	print("RESTART cases ",trials," control failures ",failures," slip ",slips," depth ",sinks," plant ",drifts)
-	if trials!=expected: failures+=1
-	if pivot:
-		if contacts<800 or longest>8 or jump>.100: failures+=1
-	elif contacts<(14000 if expected==144 else 18600 if orders else 6200) or longest>8 or jump>.066: failures+=1
+	if trials!=expected or contacts<minimum_pairs or longest>8: failures+=1
+	if jump>(.100 if pivot else .066): failures+=1
 	if "--strict" in OS.get_cmdline_user_args(): failures+=slips+sinks+drifts
 	quit(failures)

@@ -67,7 +67,7 @@ func standard():
 		if delta.length_squared()>.00000001: pending[i]=delta
 		latest[i]=at
 
-# Only after a sprint release. Keep one world-space support sample per
+# After a straight stop, keep one world-space support sample per
 # simulation tick even when play/seek emits several mixer callbacks.
 # Do not advance the recovery window while a player stays at rest.
 var previous_feet:={}
@@ -98,6 +98,14 @@ func recover():
 		return
 	var root:=rig.global_transform
 	var inv:=root.basis.inverse()
+	# Carry the last stance across the first brake sample. Horizontal
+	# history stores clearance instead of the world's Y coordinate.
+	if previous_feet.is_empty() and remaining_support==59:
+		for leg in legs:
+			if prior.has(leg.paw):
+				var p:Vector3=prior[leg.paw]
+				p.y+=root.origin.y+leg.floor_y
+				previous_feet[leg.paw]=p
 	feet={}
 	for leg in legs:
 		var i:=leg.paw

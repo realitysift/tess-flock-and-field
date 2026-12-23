@@ -134,6 +134,9 @@ func apply():
     # Keep one contact history entry per moving root position.
     var moved:=frame.origin.distance_squared_to(last.origin)
     var bank:=frame.basis.z.dot(last.basis.z)
+    # Keep pivot support in each forward gait. Even a long stagger
+    # between lifting Sprint and reversing must not drop the toe lift.
+    var loaded:=clip in ["sprint","run","trot","walk"] or (remaining>0 and not turning)
     var advance:=moved>.00000001
     if moved>.04 or next in ["idle","celebrate"]:
         pivot_decay=0
@@ -141,12 +144,12 @@ func apply():
         prior_age.clear()
         pivot_prior.clear()
         pivot_now.clear()
-    elif (advance or bank<.999999) and (pivot_decay>0 or clip=="sprint" or next=="sprint"):
+    elif (advance or bank<.999999) and (pivot_decay>0 or loaded or next=="sprint"):
         prior_age=contact_age
         contact_age={}
         pivot_prior=pivot_now
         pivot_now={}
-        if bank<.9985 and bank>.96 and (pivot_decay>0 or clip=="sprint"): pivot_decay=10
+        if bank<.9985 and bank>.96 and (pivot_decay>0 or loaded): pivot_decay=10
         elif pivot_decay: pivot_decay-=1
     # Require six straight sprint samples before rearming. Steering may
     # finish before the deceleration or interrupt it partway through.
@@ -179,7 +182,7 @@ func apply():
     if remaining or clip=="sprint":
         for leg in legs: leg.sample(rig,frame,advance,remaining,turning,next=="sprint")
     if pivot_decay: pivot()
-    elif clip=="sprint":
+    elif clip in ["sprint","run","trot","walk"] or remaining>0:
         for leg in legs:
             pivot_now[leg.paw]=frame*rig.get_bone_global_pose(leg.paw).origin
 
