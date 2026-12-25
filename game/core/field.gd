@@ -556,7 +556,9 @@ func turn_view():
 	if absf(orbit_remaining)<.0015 and absf(look_step)<.0015: look_step=orbit_remaining
 	yaw-=look_step
 	orbit_remaining-=look_step
-	tilt_remaining+=drag.y*sqrt(pace)*.003*tilt*gain
+	# A quick pull must still reach the field map. Height is smoothed twice
+	# below and in camera(), so it needs less easing than a turn.
+	tilt_remaining+=drag.y*sqrt(pace)*.003*tilt*maxf(gain,.65)
 	var before:=pitch
 	pitch=clampf(pitch+tilt_remaining*.25,0.21,1.16)
 	tilt_remaining=tilt_remaining*.75 if not is_equal_approx(before,pitch) else 0.0
