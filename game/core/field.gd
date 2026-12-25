@@ -33,6 +33,10 @@ var camera_pitch:=0.355
 var camera_distance:=4.2
 var boom=preload("res://game/core/boom.gd").new()
 var orbit_remaining:=0.0
+var tilt_remaining:=0.0
+var look_step:=0.0
+var look_ticks:=0
+var look_flow:=Vector2.ZERO
 var lead:=0.0
 var hint_closed:=false
 var has_looked:=false
@@ -190,7 +194,7 @@ func clear_inputs():
 	straight_travel=false
 	portrait.cancel()
 	keys.clear()
-	orbit_remaining=0.0
+	settle_view()
 	stick.reset()
 	sprint=false
 	focus=false
@@ -294,7 +298,7 @@ func command(name_:String,value:Variant=true):
 				"bark": bark=value
 				"nip": nip=value
 				"reset_camera":
-					orbit_remaining=0.0
+					settle_view()
 					target_yaw=sim.dog.yaw
 					recentering=true
 					pitch=0.355
@@ -511,6 +515,52 @@ func paint(straight_release:=false):
 		var s=sim.sheep[i]
 		flock[i].update_pose(s,height(s.p))
 
+func settle_view():
+	orbit_remaining=0.0
+	tilt_remaining=0.0
+	look_step=0.0
+	look_ticks=0
+	look_flow=Vector2.ZERO
+
+# Phones hold back a drag until it is clearly not a tap, then report all
+# of it at once. Ease the first moments of each touch so that arrives as a
+# nudge, then follow the thumb through a critically damped step.
+func turn_view():
+	var drag:Vector2=stick.delta
+	stick.delta=Vector2.ZERO
+	var pace:float=profile.settings.sensitivity
+	if drag.length()*pace>0.2:
+		has_looked=true
+		recentering=false
+	if recentering:
+		var turn:=angle_difference(yaw,target_yaw)
+		yaw+=clampf(turn*.18,-.12,.12)
+		if absf(turn)<.001:
+			yaw=target_yaw
+			recentering=false
+	var gain:=1.0
+	if stick.orbit==-1:
+		# Lifting the thumb ends the turn. Leave only a short glide.
+		if look_ticks>0: orbit_remaining=clampf(orbit_remaining,-.30,.30)
+		look_ticks=0
+	elif look_ticks>0 or not drag.is_zero_approx():
+		look_ticks+=1
+		gain=lerpf(.12,1.0,smoothstep(0.0,8.0,look_ticks))
+	# A sideways swipe always wanders a little. Tilt only once the drag is
+	# mostly up or down, so looking around cannot start the field map.
+	look_flow=look_flow*.82+drag.abs()
+	var tilt:=smoothstep(.42,.70,look_flow.y/maxf(look_flow.x+look_flow.y,.001))
+	if drag.x*orbit_remaining<0: orbit_remaining*=.3
+	orbit_remaining=clampf(orbit_remaining+drag.x*pace*.004*gain,-1.5,1.5)
+	look_step=lerpf(look_step,clampf(orbit_remaining*.18,-.06,.06),.7)
+	if absf(orbit_remaining)<.0015 and absf(look_step)<.0015: look_step=orbit_remaining
+	yaw-=look_step
+	orbit_remaining-=look_step
+	tilt_remaining+=drag.y*sqrt(pace)*.003*tilt*gain
+	var before:=pitch
+	pitch=clampf(pitch+tilt_remaining*.25,0.21,1.16)
+	tilt_remaining=tilt_remaining*.75 if not is_equal_approx(before,pitch) else 0.0
+
 func _physics_process(_dt):
 	if hold_save>0:
 		hold_save-=1
@@ -529,26 +579,7 @@ func _physics_process(_dt):
 		countdown-=1
 		if not countdown: set_screen("results" if index+1<jobs.size() else "summary")
 		return
-	var drag:Vector2=stick.delta*profile.settings.sensitivity
-	stick.delta=Vector2.ZERO
-	if drag.length()>0.2:
-		has_looked=true
-		recentering=false
-	if recentering:
-		var turn:=angle_difference(yaw,target_yaw)
-		yaw+=clampf(turn*.18,-.12,.12)
-		if absf(turn)<.001:
-			yaw=target_yaw
-			recentering=false
-	# Preserve flick displacement across batched events. Limit the residual
-	# to a short tail and discard it immediately when the thumb reverses.
-	if drag.x*orbit_remaining<0: orbit_remaining=0.0
-	orbit_remaining=clampf(orbit_remaining+drag.x*.004,-1.5,1.5)
-	var orbit_step:=clampf(orbit_remaining*.55,-.16,.16)
-	if absf(orbit_remaining)<.002: orbit_step=orbit_remaining
-	yaw-=orbit_step
-	orbit_remaining-=orbit_step
-	pitch=clampf(pitch+drag.y*0.003,0.21,1.16)
+	turn_view()
 	var move:=Vector2(int(keys.has(KEY_D) or keys.has(KEY_RIGHT))-int(keys.has(KEY_A) or keys.has(KEY_LEFT)),int(keys.has(KEY_S) or keys.has(KEY_DOWN))-int(keys.has(KEY_W) or keys.has(KEY_UP)))
 	if stick.touch!=-1: move=stick.axis
 	var running:=sprint or keys.has(KEY_SHIFT)

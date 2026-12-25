@@ -367,7 +367,7 @@ func _rebuild() -> void:
 		v.add_child(_label("Only sound, camera, hints, timer and graphics settings change. Your jobs and best stars stay saved."))
 		_button("Restore defaults",v,func():
 			# Defaults mirror Profile v1; do not send progression or hidden keys.
-			var defaults := {"master":0.85,"ambience":0.55,"sfx":0.8,"sensitivity":1.0,"quality":"balanced","mute":false,"hints":true,"timer":false}
+			var defaults := {"master":0.85,"ambience":0.55,"sfx":0.8,"sensitivity":0.6,"quality":"balanced","mute":false,"hints":true,"timer":false}
 			var patch := {}
 			for key in defaults:
 				if snapshot.get("settings",{}).has(key): patch[key] = defaults[key]
@@ -380,9 +380,9 @@ func _rebuild() -> void:
 		# No music stream is shipped. Avoid presenting an inaudible slider.
 		for key in ["master","ambience","sfx","sensitivity"]:
 			if not settings.has(key): continue
-			v.add_child(_label(key.capitalize()))
+			v.add_child(_label({"master":"Volume","ambience":"Countryside sounds","sfx":"Bark and sheep","sensitivity":"Camera speed"}[key]))
 			var slider := HSlider.new()
-			slider.min_value = 0.5 if key == "sensitivity" else 0
+			slider.min_value = 0.3 if key == "sensitivity" else 0
 			slider.max_value = 1 if key != "sensitivity" else 2
 			slider.step = 0.05
 			slider.value = float(settings[key])

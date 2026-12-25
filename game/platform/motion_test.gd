@@ -58,9 +58,10 @@ func run():
 	root.add_child(game)
 	game.set_physics_process(false)
 	game.begin(0)
+	game.profile.settings.sensitivity=1.0
 	for parts in [1,3,6,12]:
 		game.yaw=0
-		for tick in 24:
+		for tick in 90:
 			if tick<parts: game.stick.delta.x=360.0/parts
 			game._physics_process(1.0/60.0)
 		check(absf(game.yaw+1.44)<.001,"orbit yaw "+str(game.yaw)+" from "+str(parts)+" batches")
