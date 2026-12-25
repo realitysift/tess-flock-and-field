@@ -1,0 +1,273 @@
+extends Node3D
+## Feedback only: reads the finished tick and never changes the simulation.
+var game
+var fur
+var meadow
+var ring:MeshInstance3D
+var ring_mat:ShaderMaterial
+var ring_age:=9.0
+var clods:MultiMeshInstance3D
+var bits:=[]
+var birds:MultiMeshInstance3D
+var bird_mat:ShaderMaterial
+var next_bit:=0
+var heading:=0.0
+var lean:=0.0
+var look:=0.0
+var last_action:=-1
+var penned:=0
+var bells:Array[AudioStreamPlayer]=[]
+var won:=false
+static var bell:AudioStreamWAV
+
+func setup(owner_game):
+	game=owner_game
+	name="Feel"
+	physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
+	fur=preload("res://game/art/fur.gd").new()
+	meadow=preload("res://game/art/meadow.gd").new()
+	add_child(meadow)
+	meadow.plant(game.world,game.world.quality)
+	heading=game.sim.dog.yaw
+	last_action=game.sim.action_id
+	dress()
+	ripple()
+	turf()
+	flock_of_birds()
+	for i in 3:
+		var p:=AudioStreamPlayer.new()
+		p.stream=chime()
+		add_child(p)
+		bells.append(p)
+
+func dress():
+	var dog:Dictionary=preload("res://game/core/dogs.gd").find(game.profile.selected_dog)
+	game.hero.get_child(0).scale=Vector3.ONE*float(dog.scale)
+	fur.dress(game.hero,dog.id,game.world.quality)
+
+func tier():
+	meadow.tier(game.world.quality)
+	birds.visible=game.world.quality>0
+	dress()
+
+func ripple():
+	ring=MeshInstance3D.new()
+	var plane:=PlaneMesh.new()
+	plane.size=Vector2(2,2)
+	ring.mesh=plane
+	var s:=Shader.new()
+	s.code="""
+shader_type spatial;
+render_mode unshaded,cull_disabled,shadows_disabled,depth_draw_never,fog_disabled;
+uniform float age=0.;
+uniform vec3 tint:source_color;
+void fragment(){
+	float r=length(UV-.5)*2.;
+	float a=0.;
+	for(int i=0;i<3;i++){float e=age-.16*float(i);if(e>0.)a+=smoothstep(.055,.0,abs(r-e))*(1.-e)*(1.-.25*float(i));}
+	ALBEDO=tint;
+	ALPHA=clamp(a,0.,1.)*.75*step(r,1.);
+}
+"""
+	ring_mat=ShaderMaterial.new()
+	ring_mat.shader=s
+	ring_mat.set_shader_parameter("tint",Color("fff0c2"))
+	ring.material_override=ring_mat
+	ring.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.visible=false
+	add_child(ring)
+
+func turf():
+	clods=MultiMeshInstance3D.new()
+	var mm:=MultiMesh.new()
+	mm.transform_format=MultiMesh.TRANSFORM_3D
+	mm.use_colors=true
+	var box:=BoxMesh.new()
+	box.size=Vector3.ONE
+	mm.mesh=box
+	mm.instance_count=48
+	mm.custom_aabb=AABB(Vector3(-300,-2,-300),Vector3(600,8,600))
+	clods.multimesh=mm
+	var m:=StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo=true
+	m.vertex_color_is_srgb=true
+	m.roughness=1
+	clods.material_override=m
+	clods.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(clods)
+	for i in 48:
+		bits.append({"life":0.0,"p":Vector3.ZERO,"v":Vector3.ZERO,"size":Vector3.ONE*.02,"spin":0.0})
+		mm.set_instance_transform(i,Transform3D(Basis.from_scale(Vector3.ONE*.0001),Vector3(0,-1,0)))
+		mm.set_instance_color(i,[Color("86a53a"),Color("6b4b2a"),Color("a9bd52")][i%3])
+
+func kick(at:Vector3,push:Vector3,count:int):
+	for i in count:
+		var b:Dictionary=bits[next_bit]
+		next_bit=(next_bit+1)%bits.size()
+		b.life=.55+randf()*.25
+		b.p=at+Vector3(randf_range(-.12,.12),.04,randf_range(-.12,.12))
+		b.v=push*randf_range(.25,.7)+Vector3(randf_range(-.6,.6),randf_range(1.0,2.5),randf_range(-.6,.6))
+		b.size=Vector3(randf_range(.012,.03),randf_range(.01,.02),randf_range(.02,.055))
+		b.spin=randf()*TAU
+
+func flock_of_birds():
+	birds=MultiMeshInstance3D.new()
+	var v:=PackedVector3Array([Vector3(0,0,-.16),Vector3(.62,0,.10),Vector3(0,0,.13),Vector3(0,0,-.16),Vector3(0,0,.13),Vector3(-.62,0,.10)])
+	var arrays:=[]
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX]=v
+	var mesh:=ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	var mm:=MultiMesh.new()
+	mm.transform_format=MultiMesh.TRANSFORM_3D
+	mm.mesh=mesh
+	mm.instance_count=9
+	for i in 9:
+		var row:=(i+1)/2
+		mm.set_instance_transform(i,Transform3D(Basis.IDENTITY,Vector3((-1 if i%2 else 1)*row*1.5,row*.25*sin(i*1.7),row*1.35)))
+	mm.custom_aabb=AABB(Vector3(-200,-20,-200),Vector3(400,80,400))
+	birds.multimesh=mm
+	var s:=Shader.new()
+	s.code="""
+shader_type spatial;
+render_mode unshaded,cull_disabled,shadows_disabled;
+void vertex(){
+	float beat=sin(TIME*7.+float(INSTANCE_ID)*1.3)*mix(.25,1.,.5+.5*sin(TIME*.6+float(INSTANCE_ID)));
+	VERTEX.y+=abs(VERTEX.x)*beat*.65;
+}
+void fragment(){ALBEDO=vec3(.15,.12,.13);}
+"""
+	bird_mat=ShaderMaterial.new()
+	bird_mat.shader=s
+	birds.material_override=bird_mat
+	birds.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	birds.visible=game.world.quality>0
+	add_child(birds)
+
+static func chime()->AudioStreamWAV:
+	if bell!=null: return bell
+	var rate:=22050
+	var n:=int(rate*.9)
+	var data:=PackedByteArray()
+	data.resize(n*2)
+	for i in n:
+		var t:=float(i)/rate
+		var s:=0.0
+		for h in [[1.0,.50,4.5],[2.0,.22,7.0],[3.01,.12,10.0],[5.4,.05,18.0]]:
+			s+=sin(TAU*523.25*h[0]*t)*h[1]*exp(-t*h[2])
+		data.encode_s16(i*2,int(clampf(s*minf(1,t*400)*.55,-.95,.95)*32767))
+	bell=AudioStreamWAV.new()
+	bell.format=AudioStreamWAV.FORMAT_16_BITS
+	bell.mix_rate=rate
+	bell.data=data
+	return bell
+
+# A major pentatonic run. It climbs as the pen fills, and always resolves.
+const NOTES=[0,2,4,7,9,12,14,16,19,21,24]
+func ring_bell(step:float,gain:=1.0):
+	var s:Dictionary=game.profile.settings
+	if s.mute or s.master*s.sfx<=0: return
+	var pick:AudioStreamPlayer=bells[0]
+	for b in bells:
+		if not b.playing:
+			pick=b
+			break
+	pick.pitch_scale=pow(2.0,NOTES[clampi(int(step*(NOTES.size()-1)),0,NOTES.size()-1)]/12.0)
+	pick.volume_linear=s.master*s.sfx*.42*gain
+	pick.play()
+
+func buzz(ms:int):
+	if OS.has_feature("mobile") or OS.has_feature("web_android"): Input.vibrate_handheld(ms)
+
+# Called after the tick has been drawn.
+func tick():
+	var sim=game.sim
+	var dog=sim.dog
+	var dt:=1.0/60.0
+	var hero:Vector3=game.hero.position
+	var travel:=Vector3(dog.v.x,0,dog.v.y)
+	if sim.action_id!=last_action:
+		last_action=sim.action_id
+		if sim.action=="bark":
+			var reach:float=sim.BARK_RANGE*sim.traits.bark
+			ring.position=hero+Vector3.UP*.12
+			ring.scale=Vector3(reach,1,reach)
+			ring_age=0.0
+			lean+=.012
+			buzz(28)
+		elif sim.action=="nip": buzz(16)
+	ring_age+=dt*1.5
+	ring.visible=ring_age<1.5
+	if ring.visible: ring_mat.set_shader_parameter("age",ring_age)
+	# Turf flies when momentum and facing disagree, or she digs in to stop.
+	var facing:=Vector3(-sin(dog.yaw),0,-cos(dog.yaw))
+	var slip:=travel.cross(facing).length()
+	var digging:bool=dog.state=="brake" and dog.speed>3.0
+	if sim.ticks%2==0 and (slip>1.5 and dog.speed>3.2 or digging): kick(hero,travel*.55,3)
+	elif sim.ticks%9==0 and dog.gait=="sprint": kick(hero-facing*.3,-travel*.12,1)
+	for i in bits.size():
+		var b:Dictionary=bits[i]
+		if b.life<=0: continue
+		b.life-=dt
+		b.v.y-=9.8*dt
+		b.p+=b.v*dt
+		if b.p.y<.01:
+			b.p.y=.01
+			b.v*=.4
+		b.spin+=dt*9
+		var k:=clampf(b.life*5,0,1)
+		clods.multimesh.set_instance_transform(i,Transform3D(Basis(Vector3(.4,.8,.3).normalized(),b.spin).scaled_local(b.size*maxf(k,.001)),b.p))
+	# Tess watches the nearest group unless she is looking where she runs.
+	var want:=0.0
+	var near:=16.0
+	for s in sim.sheep:
+		var to:Vector2=s.p-dog.p
+		var d:=to.length()
+		if d>near or s.in_pen: continue
+		var a:=angle_difference(dog.yaw,atan2(-to.x,-to.y))
+		if absf(a)<1.75:
+			near=d
+			want=clampf(a,-.85,.85)
+	if dog.gait=="sprint": want*=.35
+	look=lerpf(look,want,.09)
+	if game.hero.gesture: game.hero.gesture.look=look
+	var local:=travel.rotated(Vector3.UP,-dog.yaw)
+	fur.wind(Vector3(-local.x*.035,.02*sin(sim.ticks*.11),-local.z*.045+.05*sin(sim.ticks*.07)))
+	# Pen count and win.
+	var count:int=sim.occupancy.size()
+	if count>penned and not sim.won:
+		ring_bell(float(count)/sim.sheep.size(),.8)
+		if game.hud.has_method("cheer"): game.hud.cheer()
+	penned=count
+	if sim.won and not won:
+		won=true
+		buzz(60)
+		fanfare()
+	view()
+
+func fanfare():
+	for i in 5:
+		get_tree().create_timer(.12*i).timeout.connect(func(): ring_bell([0,.2,.3,.5,1.0][i],1.0))
+
+func view():
+	var cam:Camera3D=game.get_node("View")
+	var dog=game.sim.dog
+	var pace:=smoothstep(4.8,7.4,dog.speed)
+	cam.fov=lerpf(cam.fov,55.0+8.0*pace,.07)
+	var turn:=angle_difference(heading,dog.yaw)*60.0
+	heading=dog.yaw
+	lean=lerpf(lean,clampf(turn*.011*smoothstep(1.5,6.0,dog.speed),-.035,.035),.08)
+	cam.rotate_object_local(Vector3.BACK,lean)
+
+func _process(_dt):
+	if game==null or not is_instance_valid(game.hero): return
+	var cam:Camera3D=game.get_node("View")
+	var ahead:=-cam.global_basis.z
+	ahead.y=0
+	var p:Vector3=game.hero.get_global_transform_interpolated().origin
+	meadow.follow(p+ahead.normalized()*7.5,p)
+	var t:=Time.get_ticks_msec()*.001
+	var c:Vector2=game.world.bounds.get_center()
+	var a:=t*.045
+	birds.position=Vector3(c.x+cos(a)*62,22+3*sin(t*.2),c.y+sin(a)*52-18)
+	birds.rotation.y=-a+PI

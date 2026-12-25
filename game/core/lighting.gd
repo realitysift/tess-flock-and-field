@@ -2,6 +2,8 @@ extends "res://game/art/world.gd"
 # One small, tileable, mipmapped noise field for banks of cloud and
 # leaf clusters. Generate once without consuming the level RNG.
 static var flecks:ImageTexture
+var air:Environment
+var dome:ShaderMaterial
 func detail()->ImageTexture:
 	if flecks==null:
 		var grain:=FastNoiseLite.new()
@@ -91,6 +93,7 @@ func _light():
 	sky_env.fog_density=.0023
 	sun.light_energy=.62
 	sun.light_color=sun.light_color.lerp(Color.WHITE,.60)
+	air=sky_env
 	var horizon:=MeshInstance3D.new()
 	var sphere:=SphereMesh.new()
 	sphere.radius=172
@@ -103,6 +106,8 @@ func _light():
 shader_type spatial;
 render_mode unshaded, fog_disabled, shadows_disabled;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
+uniform vec3 to_sun=vec3(.5,.4,.5);
+uniform float warmth=0.;
 varying vec3 ray;
 void vertex(){ray=VERTEX/172.;}
 void fragment(){
@@ -112,16 +117,38 @@ void fragment(){
 	vec2 uv=d.xz/(.21+max(d.y,0.))*.41;
 	float mist=texture(grain,uv).r*.76+texture(grain,uv*2.84).r*.24;
 	float clouds=smoothstep(.49,.69,mist)*smoothstep(.025,.15,d.y);
-	ALBEDO=mix(sky,vec3(.98,.965,.92),clouds*.83);
+	// Golden hour: peach horizon, a soft sun and clouds lit from beneath.
+	vec3 dusk=mix(mix(vec3(1.,.80,.50),vec3(.98,.72,.56),smoothstep(0.,.10,d.y)),mix(vec3(.52,.66,.82),vec3(.24,.44,.72),smoothstep(.15,.7,d.y)),smoothstep(.03,.34,d.y));
+	float s=max(dot(d,normalize(to_sun)),0.);
+	dusk+=vec3(1.,.72,.34)*(pow(s,6.)*.26+pow(s,48.)*.42+smoothstep(.9965,.9985,s)*.9);
+	sky=mix(sky,dusk,warmth);
+	vec3 lit=mix(vec3(.98,.965,.92),mix(vec3(.93,.74,.68),vec3(1.,.93,.80),clamp(mist*1.5-.55+s*.3,0.,1.)),warmth);
+	ALBEDO=mix(sky,lit,clouds*.83);
 }
 """
 	var mat:=ShaderMaterial.new()
 	mat.shader=shader
 	mat.set_shader_parameter("grain",detail())
 	sphere.material=mat
+	dome=mat
 	horizon.mesh=sphere
 	horizon.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(horizon)
+
+# Warm low light over the finished farm. Each farm keeps some of its own
+# colour, so the marsh stays cooler than the orchard.
+func golden_hour():
+	if not is_instance_valid(sun) or air==null: return
+	sun.light_color=sun.light_color.lerp(Color("ffb765"),.62)
+	sun.light_energy=.94
+	sun.rotation_degrees.x=-27
+	air.ambient_light_color=Color("c4bfe6")
+	air.ambient_light_energy=.46
+	air.fog_light_color=Color("f0cfa4")
+	air.fog_density=.0046
+	air.background_color=Color("f3c993")
+	dome.set_shader_parameter("to_sun",sun.global_basis.z)
+	dome.set_shader_parameter("warmth",1.0)
 
 # Keep the near shadow on Balanced. One short projection avoids a
 # second draw of every distant tree, rail and moving animal.
@@ -132,7 +159,7 @@ func set_quality(value:int):
 	var field:=get_node_or_null("Pasture") as MeshInstance3D
 	if field and field.material_override is BaseMaterial3D:
 		var turf:=field.material_override as BaseMaterial3D
-		turf.albedo_color=Color("e2efd9")
+		turf.albedo_color=Color("efe9b4")
 		turf.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC if quality==2 else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	shadow_budget(quality)
 	if not is_instance_valid(sun): return

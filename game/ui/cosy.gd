@@ -1,0 +1,290 @@
+extends "res://game/core/field_hud.gd"
+## Warm farmyard theme. Pages, texts and commands match the base HUD, so
+## saves, touch routing and tests are unchanged.
+const BARK_BROWN:=Color("4a2a17")
+const PLANK:=Color("94592f")
+const PLANK_EDGE:=Color("5d3318")
+const SUNSET:=Color("ff8f2e")
+const SUNSET_EDGE:=Color("c4560d")
+const BUTTER:=Color("ffdf8a")
+const PAW_PATH:="<ellipse cx='32' cy='43' rx='15' ry='12.5'/><ellipse cx='11.5' cy='28' rx='6.2' ry='8.4' transform='rotate(-24 11.5 28)'/><ellipse cx='24' cy='15.5' rx='6.6' ry='9.4' transform='rotate(-7 24 15.5)'/><ellipse cx='40' cy='15.5' rx='6.6' ry='9.4' transform='rotate(7 40 15.5)'/><ellipse cx='52.5' cy='28' rx='6.2' ry='8.4' transform='rotate(24 52.5 28)'/>"
+static var art:={}
+var face:Font=preload("res://assets/fonts/Poppins-Bold.ttf")
+var viewed:=""
+
+static func picture(body:String,scale_:=2.0)->ImageTexture:
+	if art.has(body): return art[body]
+	var image:=Image.new()
+	if image.load_svg_from_string("<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'>"+body+"</svg>",scale_)!=OK: return null
+	image.generate_mipmaps()
+	art[body]=ImageTexture.create_from_image(image)
+	return art[body]
+
+static func paw(fill:Color,line:=Color("4a2a17"))->ImageTexture:
+	return picture("<g fill='#%s' stroke='#%s' stroke-width='3'>%s</g>" % [fill.to_html(false),line.to_html(false),PAW_PATH])
+
+func _label(txt:String,size:int=18)->Label:
+	var l:=super._label(txt,size)
+	if screen!="active":
+		l.add_theme_font_override("font",face)
+		l.add_theme_color_override("font_outline_color",BARK_BROWN)
+		l.add_theme_constant_override("outline_size",clampi(size/4,4,14))
+		if size>=30: l.add_theme_color_override("font_color",BUTTER)
+	return l
+
+# Turn the base greens into warm wood without touching any measurement.
+func _box_color(color:Color,radius:int=12)->StyleBoxFlat:
+	if color.g>color.r:
+		var depth:=clampf(color.get_luminance()*2.6,.35,1.15)
+		color=Color(BARK_BROWN.r*depth,BARK_BROWN.g*depth,BARK_BROWN.b*depth,color.a)
+	var b:=super._box_color(color,radius)
+	b.border_color=Color("e0a75c8c")
+	b.set_corner_radius_all(maxi(radius,16))
+	return b
+
+func _action_style(active:bool,glyph:=false)->StyleBoxFlat:
+	var b:=super._action_style(active,glyph)
+	b.bg_color=Color("e07a22") if active else Color("5a341cec")
+	b.border_color=BUTTER if active else Color("e6b46ecc")
+	b.shadow_color=Color("2a140a88")
+	return b
+
+func plank(color:Color,edge:Color,pressed:=false)->StyleBoxFlat:
+	var b:=StyleBoxFlat.new()
+	b.bg_color=color
+	b.set_corner_radius_all(22)
+	b.set_border_width_all(3)
+	b.border_width_bottom=3 if pressed else 8
+	b.border_color=edge
+	b.shadow_color=Color("2a140a66")
+	b.shadow_size=2 if pressed else 6
+	b.shadow_offset=Vector2(0,1 if pressed else 4)
+	b.content_margin_left=16
+	b.content_margin_right=16
+	b.content_margin_top=11 if pressed else 7
+	b.content_margin_bottom=7 if pressed else 11
+	return b
+
+func _button(txt:String,parent:Node,callback:Callable,primary:=false)->Button:
+	var b:=super._button(txt,parent,callback,primary)
+	if screen=="active": return b
+	var tone:=SUNSET if primary else PLANK
+	var edge:=SUNSET_EDGE if primary else PLANK_EDGE
+	b.add_theme_stylebox_override("normal",plank(tone,edge))
+	b.add_theme_stylebox_override("hover",plank(tone.lightened(.06),edge))
+	b.add_theme_stylebox_override("pressed",plank(tone.darkened(.08),edge,true))
+	b.add_theme_stylebox_override("disabled",plank(Color("6d5a4b"),Color("4c3d32")))
+	b.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
+	b.add_theme_font_override("font",face)
+	b.add_theme_color_override("font_color",Color("fff6e2"))
+	b.add_theme_color_override("font_outline_color",edge.darkened(.35))
+	b.add_theme_constant_override("outline_size",6)
+	b.button_down.connect(func(): squash(b,.94))
+	b.button_up.connect(func(): squash(b,1.0))
+	return b
+
+func squash(c:Control,to:float):
+	if not is_instance_valid(c) or not c.is_inside_tree(): return
+	c.pivot_offset=c.size*.5
+	c.create_tween().tween_property(c,"scale",Vector2.ONE*to,.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func pop_in(c:Control,delay:float):
+	# Scale only: the button is in place and can be pressed at once.
+	c.scale=Vector2(.86,.86)
+	c.resized.connect(func(): c.pivot_offset=c.size*.5)
+	var t:=c.create_tween()
+	t.tween_interval(delay)
+	t.tween_property(c,"scale",Vector2.ONE,.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func sticker(tex:Texture2D,size_:float)->TextureRect:
+	var r:=TextureRect.new()
+	r.texture=tex
+	r.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	r.custom_minimum_size=Vector2(size_,size_)
+	r.size=Vector2(size_,size_)
+	r.pivot_offset=Vector2(size_,size_)*.5
+	r.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	return r
+
+func _rebuild()->void:
+	if screen=="title" and local_page=="":
+		_clear()
+		front()
+		return
+	if local_page=="dogs":
+		_clear()
+		kennel()
+		return
+	super._rebuild()
+	if screen in ["results","summary"] and local_page=="": party()
+
+func front():
+	var side:=Control.new()
+	root.add_child(side)
+	side.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	side.anchor_left=.045
+	side.anchor_right=.47
+	side.anchor_top=.05
+	side.anchor_bottom=.95
+	var v:=_column(side)
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	v.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	v.add_theme_constant_override("separation",12)
+	var sign_:=HBoxContainer.new()
+	sign_.add_theme_constant_override("separation",10)
+	sign_.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	v.add_child(sign_)
+	var logo:=_label("FIELDS",92)
+	logo.autowrap_mode=TextServer.AUTOWRAP_OFF
+	logo.add_theme_color_override("font_color",Color("fff3cf"))
+	logo.add_theme_constant_override("outline_size",26)
+	logo.add_theme_color_override("font_shadow_color",SUNSET_EDGE)
+	logo.add_theme_constant_override("shadow_offset_y",7)
+	logo.add_theme_constant_override("shadow_offset_x",0)
+	logo.add_theme_constant_override("shadow_outline_size",26)
+	logo.add_theme_constant_override("line_spacing",0)
+	sign_.add_child(logo)
+	var print_:=sticker(paw(SUNSET),84)
+	print_.rotation=.28
+	print_.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	sign_.add_child(print_)
+	var beat:=print_.create_tween().set_loops()
+	beat.tween_property(print_,"rotation",.12,1.1).set_trans(Tween.TRANS_SINE)
+	beat.tween_property(print_,"rotation",.34,1.1).set_trans(Tween.TRANS_SINE)
+	var play:=_button("Play / Continue",v,func(): _send("play"),true)
+	play.custom_minimum_size=Vector2(320,88)
+	play.add_theme_font_size_override("font_size",32)
+	play.icon=paw(Color("fff1c9"),SUNSET_EDGE)
+	play.expand_icon=true
+	play.add_theme_constant_override("icon_max_width",46)
+	var row:=0
+	var rows:=[["Choose a job","jobs"],["Dogs","dogs"],["Settings","settings"]]
+	for item in rows:
+		var b:=_button(item[0],v,func(): _go(item[1]))
+		b.custom_minimum_size=Vector2(300,68)
+		b.add_theme_font_size_override("font_size",24)
+		pop_in(b,.08+.06*row)
+		row+=1
+	pop_in(play,0)
+	trail()
+
+# Paw prints cross the grass, one step at a time.
+func trail():
+	for i in 7:
+		var step:=sticker(paw(Color("fff1c9"),Color("8a5a2c")),30)
+		root.add_child(step)
+		step.anchor_left=.50+.065*i
+		step.anchor_right=step.anchor_left
+		step.anchor_top=.945 if i%2 else .90
+		step.anchor_bottom=step.anchor_top
+		step.offset_right=30
+		step.offset_bottom=30
+		step.rotation=PI*.5
+		step.modulate.a=0
+		var t:=step.create_tween().set_loops()
+		t.tween_interval(.01+.28*i)
+		t.tween_property(step,"modulate:a",.85,.18)
+		t.tween_interval(1.6)
+		t.tween_property(step,"modulate:a",0.0,.7)
+		t.tween_interval(.01+.28*(7-i))
+
+func kennel():
+	var Dogs=preload("res://game/core/dogs.gd")
+	if viewed=="": viewed=str(snapshot.get("selected_dog","tess"))
+	var dog:Dictionary=Dogs.find(viewed)
+	var p:=_panel(root,Vector4(.04,.05,.52,.95),Vector4.ZERO)
+	var v:=_column(p)
+	v.add_theme_constant_override("separation",7)
+	var names:=HBoxContainer.new()
+	names.add_theme_constant_override("separation",8)
+	v.add_child(names)
+	for d in Dogs.ALL:
+		var b:=_button(d.name,names,func(): meet(d.id),d.id==viewed)
+		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	v.add_child(_label(dog.name,44))
+	var what:=_label(dog.title,24)
+	what.add_theme_color_override("font_color",SUNSET.lightened(.35))
+	v.add_child(what)
+	v.add_child(_label(dog.line,19))
+	for key in dog.pips:
+		var line:=HBoxContainer.new()
+		line.add_theme_constant_override("separation",5)
+		v.add_child(line)
+		var tag:=_label(key,20)
+		tag.autowrap_mode=TextServer.AUTOWRAP_OFF
+		tag.custom_minimum_size.x=128
+		line.add_child(tag)
+		for i in 5:
+			var pip:=sticker(paw(SUNSET if i<dog.pips[key] else Color("6d4a33")),34)
+			line.add_child(pip)
+			if i<dog.pips[key]: pop_in(pip,.05*i)
+	var gap:=Control.new()
+	gap.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	gap.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	v.add_child(gap)
+	_button("Select "+dog.name,v,func():
+		_send("dog",dog.id)
+		viewed=""
+		_go(""),true)
+	_button("Back",v,func():
+		_send("dog",kept)
+		viewed=""
+		_go(""))
+
+var kept:="tess"
+func _go(page:String)->void:
+	if page=="dogs": kept=str(snapshot.get("selected_dog","tess"))
+	super._go(page)
+
+func meet(id:String):
+	viewed=id
+	_send("dog",id)
+	_rebuild()
+
+# The score is earned, so every star is shown and none is teased.
+func party():
+	var order:=0
+	for star in root.find_children("*","TextureRect",true,false):
+		if star.custom_minimum_size!=Vector2(40,40): continue
+		star.custom_minimum_size=Vector2(66,66)
+		star.pivot_offset=Vector2(33,33)
+		star.scale=Vector2.ZERO
+		var t:=star.create_tween()
+		t.tween_interval(.25+.32*order)
+		t.tween_property(star,"scale",Vector2.ONE*1.35,.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.tween_property(star,"scale",Vector2.ONE,.16)
+		order+=1
+	for side in 2:
+		var p:=CPUParticles2D.new()
+		p.texture=paw(Color.WHITE,Color("6b3b1c"))
+		p.amount=26
+		p.lifetime=3.2
+		p.one_shot=true
+		p.explosiveness=.82
+		p.direction=Vector2(1.0 if side==0 else -1.0,-1.35)
+		p.spread=26
+		p.gravity=Vector2(0,520)
+		p.initial_velocity_min=520
+		p.initial_velocity_max=960
+		p.angular_velocity_min=-220
+		p.angular_velocity_max=220
+		p.angle_max=360
+		p.scale_amount_min=.14
+		p.scale_amount_max=.34
+		var hues:=Gradient.new()
+		hues.interpolation_mode=Gradient.GRADIENT_INTERPOLATE_CONSTANT
+		hues.offsets=PackedFloat32Array([0,.2,.4,.6,.8])
+		hues.colors=PackedColorArray([Color("ff8f2e"),Color("ffdf8a"),Color("f26a6a"),Color("8cc152"),Color("6fb7e8")])
+		p.color_initial_ramp=hues
+		p.position=Vector2(root.size.x*(.02 if side==0 else .98),root.size.y*1.02)
+		root.add_child(p)
+		p.emitting=true
+
+func cheer():
+	if not is_instance_valid(count_label): return
+	count_label.pivot_offset=count_label.size*.5
+	var t:=count_label.create_tween()
+	t.tween_property(count_label,"scale",Vector2.ONE*1.22,.08)
+	t.tween_property(count_label,"scale",Vector2.ONE,.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

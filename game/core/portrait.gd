@@ -68,6 +68,7 @@ func pointer(e:InputEvent,width:float)->bool:
 
 func advance():
 	visible=true
+	text="Drag to look around"
 	var step:=clampf(pending*.45,-.18,.18)
 	if absf(pending)<.001: step=pending
 	angle=wrapf(angle+step,-PI,PI)

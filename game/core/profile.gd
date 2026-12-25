@@ -32,6 +32,7 @@ func _init(path:="user://fields-v1.json"):
 		best=raw.best
 		for id in best: best[id]=int(best[id])
 		patch(raw.settings)
+		selected_dog=preload("res://game/core/dogs.gd").find(str(raw.get("dog","tess"))).id
 		if src!=file: warning="Recovered the last good save."
 		return
 	if not warning.is_empty(): warning="Save unreadable. Playing with defaults."
