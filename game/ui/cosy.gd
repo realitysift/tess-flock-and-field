@@ -36,7 +36,7 @@ func _label(txt:String,size:int=18)->Label:
 func _box_color(color:Color,radius:int=12)->StyleBoxFlat:
 	if color.g>color.r:
 		var depth:=clampf(color.get_luminance()*2.6,.35,1.15)
-		color=Color(BARK_BROWN.r*depth,BARK_BROWN.g*depth,BARK_BROWN.b*depth,color.a)
+		color=Color(.42*depth+.06,.24*depth+.03,.125*depth+.02,color.a)
 	var b:=super._box_color(color,radius)
 	b.border_color=Color("e0a75c8c")
 	b.set_corner_radius_all(maxi(radius,16))
@@ -118,7 +118,40 @@ func _rebuild()->void:
 		kennel()
 		return
 	super._rebuild()
+	trim()
 	if screen in ["results","summary"] and local_page=="": party()
+
+# Sliders and switches from the base pages, in the same warm set.
+func trim():
+	if screen=="active": return
+	for s in root.find_children("*","HSlider",true,false):
+		var rail:=StyleBoxFlat.new()
+		rail.bg_color=Color("3a2012")
+		rail.set_corner_radius_all(9)
+		rail.content_margin_top=8
+		rail.content_margin_bottom=8
+		var full:=rail.duplicate()
+		full.bg_color=SUNSET
+		s.add_theme_stylebox_override("slider",rail)
+		s.add_theme_stylebox_override("grabber_area",full)
+		s.add_theme_stylebox_override("grabber_area_highlight",full)
+		for key in ["grabber","grabber_highlight"]: s.add_theme_icon_override(key,small_paw())
+	for b in root.find_children("*","Button",true,false):
+		if b is OptionButton or b is CheckButton:
+			b.add_theme_font_override("font",face)
+			b.add_theme_color_override("font_color",Color("fff6e2"))
+			if b is OptionButton:
+				b.add_theme_stylebox_override("normal",plank(PLANK,PLANK_EDGE))
+				b.add_theme_stylebox_override("hover",plank(PLANK,PLANK_EDGE))
+				b.add_theme_stylebox_override("pressed",plank(PLANK,PLANK_EDGE,true))
+
+static var little:ImageTexture
+static func small_paw()->ImageTexture:
+	if little==null:
+		var image:=Image.new()
+		if image.load_svg_from_string("<svg xmlns='http://www.w3.org/2000/svg' width='38' height='38' viewBox='0 0 64 64'><g fill='#fff1c9' stroke='#8a4a1c' stroke-width='5'>"+PAW_PATH+"</g></svg>",1.0)!=OK: return null
+		little=ImageTexture.create_from_image(image)
+	return little
 
 func front():
 	var side:=Control.new()

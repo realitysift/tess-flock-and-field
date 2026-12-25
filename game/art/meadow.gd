@@ -1,8 +1,8 @@
 extends MultiMeshInstance3D
 ## Dense swaying grass around the dog. One batch wraps with her in the vertex
 ## shader, so the number of blades never depends on the size of the field.
-const TILE:=26.0
-const COUNT=[0,5200,9500]
+const TILE:=21.0
+const COUNT=[0,8200,13000]
 var ground:ShaderMaterial
 const CODE="""
 shader_type spatial;
@@ -24,7 +24,7 @@ void vertex(){
 	float away=distance(at,focus.xz);
 	float patch_=noise(at*.21);
 	float inside=step(area.x,at.x)*step(area.y,at.y)*step(at.x,area.z)*step(at.y,area.w);
-	float grow=(1.-smoothstep(tile*.34,tile*.49,away))*mix(.55,1.35,patch_)*inside;
+	float grow=(1.-smoothstep(tile*.34,tile*.49,away))*mix(.62,1.12,patch_)*inside;
 	up=UV.y;
 	shade=noise(at*.55)*.6+hash(floor(at*3.))*.4;
 	flower=UV.x;
@@ -47,7 +47,7 @@ void fragment(){
 	ALBEDO=c;
 	ROUGHNESS=1.;
 	// Low sun shows through the tips.
-	EMISSION=(flower>.5?vec3(.05):vec3(.20,.17,.035))*up*up*shade;
+	EMISSION=(flower>.5?vec3(.05):vec3(.20,.16,.02))*up*up*shade;
 	NORMAL=normalize((VIEW_MATRIX*vec4(0.,1.,0.,0.)).xyz);
 }
 """
@@ -113,13 +113,16 @@ func plant(world,quality:int):
 	ground.set_shader_parameter("tile",TILE)
 	var b:Rect2=world.bounds
 	ground.set_shader_parameter("area",Vector4(b.position.x,b.position.y,b.end.x,b.end.y))
-	ground.set_shader_parameter("root_tint",Color("4f7a24").lerp(world.meadow,.18))
-	ground.set_shader_parameter("tip_tint",Color("bfd04e").lerp(world.meadow,.30))
+	ground.set_shader_parameter("root_tint",Color("3f7422").lerp(world.meadow,.10))
+	ground.set_shader_parameter("tip_tint",Color("98bf3c").lerp(world.meadow,.18))
 	material_override=ground
 	tier(quality)
 
 func tier(quality:int):
 	visible=quality>0
+	# The old sparse tufts stay for Low graphics only.
+	var sparse=get_parent().game.world.get_node_or_null("tuft") if get_parent() else null
+	if sparse: sparse.visible=quality==0
 	multimesh.visible_instance_count=COUNT[quality]
 
 func follow(eye:Vector3,dog:Vector3):

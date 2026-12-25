@@ -20,6 +20,13 @@ float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return
 float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 	return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
 	mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+// Coordinates that run with the coat: back along the body, then down the
+// chest and legs. x and y cross the strand, z follows it.
+vec3 flow(vec3 r){
+	float a=1.5708*max(smoothstep(-.10,-.27,r.z)*(1.-smoothstep(-.36,-.42,r.z)),1.-smoothstep(.20,.34,r.y));
+	float c=cos(a),s=sin(a);
+	return vec3(r.x,r.y*c-r.z*s,r.z*c+r.y*s);
+}
 vec3 coat(vec3 c,vec3 r){
 	float lum=dot(c,vec3(.3,.59,.11));
 	float white=smoothstep(.10,.34,lum);
@@ -39,8 +46,8 @@ vec3 coat(vec3 c,vec3 r){
 const BASE="shader_type spatial;\nrender_mode cull_disabled,specular_disabled;\n"+SHARED+"""
 void vertex(){rest=vec3(UV,UV2.x);paint=COLOR.rgb;}
 void fragment(){
-	float grain=n3(rest*vec3(150.,150.,46.));
-	ALBEDO=coat(paint,rest)*mix(.62,1.02,grain);
+	float grain=n3(flow(rest)*vec3(190.,190.,20.));
+	ALBEDO=coat(paint,rest)*mix(.70,1.,grain);
 	ROUGHNESS=.95;
 	float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
 	EMISSION=vec3(1.,.72,.40)*rim*.10;
@@ -48,7 +55,7 @@ void fragment(){
 """
 const SHELL="shader_type spatial;\nrender_mode cull_disabled,specular_disabled;\n"+SHARED+"""
 uniform float shell=0.;
-uniform float reach=.034;
+uniform float reach=.046;
 uniform vec3 blow=vec3(0.);
 varying float tall;
 void vertex(){
@@ -64,22 +71,24 @@ void vertex(){
 	tall=mix(tall,1.75,tail);
 	tall*=mix(1.,.16,head);
 	float t=shell*shell*.45+shell*.55;
-	vec3 lie=vec3(0.,-.62,.95)*mix(1.,.35,head)+blow;
-	VERTEX+=normalize(NORMAL+lie*shell*.85)*reach*tall*t;
+	vec3 lie=vec3(0.,-1.15,1.25)*mix(1.,.35,head);
+	lie=mix(lie,vec3(0.,-1.9,.25),ruff)+blow*3.;
+	VERTEX+=normalize(NORMAL*mix(1.,.62,shell)+lie*shell)*reach*tall*t;
 }
 void fragment(){
 	if(tall<.13) discard;
 	// Finer across the coat than along it, so tufts read as combed hair.
-	vec3 p=rest*vec3(235.,235.,120.);
+	vec3 f=flow(rest);
+	vec3 p=f*vec3(300.,300.,26.);
 	vec3 cell=floor(p);
 	float id=h3(cell);
-	float clump=n3(rest*vec3(42.,42.,20.));
-	float length_=mix(.30,1.,id)*mix(.55,1.12,clump);
-	vec3 q=fract(p)-.5;
-	float thick=(1.-shell/length_)*.62;
-	if(shell>length_ || dot(q,q)>thick*thick+.03) discard;
+	float clump=n3(f*vec3(58.,58.,7.));
+	float length_=mix(.62,1.,id)*mix(.42,1.15,clump);
+	vec2 q=fract(p.xy)-.5;
+	float thick=sqrt(max(1.-shell/length_,0.))*.66;
+	if(shell>length_ || dot(q,q)>thick*thick) discard;
 	vec3 c=coat(paint,rest);
-	ALBEDO=c*mix(.50,1.22,shell)*mix(.80,1.16,id);
+	ALBEDO=c*mix(.66,1.12,shell)*mix(.90,1.08,id)*mix(.82,1.08,clump);
 	ROUGHNESS=1.;
 	float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),2.2);
 	EMISSION=vec3(1.,.70,.38)*rim*mix(.03,.24,shell)*(.35+dot(c,vec3(.33)));
@@ -131,7 +140,7 @@ func dress(actor:Node3D,id:String,quality:int):
 	base.shader=shader("base")
 	tint(base,tones)
 	var last:=base
-	var count:int=[0,7,12][quality]
+	var count:int=[0,9,14][quality]
 	for i in count:
 		var layer:=ShaderMaterial.new()
 		layer.shader=shader("shell")

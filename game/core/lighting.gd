@@ -23,23 +23,41 @@ func _flush():
 shader_type spatial;
 render_mode diffuse_lambert, specular_disabled;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
+uniform float shell=0.;
 varying vec2 branch;
 varying float top;
+varying vec3 leaf;
 void vertex(){
+	// One soft round canopy instead of flat facets, then loose leaves on top.
+	NORMAL=normalize(VERTEX+vec3(0.,.0001,0.));
+	vec3 size_=vec3(length(MODEL_MATRIX[0].xyz),length(MODEL_MATRIX[1].xyz),length(MODEL_MATRIX[2].xyz));
+	VERTEX+=NORMAL*shell*.30/max(size_,vec3(.5));
 	vec3 p=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
 	branch=vec2(p.x+p.z*.39, p.y-.45*p.z)*.36;
 	top=clamp(.52+VERTEX.y*1.25,0.,1.);
+	leaf=p*7.5;
 }
+float h(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 void fragment(){
+	if(shell>0.){vec3 q=fract(leaf)-.5;float id=h(floor(leaf));if(id<.28+.42*shell||dot(q,q)>.21*(1.25-shell)) discard;}
 	float clump=texture(grain,branch).r;
 	float light=smoothstep(.26,.79,clump+.35*(top-.5));
-	ALBEDO=COLOR.rgb*mix(vec3(.62,.79,.83),vec3(1.49,1.33,.99),light);
+	ALBEDO=COLOR.rgb*mix(vec3(.50,.70,.62),vec3(1.42,1.42,.86),light)*mix(1.,1.16,shell);
+	EMISSION=COLOR.rgb*vec3(.22,.17,.02)*light*top;
 	ROUGHNESS=1.;
 }
 """
 	var leaf_material:=ShaderMaterial.new()
 	leaf_material.shader=leaves
 	leaf_material.set_shader_parameter("grain",detail())
+	var tier:=leaf_material
+	for i in 3:
+		var loose:=ShaderMaterial.new()
+		loose.shader=leaves
+		loose.set_shader_parameter("grain",detail())
+		loose.set_shader_parameter("shell",(i+1)/3.0)
+		tier.next_pass=loose
+		tier=loose
 	for key in ["crown","hedge","quickset","bramble"]:
 		var batch:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
 		if batch: batch.material_override=leaf_material
@@ -139,13 +157,13 @@ void fragment(){
 # colour, so the marsh stays cooler than the orchard.
 func golden_hour():
 	if not is_instance_valid(sun) or air==null: return
-	sun.light_color=sun.light_color.lerp(Color("ffb765"),.62)
+	sun.light_color=sun.light_color.lerp(Color("ffc27a"),.50)
 	sun.light_energy=.94
 	sun.rotation_degrees.x=-27
 	air.ambient_light_color=Color("c4bfe6")
 	air.ambient_light_energy=.46
-	air.fog_light_color=Color("f0cfa4")
-	air.fog_density=.0046
+	air.fog_light_color=Color("dcd3b8")
+	air.fog_density=.0028
 	air.background_color=Color("f3c993")
 	dome.set_shader_parameter("to_sun",sun.global_basis.z)
 	dome.set_shader_parameter("warmth",1.0)
@@ -159,7 +177,7 @@ func set_quality(value:int):
 	var field:=get_node_or_null("Pasture") as MeshInstance3D
 	if field and field.material_override is BaseMaterial3D:
 		var turf:=field.material_override as BaseMaterial3D
-		turf.albedo_color=Color("efe9b4")
+		turf.albedo_color=Color("cfe39a")
 		turf.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC if quality==2 else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	shadow_budget(quality)
 	if not is_instance_valid(sun): return
