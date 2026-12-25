@@ -147,7 +147,7 @@
  "dwell": 1,
  "objective": "Bring 110 sheep out from between the copses and down to the lakeside pen.",
  "tutorial": [
-  {"id": "orient", "trigger": "move", "text": "Each copse hides sheep. Pull down on the right for the field map before you cast."},
+  {"id": "orient", "trigger": "move", "text": "Each copse hides sheep. Go wide around the trees and gather one group at a time."},
   {"id": "lane", "trigger": "approach", "text": "Drive one group past the trees at a time, then let it settle near the pen."},
   {"id": "rescue", "trigger": "win", "text": "Look behind every copse for strays, then walk them down to the pen."}
  ],
