@@ -40,6 +40,14 @@ jobs:
           "$GODOT" --headless --fixed-fps 60 -s ${{ matrix.script }} -- --test-profile 2>&1 | grep -vE '^Fields (draws|controls)' | tee play.log
           grep -F '${{ matrix.want }}' play.log
           if grep -E 'SCRIPT ERROR|ERROR:|^FAIL ' play.log; then exit 1; fi
+      - name: Map and compact touch on the earned save
+        if: matrix.name == 'touch'
+        run: |
+          set -euo pipefail
+          for probe in survey_test compact_touch; do
+            "$GODOT" --headless --fixed-fps 60 -s "game/platform/$probe.gd" -- --test-profile 2>&1 | tee probe.log
+            if grep -E 'SCRIPT ERROR|^FAIL ' probe.log; then exit 1; fi
+          done
   checks:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -58,8 +66,6 @@ jobs:
           run --fixed-fps 60 -s tools/art/last_farms_check.gd -- --test-profile
           run --fixed-fps 60 -s game/core/play_test.gd -- --test-profile
           run --fixed-fps 60 -s game/platform/save_test.gd -- --test-profile
-          run --fixed-fps 60 -s game/platform/survey_test.gd -- --test-profile
-          run --fixed-fps 60 -s game/platform/compact_touch.gd -- --test-profile
           run --fixed-fps 60 -s game/platform/camera_test.gd -- --test-profile
           run -s tools/art/foliage_check.gd
           run -s qa/instant/hud_smoke.gd
