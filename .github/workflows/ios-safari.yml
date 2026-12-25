@@ -52,7 +52,7 @@ jobs:
             echo "##### $rt"; xcrun simctl bootstatus "$id" -b >/dev/null
             v/bin/python tools/qa/ios_probe.py out/live live-as-is 40
             v/bin/python tools/qa/ios_probe.py out/live live-portrait 60 portrait
-            v/bin/python tools/qa/ios_probe.py out/debug new-portrait 60 portrait
+            v/bin/python tools/qa/ios_probe.py out/debug new-as-is 70
             xcrun simctl shutdown "$id"; xcrun simctl delete "$id"
           done
   webkit:
@@ -67,6 +67,7 @@ jobs:
       - name: Open each page in WebKit with iPhone settings
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/w" && cp tools/qa/webkit_probe.mjs tools/qa/ios_hook.js "$RUNNER_TEMP/w/" && root="$PWD/out" && cd "$RUNNER_TEMP/w"
-          npm init -y >/dev/null && npm i playwright pngjs >/dev/null && npx playwright install --with-deps webkit >/dev/null
-          node webkit_probe.mjs "$root/live" live; node webkit_probe.mjs "$root/debug" new
+          mkdir -p "$RUNNER_TEMP/w" && cp tools/qa/webkit_probe.mjs tools/qa/touch_play.mjs tools/qa/ios_hook.js "$RUNNER_TEMP/w/" && root="$PWD/out" && cd "$RUNNER_TEMP/w"
+          npm init -y >/dev/null && npm i playwright pngjs >/dev/null && npx playwright install --with-deps webkit chromium >/dev/null
+          node touch_play.mjs "$root/debug"
+          node webkit_probe.mjs "$root/debug" new
