@@ -44,7 +44,8 @@ func run():
 			peak_jaw=maxf(peak_jaw,rig.get_bone_pose_rotation(jaw).angle_to(control.get_bone_pose_rotation(jaw)))
 	check(peak_jaw>.2 and sim.action_id==1,"one bark with jaw difference radians "+str(peak_jaw))
 	check(peak_paw<.001,"bark vs silent sprint max four-paw delta metres "+str(peak_paw))
-	check(clipped==0 and crouch_tick>=0 and crouch_tick<18,"speed matched through sprint to focus, clipped ticks "+str(clipped)+" crouch tick "+str(crouch_tick))
+	# About 0.4 s from a gallop to a crouch at 1 g of grip.
+	check(clipped==0 and crouch_tick>=0 and crouch_tick<30,"speed matched through sprint to focus, clipped ticks "+str(clipped)+" crouch tick "+str(crouch_tick))
 	runner.update_pose(sim.dog,0,"nip",2)
 	var neck:=rig.find_bone("neck")
 	for i in 12:
