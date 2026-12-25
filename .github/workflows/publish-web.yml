@@ -1,0 +1,50 @@
+name: Publish Fields web
+# Builds main, starts the page in a browser, then updates the gh-pages branch.
+on:
+  workflow_dispatch:
+  push:
+    branches: [publish/web]
+permissions:
+  contents: write
+concurrency: publish-web
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with: {ref: main}
+      - name: Export
+        run: |
+          set -euo pipefail
+          root="$PWD"; cd "$RUNNER_TEMP"
+          e=Godot_v4.8-stable_linux.x86_64.zip; t=Godot_v4.8-stable_export_templates.tpz
+          for f in SHA512-SUMS.txt "$e" "$t"; do curl -fsSL --retry 3 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$f" -o "$f"; done
+          sha512sum -c --ignore-missing SHA512-SUMS.txt
+          unzip -q "$e"; mkdir -p "$HOME/.local/share/godot/export_templates/4.8.stable"
+          unzip -qj "$t" -d "$HOME/.local/share/godot/export_templates/4.8.stable"
+          cd "$root"; g="$RUNNER_TEMP/${e%.zip}"
+          "$g" --headless --import
+          mkdir -p "$RUNNER_TEMP/web" "$RUNNER_TEMP/debug" "$RUNNER_TEMP/boot"
+          "$g" --headless --export-release Web "$RUNNER_TEMP/web/index.html"
+          "$g" --headless --export-debug Web "$RUNNER_TEMP/debug/index.html"
+          touch "$RUNNER_TEMP/web/.nojekyll"
+          cp tools/qa/web_boot.mjs tools/qa/touch_play.mjs "$RUNNER_TEMP/boot/"
+      - name: Start it and play by touch
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/boot"
+          npm init -y >/dev/null && npm i playwright >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          node web_boot.mjs "$RUNNER_TEMP/web" .
+          node touch_play.mjs "$RUNNER_TEMP/debug"
+      - name: Update the live site
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse HEAD)
+          git fetch --depth=1 origin gh-pages
+          git worktree add -B gh-pages "$RUNNER_TEMP/site" origin/gh-pages
+          cd "$RUNNER_TEMP/site"
+          git rm -rq . && cp -a "$RUNNER_TEMP/web/." .
+          git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Publish Fields web build from $sha"
+          git push origin gh-pages
