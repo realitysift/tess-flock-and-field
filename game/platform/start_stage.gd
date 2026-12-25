@@ -77,8 +77,8 @@ func _initialize():
 	for file in DirAccess.get_files_at("res://content/levels"):
 		if not file.ends_with(".json"): continue
 		var old=Flock.new()
-		check(old.setup(JSON.parse_string(FileAccess.get_file_as_string("res://content/levels/"+file))) and old.passed.is_empty(),file)
+		check(old.setup(JSON.parse_string(FileAccess.get_file_as_string("res://content/levels/"+file))) and old.passed.size()==old.level.sheep.filter(func(e):return e.get("start_stage",0)>0).size() and old.occupancy.is_empty(),file)
 		count+=1
-	check(count==15,"installed campaign")
+	check(count==21,"installed campaign")
 	print("INITIAL STAGES ",checks," failures ",failures)
 	quit(1 if failures else 0)

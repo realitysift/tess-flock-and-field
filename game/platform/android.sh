@@ -74,7 +74,7 @@ python3 game/platform/compare_export.py "$work/Tess.apk" "$work/compiled.zip"
 python3 game/platform/scene_check.py "$work/Tess.apk" "$work/compiled.zip"
 node qa/instant/gesture_diagnose_test.mjs
 unzip -Z1 "$work/Tess.apk" >"$work/names"
-for f in assets/assets/manifest.json assets/content/levels/{first_paddock,market_garden,meadow_gate,hedge_bend,orchard_edge,long_meadow,orchard_rows,the_turning_gate,orchard_sweep,valley_gathering,streamside_drive,hill_and_hollow,downland_drive,chalk_ridge,three_gate_trial}.json assets/game/core/field.tscn.remap; do grep -Fx "$f" "$work/names"; done
+for f in assets/assets/manifest.json assets/content/levels/{first_paddock,market_garden,meadow_gate,hedge_bend,orchard_edge,long_meadow,orchard_rows,the_turning_gate,orchard_sweep,valley_gathering,streamside_drive,hill_and_hollow,downland_drive,chalk_ridge,three_gate_trial,woodland_margin,estate_roundup,golden_hill,marsh_patrol,ditchside_gathering,tess_grand_trial}.json assets/game/core/field.tscn.remap; do grep -Fx "$f" "$work/names"; done
 if grep -E "\.blend$|\.key$|\.crt$|^assets/qa/" "$work/names"; then exit 1; fi
 "$work/$editor" --headless --fixed-fps 60 -s game/core/play_test.gd -- --test-profile 2>&1 | tee "$work/test"
 grep -F 'INTEGRATED FAILURES 0' "$work/test"
@@ -100,7 +100,7 @@ if grep -E 'SCRIPT ERROR|ERROR:|^FAIL |ObjectDB instances leaked' "$work/steerin
 grep -Fx 'TURN failures 0' "$work/steering"
 grep -E '^SUPPORT samples 194400 modified [1-9][0-9]* .* violations 0$' "$work/steering"
 
-test "$(grep -Ec '^assets/content/levels/.*[.]json$' "$work/names")" = 15
+test "$(grep -Ec '^assets/content/levels/.*[.]json$' "$work/names")" = 21
 "$work/$editor" --headless -s game/platform/meadows_test.gd
 # Run the exhaustive simulation replay and the no-hints campaign in a
 # separate user directory. The rendered replay still uses the actual save
@@ -116,7 +116,7 @@ test "$(grep -Ec '^assets/content/levels/.*[.]json$' "$work/names")" = 15
   if grep -E "SCRIPT ERROR|ERROR:" "$work/windows" "$work/foliage"; then exit 1; fi
   "$work/$editor" --headless -s game/sim/routes.gd
   "$work/$editor" --headless --fixed-fps 60 -s game/platform/hedge_test.gd -- --test-profile 2>&1 | tee "$work/hedge"
-  grep -F "CAMPAIGN 15 reloaded 15" "$work/hedge"
+  grep -F "CAMPAIGN 21 reloaded 21" "$work/hedge"
   if grep -E "SCRIPT ERROR|ERROR:" "$work/hedge"; then exit 1; fi
 ) &
 hidden_pid=$!
@@ -133,7 +133,7 @@ export FIELDS_EARNED="$work/earned.json"
   grep -F 'INTEGRATED FAILURES 0' "$work/render"
   if grep -E 'SCRIPT ERROR|ERROR:' "$work/render"; then exit 1; fi
   xvfb-run -a "$work/$editor" --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 --resolution 960x540 -s game/core/campaign_test.gd -- --test-profile 2>&1 | tee "$work/farms"
-  grep -F "CAMPAIGN 15 reloaded 15" "$work/farms"
+  grep -F "CAMPAIGN 21 reloaded 21" "$work/farms"
   for view in budget-balanced budget-balanced-reference budget-low budget-low-reference mereworth hedge-gap orchard_edge long_meadow orchard_rows lanes the_turning_gate turn orchard_sweep sweep valley_gathering valley streamside_drive stream hill_and_hollow hollow downland_drive chalk_ridge three_gate_trial downs-pen ridge-pen gate-trial; do test -s "$work/check/$view.png"; done
   if grep -E 'SCRIPT ERROR|ERROR:' "$work/farms"; then exit 1; fi
   # Read the score file earned by the complete input replay above.
@@ -185,7 +185,7 @@ grep -Fx 'All head pair-samples 0' "$work/poses"
 grep -F 'torso pair-samples 0 muzzle samples 0' "$work/poses"
 if grep -E 'SCRIPT ERROR|ERROR:|^FAIL ' "$work/poses"; then exit 1; fi
 "$work/$editor" --headless --fixed-fps 60 -s game/core/campaign_test.gd -- --test-profile 2>&1 | tee "$work/campaign"
-grep -F "CAMPAIGN 15 reloaded 15" "$work/campaign"
+grep -F "CAMPAIGN 21 reloaded 21" "$work/campaign"
 if grep -E "SCRIPT ERROR|ERROR:" "$work/campaign"; then exit 1; fi
 wait "$hidden_pid"
 cp "$XDG_DATA_HOME/godot/app_userdata/Fields/fields-test.json" "$FIELDS_EARNED"

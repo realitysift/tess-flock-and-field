@@ -1,0 +1,107 @@
+name: Full campaign
+on:
+  push:
+    branches: [work/claude-final-six]
+permissions:
+  contents: read
+env:
+  EDITOR_NAME: Godot_v4.8-stable_linux.x86_64
+jobs:
+  play:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: drives, script: game/sim/routes.gd, want: 'PASS tess_grand_trial sheep 160'}
+          - {name: touch, script: game/core/campaign_test.gd, want: 'CAMPAIGN 21 reloaded 21'}
+          - {name: no-hints, script: game/platform/hedge_test.gd, want: 'CAMPAIGN 21 reloaded 21'}
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - &engine
+        name: Fetch the pinned engine
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          for file in SHA512-SUMS.txt "$EDITOR_NAME.zip"; do
+            curl -fsSL --retry 3 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$file" -o "$file"
+          done
+          sha512sum -c --ignore-missing SHA512-SUMS.txt | grep -F "$EDITOR_NAME.zip: OK"
+          unzip -q "$EDITOR_NAME.zip"
+          echo "GODOT=$RUNNER_TEMP/$EDITOR_NAME" >> "$GITHUB_ENV"
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/$EDITOR_NAME" --headless --import
+      - name: Replay all twenty-one jobs
+        run: |
+          set -euo pipefail
+          "$GODOT" --headless --fixed-fps 60 -s ${{ matrix.script }} -- --test-profile 2>&1 | grep -vE '^Fields (draws|controls)' | tee play.log
+          grep -F '${{ matrix.want }}' play.log
+          if grep -E 'SCRIPT ERROR|ERROR:|^FAIL ' play.log; then exit 1; fi
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - *engine
+      - name: Content, saves, map and touch checks
+        run: |
+          set -uo pipefail
+          bad=0
+          python3 -m unittest discover -s tools/content || bad=1
+          run() { echo "::group::$*"; "$GODOT" --headless "$@" 2>&1 | tee one.log; code=${PIPESTATUS[0]}; echo "::endgroup::"
+            if [ "$code" != 0 ] || grep -qE 'SCRIPT ERROR|^FAIL ' one.log; then echo "CHECK FAILED $*"; bad=1; else echo "CHECK OK $*"; fi; }
+          run -s game/platform/start_stage.gd
+          run --fixed-fps 60 -s tools/art/last_farms_check.gd -- --test-profile
+          run --fixed-fps 60 -s game/core/play_test.gd -- --test-profile
+          run --fixed-fps 60 -s game/platform/save_test.gd -- --test-profile
+          run --fixed-fps 60 -s game/platform/survey_test.gd -- --test-profile
+          run --fixed-fps 60 -s game/platform/compact_touch.gd -- --test-profile
+          run --fixed-fps 60 -s game/platform/camera_test.gd -- --test-profile
+          run -s tools/art/foliage_check.gd
+          run -s qa/instant/hud_smoke.gd
+          run -s qa/instant/map_results_probe.gd
+          exit $bad
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - *engine
+      - name: Draw the last two farms
+        run: |
+          set -euo pipefail
+          export LIBGL_ALWAYS_SOFTWARE=1 FIELDS_CAPTURE="$RUNNER_TEMP/shots"
+          mkdir -p "$FIELDS_CAPTURE"
+          xvfb-run -a "$GODOT" --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 --resolution 1280x720 -s tools/art/last_farms_check.gd -- --test-profile 2>&1 | tee "$FIELDS_CAPTURE/look.log"
+          if grep -E 'SHADER ERROR|SCRIPT ERROR|^ERROR:' "$FIELDS_CAPTURE/look.log"; then exit 1; fi
+      - name: Export and boot the web build
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          t=Godot_v4.8-stable_export_templates.tpz
+          curl -fsSL --retry 3 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$t" -o "$t"
+          sha512sum -c --ignore-missing SHA512-SUMS.txt | grep -F "$t: OK"
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.8.stable"
+          unzip -qj "$t" -d "$HOME/.local/share/godot/export_templates/4.8.stable"
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p build/web
+          "$GODOT" --headless --export-release Web build/web/index.html
+          test -s build/web/index.wasm && test -s build/web/index.pck
+          mkdir -p "$RUNNER_TEMP/boot" && cp tools/qa/web_boot.mjs "$RUNNER_TEMP/boot/"
+          cd "$RUNNER_TEMP/boot" && npm init -y >/dev/null && npm i playwright >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          node web_boot.mjs "$GITHUB_WORKSPACE/build/web" "$RUNNER_TEMP/shots"
+      - name: Seal the frames
+        if: always()
+        run: |
+          tar cf shots.tar -C "$RUNNER_TEMP" shots
+          openssl cms -encrypt -binary -aes-256-gcm -in shots.tar -outform DER -out frames.cms tools/qa/review.crt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: sealed-frames, path: frames.cms, compression-level: 0, retention-days: 3}
+      - uses: actions/upload-artifact@v4
+        with: {name: Fields-Web, path: build/web/, retention-days: 14}

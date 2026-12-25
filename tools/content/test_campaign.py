@@ -10,7 +10,7 @@ class CampaignTests(unittest.TestCase):
     def test_active_tutorial_contract(self):
         for j in load(ACTIVE):
             with self.subTest(job=j["id"]):
-                self.assertIn(j.get("environment"),{"offham","mereworth","faversham","weald","north_downs"})
+                self.assertIn(j.get("environment"),{"offham","mereworth","faversham","weald","north_downs","estate","romney_marsh"})
                 steps=j["tutorial"]
                 self.assertEqual(len({s["id"] for s in steps}),len(steps))
                 for s in steps:
