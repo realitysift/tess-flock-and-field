@@ -145,7 +145,7 @@
  ],
  "pen": [[-40, -40], [8, -40], [8, -16], [-40, -16]],
  "dwell": 1,
- "objective": "Bring 110 sheep out from between the copses and down to the lakeside pen.",
+ "objective": "Bring 110 sheep out from between the copses and down to the pen by the house.",
  "tutorial": [
   {"id": "orient", "trigger": "move", "text": "Each copse hides sheep. Go wide around the trees and gather one group at a time."},
   {"id": "lane", "trigger": "approach", "text": "Drive one group past the trees at a time, then let it settle near the pen."},

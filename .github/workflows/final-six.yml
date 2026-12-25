@@ -69,6 +69,9 @@ jobs:
           run --fixed-fps 60 -s game/platform/camera_test.gd -- --test-profile
           run -s tools/art/foliage_check.gd
           run -s qa/instant/hud_smoke.gd
+          run -s game/platform/sheep_audio_test.gd -- --sheep
+          run -s qa/instant/bark_test.gd
+          run -s qa/instant/audio_smoke.gd
           run -s qa/instant/map_results_probe.gd
           exit $bad
   look:
@@ -98,6 +101,7 @@ jobs:
           mkdir -p build/web
           "$GODOT" --headless --export-release Web build/web/index.html
           test -s build/web/index.wasm && test -s build/web/index.pck
+          python3 tools/qa/pack_sounds.py build/web/index.pck
           mkdir -p "$RUNNER_TEMP/boot" && cp tools/qa/web_boot.mjs "$RUNNER_TEMP/boot/"
           cd "$RUNNER_TEMP/boot" && npm init -y >/dev/null && npm i playwright >/dev/null && npx playwright install --with-deps chromium >/dev/null
           node web_boot.mjs "$GITHUB_WORKSPACE/build/web" "$RUNNER_TEMP/shots"

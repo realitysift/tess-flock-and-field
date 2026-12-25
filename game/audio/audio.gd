@@ -1,5 +1,5 @@
 extends Node
-## Original procedural defaults. A local build may supply a verified voice bank.
+## Original procedural defaults. Verified recordings in assets/*.bank replace the calls.
 ## The lead invokes cue() only on accepted authoritative gameplay events.
 ## Synth animal approximations are provisional until listening review.
 const RATE := 22050
