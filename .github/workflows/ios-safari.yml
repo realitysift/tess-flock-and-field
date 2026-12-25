@@ -1,0 +1,57 @@
+name: iPhone Safari
+on:
+  push:
+    branches: [work/claude-ios]
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - name: Export the debug and release pages
+        run: |
+          set -euo pipefail
+          root="$PWD"; cd "$RUNNER_TEMP"
+          e=Godot_v4.8-stable_linux.x86_64.zip; t=Godot_v4.8-stable_export_templates.tpz
+          for f in SHA512-SUMS.txt "$e" "$t"; do curl -fsSL --retry 3 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$f" -o "$f"; done
+          sha512sum -c --ignore-missing SHA512-SUMS.txt
+          unzip -q "$e"; mkdir -p "$HOME/.local/share/godot/export_templates/4.8.stable"
+          unzip -qj "$t" -d "$HOME/.local/share/godot/export_templates/4.8.stable"
+          cd "$root"; g="$RUNNER_TEMP/${e%.zip}"
+          "$g" --headless --import
+          mkdir -p out/debug out/release out/live
+          "$g" --headless --export-debug Web out/debug/index.html
+          "$g" --headless --export-release Web out/release/index.html
+          git fetch --depth=1 origin gh-pages && git archive FETCH_HEAD | tar x -C out/live
+      - uses: actions/upload-artifact@v4
+        with: {name: pages, path: out, retention-days: 7}
+  safari:
+    needs: export
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {name: pages, path: out}
+      - name: Open each page in iPhone Safari
+        run: |
+          set -uo pipefail
+          python3 -m venv v && v/bin/pip -q install pillow
+          xcrun simctl list runtimes
+          for rt in $(xcrun simctl list runtimes -j | python3 -c "import json,sys;r=[x for x in json.load(sys.stdin)['runtimes'] if x['platform']=='iOS' and x['isAvailable']];r.sort(key=lambda x:[int(v) for v in x['version'].split('.')]);p=[r[0],r[-1]] if len(r)>1 else r;print(' '.join(x['identifier'] for x in p))"); do
+            dev=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys;d=[x['identifier'] for x in json.load(sys.stdin)['devicetypes'] if x['name'] in('iPhone 16','iPhone 15')];print(d[-1])")
+            id=$(xcrun simctl create probe "$dev" "$rt") || continue
+            echo "##### $rt"; xcrun simctl bootstatus "$id" -b >/dev/null
+            v/bin/python tools/qa/ios_probe.py out/live live-as-is 40
+            v/bin/python tools/qa/ios_probe.py out/live live-portrait 60 portrait
+            v/bin/python tools/qa/ios_probe.py out/debug new-portrait 60 portrait
+            xcrun simctl shutdown "$id"; xcrun simctl delete "$id"
+          done
