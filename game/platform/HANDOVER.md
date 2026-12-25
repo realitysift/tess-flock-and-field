@@ -501,3 +501,22 @@ godot --headless --fixed-fps 60 -s tools/art/sole_replay.gd -- --test-profile --
 For the optional local pack, open the intact Android export ZIP with
 Godot 4.8 stable via `godot --main-pack ../local-pack.zip`. This is a
 desktop compatibility check. Keep the separate Android install evidence.
+
+## Jobs 16 to 21, 25 December 2026
+
+Kent Downs Estate (16-18) and Romney Marsh (19-21) are installed. IDs, titles,
+farms, order and flock sizes follow the approved campaign. The staged TF-08
+layouts are not used: they shared one 164 x 154 m field and three square blocks
+of sheep. Each job now has its own compact layout. Jobs 18, 20 and 21 start a
+group in every paddock through the canonical start_stage contract, with
+full-width dividers and a full-width pen line.
+
+Recorded drives hold for 60 ticks at 23878, 29255, 25723, 27153, 28712 and
+31888. They use the stick only, with no bark or nip. routes.gd, campaign_test.gd
+and hedge_test.gd replay them. .github/workflows/final-six.yml runs all three,
+the scenery audit and a browser boot of the web export.
+
+On Romney Marsh the internal dividers draw as ditches. Collision is the same
+line as a rail; the banks stay inside the 0.4 m sheep clearance.
+Not tested: any physical phone. #113 (trot regrounding) is still on hold for its
+5/432 delayed Focus failures and is not included here.

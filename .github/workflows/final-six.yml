@@ -49,7 +49,7 @@ jobs:
       - *engine
       - name: Content, saves, map and touch checks
         run: |
-          set -uo pipefail
+          set +e -uo pipefail
           bad=0
           python3 -m unittest discover -s tools/content || bad=1
           run() { echo "::group::$*"; "$GODOT" --headless "$@" 2>&1 | tee one.log; code=${PIPESTATUS[0]}; echo "::endgroup::"

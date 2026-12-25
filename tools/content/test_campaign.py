@@ -63,6 +63,23 @@ class CampaignTests(unittest.TestCase):
                 self.assertEqual(j["gates"][-1]["id"],"pen_entry")
                 self.assertEqual([s["trigger"] for s in j["tutorial"]],["move","gate","win"])
                 self.assertIn("pen",j["tutorial"][-1]["text"])
+    def test_last_farms_progression(self):
+        jobs={j["id"]:j for j in load(ACTIVE)}
+        self.assertEqual(sorted(j["order"] for j in jobs.values()),list(range(1,22)))
+        expected=[("woodland_margin",16,110,1,"estate"),("estate_roundup",17,120,2,"estate"),
+                  ("golden_hill",18,130,3,"estate"),("marsh_patrol",19,140,2,"romney_marsh"),
+                  ("ditchside_gathering",20,150,3,"romney_marsh"),("tess_grand_trial",21,160,4,"romney_marsh")]
+        for key,order,count,gates,farm in expected:
+            j=jobs[key]
+            with self.subTest(job=key):
+                self.assertEqual((j["order"],len(j["sheep"]),len(j["gates"]),j["environment"]),(order,count,gates,farm))
+                self.assertEqual(j["gates"][-1]["id"],"pen_entry")
+                staged=[s["start_stage"] for s in j["sheep"] if "start_stage" in s]
+                if gates>2:
+                    # Every paddock starts with its own group.
+                    self.assertEqual(len(staged),count)
+                    self.assertEqual(set(staged),set(range(gates)))
+                else: self.assertEqual(staged,[])
     def test_candidate_geometry(self):
         for j in load(CANDIDATES):
             with self.subTest(job=j["id"]):
