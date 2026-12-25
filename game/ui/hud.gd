@@ -264,6 +264,24 @@ func present(data: Dictionary) -> void:
 		_update_action_glyph(bark,action_touches.values().has("bark"))
 		_update_action_glyph(nip,action_touches.values().has("nip"))
 
+# Browsers offer no system font fallback and the bundled font has no star
+# glyphs, so draw them. Native builds keep the original text.
+func _add_star_row(parent: Node, earned: int) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation",6)
+	parent.add_child(row)
+	for i in 3:
+		var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24"><path d="M12 2.6 L14.9 8.7 L21.6 9.6 L16.7 14.3 L17.9 21 L12 17.7 L6.1 21 L7.3 14.3 L2.4 9.6 L9.1 8.7 Z" fill="%s" stroke="#ffda82" stroke-width="1.6" stroke-linejoin="round"/></svg>' % ("#ffda82" if i < earned else "none")
+		var image := Image.new()
+		if image.load_svg_from_string(svg,2.0) != OK: return
+		var star := TextureRect.new()
+		star.texture = ImageTexture.create_from_image(image)
+		star.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		star.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		star.custom_minimum_size = Vector2(40,40)
+		star.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(star)
+
 func _go(page: String) -> void:
 	local_page = page
 	_rebuild()
@@ -419,7 +437,10 @@ func _rebuild() -> void:
 			if bool(j.get("completed",false)): done += 1
 			if str(j.get("id","")) == str(snapshot.get("job_id","")):
 				best = maxi(earned,int(j.get("stars",0)))
-		v.add_child(_label("★".repeat(earned) + "☆".repeat(3-earned),34))
+		if OS.has_feature("web"):
+			_add_star_row(v,earned)
+		else:
+			v.add_child(_label("★".repeat(earned) + "☆".repeat(3-earned),34))
 		v.add_child(_label("Best: %d / 3 stars • %d / %d jobs complete" % [best,done,available],18))
 		var calm := clampf(float(snapshot.get("calm",0)),0,1)
 		if earned == 3:
