@@ -501,3 +501,55 @@ godot --headless --fixed-fps 60 -s tools/art/sole_replay.gd -- --test-profile --
 For the optional local pack, open the intact Android export ZIP with
 Godot 4.8 stable via `godot --main-pack ../local-pack.zip`. This is a
 desktop compatibility check. Keep the separate Android install evidence.
+
+## Jobs 16 to 21, 25 December 2026
+
+Kent Downs Estate (16-18) and Romney Marsh (19-21) are installed. IDs, titles,
+farms, order and flock sizes follow the approved campaign. The staged TF-08
+layouts are not used: they shared one 164 x 154 m field and three square blocks
+of sheep. Each job now has its own compact layout. Jobs 18, 20 and 21 start a
+group in every paddock through the canonical start_stage contract, with
+full-width dividers and a full-width pen line.
+
+Recorded drives use the stick only, with no bark or nip. routes.gd, campaign_test.gd
+and hedge_test.gd replay them. .github/workflows/final-six.yml runs all three,
+the scenery audit and a browser boot of the web export.
+
+On Romney Marsh the internal dividers draw as ditches. Collision is the same
+line as a rail; the banks stay inside the 0.4 m sheep clearance.
+Not tested: any physical phone. #113 (trot regrounding) is still on hold for its
+5/432 delayed Focus failures and is not included here.
+
+## Weight at speed, 25 December 2026
+
+Jay asked for realistic running: slides are wanted. Braking and lateral grip in
+Flock.advance_dog now fall from 23 m/s2 at 3 m/s to 10.5 m/s2 (about 1 g) at
+6 m/s. Acceleration, top speed and walking are unchanged. All earlier tick
+counts in this file predate it. The strict paw-plant limits in brake_sweep.gd
+describe the old stop and are no longer a release gate. Final holds:
+
+- first_paddock: 627
+- market_garden: 2589
+- meadow_gate: 3825
+- hedge_bend: 5545
+- orchard_edge: 14026
+- long_meadow: 9746
+- orchard_rows: 30159
+- the_turning_gate: 19547
+- orchard_sweep: 46476
+- valley_gathering: 15056
+- streamside_drive: 12568
+- hill_and_hollow: 23936
+- downland_drive: 7280
+- chalk_ridge: 20903
+- three_gate_trial: 30204
+- woodland_margin: 24999
+- estate_roundup: 29412
+- golden_hill: 24626
+- marsh_patrol: 31485
+- ditchside_gathering: 26806
+- tess_grand_trial: 33204
+
+The web page (web/shell.html) draws the landscape game sideways when a phone is
+upright, caps the pixel ratio at 2 and re-attaches off-screen colour textures on
+iOS (godotengine/godot#126426). Add ?debug to the address for on-screen errors.

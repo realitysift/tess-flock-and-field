@@ -221,7 +221,10 @@ func advance_dog(axis:Vector2,sprint:bool,focus:bool):
 		var turn:=lerpf(10.5,3.6,clampf(dog.speed/7.5,0,1))
 		dog.yaw=rotate_toward(dog.yaw,desired,turn*DT)
 		speed*=maxf(0.0,dog.forward().dot(axis.normalized()))
-	dog.v=dog.v.move_toward(dog.forward()*speed,(23.0 if speed<dog.speed else 14.5)*DT)
+	# Paws grip at a walk. Near a gallop her weight carries on, about 1 g
+	# on grass, so she skids out of a stop and swings wide in a sharp turn.
+	var grip:=lerpf(23.0,10.5,smoothstep(3.0,6.0,dog.speed))
+	dog.v=dog.v.move_toward(dog.forward()*speed,(grip if speed<dog.speed else 14.5)*DT)
 	var p:=constrained(prev+dog.v*DT,DOG)
 	for s in sheep:
 		if s.p.distance_squared_to(p)<(DOG+EWE)*(DOG+EWE):

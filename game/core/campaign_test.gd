@@ -84,7 +84,7 @@ func run():
 		for i in 3: await process_frame
 		if game.screen!="active" or game.sim.level.id!=id: break
 		if id=="hedge_bend": await capture_field("mereworth")
-		if id in ["orchard_edge","long_meadow","orchard_rows","the_turning_gate","orchard_sweep","valley_gathering","streamside_drive","hill_and_hollow","downland_drive","chalk_ridge","three_gate_trial"]: await capture_field(id)
+		if id in ["orchard_edge","long_meadow","orchard_rows","the_turning_gate","orchard_sweep","valley_gathering","streamside_drive","hill_and_hollow","downland_drive","chalk_ridge","three_gate_trial","woodland_margin","estate_roundup","golden_hill","marsh_patrol","ditchside_gathering","tess_grand_trial"]: await capture_field(id)
 		var saw_rescue:=false
 		var saw_settle:=false
 		var lane_tick:=0

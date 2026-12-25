@@ -15,6 +15,8 @@ var chalk:=false
 var weald:=false
 var mere:=false
 var orchard:=false
+var estate:=false
+var marsh:=false
 var quality := 1
 var sun: DirectionalLight3D
 
@@ -133,7 +135,7 @@ func _flush():
             mesh=instance.mesh
             mat=mesh.surface_get_material(0)
             source.free()
-        elif kind=="tuft":
+        elif kind in ["tuft","reed"]:
             mesh=_tuft()
             mat.cull_mode=BaseMaterial3D.CULL_DISABLED
         elif kind in ["crown","hedge","quickset","bramble"]:
@@ -166,7 +168,7 @@ func _flush():
         group.name=kind
         group.multimesh=mm
         group.material_override=mat
-        if kind in ["bloom","tuft","stone","smock_mill"] or (chalk and kind in ["trunk","hedge"]):
+        if kind in ["bloom","tuft","reed","ditch","stone","smock_mill"] or (chalk and kind in ["trunk","hedge"]):
             group.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         if kind in ["tuft","bloom"]:
             ground_detail.append(group)
@@ -517,6 +519,160 @@ func _fence(a:Vector3,b:Vector3):
         for y in [.34,.65,.96]:
             _timber(base+Vector3.UP*y,end+Vector3.UP*y,.073,.106,Color("b38b5e"))
 
+# Clipped yew. A drum and a dome stay under the camera boom's allowance
+# for a round obstacle (1.45 r - 0.30 m) and match its footprint.
+func _yew(p:Vector3,r:float):
+    var top:=1.45*r-.34
+    var leaf:=Color("35552f")
+    _put("bale",p+Vector3.UP*.07,Vector3(2.02,.14,2.02)*Vector3(r,1,r),Color("8d7a4c"))
+    _put("bramble",p+Vector3.UP*top*.36,Vector3(1.9*r,top*.86,1.9*r),leaf)
+    _put("bramble",p+Vector3.UP*top*.66,Vector3(1.42*r,top*.66,1.42*r),leaf.lightened(.09))
+
+# A stand of saplings over fern. It hides sheep, which is the job.
+func _spinney(p:Vector3,r:float):
+    var top:=minf(1.45*r-.4,3.5)
+    _put("bramble",p+Vector3.UP*.34,Vector3(1.88*r,1.05,1.88*r),canopy.darkened(.12))
+    for i in 7:
+        var a:=i*2.4
+        var reach:float=r*.62*sqrt(i/6.0)
+        var foot:=p+Vector3(cos(a),0,sin(a))*reach
+        var h:=top*_r(.80,1.0)
+        _put("trunk",foot+Vector3.UP*h*.34,Vector3(.17,h*.68,.17),Color("6b5a43"))
+        _put("crown",foot+Vector3.UP*h*.74,Vector3(r*.68,h*.52,r*.68),canopy.lerp(Color("b98f38"),_r(0,.5)).lightened(.05))
+
+func _manor(p:Vector3):
+    # Brick and stone front facing the park. Entirely on the flat apron.
+    var brick:=Color("a5614a")
+    var stone:=Color("dccfac")
+    var glass:=Color("37505c")
+    var slate:=Color("57646c")
+    _put("walls",p+Vector3.UP*3.5,Vector3(21,7,6),brick)
+    for j in [-1,1]:
+        var wing:=p+Vector3(j*12.2,0,.7)
+        _put("walls",wing+Vector3.UP*3.5,Vector3(6.2,7,7.4),brick.lightened(.04))
+        for side in [-1,1]:
+            _put("roof",wing+Vector3(side*1.66,8.1,0),Vector3(3.95,.22,7.9),slate,Basis(Vector3.BACK,-side*.62))
+        for i in 7: _put("walls",wing+Vector3(0,7.14+i*.33,3.62),Vector3(5.9-i*.88,.34,.18),stone)
+        for y in [1.9,5.0]:
+            _put("walls",wing+Vector3(0,y,3.74),Vector3(2.5,2.0,.1),stone)
+            for x in [-.58,.58]: _put("timber",wing+Vector3(x,y,3.81),Vector3(.94,1.66,.08),glass)
+        _put("walls",p+Vector3(j*6.4,9.7,-.5),Vector3(1.25,3.0,1.0),brick.darkened(.12))
+        _put("walls",p+Vector3(j*6.4,11.25,-.5),Vector3(1.5,.24,1.24),stone)
+    for side in [-1,1]:
+        _put("roof",p+Vector3(0,8.18,side*1.6),Vector3(21.2,.22,3.9),slate.darkened(.05),Basis(Vector3.RIGHT,side*.62))
+    for y in [3.52,6.92]: _put("walls",p+Vector3(0,y,3.06),Vector3(18.4,.26,.2),stone)
+    for i in 7:
+        var x:=(i-3)*2.55
+        for y in [1.9,5.15]:
+            if i==3 and y<2: continue
+            _put("walls",p+Vector3(x,y,3.03),Vector3(1.42,2.2,.1),stone)
+            _put("timber",p+Vector3(x,y,3.1),Vector3(1.12,1.9,.08),glass)
+            _put("walls",p+Vector3(x,y,3.16),Vector3(.07,1.9,.05),stone)
+            _put("walls",p+Vector3(x,y+.1,3.16),Vector3(1.12,.07,.05),stone)
+    # Porch, steps and a low terrace wall.
+    _put("timber",p+Vector3(0,1.4,3.12),Vector3(1.5,2.8,.12),Color("2f4a3c"))
+    for x in [-1.25,1.25]: _put("bale",p+Vector3(x,1.6,4.0),Vector3(.36,3.2,.36),stone)
+    _put("walls",p+Vector3(0,3.3,3.72),Vector3(3.4,.36,1.5),stone)
+    for i in 3: _put("walls",p+Vector3(0,.1+i*.0,4.7+i*.42),Vector3(4.2-i*.4,.26-i*.07,.5),stone.darkened(.04*i))
+    for x in range(-16,17,2):
+        if absi(x)<3: continue
+        _put("walls",p+Vector3(x,.36,6.5),Vector3(1.94,.72,.34),stone.darkened(.10))
+        _put("walls",p+Vector3(x,.76,6.5),Vector3(2.0,.12,.46),stone)
+
+# Romney Marsh stock is held by water, not rails. The banks sit inside
+# the 0.4 m sheep clearance so no animal stands in the ditch.
+func _dyke(a:Vector3,b:Vector3):
+    var length:=a.distance_to(b)
+    if length<.05: return
+    var along:=(b-a)/length
+    var turn:=Basis.looking_at(along,Vector3.UP)
+    var across:=turn*Vector3.RIGHT
+    var mid:=(a+b)*.5
+    _put("ditch",mid+Vector3.UP*.022,Vector3(.62,.04,length),Color("5f8f98"),turn)
+    for side in [-1,1]:
+        _put("timber",mid+across*side*.36+Vector3.UP*.035,Vector3(.17,.09,length),Color("6f6038"),turn)
+    var n:=ceili(length/.23)
+    for i in n:
+        var t:=(i+.5)/n
+        var side:float=-1.0 if i%2 else 1.0
+        var foot:=a.lerp(b,t)+across*side*(.24+.05*sin(i*1.9))
+        var tall:=5.6+1.7*sin(i*.43+a.x)+_r(-.6,.6)
+        _put("reed",foot,Vector3(1.7,tall,1.7),Color("b7a052").lerp(Color("6f8443"),.5+.5*sin(i*.71)),Basis(Vector3.UP,_r(0,TAU)))
+    # Marker posts carry the line of the ditch into the distance.
+    for i in ceili(length/7.0)+1:
+        var post:=a.lerp(b,minf(1.0,i*7.0/length))
+        _put("timber",post+Vector3.UP*.52,Vector3(.11,1.04,.11),Color("ddd3b6"))
+
+func _reedbed(p:Vector3,r:float):
+    _put("bale",p+Vector3.UP*.02,Vector3(1.96*r,.05,1.96*r),Color("75683f"))
+    _put("bale",p+Vector3.UP*.045,Vector3(1.55*r,.05,1.55*r),Color("5f8f98"))
+    for i in 54:
+        var a:=i*2.39996
+        var d:=r*(.93-.22*fposmod(i*.618,1.0))
+        _put("reed",p+Vector3(cos(a),.02,sin(a))*Vector3(d,1,d),Vector3(2.1,_r(8.5,13.0),2.1),Color("bba355").lerp(Color("718746"),_r(0,1)),Basis(Vector3.UP,a))
+
+func _willow(p:Vector3,h:float):
+    # Pollard: a stout bole and a round head of whips.
+    _put("trunk",p+Vector3.UP*1.25*h,Vector3(1.05,2.5,1.05)*h,Color("73664d"))
+    for i in 5:
+        var a:=i*TAU/5
+        _put("crown",p+Vector3(cos(a)*.82,3.15+.24*(i%2),sin(a)*.82)*h,Vector3(1.9,2.0,1.9)*h,Color("93a565").lightened(_r(0,.12)))
+
+func _marshland():
+    var c:=bounds.get_center()
+    # Looker's hut by the pen. One brick room and an oversized chimney.
+    var hut:=Vector3(c.x+13,0,bounds.position.y-7.5)
+    _put("walls",hut+Vector3.UP*1.35,Vector3(4.6,2.7,3.6),Color("9c5b41"))
+    for side in [-1,1]:
+        _put("roof",hut+Vector3(0,3.32,side*1.02),Vector3(5.0,.2,2.55),Color("7c4a38"),Basis(Vector3.RIGHT,side*.62))
+    for i in 5:
+        for x in [-2.24,2.24]: _put("walls",hut+Vector3(x,2.8+i*.26,0),Vector3(.13,.27,3.3-i*.68),Color("9c5b41"))
+    _put("walls",hut+Vector3(2.55,2.5,0),Vector3(.8,5.0,1.2),Color("8a4e39"))
+    _put("timber",hut+Vector3(-.8,1.05,1.84),Vector3(.95,2.1,.1),Color("3c5a55"))
+    _put("timber",hut+Vector3(.95,1.55,1.84),Vector3(.8,.8,.1),Color("dfd5b7"))
+    # A small church standing alone, tiled to the eaves.
+    var nave:=Vector3(c.x-15,0,bounds.position.y-9)
+    _put("walls",nave+Vector3.UP*1.5,Vector3(11,3,4.6),Color("a86a50"))
+    for side in [-1,1]:
+        _put("roof",nave+Vector3(0,4.35,side*1.5),Vector3(11.5,.24,4.1),Color("8c5140"),Basis(Vector3.RIGHT,side*.78))
+        for x in [-3.6,-1.2,1.2,3.6]: _put("timber",nave+Vector3(x,1.75,side*2.33),Vector3(.72,1.35,.1),Color("e9e2cb"))
+    for i in 9:
+        for x in [-5.42,5.42]: _put("walls",nave+Vector3(x,3.15+i*.31,0),Vector3(.16,.33,4.3-i*.5),Color("a86a50"))
+    _put("walls",nave+Vector3(-4.3,6.3,0),Vector3(1.9,2.1,1.9),Color("f1ecdc"))
+    _put("spire",nave+Vector3(-4.3,8.4,0),Vector3(2.9,2.3,2.9),Color("6c4437"))
+    # Willows and wide water beyond the rails on both flanks.
+    for side in [-1,1]:
+        var x:float=c.x+side*(bounds.size.x*.5+4.2)
+        _put("ditch",Vector3(x,.0,c.y),Vector3(2.3,.05,bounds.size.y+18),Color("7ba6ad"))
+        for i in 7:
+            var z:=lerpf(bounds.position.y+2,bounds.end.y-2,i/6.0)+_r(-2,2)
+            _willow(Vector3(x+side*_r(3.2,6.4),0,z),_r(.86,1.22))
+        for i in ceili(bounds.size.y/.55):
+            var bank:=Vector3(x-side*_r(1.1,1.7),0,bounds.position.y+i*.55)
+            _put("reed",bank,Vector3(2.2,_r(7,12),2.2),Color("b9a256").lerp(Color("768b4a"),_r(0,1)),Basis(Vector3.UP,_r(0,TAU)))
+
+func _showground():
+    # The last job is an event: bunting on the north rail and a marquee.
+    var y0:=bounds.position.y-1.1
+    var hues:=[Color("d8503f"),Color("f3c14b"),Color("3f7fa8"),Color("fff6df"),Color("5d9a55")]
+    var poles:=ceili(bounds.size.x/6.0)
+    for i in poles+1:
+        var x:=lerpf(bounds.position.x,bounds.end.x,float(i)/poles)
+        _put("timber",Vector3(x,1.5,y0),Vector3(.1,3.0,.1),Color("f3ead2"))
+        if i==poles: continue
+        var span:=bounds.size.x/poles
+        for j in 9:
+            var t:=(j+.5)/9.0
+            var sag:=2.88-.62*4*t*(1-t)
+            _put("spire",Vector3(x+span*t,sag-.17,y0),Vector3(.44,.36,.07),hues[(i*9+j)%5],Basis(Vector3.BACK,PI))
+    var tent:=Vector3(bounds.get_center().x,0,bounds.position.y-7.6)
+    _put("walls",tent+Vector3.UP*1.3,Vector3(9,2.6,6),Color("f4eedd"))
+    for side in [-1,1]:
+        _put("roof",tent+Vector3(0,3.55,side*1.66),Vector3(9.5,.14,3.95),Color("fffaf0"),Basis(Vector3.RIGHT,side*.56))
+    for i in 6:
+        _put("walls",tent+Vector3(-3.75+i*1.5,2.45,3.05),Vector3(.75,.42,.08),hues[0])
+    _put("timber",tent+Vector3(0,1.15,3.06),Vector3(2.2,2.3,.1),Color("4a5a50"))
+
 func _barn(p:Vector3):
     _put("walls",p+Vector3.UP*2.1,Vector3(9,4.2,6),Color("984e32"))
     for side in [-1,1]:
@@ -601,7 +757,8 @@ func build(level:Dictionary):
     orchard=not mere and ("Faversham" in farm or "Orchard" in farm or level.get("environment","")=="faversham")
     weald="Weald" in farm or level.get("environment","")=="weald"
     chalk="North Downs" in farm or level.get("environment","")=="north_downs"
-    var marsh:="Marsh" in farm
+    marsh="Marsh" in farm or level.get("environment","")=="romney_marsh"
+    estate=not chalk and ("Estate" in farm or level.get("environment","")=="estate")
     meadow=Color("b8be72") if "Downs" in farm else Color("8cad69") if marsh else Color("9ab962")
     canopy=Color("73873a") if orchard else Color("537635")
     orchard_rows.clear()
@@ -622,6 +779,11 @@ func build(level:Dictionary):
         canopy=Color("506839") if chalk else Color("355f48")
         for ob in level.get("obstacles",[]):
             _index_bed(ob.p[0],ob.p[1],ob.r+.18)
+    if estate or marsh:
+        meadow=Color("c3bf69") if estate else Color("a3b377")
+        canopy=Color("5d7434") if estate else Color("6d8450")
+        for ob in level.get("obstacles",[]):
+            _index_bed(ob.p[0],ob.p[1],ob.r+.18)
     _light()
     # Front three-quarter light on the title pose. Preserve the integrated
     # factory's energy, fog, shadow budget and sky.
@@ -630,12 +792,15 @@ func build(level:Dictionary):
     if mere: sun.light_color=sun.light_color.lerp(Color("e5f5ff"),.32)
     if weald: sun.light_color=sun.light_color.lerp(Color("ffcd8c"),.34)
     if chalk: sun.light_color=sun.light_color.lerp(Color("fff7e1"),.40)
+    if marsh: sun.light_color=sun.light_color.lerp(Color("dcecff"),.36)
     _pasture(level)
     for seg in level.get("fences",[]):
         var start:=_point(seg.a)
         var end:=_point(seg.b)
         if mere and _divider(start,end,level.get("pen",[])):
             _quickset(start,end)
+        elif marsh and _divider(start,end,level.get("pen",[])):
+            _dyke(start,end)
         else:
             _fence(start,end)
     for gate in level.get("gates",[]):
@@ -656,6 +821,10 @@ func build(level:Dictionary):
             var size:=Vector3(r,minf(r,1.6)*_r(.83,.93),r)
             _put("flint" if chalk else "sandstone",pos,size,Color.WHITE.lerp(Color("e3c79f"),_r(0,.45)),Basis(Vector3.UP,_r(0,TAU)))
         elif mere:_copse(pos,r)
+        elif estate:
+            if r<2.0: _yew(pos,r)
+            else: _spinney(pos,r)
+        elif marsh:_reedbed(pos,r)
         elif orchard:
             # The GLB's 24-sided straw rim has a 1.30 m circumradius.
             # Keep canopy within the existing round-obstacle camera envelope.
@@ -664,10 +833,13 @@ func build(level:Dictionary):
             var tint:=Color.WHITE.lerp(Color("ffe4ad"),_r(0,.35))
             _put("apple",pos,Vector3(scale_xz,scale_y,scale_xz),tint,Basis(Vector3.UP,_r(0,TAU)))
         else:_put("stone",pos+Vector3.UP*.25*r,Vector3(1.94,1.4,1.89)*r,Color("999682"))
-    if "Estate" in farm:
+    if estate:
         sun.light_color=Color("ffd6a3")
         sun.rotation_degrees.x=-29
-        _barn(Vector3(bounds.get_center().x+8,0,bounds.position.y-6))
+        _manor(Vector3(bounds.get_center().x,0,bounds.position.y-8.2))
+    if marsh:
+        _marshland()
+        if level.get("id","")=="tess_grand_trial": _showground()
     if mere:
         _oast(Vector3(bounds.get_center().x-21,0,bounds.position.y-19))
         _kiln_house(Vector3(bounds.get_center().x-5,0,bounds.position.y-19))
@@ -681,11 +853,13 @@ func build(level:Dictionary):
         _windbreak(Vector3(bounds.end.x-10,0,north),Vector3.RIGHT,4)
         _windbreak(Vector3(bounds.end.x+19,0,bounds.get_center().y-17),Vector3.BACK,11)
         _windbreak(Vector3(bounds.position.x-19,0,bounds.end.y-18),Vector3.BACK,6)
-    elif not marsh and not mere and not weald and not chalk:
+    elif not marsh and not mere and not weald and not chalk and not estate:
         _barn(Vector3(bounds.get_center().x-9,0,bounds.position.y-6))
-    if "Estate" in farm:
-        for j in 22:
-            var p:=Vector2(bounds.position.x-15-_r(1,17),_r(bounds.position.y,bounds.end.y))
+    if estate:
+        for j in 34:
+            # Parkland belts on both flanks. The view north stays open.
+            var out:float=16.0+_r(0,17)
+            var p:=Vector2(bounds.position.x-out if j%2 else bounds.end.x+out,_r(bounds.position.y,bounds.end.y))
             _tree(Vector3(p.x,_height(p),p.y),_r(1.0,1.55))
     if "Chalk" in farm and not chalk:
         for i in 80:
@@ -708,14 +882,14 @@ func build(level:Dictionary):
         for i in ceili(span):
             var v:=start+dir*i
             var dx:=v.x-bounds.get_center().x
-            var yard:=edge==0 and (absf(dx-7)<10 if orchard else absf(dx+11)<15 if mere else absf(dx+9)<5)
+            var yard:=edge==0 and (absf(dx-7)<10 if orchard else absf(dx+11)<15 if mere else absf(dx)<18 if estate else absf(dx+9)<5)
             if not marsh and not yard:
                 _put("hedge",Vector3(v.x,.54,v.y),Vector3(_r(1.65,2.2),_r(1.4,2.1),_r(1.7,2.1)),canopy.darkened(_r(0,.24)))
                 var shoulder:=v+dir*.43-side*.33
                 _put("hedge",Vector3(shoulder.x,.84+.23*sin(i*1.72),shoulder.y),Vector3(1.32,1.07,1.25),canopy.lightened(.06+.05*cos(i*2.37)))
             if orchard or weald or (mere and edge in [0,1]): continue
             var spacing:=13 if mere else 8
-            if i%spacing==0 and not marsh and (edge!=0 or absf(dx+9)>6):
+            if i%spacing==0 and not marsh and (edge!=0 or absf(dx+9)>(30 if estate else 6)):
                 var loc:=v+side*_r(2,6)
                 _tree(Vector3(loc.x,0,loc.y),_r(.78,1.42))
     if orchard:
@@ -736,7 +910,7 @@ func build(level:Dictionary):
         var x:=_r(bounds.position.x,bounds.end.x)
         var z:=_r(bounds.position.y,bounds.end.y)
         var pos:=Vector3(x,0,z)
-        if (orchard or weald or chalk) and _in_planting_bed(pos): continue
+        if (orchard or weald or chalk or estate or marsh) and _in_planting_bed(pos): continue
         var k:=_r(.35,.91)
         _put("tuft",pos,Vector3.ONE*k,meadow.lerp(canopy,_r(.05,.48)),Basis(Vector3.UP,_r(0,TAU)))
         if i%17==0:
