@@ -3,7 +3,7 @@ extends RefCounted
 ## painted markings stay as they are. Rest positions are copied into the UVs
 ## once, so each strand stays rooted to the skin while the body moves.
 const COATS={
-	"tess":{"dark":Color("17141a"),"warm":Color("17141a"),"light":Color("fff6e8"),"merle":0.0},
+	"tess":{"dark":Color("2b262e"),"warm":Color("2b262e"),"light":Color("fff6e8"),"merle":0.0},
 	"moss":{"dark":Color("6f7f92"),"warm":Color("2a2c35"),"light":Color("fbf6ec"),"merle":1.0},
 	"bracken":{"dark":Color("8a3f1d"),"warm":Color("a8552a"),"light":Color("fff3df"),"merle":0.0},
 	"fern":{"dark":Color("1d1712"),"warm":Color("b5682f"),"light":Color("fff4e2"),"merle":0.0,"tan":1.0}
@@ -126,10 +126,11 @@ static func rooted(mesh:Mesh)->ArrayMesh:
 		var flags:=0
 		if a[Mesh.ARRAY_BONES]!=null and a[Mesh.ARRAY_BONES].size()==points.size()*8: flags=Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a,[],{},flags)
+		out.surface_set_material(i,mesh.surface_get_material(i))
 	cache[key]=out
 	return out
 
-func dress(actor:Node3D,id:String,quality:int):
+func dress(actor:Node3D,id:String,quality:int,relief:=0):
 	var tones:Dictionary=COATS.get(id,COATS.tess)
 	if parts.is_empty():
 		for part in actor.find_children("*","MeshInstance3D",true,false):
@@ -140,7 +141,7 @@ func dress(actor:Node3D,id:String,quality:int):
 	base.shader=shader("base")
 	tint(base,tones)
 	var last:=base
-	var count:int=[0,9,14][quality]
+	var count:int=int([0,9,14][quality]*[1.0,.6,.4][relief])
 	for i in count:
 		var layer:=ShaderMaterial.new()
 		layer.shader=shader("shell")
@@ -157,6 +158,72 @@ func tint(m:ShaderMaterial,tones:Dictionary):
 	m.set_shader_parameter("pale",tones.light)
 	m.set_shader_parameter("merle",tones.merle)
 	m.set_shader_parameter("tan_points",tones.get("tan",0.0))
+
+const WOOL="""
+shader_type spatial;
+render_mode cull_disabled,specular_disabled;
+uniform float shell=0.;
+uniform vec3 tint:source_color=vec3(1.);
+varying vec3 rest;
+varying float wool;
+float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+	return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
+	mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+void vertex(){
+	rest=vec3(UV,UV2.x);
+	// Body only. Face, ears and legs keep their short hair.
+	wool=smoothstep(.10,.30,dot(COLOR.rgb,vec3(.33)))*smoothstep(.27,.36,rest.y)*smoothstep(-.47,-.40,rest.z);
+	float curl=n3(rest*15.);
+	VERTEX+=NORMAL*wool*shell*mix(.030,.092,curl);
+}
+void fragment(){
+	if(wool<.45) discard;
+	float curl=n3(rest*15.);
+	float lock=n3(rest*vec3(62.,62.,62.));
+	if(lock<shell*.60+.10) discard;
+	ALBEDO=tint*mix(.60,1.10,shell)*mix(.82,1.06,curl);
+	ROUGHNESS=1.;
+	float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),2.);
+	EMISSION=tint*vec3(1.,.78,.50)*rim*.20*shell;
+}
+"""
+# Loose curls over the nearest thing to a budget: small flocks get more.
+static var fleece:={}
+static func woolly(flock:Array,quality:int,relief:=0):
+	var layers:=0 if quality==0 or flock.is_empty() else clampi(int([0,64,110][quality]*[1.0,.5,0.0][relief]/flock.size()),0,5)
+	for actor in flock:
+		for part in actor.find_children("*","MeshInstance3D",true,false):
+			for i in part.mesh.get_surface_count():
+				var own=part.get_surface_override_material(i)
+				if own==null: continue
+				own.next_pass=stack(own.albedo_color,layers) if layers>0 else null
+			if layers>0 and not part.has_meta("rooted"):
+				var kept:=[]
+				for i in part.mesh.get_surface_count(): kept.append(part.get_surface_override_material(i))
+				part.mesh=rooted(part.mesh)
+				for i in kept.size(): part.set_surface_override_material(i,kept[i])
+				part.set_meta("rooted",true)
+
+static func stack(tint_:Color,layers:int)->ShaderMaterial:
+	var key:=tint_.to_html()+str(layers)
+	if fleece.has(key): return fleece[key]
+	if not code.has("wool"):
+		var s:=Shader.new()
+		s.code=WOOL
+		code["wool"]=s
+	var first:ShaderMaterial
+	var last:ShaderMaterial
+	for i in layers:
+		var m:=ShaderMaterial.new()
+		m.shader=code["wool"]
+		m.set_shader_parameter("shell",(i+1.0)/layers)
+		m.set_shader_parameter("tint",tint_)
+		if last: last.next_pass=m
+		else: first=m
+		last=m
+	fleece[key]=first
+	return first
 
 func wind(v:Vector3):
 	for s in shells: s.set_shader_parameter("blow",v)

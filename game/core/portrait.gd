@@ -13,7 +13,7 @@ func _ready():
 	add_theme_font_size_override("font_size",20)
 	add_theme_color_override("font_color",Color("fff7e5"))
 	var style:=StyleBoxFlat.new()
-	style.bg_color=Color("152c22e6")
+	style.bg_color=Color("5a341ce6")
 	style.set_corner_radius_all(18)
 	style.content_margin_top=9
 	style.content_margin_bottom=9

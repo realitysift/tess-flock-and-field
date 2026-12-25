@@ -118,12 +118,12 @@ func plant(world,quality:int):
 	material_override=ground
 	tier(quality)
 
-func tier(quality:int):
+func tier(quality:int,relief:=0):
 	visible=quality>0
 	# The old sparse tufts stay for Low graphics only.
 	var sparse=get_parent().game.world.get_node_or_null("tuft") if get_parent() else null
-	if sparse: sparse.visible=quality==0
-	multimesh.visible_instance_count=COUNT[quality]
+	if sparse and quality>0: sparse.multimesh.visible_instance_count=0
+	multimesh.visible_instance_count=int(COUNT[quality]*[1.0,.55,.3][relief])
 
 func follow(eye:Vector3,dog:Vector3):
 	if not visible: return

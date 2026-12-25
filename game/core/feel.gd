@@ -19,6 +19,10 @@ var penned:=0
 var bells:Array[AudioStreamPlayer]=[]
 var won:=false
 static var bell:AudioStreamWAV
+# 0 is full detail. Raised for the rest of the session if frames run long.
+static var relief:=0
+var watch_time:=0.0
+var watch_frames:=-90
 
 func setup(owner_game):
 	game=owner_game
@@ -34,6 +38,7 @@ func setup(owner_game):
 	ripple()
 	turf()
 	flock_of_birds()
+	tier()
 	for i in 3:
 		var p:=AudioStreamPlayer.new()
 		p.stream=chime()
@@ -43,11 +48,13 @@ func setup(owner_game):
 func dress():
 	var dog:Dictionary=preload("res://game/core/dogs.gd").find(game.profile.selected_dog)
 	game.hero.get_child(0).scale=Vector3.ONE*float(dog.scale)
-	fur.dress(game.hero,dog.id,game.world.quality)
+	fur.dress(game.hero,dog.id,game.world.quality,relief)
 
 func tier():
-	meadow.tier(game.world.quality)
+	meadow.tier(game.world.quality,relief)
 	birds.visible=game.world.quality>0
+	game.world.leafy(game.world.quality>0 and relief==0)
+	fur.woolly(game.flock,game.world.quality,relief)
 	dress()
 
 func ripple():
@@ -196,9 +203,6 @@ func tick():
 			lean+=.012
 			buzz(28)
 		elif sim.action=="nip": buzz(16)
-	ring_age+=dt*1.5
-	ring.visible=ring_age<1.5
-	if ring.visible: ring_mat.set_shader_parameter("age",ring_age)
 	# Turf flies when momentum and facing disagree, or she digs in to stop.
 	var facing:=Vector3(-sin(dog.yaw),0,-cos(dog.yaw))
 	var slip:=travel.cross(facing).length()
@@ -259,13 +263,32 @@ func view():
 	lean=lerpf(lean,clampf(turn*.011*smoothstep(1.5,6.0,dog.speed),-.035,.035),.08)
 	cam.rotate_object_local(Vector3.BACK,lean)
 
+# Smooth beats pretty. Two long seconds below about 42 frames a second drop
+# one step of fur, grass and leaves. Input and simulation are not involved.
+func guard(dt:float):
+	if game.screen!="active" or relief>1 or game.world.quality==0 or "--test-profile" in OS.get_cmdline_user_args(): return
+	watch_frames+=1
+	if watch_frames<=0: return
+	watch_time+=minf(dt,.25)
+	if watch_time<2.0: return
+	if watch_frames/watch_time<42.0:
+		relief+=1
+		tier()
+		watch_frames=-60
+	else: watch_frames=0
+	watch_time=0.0
+
 func _process(_dt):
 	if game==null or not is_instance_valid(game.hero): return
+	guard(_dt)
+	ring_age+=_dt*1.5
+	ring.visible=ring_age<1.5
+	if ring.visible: ring_mat.set_shader_parameter("age",ring_age)
 	var cam:Camera3D=game.get_node("View")
 	var ahead:=-cam.global_basis.z
 	ahead.y=0
 	var p:Vector3=game.hero.get_global_transform_interpolated().origin
-	meadow.follow(p+ahead.normalized()*7.5,p)
+	meadow.follow(p+ahead.normalized()*4.6,p)
 	var t:=Time.get_ticks_msec()*.001
 	var c:Vector2=game.world.bounds.get_center()
 	var a:=t*.045

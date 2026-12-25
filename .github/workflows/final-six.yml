@@ -1,7 +1,7 @@
 name: Full campaign
 on:
   push:
-    branches: [work/claude-final-six]
+    branches: [work/claude-final-six, work/claude-feel]
 permissions:
   contents: read
 env:

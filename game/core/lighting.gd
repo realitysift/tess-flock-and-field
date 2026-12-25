@@ -4,6 +4,12 @@ extends "res://game/art/world.gd"
 static var flecks:ImageTexture
 var air:Environment
 var dome:ShaderMaterial
+var leaf_base:ShaderMaterial
+var leaf_loose:Material
+
+func leafy(on:bool):
+	if leaf_base: leaf_base.next_pass=leaf_loose if on else null
+
 func detail()->ImageTexture:
 	if flecks==null:
 		var grain:=FastNoiseLite.new()
@@ -41,7 +47,7 @@ float h(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return 
 void fragment(){
 	if(shell>0.){vec3 q=fract(leaf)-.5;float id=h(floor(leaf));if(id<.28+.42*shell||dot(q,q)>.21*(1.25-shell)) discard;}
 	float clump=texture(grain,branch).r;
-	float light=smoothstep(.26,.79,clump+.35*(top-.5));
+	float light=max(smoothstep(.26,.79,clump+.35*(top-.5)),shell*.42);
 	ALBEDO=COLOR.rgb*mix(vec3(.50,.70,.62),vec3(1.42,1.42,.86),light)*mix(1.,1.16,shell);
 	EMISSION=COLOR.rgb*vec3(.22,.17,.02)*light*top;
 	ROUGHNESS=1.;
@@ -58,6 +64,8 @@ void fragment(){
 		loose.set_shader_parameter("shell",(i+1)/3.0)
 		tier.next_pass=loose
 		tier=loose
+	leaf_base=leaf_material
+	leaf_loose=leaf_material.next_pass
 	for key in ["crown","hedge","quickset","bramble"]:
 		var batch:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
 		if batch: batch.material_override=leaf_material
