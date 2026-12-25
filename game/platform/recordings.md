@@ -1,6 +1,6 @@
 # Optional sheep recordings
 
-Use an untracked build input at `res://assets/sheep.bank`. Keep the private dog input separate. Never stage either in Git or public CI. The public build still supports procedural effects.
+Both banks are tracked in `assets/`. On 25 December 2026 Jay approved making Tess's three cleaned barks (`voice.bank`) public in the website and this repository. That covers these clips only: never add the original recordings, speech or any other private audio. Without the banks the game falls back to procedural effects.
 
 Joseph Sardin made these three recordings available under CC0 on BigSoundBank. Source pages checked on 23 December 2026. Preserve the stated clip order.
 

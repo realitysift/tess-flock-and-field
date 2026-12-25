@@ -28,6 +28,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/web" "$RUNNER_TEMP/debug" "$RUNNER_TEMP/boot"
           "$g" --headless --export-release Web "$RUNNER_TEMP/web/index.html"
           "$g" --headless --export-debug Web "$RUNNER_TEMP/debug/index.html"
+          python3 tools/qa/pack_sounds.py "$RUNNER_TEMP/web/index.pck"
           touch "$RUNNER_TEMP/web/.nojekyll"
           cp tools/qa/web_boot.mjs tools/qa/touch_play.mjs "$RUNNER_TEMP/boot/"
       - name: Start it and play by touch
