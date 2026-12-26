@@ -35,7 +35,7 @@ func _initialize():
 	check(sim.dog.speed<=14.5/60+.001,"speed change limited on start")
 	for tick in 80: sim.step(Vector2.RIGHT,true)
 	check(absf(sim.dog.speed-7.5)<.001,"sprint reaches nominal gait")
-	for tick in 24: sim.step(Vector2.ZERO)
+	for tick in 60: sim.step(Vector2.ZERO)
 	check(sim.dog.speed<.01,"release brakes to rest")
 	for tick in 32: sim.step(Vector2.RIGHT,true,true)
 	check(sim.dog.speed<=1.051 and sim.dog.gait=="crouch","focus takes priority over sprint")

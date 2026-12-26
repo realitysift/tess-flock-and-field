@@ -30,33 +30,6 @@ func page(label:String,name_:String):
 	game.update_hud()
 	await create_timer(1.2).timeout
 	await save(label)
-# Portraits for the app icon, drawn from the real Tess. The chosen one is
-# assets/icon.png. Square, sharp and free of any screen buttons.
-func icons():
-	var rig:Skeleton3D=game.hero.find_children("*","Skeleton3D",true,false)[0]
-	var head:Vector3=(rig.global_transform*rig.get_bone_global_pose(rig.find_bone("head"))).origin
-	var frame:=SubViewport.new()
-	frame.size=Vector2i(1024,1024)
-	frame.world_3d=root.world_3d
-	frame.msaa_3d=Viewport.MSAA_4X
-	frame.render_target_update_mode=SubViewport.UPDATE_ALWAYS
-	root.add_child(frame)
-	var cam:=Camera3D.new()
-	cam.fov=30
-	frame.add_child(cam)
-	cam.make_current()
-	var n:=0
-	for turn in [-.75,-.4,0.0,.4,.75]:
-		for drop in [-.12,.12]:
-			n+=1
-			var eye:Vector3=(-game.hero.global_basis.z.normalized()).rotated(Vector3.UP,turn)*1.75
-			cam.position=head+eye+Vector3(0,drop,0)
-			cam.look_at(head+Vector3(0,-.02,0))
-			cam.reset_physics_interpolation()
-			for i in 6: await RenderingServer.frame_post_draw
-			frame.get_texture().get_image().save_png(dest+"/icon-%d.png"%n)
-			print("ICON ",n)
-	frame.queue_free()
 func run():
 	dest=OS.get_environment("FIELDS_CAPTURE")
 	if dest=="" or "--test-profile" not in OS.get_cmdline_user_args(): quit(2);return
@@ -91,7 +64,6 @@ func run():
 			game.set_screen("results")
 			await create_timer(2.0).timeout
 			await save("screen-6-results")
-			if size_=="": await icons()
 			game.set_screen("summary")
 			await create_timer(2.0).timeout
 			await save("screen-7-ending")
