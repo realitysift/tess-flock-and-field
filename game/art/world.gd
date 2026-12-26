@@ -11,6 +11,7 @@ var last_sink:=-1.0
 var meadow := Color("a2b757")
 var canopy := Color("54783a")
 var farm := ""
+var offham:=false
 var chalk:=false
 var weald:=false
 var mere:=false
@@ -674,6 +675,11 @@ func _showground():
     _put("timber",tent+Vector3(0,1.15,3.06),Vector3(2.2,2.3,.1),Color("4a5a50"))
 
 func _barn(p:Vector3):
+    if offham:
+        var village:=preload("res://game/art/offham.gd").new(self)
+        village.barn(p)
+        village.village(bounds)
+        return
     _put("walls",p+Vector3.UP*2.1,Vector3(9,4.2,6),Color("984e32"))
     for side in [-1,1]:
         _put("roof",p+Vector3(side*2.34,5.03,0),Vector3(5.15,.18,6.78),Color("45515a"),Basis(Vector3.BACK,-side*.4))
@@ -753,6 +759,7 @@ func build(level:Dictionary):
     farm=str(level.get("farm","Offham"))
     var rect=level.bounds
     bounds=Rect2(rect[0],rect[1],rect[2]-rect[0],rect[3]-rect[1])
+    offham="Offham" in farm
     mere="Mereworth" in farm or level.get("environment","")=="mereworth"
     orchard=not mere and ("Faversham" in farm or "Orchard" in farm or level.get("environment","")=="faversham")
     weald="Weald" in farm or level.get("environment","")=="weald"
@@ -883,6 +890,9 @@ func build(level:Dictionary):
             var v:=start+dir*i
             var dx:=v.x-bounds.get_center().x
             var yard:=edge==0 and (absf(dx-7)<10 if orchard else absf(dx+11)<15 if mere else absf(dx)<18 if estate else absf(dx+9)<5)
+            if offham:
+                if edge==0 and dx>-18 and dx<15: continue
+                if edge==2 and dx>=-12 and dx<=6: continue
             if not marsh and not yard:
                 _put("hedge",Vector3(v.x,.54,v.y),Vector3(_r(1.65,2.2),_r(1.4,2.1),_r(1.7,2.1)),canopy.darkened(_r(0,.24)))
                 var shoulder:=v+dir*.43-side*.33
