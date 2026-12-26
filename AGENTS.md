@@ -10,7 +10,7 @@ This section is current and wins over anything below it. The rest of the file is
 - The look is warm and nostalgic, with thick grass and real fur. `ART.md` leads it, including the light for each farm. The menu is a living farm scene with wooden buttons and paw prints, not web panels.
 - Children play this. Rewards are earned and shown plainly. No loot boxes, random rewards, near misses, ads or purchases.
 - Four dogs. Tess is the strongest overall. Her traits stay at exactly 1.0, because the 21 recorded drives depend on them.
-- The camera starts gentle, eases in and stays level on a sideways swipe.
+- The camera starts gentle, eases in and stays level on a sideways swipe. Only the player tilts it. Nothing in the game may swing it towards the ground. Scenery between the lens and the dog folds away instead (`part_leaves` in `lighting.gd`), so new hedges and bushes should use the leaf material.
 - It must stay smooth on iPhone Safari and Android Chrome. The shared preview is the safe place to try things. The live site is not.
 - Tess's shape and markings now match the real dog. To change them edit `tools/art/tess.py`, then run `python3 tools/art/repaint_tess.py` (no Blender). `tools/art/source/tess.blend` still has the old paint; do not export the glb from it.
 - Only `assets/voice.bank` and `assets/sheep.bank` are approved for the public repo. Never add Tess's photos, video, original recordings or speech.

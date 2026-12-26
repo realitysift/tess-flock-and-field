@@ -68,6 +68,8 @@ void vertex(){
 		hide*=smoothstep(-1.2,-.2,t*length(sight)+wide)*(1.-smoothstep(.90,1.02,t));
 		hide*=1.-smoothstep(-.05,.35,line-o.y-.5*size_.y);
 		hide*=smoothstep(-.75,-.20,line-o.y+.5*size_.y);
+		// Loose leaves would hang in front of the lens as large discs.
+		if(shell>0.) hide=step(.02,hide);
 		VERTEX=mix(VERTEX,vec3(0.,-.5,0.),hide);
 	}
 	vec3 p=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
