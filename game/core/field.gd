@@ -57,12 +57,14 @@ var save_pending:=false
 var retries:=0
 var notice:Label
 var sunset
+var backdrop=preload("res://game/ui/backdrop.gd").new()
 var portrait=preload("res://game/core/portrait.gd").new()
 var guide=preload("res://game/core/guide.gd").new()
 const Dogs=preload("res://game/core/dogs.gd")
 var feel
 
 func _ready():
+	$View.add_child(backdrop)
 	get_tree().quit_on_go_back=false
 	if OS.is_debug_build() and OS.has_feature("android"):
 		RenderingServer.frame_post_draw.connect(sample_draw)
@@ -79,6 +81,7 @@ func _ready():
 	# Godot dispatches input in reverse tree order. The stick must guard
 	# duplicate owned presses before HUD hit testing, regardless of draw layer.
 	add_child(hud)
+	hud.visibility_changed.connect(_sync_backdrop)
 	var overlay:=CanvasLayer.new()
 	add_child(overlay)
 	overlay.add_child(stick)
@@ -191,6 +194,7 @@ func resized_field():
 	clear_inputs()
 	if screen=="summary" and is_instance_valid(sunset):
 		sunset.frame($View)
+		backdrop.focus_at($View.position.distance_to(sunset.position))
 	elif screen=="results" and is_instance_valid(hero):
 		frame_win()
 	elif screen=="title" and is_instance_valid(hero):
@@ -253,12 +257,18 @@ func frame_win():
 	hero.reset_physics_interpolation()
 	var aspect:=get_viewport().get_visible_rect().size.aspect()
 	var reach:=maxf(1.0,1.72/aspect)
-	var aim:Vector3=hero.position+Vector3(0,.40,-.12)
+	$View.fov=47.0
+	var aim:Vector3=hero.position+Vector3(0,.43,-.12)
 	var eye:=Vector3(.68,.24,-1.31)
 	$View.position=aim+eye*reach
 	var right:=Vector3.UP.cross(eye).normalized()
-	$View.look_at(aim-right*minf(.86,aspect*.37)*reach)
+	$View.look_at(aim-right*minf(.71,aspect*.31)*reach)
+	backdrop.focus_at(eye.length()*reach)
 	$View.reset_physics_interpolation()
+
+func _sync_backdrop():
+	# A hidden HUD also means a model review or a clean camera capture.
+	backdrop.visible=hud.visible and screen in ["title","results","summary"]
 
 func set_screen(name_:String):
 	if draw_start>0:
@@ -266,6 +276,8 @@ func set_screen(name_:String):
 		draw_start=0
 	portrait.close()
 	screen=name_
+	_sync_backdrop()
+	if screen=="active" and sim.ticks==0: $View.fov=55.0
 	if world!=null: apply_view_quality()
 	if world!=null and screen not in ["active","paused"]: world.part_leaves(Vector3.ZERO,Vector3.ZERO,false)
 	if screen=="results":
@@ -276,6 +288,7 @@ func set_screen(name_:String):
 	elif screen=="summary":
 		sunset=preload("res://game/ui/sunset.gd").new()
 		sunset.settle(self)
+		backdrop.focus_at($View.position.distance_to(sunset.position))
 	if OS.is_debug_build(): print("Fields screen ",screen," job ",sim.level.id," ticks ",sim.ticks," distance ",sim.path_length)
 	clear_inputs()
 	stick.visible=screen=="active"
@@ -386,11 +399,13 @@ func camera(snap:=false):
 	if screen=="title":
 		# Keep the dog on the clear side of the menu on tablets and phones.
 		var aspect:=get_viewport().get_visible_rect().size.aspect()
-		var distance:=maxf(1.06,1.95/aspect)
-		var shift:=clampf(aspect*.622,.75,1.45)
+		var distance:=maxf(1.06,2.05/aspect)
+		$View.fov=42.0
+		var shift:=clampf(aspect*.502,.60,1.08)
 		var centre:=p+Vector3.UP*.36
-		$View.position=centre+Vector3(1.3,.46,-1.56).rotated(Vector3.UP,portrait.angle)*distance
-		$View.look_at(centre+Vector3(.57,0,.46).rotated(Vector3.UP,portrait.angle)*shift*distance)
+		$View.position=centre+Vector3(1.05,.36,-1.75).rotated(Vector3.UP,portrait.angle)*distance
+		$View.look_at(centre+Vector3(.63,0,.378).rotated(Vector3.UP,portrait.angle)*shift*distance)
+		backdrop.focus_at($View.position.distance_to(centre))
 		return
 	var back:=Vector3(sin(yaw),0,cos(yaw))
 	var pivot:=p+Vector3.UP*0.63

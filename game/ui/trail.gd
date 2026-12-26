@@ -1,7 +1,7 @@
 extends Control
 ## Painted chapter selector. The route and the buttons share the same
 ## centres on any aspect ratio. Only the three jobs at one stop are shown.
-const HEIGHTS:=[.405,.293,.386,.267,.39,.29,.403]
+const HEIGHTS:=[.41,.265,.41,.265,.41,.265,.41]
 const MARKS:=[
 	# Offham • barn
 	"<path d='M9 29L32 10 55 29V53H9Z' fill='#d96336'/><path d='M5 30L15 16 32 8 49 16 59 30' fill='none' stroke-width='6'/><path d='M21 53V33H43V53M21 33L43 53M43 33L21 53' stroke='#fff1ca' fill='#8e3924'/><circle cx='32' cy='21' r='5' fill='#fff1ca'/>",
@@ -29,7 +29,7 @@ var arrows:Array[Button]=[]
 var start:=Vector2.ZERO
 
 func centre(i:int)->Vector2:
-	return Vector2(size.x*(.10+i*.80/6),size.y*HEIGHTS[i])
+	return Vector2(size.x*(.095+i*.81/6),size.y*HEIGHTS[i])
 
 func layout():
 	for i in markers.size():
@@ -39,7 +39,9 @@ func layout():
 func build(ui):
 	hud=ui
 	ui.root.add_child(self)
-	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	# Leave the working dog in the live scene beside the painted route.
+	anchor_right=.545
+	anchor_bottom=1.0
 	var done:=0
 	for j in ui.snapshot.get("jobs",[]):
 		if farms.is_empty() or farms.back()[0].farm!=j.farm: farms.append([])
@@ -48,52 +50,52 @@ func build(ui):
 			next=j.order
 			selected=farms.size()-1
 		farms.back().append(j)
-	var heading=ui.caption(self,"Choose a job",48)
+	var heading=ui.caption(self,"Choose a job",36)
 	heading.anchor_left=.055
 	heading.anchor_top=.035
-	var back=ui.choice(self,"Back",func(): hud._go(""))
+	var back=ui.choice(ui.root,"Back",func(): hud._go(""))
 	back.anchor_left=.945
 	back.anchor_top=.045
 	back.grow_horizontal=Control.GROW_DIRECTION_BEGIN
 	back.custom_minimum_size.x=168
-	var progress=ui.caption(self,"%d / %d jobs complete" % [done,ui.snapshot.jobs.size()],26)
-	progress.anchor_left=.61
-	progress.anchor_top=.063
+	var progress=ui.caption(self,"%d / %d jobs complete" % [done,ui.snapshot.jobs.size()],20)
+	progress.anchor_left=.76
+	progress.anchor_top=.052
 	progress.grow_horizontal=Control.GROW_DIRECTION_BOTH
 	if farms.is_empty(): return
 	for i in farms.size():
 		var marker:=Button.new()
 		marker.flat=true
-		marker.custom_minimum_size=Vector2(122,122)
+		marker.custom_minimum_size=Vector2(90,90)
 		marker.size=marker.custom_minimum_size
 		marker.accessibility_name=farms[i][0].farm
 		marker.pressed.connect(func(): choose(i))
 		markers.append(marker)
 		add_child(marker)
-		var art=hud.sticker(hud.picture("<g stroke='#65331e' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'>"+MARKS[i]+"</g>"),88)
+		var art=hud.sticker(hud.picture("<g stroke='#65331e' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'>"+MARKS[i]+"</g>"),62)
 		marker.add_child(art)
-		art.position=Vector2(17,14)
+		art.position=Vector2(14,12)
 		for state in ["normal","hover","pressed","focus","disabled","hover_pressed"]:
 			marker.add_theme_stylebox_override(state,StyleBoxEmpty.new())
 		for j in farms[i]:
 			if j.order==next:
 				var tag=hud.caption(marker,"Next",23)
 				tag.anchor_left=.5
-				tag.anchor_top=-.22
+				tag.anchor_top=-.29
 				tag.grow_horizontal=Control.GROW_DIRECTION_BOTH
 				tag.add_theme_color_override("font_color",Color("ffdf73"))
-	title=hud.caption(self,"",38)
+	title=hud.caption(self,"",25)
 	title.anchor_left=.50
-	title.anchor_top=.568
+	title.anchor_top=.571
 	title.grow_horizontal=Control.GROW_DIRECTION_BOTH
 	for i in 2:
 		var b:Button=hud.choice(self,["Up","Down"][i],func(): choose(selected+2*i-1))
-		b.anchor_left=.065 if i==0 else .935
+		b.anchor_left=.035 if i==0 else .965
 		b.grow_horizontal=Control.GROW_DIRECTION_END if i==0 else Control.GROW_DIRECTION_BEGIN
 		b.anchor_top=.55
 		# Preserve the navigation names and callbacks. The route runs
 		# sideways, so paint left and right arrows on the actual signs.
-		b.custom_minimum_size.x=116
+		b.custom_minimum_size.x=92
 		b.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		b.add_theme_font_size_override("font_size",1)
 		b.add_theme_constant_override("outline_size",0)
@@ -106,10 +108,10 @@ func build(ui):
 		arrows.append(b)
 	jobs_row=HBoxContainer.new()
 	add_child(jobs_row)
-	jobs_row.anchor_left=.06
-	jobs_row.anchor_right=.94
+	jobs_row.anchor_left=.028
+	jobs_row.anchor_right=.972
 	jobs_row.anchor_top=.727
-	jobs_row.add_theme_constant_override("separation",18)
+	jobs_row.add_theme_constant_override("separation",8)
 	resized.connect(layout)
 	layout()
 	choose(selected)
@@ -127,16 +129,23 @@ func choose(i:int):
 		var status:="  • Locked" if not j.unlocked else ("  • %d/3 stars"%j.stars if j.completed else "  • Ready")
 		var b:Button=hud._button(j.title+status,jobs_row,func(): hud._send("select_job",j.id),j.order==next)
 		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size.y=142
+		b.custom_minimum_size.y=130
 		b.disabled=not j.unlocked
 		# Keep the accessible button name. Its painted face has two lines.
 		b.clip_text=true
 		for state in ["font_color","font_pressed_color","font_hover_color","font_focus_color","font_disabled_color","font_outline_color"]:
 			b.add_theme_color_override(state,Color.TRANSPARENT)
-		var nameplate=hud.caption(b,j.title,25)
-		nameplate.anchor_left=.5
+		var nameplate=hud.caption(b,j.title,21)
+		nameplate.anchor_right=1
 		nameplate.anchor_top=.115
-		nameplate.grow_horizontal=Control.GROW_DIRECTION_BOTH
+		nameplate.anchor_bottom=.115
+		var fit:=func():
+			var full:float=hud.face.get_string_size(j.title,HORIZONTAL_ALIGNMENT_LEFT,-1,21).x
+			nameplate.add_theme_font_size_override("font_size",clampi(floori(21*(b.size.x-18)/full),15,21))
+			nameplate.offset_left=0
+			nameplate.offset_right=0
+		b.resized.connect(fit)
+		fit.call()
 		if j.completed:
 			for n in j.stars:
 				var star=hud.sticker(hud.medal(),48)
@@ -145,7 +154,7 @@ func choose(i:int):
 				star.anchor_top=.49
 				star.position.x=b.size.x*.5-24+(n-(j.stars-1)*.5)*50
 		else:
-			var state=hud.caption(b,"Locked" if not j.unlocked else ("Play next" if j.order==next else "Play"),22)
+			var state=hud.caption(b,"Locked" if not j.unlocked else ("Play next" if j.order==next else "Play"),19)
 			state.anchor_top=.52
 			state.anchor_left=.55
 			state.grow_horizontal=Control.GROW_DIRECTION_BOTH
@@ -164,35 +173,61 @@ func _gui_input(event):
 			choose(selected+1 if event.position.x<start.x else selected-1)
 
 func ridge(x:float,layer:int)->float:
-	return size.y*(.20+layer*.14+.06*sin(x*9+layer*2)+.02*sin(x*17+layer))
+	return size.y*(.20+layer*.14+.06*sin(x*8+layer*2)+.018*sin(x*17+layer)+.002*sin(x*108.))
 
-func hedgerow(layer:int):
-	var tone:=Color(["969f59","759746","5f853e","426b3b"][layer])
-	for j in 17:
-		var x:=fposmod(.099*j+.18*layer,1.0)
-		var p:=Vector2(x*size.x,ridge(x,layer))
-		var tall:=(8+layer*5)*(1+.36*sin(j*91.0))
-		draw_line(p,p-Vector2(0,tall),tone,3,true)
-		draw_circle(p-Vector2(0,tall),tall*.70,tone,true,-1,true)
-		draw_circle(p-Vector2(.44*tall,.75*tall),tall*.43,tone,true,-1,true)
+# Translucent strokes run along the fields. All marks have fixed positions
+# so the paper stays still while a different farm is selected.
+func landscape():
+	var w:=size.x
+	var h:=size.y
+	var dawn:=Color("edb88c")
+	var cream:=Color("fff1c1")
+	draw_polygon(PackedVector2Array([Vector2.ZERO,Vector2(w,0),Vector2(w,h*.41),Vector2(0,h*.41)]),PackedColorArray([dawn,Color("f9dbaa"),cream,cream]))
+	var sun:=Vector2(w*.72,h*.17)
+	for i in 12: draw_circle(sun,85-i*5,Color("fff5ca18"))
+	draw_circle(sun,29,Color("fff8d4"),true,-1,true)
+	for j in 30:
+		var x:=w*(.15+.66*fposmod(j*.618,1.))
+		var y:=h*(.13+.032*sin(j*1.9)+.05*sin(x*.014))
+		draw_line(Vector2(x-54,y),Vector2(x+36,y-4),Color("fff1d127"),5+j%6,true)
+	for layer in 4:
+		var light:=Color(["c7bf94","c0bf72","91ad65","668e51"][layer])
+		var shade:=Color(["94a38b","819761","628053","365b48"][layer])
+		for i in 15:
+			var x:=fposmod(i*.217+layer*.1,1.)
+			var top:=Vector2(x*w,ridge(x,layer))
+			var r:=(3+2*layer)*(1+.38*sin(i*37.))
+			for j in 6:
+				var off:=Vector2(sin(j*12.)*r,-r*(.65+.45*cos(j*20.)))
+				draw_circle(top+off,r*.82,shade.lerp(light,j*.08),true,-1,true)
+		# Draw the sunlit ridge over a deeper green base.
+		var strip:=PackedVector2Array()
+		var ink:=PackedColorArray()
+		for j in 97:
+			var x:=j/96.
+			strip.append(Vector2(w*x,ridge(x,layer)))
+			ink.append(light.lerp(shade,.12+.1*sin(x*19.)))
+		strip.append_array(PackedVector2Array([Vector2(w,h),Vector2(0,h)]))
+		ink.append_array(PackedColorArray([shade.darkened(.12),shade]))
+		draw_polygon(strip,ink)
+		for j in 90:
+			var x:=fposmod(j*.618,1.)
+			var y:=ridge(x,layer)+h*(.01+.14*fposmod(j*.372,1.))
+			var length:=minf(7+j%45,w*(1.-x))
+			var stroke:=Color("ffec9b25") if j%3 else Color("32583725")
+			draw_line(Vector2(w*x,y),Vector2(w*x+length,y+length*.1*sin(8*x+layer)),stroke,1.+j%4,true)
+	draw_line(Vector2(w+3,0),Vector2(w+3,h),Color("42250e55"),14)
+	draw_line(Vector2(w,0),Vector2(w,h),Color("f5d194"),6)
+	draw_dashed_line(Vector2(w-8,0),Vector2(w-8,h),Color("fae7ad96"),2,8)
 
 func _draw():
 	if not hud: return
 	var w:=size.x
 	var h:=size.y
-	draw_rect(Rect2(Vector2.ZERO,size),Color("ffdca0"))
-	draw_circle(Vector2(.78*w,.17*h),63,Color("fff3c3"))
-	for layer in 4:
-		hedgerow(layer)
-		var hill:=PackedVector2Array([Vector2(0,h)])
-		for j in 121:
-			var x:=float(j)/120
-			hill.append(Vector2(w*x,ridge(x,layer)))
-		hill.append(Vector2(w,h))
-		draw_colored_polygon(hill,Color(["b5c385","99b957","83a341","557f40"][layer]))
+	landscape()
 	# A grass and buttercup border, drawn once when the chapter changes.
-	for k in 85:
-		var base:=Vector2(w*(k+.5)/85,h)
+	for k in 49:
+		var base:=Vector2(w*(k+.5)/49,h)
 		var tip:=base+Vector2(9*sin(k*7.0),-12-24*absf(sin(k*2.7)))
 		draw_line(base,tip,Color("84a347"),4,true)
 		draw_line(base,base+Vector2(-7,-22),Color("94b551"),4,true)
@@ -206,21 +241,21 @@ func _draw():
 		for k in 21:
 			var t:=k*.05
 			lane.append(Vector2(lerpf(from.x,to.x,t),lerpf(from.y,to.y,smoothstep(0,1,t))))
-		draw_polyline(lane,Color("847337"),49,true)
-		draw_polyline(lane,Color("ffe5a0"),42,true)
+		draw_polyline(lane,Color("847337"),35,true)
+		draw_polyline(lane,Color("ffe5a0"),30,true)
 		var steps:=[8,12] if from.distance_to(to)<220 else [7,10,13]
 		for k in steps:
 			draw_set_transform(lane[k],(lane[k+1]-lane[k]).angle()+PI/2)
-			draw_texture_rect(hud.paw(Color("955128")),Rect2(-13,-13,26,26),false)
+			draw_texture_rect(hud.paw(Color("955128")),Rect2(-9,-9,18,18),false)
 		draw_set_transform(Vector2.ZERO)
 	for i in markers.size():
 		var p:=centre(i)
-		draw_circle(p+Vector2(0,5),64,Color("5d351d"),true,-1,true)
-		draw_circle(p,62,Color("ff8b21") if i==selected else Color("89562d"),true,-1,true)
-		draw_circle(p,54,Color("ffedb7"),true,-1,true)
+		draw_circle(p+Vector2(0,4),47,Color("5d351d"),true,-1,true)
+		draw_circle(p,45,Color("ff8b21") if i==selected else Color("89562d"),true,-1,true)
+		draw_circle(p,40,Color("ffedb7"),true,-1,true)
 		for n in farms[i].size():
 			var j=farms[i][n]
-			var spot:=p+Vector2((n-1)*27,54-abs(n-1)*5)
-			draw_circle(spot,12,Color("63361e"),true,-1,true)
-			if j.completed: draw_texture_rect(hud.medal(),Rect2(spot-Vector2.ONE*11,Vector2.ONE*22),false)
+			var spot:=p+Vector2((n-1)*21,40-abs(n-1)*4)
+			draw_circle(spot,10,Color("63361e"),true,-1,true)
+			if j.completed: draw_texture_rect(hud.medal(),Rect2(spot-Vector2.ONE*9,Vector2.ONE*18),false)
 			elif j.unlocked: draw_circle(spot,6,Color("ffca4f"),true,-1,true)

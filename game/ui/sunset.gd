@@ -59,9 +59,10 @@ func settle(game):
 
 func frame(cam:Camera3D):
 	var aspect:=get_viewport().get_visible_rect().size.aspect()
-	var distance:=maxf(1.55,2.43/aspect)
+	cam.fov=55.0
+	var distance:=maxf(1.32,2.30/aspect)
 	cam.position=position+Vector3(-.13,.63,distance)
-	cam.look_at(position+Vector3(-.245*aspect*distance,.46,0))
+	cam.look_at(position+Vector3(-.245*aspect*distance,.36,0))
 	cam.reset_physics_interpolation()
 
 # Work in the model's rest axes. Keep every bone length, tuck the hocks
