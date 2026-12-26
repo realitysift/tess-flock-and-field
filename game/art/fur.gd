@@ -14,16 +14,16 @@ void vertex(){turn=COLOR.rgb*2.-1.;}
 // Eyes are painted by direction from the centre of the ball, so they stay
 // round at any size: pupil, amber iris lit from below, dark rim, wet light.
 vec3 eye_paint(vec3 d,float side,vec3 n,out float shine){
-	float a=acos(clamp(dot(d,normalize(vec3(.30*side,.03,-.95))),-1.,1.));
-	vec3 iris=mix(vec3(.46,.19,.050),vec3(.12,.042,.014),smoothstep(-.45,.5,d.y));
+	float a=acos(clamp(dot(d,normalize(vec3(.40*side,.05,-.91))),-1.,1.));
+	vec3 iris=mix(vec3(.36,.150,.040),vec3(.095,.034,.012),smoothstep(-.45,.5,d.y));
 	iris*=.88+.12*sin(atan(d.y,d.x)*21.);
-	vec3 c=mix(vec3(.006,.005,.005),iris,smoothstep(.50,.58,a));
-	c=mix(c,vec3(.008,.006,.006),smoothstep(.86,1.,a));
-	shine=smoothstep(.962,.978,dot(n,normalize(vec3(-.30,.52,.80))))+.22*smoothstep(.965,.985,dot(n,normalize(vec3(.42,-.14,.90))));
+	vec3 c=mix(vec3(.006,.005,.005),iris,smoothstep(.60,.70,a));
+	c=mix(c,vec3(.008,.006,.006),smoothstep(1.05,1.20,a));
+	shine=smoothstep(.978,.988,dot(n,normalize(vec3(-.30,.52,.80))))+.22*smoothstep(.965,.985,dot(n,normalize(vec3(.42,-.14,.90))));
 	return c;
 }
 void fragment(){
-	vec3 c=pow(COLOR.rgb,vec3(1.55));
+	vec3 c=pow(COLOR.rgb,vec3(1.66));
 	float kind=COLOR.a;
 	SPECULAR=0.;ROUGHNESS=.6;
 	if(kind>.9){
@@ -63,12 +63,13 @@ void vertex(){
 }
 void fragment(){
 	if(!FRONT_FACING) NORMAL=-NORMAL;
-	vec3 c=pow(COLOR.rgb,vec3(1.55));
+	vec3 c=pow(COLOR.rgb,vec3(1.66));
 	float t=UV.y;
 	// Fine painted strands inside each lock.
 	float strand=.5+.5*sin(UV.x*7.+t*3.+COLOR.a*90.);
 	float shade=mix(.60,1.14,pow(t,.8))*mix(.90,1.06,strand);
-	ALBEDO=c*mix(.92,shade,near_);
+	// Short hair on the face lies flat, so it keeps one even tone.
+	ALBEDO=c*mix(.92,shade,near_*smoothstep(.09,.17,COLOR.a));
 	ROUGHNESS=.6;SPECULAR=0.;
 	// A cool sheen along the back, and warm light through the outline.
 	vec3 up=(VIEW_MATRIX*vec4(0.,1.,0.,0.)).xyz;

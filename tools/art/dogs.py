@@ -13,7 +13,7 @@ FINGER=[(-.004,.262,.018),(-.022,.312,.013),(-.030,.348,.003)]
 def is_head(P):return (P[:,1]>.335)&(P[:,2]>.50-.10*(P[:,1]-.335)/.25)&~((P[:,1]<.40)&(P[:,2]<.515))
 class Tess(Dog):
     # The runt of her litter: slight, fine boned and long in the nose.
-    muzzle=1.07;skull=.95;fluff=.72;chest=.93;leg=.90;ears=((1,0),(.42,0));seed=11
+    muzzle=.98;skull=.96;fluff=.72;chest=.93;leg=.90;ears=((1,0),(.42,0));seed=11
     def dark(s,P):return np.broadcast_to(s.ink,P.shape).copy()
     def white(s,P):
         x,y,z=P.T;w=wob(P)
@@ -35,8 +35,8 @@ class Tess(Dog):
         return mixc(np.broadcast_to(s.ink,V.shape),s.pale,w*.9)
 class Collie(Dog):
     # A full grown border collie in a proper coat.
-    muzzle=.88;skull=1.06;fluff=1.12;chest=1.06;leg=1.14;ears=((1,0),(.72,0))
-    collar=.030;blaze=.0085;crown=.002;sock=.30;hind=.10
+    muzzle=.84;skull=1.05;fluff=1.12;chest=1.06;leg=1.14;ears=((1,0),(.72,0))
+    collar=.030;blaze=.0050;crown=.0015;sock=.30;hind=.10
     def dark(s,P):return np.broadcast_to(s.ink,P.shape).copy()
     def white(s,P):
         x,y,z=P.T;w=wob(P,.005);X=np.abs(x)
@@ -44,35 +44,35 @@ class Collie(Dog):
         bib=edge(y-(.200+.9*clamp(z-.36)*.35)+w-.5*clamp(X-.055),.006)
         lean=y-.20-.55*(z-.40)
         ring=edge(s.collar-np.abs(lean-.030)+w,.006)*(z>.36)
-        body=np.maximum(bib*edge(.455-z+w,.01),ring)
+        body=np.maximum(bib*edge(.440-z+w,.01),ring)
         body=np.maximum(body,edge(.262+.05*clamp((.04-y)*6)-.12*clamp((-.06-y)*12)-z+w,.006))
         leg=(X>.03)&(z<.30)
         body=np.where(leg&(y>.10),edge(s.sock-z+w,.006),body)
         body=np.where(leg&(y<-.12)&(y>-.33),edge(s.hind-z+w,.006),body)
         body=np.where(y<-.30,edge(-.432-y+w*1.5,.01),body)
         yy=s.nosey(y);up=step(.47,.40,yy)
-        half=lerp(s.blaze,s.crown,up)+.046*step(.455,.530,yy+.35*clamp(.56-z))**1.2
+        half=lerp(s.blaze,s.crown,up)+.050*step(.462,.520,yy+.45*clamp(.565-z))
         muz=edge(yy-.492+.55*clamp(.545-z)*0+w*.4,.006)*edge(.0275*step(.47,.52,yy)+.004-0*X,.01)
         face=edge(half-X+w*.35)
         face=np.maximum(face,edge(yy-.462+w)*(z<.512))
         return np.where(is_head(P),face,body)
     def points(s,P):
         x,y,z=P.T;X=np.abs(x);yy=s.nosey(y)
-        brow=np.exp(-((X-.030)/.0085)**2-((z-.611)/.0065)**2-((yy-.455)/.02)**2)
+        brow=np.exp(-((X-.030)/.0065)**2-((z-.6065)/.0052)**2-((yy-.460)/.02)**2)
         ck=np.exp(-((X-.042)/.018)**2-((z-.527)/.012)**2-((yy-.450)/.030)**2)
         leg=(X>.03)*step(s.hind+.09,s.hind+.03,z)*(y<-.12)*(y>-.33)
         return clamp(np.where(is_head(P),clamp(brow*1.3+ck),leg*.95))
     def earcoat(s,V,t,a,side):return s.dark(V)
 class Fern(Collie):
-    name='fern';seed=5;collar=.034;fluff=1.05;skull=1.02;muzzle=.90
+    name='fern';seed=5;collar=.034;fluff=1.05;skull=1.02;muzzle=.86
     def tint(s,P,w):return s.points(P)
 class Bracken(Collie):
-    name='bracken';ink=A(.150,.042,.015);pale=A(.82,.76,.66);seed=6;ears=((.66,0),(.66,0));blaze=.012;crown=.009;sock=.22
+    name='bracken';ink=A(.150,.042,.015);pale=A(.82,.76,.66);seed=6;ears=((.66,0),(.66,0));blaze=.011;crown=.007;sock=.22
     def dark(s,P):
         x,y,z=P.T;d=step(.30,.46,z)*.35+.12*coil(P,46)
         return mixc(s.ink*1.15,s.ink*.45,clamp(d))
 class Moss(Collie):
-    name='moss';seed=8;ears=((.55,0),(1,0));collar=.040;fluff=1.22;blaze=.010;crown=.006
+    name='moss';seed=8;ears=((.55,0),(1,0));collar=.040;fluff=1.22;blaze=.007;crown=.003
     def dark(s,P):
         # Blue merle: soft slate broken by dark torn patches.
         x,y,z=P.T
