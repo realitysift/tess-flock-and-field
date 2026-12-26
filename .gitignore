@@ -24,5 +24,6 @@ __pycache__/
 # Original game art belongs only under assets/ after privacy/license check.
 *.bank
 # Jay approved publishing these two on 25 December 2026. See game/platform/recordings.md.
+!/assets/dogs.bank
 !/assets/voice.bank
 !/assets/sheep.bank
