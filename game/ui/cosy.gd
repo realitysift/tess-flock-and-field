@@ -109,6 +109,10 @@ func sticker(tex:Texture2D,size_:float)->TextureRect:
 	return r
 
 func _rebuild()->void:
+	if local_page=="jobs":
+		_clear()
+		preload("res://game/ui/trail.gd").new().build(self)
+		return
 	if screen=="title" and local_page=="":
 		_clear()
 		front()
@@ -286,11 +290,11 @@ func sign_column()->VBoxContainer:
 	var side:=CenterContainer.new()
 	root.add_child(side)
 	side.anchor_left=.055
-	side.anchor_right=.49
+	side.anchor_right=.43 if screen=="paused" else .49
 	side.anchor_bottom=1.0
 	side.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	var v:=_column(side)
-	v.custom_minimum_size.x=530
+	v.custom_minimum_size.x=454 if screen=="paused" else 530
 	v.add_theme_constant_override("separation",10)
 	return v
 
@@ -361,13 +365,17 @@ func intermission():
 	v.add_theme_constant_override("separation",6)
 	caption(v,"Job complete",52)
 	awards(v,earned)
-	var line:="%s   •   %d / %d sheep" % [snapshot.get("title",""),snapshot.get("count",0),snapshot.get("total",0)]
-	caption(v,line,23)
-	var score:="Best: %d / 3 stars   •   %d / %d jobs" % [best,done,jobs.size()]
-	if snapshot.get("settings",{}).get("timer",false):
+	var line:="%s   •   %d sheep" % [snapshot.get("title",""),snapshot.get("total",0)]
+	caption(v,line,26)
+	var score:="Best: %d / 3 stars" % best
+	if done>0: score+="   •   %d / %d jobs" % [done,jobs.size()]
+	var timed:=bool(snapshot.get("settings",{}).get("timer",false))
+	if timed:
 		var elapsed:=int(snapshot.get("seconds",0))
 		score+="   •   Time: %d:%02d" % [elapsed/60,elapsed%60]
-	caption(v,score,21)
+	var stats:=caption(v,score,21 if timed else 24)
+	var wood:=_box_color(Color("4a2717eb"))
+	stats.add_theme_stylebox_override("normal",wood)
 	var praise:String="Well done, "+preload("res://game/core/dogs.gd").find(snapshot.get("selected_dog","tess")).name+"!"
 	if earned<3: praise="Next time, approach more gently." if snapshot.get("calm",1.0)<.65 else "Try a shorter, calmer drive."
 	caption(v,praise,26)
