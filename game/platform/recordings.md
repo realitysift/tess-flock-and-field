@@ -1,6 +1,6 @@
 # Optional sheep recordings
 
-Both banks are tracked in `assets/`. On 25 December 2026 Jay approved making Tess's three cleaned barks (`voice.bank`) public in the website and this repository. That covers these clips only: never add the original recordings, speech or any other private audio. Without the banks the game falls back to procedural effects.
+Both banks are tracked in `assets/`. On 26 December 2026 Jay approved six rebuilt barks (`voice.bank`) for the public website and this repository, replacing the three approved the day before. They come from one microphone of the phone recording: the earlier mix of both cancelled part of each bark. 6 x 620 ms, 48 kHz mono PCM16, SHA-256 `96d8b8def6090ac9631c7d4072446cc8a211e72c0f7c25f85952fdb0bd281559`. That covers these clips only: never add the original recordings, speech or any other private audio. Without the banks the game falls back to procedural effects.
 
 Joseph Sardin made these three recordings available under CC0 on BigSoundBank. Source pages checked on 23 December 2026. Preserve the stated clip order.
 

@@ -8,7 +8,7 @@ func _initialize(): run.call_deferred()
 func run():
 	var sound=load("res://game/core/mobile_audio.gd").new()
 	root.add_child(sound)
-	var expected:=3 if "--voice-bank" in OS.get_cmdline_user_args() else 0
+	var expected:=6 if "--voice-bank" in OS.get_cmdline_user_args() else 0
 	if sound.calls.size()!=expected:
 		print("Unexpected voice bank count ",sound.calls.size())
 		quit(1)
@@ -20,7 +20,7 @@ func run():
 		if not sound.voices[0].playing: failed+=1
 		if expected:
 			if sound.last_call==prev or stream!=sound.calls[sound.last_call]: failed+=1
-			if stream.mix_rate!=48000 or stream.data.size()!=2*38400+4096: failed+=1
+			if stream.mix_rate!=48000 or stream.data.size()!=2*59520+4096: failed+=1
 		elif stream!=sound.clips.bark: failed+=1
 		prev=sound.last_call
 		sound.voices[0].stop()

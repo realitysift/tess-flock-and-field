@@ -1,9 +1,10 @@
 extends "res://game/audio/audio.gd"
-# Optional input added only to a private pack. Fixed length, 3 x 400 ms,
+# Six of Tess's own barks, approved for the public game. Fixed length, 6 x 620 ms,
 # raw 48 kHz mono s16le, no media decoder or external reads during play.
 const BANK_PATH:="res://assets/voice.bank"
-const BANK_SHA:="3ded65506693fecaaa13151cb0578cbf249345355a15900ed90d1598e8cc263b"
-const BYTES_PER_CALL:=38400
+const BANK_SHA:="96d8b8def6090ac9631c7d4072446cc8a211e72c0f7c25f85952fdb0bd281559"
+const BYTES_PER_CALL:=59520
+const CALL_COUNT:=6
 var calls:Array[AudioStreamWAV]=[]
 var last_call:=-1
 const SHEEP_PATH:="res://assets/sheep.bank"
@@ -16,7 +17,10 @@ var chooser:=RandomNumberGenerator.new()
 func _ready() -> void:
 	super._ready()
 	chooser.randomize()
-	load_bank(BANK_PATH,BANK_SHA,[BYTES_PER_CALL,BYTES_PER_CALL,BYTES_PER_CALL],calls)
+	var sizes:=[]
+	sizes.resize(CALL_COUNT)
+	sizes.fill(BYTES_PER_CALL)
+	load_bank(BANK_PATH,BANK_SHA,sizes,calls)
 	load_bank(SHEEP_PATH,SHEEP_SHA,SHEEP_BYTES,bleats)
 
 func load_bank(path:String,pin:String,sizes:Array,target:Array[AudioStreamWAV]):
