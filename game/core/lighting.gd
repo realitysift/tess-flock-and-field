@@ -25,7 +25,7 @@ func detail()->ImageTexture:
 func _flush():
 	super._flush()
 	if offham:
-		for key in ["masonry","courses","ragstone","bale","timber","trunk","slates"]:
+		for key in ["masonry","courses","ragstone","outcrop","bale","timber","trunk","slates"]:
 			var part:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
 			if part: Village.finish(part,detail(),key in ["timber","trunk","bale"])
 	var leaves:=Shader.new()

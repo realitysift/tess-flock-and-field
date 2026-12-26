@@ -111,8 +111,8 @@ func _leaves(crown:bool,clipped:=false) -> ArrayMesh:
     ball.radial_segments=6 if weald and crown else 8 if crown else 7 if clipped else 6
     ball.rings=3 if weald and crown else 4 if crown else 3 if clipped else 2
     if offham:
-        ball.radial_segments=11 if crown else 7 if clipped else 8
-        ball.rings=6 if crown else 3 if clipped else 4
+        ball.radial_segments=10 if crown else 5 if clipped else 7
+        ball.rings=5 if crown else 2 if clipped else 3
     var arrays:=ball.get_mesh_arrays()
     var verts:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
     var shades:=PackedColorArray()
@@ -153,6 +153,8 @@ func _flush():
             mesh=_leaves(false,true)
         elif kind=="courses":
             mesh=QuadMesh.new()
+        elif kind=="outcrop":
+            mesh=Village.outcrop_mesh()
         elif kind=="ragstone":
             mesh=Village.stone_mesh()
         elif kind in ["stone","bloom"]:
@@ -183,7 +185,9 @@ func _flush():
         group.name=kind
         group.multimesh=mm
         group.material_override=mat
-        if kind in ["bloom","tuft","reed","ditch","stone","smock_mill","courses","belt","foxglove","parsley","daisy"] or (chalk and kind in ["trunk","hedge"]):
+        # The barn and walls already cast a continuous shadow from the
+        # backing masonry. Skip a second shadow of every facing stone.
+        if kind in ["ragstone","bloom","tuft","reed","ditch","stone","smock_mill","courses","belt","foxglove","parsley","daisy"] or (chalk and kind in ["trunk","hedge"]):
             group.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         if kind in ["tuft","bloom"]:
             ground_detail.append(group)
@@ -885,6 +889,9 @@ func build(level:Dictionary):
             var scale_y:=minf(1.0,scale_xz)*_r(.91,1.0)
             var tint:=Color.WHITE.lerp(Color("ffe4ad"),_r(0,.35))
             _put("apple",pos,Vector3(scale_xz,scale_y,scale_xz),tint,Basis(Vector3.UP,_r(0,TAU)))
+        elif offham:
+            var turn:=Basis(Vector3.UP,pos.x*.23+pos.z*.46)
+            _put("outcrop",pos+Vector3.UP*.25*r,Vector3(1.94,1.4,1.89)*r,Color.WHITE,turn)
         else:_put("stone",pos+Vector3.UP*.25*r,Vector3(1.94,1.4,1.89)*r,Color("999682"))
     if estate:
         sun.light_color=Color("ffd6a3")

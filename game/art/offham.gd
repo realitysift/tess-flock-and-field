@@ -257,6 +257,32 @@ func pasture(p:Vector2,grain:float)->Color:
     var soil:=Color("67483a").lerp(Color("ad8966"),clampf(.55+grain+.48*grit,0,1))
     return grass.lerp(soil,mask.g).lightened(clampf(grain*.19,0,.15))
 
+# Keep the existing obstacle radius and height. Inset the shoulders and
+# tint the upper ledges with lichen, leaving the foot darker in the turf.
+static func outcrop_mesh()->ArrayMesh:
+    var rock:=SphereMesh.new()
+    rock.radial_segments=14
+    rock.rings=7
+    rock.radius=.5
+    rock.height=1.
+    var arrays:=rock.get_mesh_arrays()
+    var vertices:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+    var tones:=PackedColorArray()
+    for i in vertices.size():
+        var p:=vertices[i]
+        var fold:=sin(p.x*14+p.z*8)*cos(p.z*17-p.y*8)
+        var ledge:=sin(p.x*6-p.z*4+p.y*12)
+        var inset:=.965+.035*fold
+        vertices[i]=Vector3(p.x*inset,p.y*(.91+.09*ledge),p.z*inset)
+        var c:=Color("928272").lerp(Color("d3be96"),.47+.24*ledge+.22*fold)
+        var moss:=smoothstep(.16,.43,p.y+.11*fold-.07*ledge)
+        tones.append(c.lerp(Color("8e9b46"),moss).darkened(.38*(1.-smoothstep(-.19,.15,p.y))))
+    arrays[Mesh.ARRAY_VERTEX]=vertices
+    arrays[Mesh.ARRAY_COLOR]=tones
+    var mesh:=ArrayMesh.new()
+    mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+    return mesh
+
 # Chipped corners and a darker foot on each stone. A single reusable mesh
 # keeps the courses readable under grazing light without a second pass.
 static func stone_mesh()->ArrayMesh:
