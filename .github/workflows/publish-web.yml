@@ -45,7 +45,7 @@ jobs:
           git fetch --depth=1 origin gh-pages
           git worktree add -B gh-pages "$RUNNER_TEMP/site" origin/gh-pages
           cd "$RUNNER_TEMP/site"
-          git rm -rq -- . ':!preview' && cp -a "$RUNNER_TEMP/web/." .
+          git rm -rq -- . ':!preview' ':!astra' && cp -a "$RUNNER_TEMP/web/." .
           git add -A
           git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Publish Fields web build from $sha"
           git push origin gh-pages

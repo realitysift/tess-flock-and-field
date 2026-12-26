@@ -4,7 +4,7 @@ func _initialize(): run.call_deferred()
 func run():
 	var sound=load("res://game/core/mobile_audio.gd").new()
 	root.add_child(sound)
-	var bad:=0 if sound.calls.size()==3 else 1
+	var bad:=0 if sound.calls.size()==6 else 1
 	var seen:={}
 	if not bad:
 		for i in 24:
@@ -16,7 +16,7 @@ func run():
 			player.stop()
 			sound.cue("bark",{"event_id":i})
 			if player.playing: bad+=1
-	if seen.size()!=3: bad+=1
+	if seen.size()!=6: bad+=1
 	sound.cue("settings",{"mute":true})
 	sound.cue("bark",{"event_id":99})
 	if sound.voices[0].playing: bad+=1
