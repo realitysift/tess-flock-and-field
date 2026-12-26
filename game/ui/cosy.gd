@@ -121,6 +121,10 @@ func _rebuild()->void:
 		_clear()
 		kennel()
 		return
+	if local_page=="" and screen=="summary":
+		_clear()
+		homecoming()
+		return
 	if local_page=="" and screen in ["paused","results"]:
 		_clear()
 		intermission()
@@ -379,13 +383,43 @@ func intermission():
 	var praise:String="Well done, "+preload("res://game/core/dogs.gd").find(snapshot.get("selected_dog","tess")).name+"!"
 	if earned<3: praise="Next time, approach more gently." if snapshot.get("calm",1.0)<.65 else "Try a shorter, calmer drive."
 	caption(v,praise,26)
-	choice(v,"Next job",func(): _send("next"),true)
+	if jobs.is_empty() or snapshot.get("job_id","")!=jobs.back().id:
+		choice(v,"Next job",func(): _send("next"),true)
 	var row:=pair(v)
 	choice(row,"Retry",func(): _send("retry"))
 	if practice: choice(row,"Practice this job",func(): _send("practice"))
 	row=pair(v)
 	choice(row,"Job map",func(): _go("jobs"))
 	choice(row,"Main menu",func(): _send("title"))
+
+func homecoming():
+	var v:=sign_column()
+	var jobs:Array=snapshot.get("jobs",[])
+	var done:=0
+	var total:=0
+	var farms:={}
+	for j in jobs:
+		if j.completed:
+			done+=1
+			total+=j.stars
+			farms[j.farm]=true
+	var earned:=clampi(snapshot.get("stars",0),0,3)
+	caption(v,"All home",62)
+	caption(v,"That’ll do, Tess.",32)
+	awards(v,earned)
+	var line:="%s   •   %d stars" % [snapshot.get("title",""),earned]
+	if snapshot.get("settings",{}).get("timer",false):
+		var elapsed:=int(snapshot.get("seconds",0))
+		line+="   •   Time: %d:%02d" % [elapsed/60,elapsed%60]
+	caption(v,line,20)
+	if done>0:
+		var score:=caption(v,"%d farms   •   %d jobs   •   %d / %d stars" % [farms.size(),done,total,jobs.size()*3],25)
+		score.add_theme_stylebox_override("normal",_box_color(Color("4a2717eb")))
+	choice(v,"Job map",func(): _go("jobs"),true)
+	var row:=pair(v)
+	choice(row,"Retry",func(): _send("retry"))
+	if snapshot.get("can_practice",false): choice(row,"Practice this job",func(): _send("practice"))
+	choice(v,"Main menu",func(): _send("title"))
 
 func cheer():
 	if not is_instance_valid(count_label): return

@@ -91,10 +91,18 @@ func build(ui):
 		b.anchor_left=.065 if i==0 else .935
 		b.grow_horizontal=Control.GROW_DIRECTION_END if i==0 else Control.GROW_DIRECTION_BEGIN
 		b.anchor_top=.55
-		b.custom_minimum_size.x=160
+		# Preserve the navigation names and callbacks. The route runs
+		# sideways, so paint left and right arrows on the actual signs.
+		b.custom_minimum_size.x=116
+		b.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		b.add_theme_font_size_override("font_size",1)
+		b.add_theme_constant_override("outline_size",0)
+		b.add_theme_constant_override("h_separation",0)
+		for state in ["font_color","font_pressed_color","font_hover_color","font_focus_color","font_disabled_color"]:
+			b.add_theme_color_override(state,Color.TRANSPARENT)
 		b.icon=hud.picture("<path d='M44 9L19 32 44 55' stroke='#ffe5ad' stroke-width='10' stroke-linejoin='round' fill='none'/>" if i==0 else "<path d='M20 9L45 32 20 55' stroke='#ffe5ad' stroke-width='10' stroke-linejoin='round' fill='none'/>")
 		b.expand_icon=true
-		b.add_theme_constant_override("icon_max_width",38)
+		b.add_theme_constant_override("icon_max_width",60)
 		arrows.append(b)
 	jobs_row=HBoxContainer.new()
 	add_child(jobs_row)
@@ -155,6 +163,19 @@ func _gui_input(event):
 		elif not event.canceled and absf(event.position.x-start.x)>95 and farms.size()>1:
 			choose(selected+1 if event.position.x<start.x else selected-1)
 
+func ridge(x:float,layer:int)->float:
+	return size.y*(.20+layer*.14+.06*sin(x*9+layer*2)+.02*sin(x*17+layer))
+
+func hedgerow(layer:int):
+	var tone:=Color(["969f59","759746","5f853e","426b3b"][layer])
+	for j in 17:
+		var x:=fposmod(.099*j+.18*layer,1.0)
+		var p:=Vector2(x*size.x,ridge(x,layer))
+		var tall:=(8+layer*5)*(1+.36*sin(j*91.0))
+		draw_line(p,p-Vector2(0,tall),tone,3,true)
+		draw_circle(p-Vector2(0,tall),tall*.70,tone,true,-1,true)
+		draw_circle(p-Vector2(.44*tall,.75*tall),tall*.43,tone,true,-1,true)
+
 func _draw():
 	if not hud: return
 	var w:=size.x
@@ -162,12 +183,22 @@ func _draw():
 	draw_rect(Rect2(Vector2.ZERO,size),Color("ffdca0"))
 	draw_circle(Vector2(.78*w,.17*h),63,Color("fff3c3"))
 	for layer in 4:
+		hedgerow(layer)
 		var hill:=PackedVector2Array([Vector2(0,h)])
 		for j in 121:
 			var x:=float(j)/120
-			hill.append(Vector2(w*x,h*(.20+layer*.14+.06*sin(x*9+layer*2)+.02*sin(x*17+layer))))
+			hill.append(Vector2(w*x,ridge(x,layer)))
 		hill.append(Vector2(w,h))
 		draw_colored_polygon(hill,Color(["b5c385","99b957","83a341","557f40"][layer]))
+	# A grass and buttercup border, drawn once when the chapter changes.
+	for k in 85:
+		var base:=Vector2(w*(k+.5)/85,h)
+		var tip:=base+Vector2(9*sin(k*7.0),-12-24*absf(sin(k*2.7)))
+		draw_line(base,tip,Color("84a347"),4,true)
+		draw_line(base,base+Vector2(-7,-22),Color("94b551"),4,true)
+		if k%3==0:
+			for n in 5: draw_circle(tip+Vector2.UP.rotated(n*TAU/5)*5,4,Color("fff0ba"),true,-1,true)
+			draw_circle(tip,4,Color("ffad21"),true,-1,true)
 	for i in range(1,markers.size()):
 		var from:=centre(i-1)
 		var to:=centre(i)
@@ -177,9 +208,10 @@ func _draw():
 			lane.append(Vector2(lerpf(from.x,to.x,t),lerpf(from.y,to.y,smoothstep(0,1,t))))
 		draw_polyline(lane,Color("847337"),49,true)
 		draw_polyline(lane,Color("ffe5a0"),42,true)
-		for k in [7,10,13]:
+		var steps:=[8,12] if from.distance_to(to)<220 else [7,10,13]
+		for k in steps:
 			draw_set_transform(lane[k],(lane[k+1]-lane[k]).angle()+PI/2)
-			draw_texture_rect(hud.paw(Color("955128")),Rect2(-11,-11,22,22),false)
+			draw_texture_rect(hud.paw(Color("955128")),Rect2(-13,-13,26,26),false)
 		draw_set_transform(Vector2.ZERO)
 	for i in markers.size():
 		var p:=centre(i)

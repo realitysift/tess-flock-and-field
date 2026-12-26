@@ -45,6 +45,7 @@ var straight_travel:=false
 var step_distance:=0.0
 var stars:=0
 var countdown:=0
+var finish_story:=false
 var practice_hold:=0
 var tutorial:={}
 var peak_pressure:=0.0
@@ -54,6 +55,7 @@ const RETRY_TICKS:=[60,120,240]
 var save_pending:=false
 var retries:=0
 var notice:Label
+var sunset
 var portrait=preload("res://game/core/portrait.gd").new()
 var guide=preload("res://game/core/guide.gd").new()
 const Dogs=preload("res://game/core/dogs.gd")
@@ -186,7 +188,9 @@ func begin(i:int,title:=false,practice:=false):
 func resized_field():
 	if world!=null: apply_view_quality()
 	clear_inputs()
-	if screen=="results" and is_instance_valid(hero):
+	if screen=="summary" and is_instance_valid(sunset):
+		sunset.frame($View)
+	elif screen=="results" and is_instance_valid(hero):
 		frame_win()
 	elif screen=="title" and is_instance_valid(hero):
 		camera(true)
@@ -266,6 +270,9 @@ func set_screen(name_:String):
 		hero.player.speed_scale=1.0
 		hero.player.play("celebrate",.15)
 		hero.player.queue("idle")
+	elif screen=="summary":
+		sunset=preload("res://game/ui/sunset.gd").new()
+		sunset.settle(self)
 	if OS.is_debug_build(): print("Fields screen ",screen," job ",sim.level.id," ticks ",sim.ticks," distance ",sim.path_length)
 	clear_inputs()
 	stick.visible=screen=="active"
@@ -602,7 +609,10 @@ func _physics_process(_dt):
 	if screen!="active": return
 	if countdown>0:
 		countdown-=1
-		if not countdown: set_screen("results" if index+1<jobs.size() else "summary")
+		if not countdown:
+			# The preview can finish the last trial before the other farms.
+			# Show the ending on earning the last missing job in any order.
+			set_screen("summary" if finish_story else "results")
 		return
 	turn_view()
 	var move:=Vector2(int(keys.has(KEY_D) or keys.has(KEY_RIGHT))-int(keys.has(KEY_A) or keys.has(KEY_LEFT)),int(keys.has(KEY_S) or keys.has(KEY_DOWN))-int(keys.has(KEY_W) or keys.has(KEY_UP)))
@@ -636,8 +646,10 @@ func _physics_process(_dt):
 	if victory:
 		stars=1+int(sim.calm>=0.65)+int(sim.calm>=0.90 and sim.path_length<sim.dog.p.distance_to(Flock.point(sim.level.dog.p))*1.8+19)
 		retries=0
+		var first_clear:bool=not jobs[index].completed
 		after_write(profile.record(sim.level.id,stars))
 		refresh_jobs()
+		finish_story=(first_clear or index==jobs.size()-1) and jobs.all(func(job): return job.completed)
 		clear_inputs()
 		sim.action="celebrate"
 		sim.action_id+=1
