@@ -4,7 +4,8 @@ on:
     branches: [work/fields]
 permissions:
   contents: read
-concurrency: {group: campaign, cancel-in-progress: true}
+# A running build finishes. Of the pushes made meanwhile, only the newest waits.
+concurrency: {group: campaign, cancel-in-progress: false}
 env:
   EDITOR_NAME: Godot_v4.8-stable_linux.x86_64
 jobs:

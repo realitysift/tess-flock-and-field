@@ -7,7 +7,8 @@ on:
     branches: [work/fields]
 permissions:
   contents: write
-concurrency: {group: preview, cancel-in-progress: true}
+# A running build finishes. Of the pushes made meanwhile, only the newest waits.
+concurrency: {group: preview, cancel-in-progress: false}
 jobs:
   preview:
     runs-on: ubuntu-24.04
