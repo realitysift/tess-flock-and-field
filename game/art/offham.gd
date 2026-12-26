@@ -1,10 +1,10 @@
 extends RefCounted
-## Painted scenery outside the rails. All buildings share one opaque batch.
+## Painted scenery outside the rails. Shared opaque batches for each surface.
 var world
 var origin:Vector3
 var axes:Basis
 var rng:=RandomNumberGenerator.new()
-const LIME:=Color("f4d9a8")
+const LIME:=Color("ebd3a3")
 const OAK:=Color("694331")
 const SLATE:=Color("46516a")
 const GLASS:=Color("354053")
@@ -20,25 +20,34 @@ func site(p:Vector3,yaw:float):
 func block(p:Vector3,size:Vector3,tint:Color,turn:=Basis.IDENTITY):
     world._put("masonry",origin+axes*p,size,tint,axes*turn)
 
+func stone(p:Vector3,size:Vector3,tint:Color,turn:=Basis.IDENTITY):
+    world._put("ragstone",origin+axes*p,size,tint,axes*turn)
+
 func roof(half:float,depth:float,eaves:float,angle:float,tint:Color):
     var run:=half+.42
     var ridge:=eaves+half*tan(angle)
     for side in [-1,1]:
         var pitch:=Basis(Vector3.BACK,-side*angle)
         var centre:=Vector3(side*run*.5,ridge-.5*run*tan(angle),0)
-        block(centre,Vector3(run/cos(angle),.19,depth+.78),tint,pitch)
+        for i in 7:
+            var t:=(i-3)/3.0
+            var sag:=.12*(t*t-1)
+            var tile:=centre+Vector3(0,sag,t*(depth+.78)*3/7)
+            world._put("slates",origin+axes*tile,Vector3(run/cos(angle),.2,(depth+.82)/7),tint.lightened(.025*(i%3)),axes*pitch)
         block(centre+Vector3.BACK*(depth*.5+.41),Vector3(run/cos(angle),.21,.1),LIME,pitch)
         block(Vector3(side*run,ridge-run*tan(angle)-.1,0),Vector3(.14,.21,depth+.88),OAK)
         for row in 5:
             var x:=run*(row+.5)/5
             block(Vector3(x*side,ridge-x*tan(angle)+.11,0),Vector3(.08,.05,depth+.72),tint.lightened(.14),pitch)
-    block(Vector3(0,ridge+.08,0),Vector3(.32,.23,depth+.9),tint.lightened(.21))
+    for i in 11:
+        var t:=(i-5)/5.0
+        block(Vector3(0,ridge+.125*t*t,t*(depth+.9)*5/11),Vector3(.33,.25,(depth+.92)/11),tint.lightened(.18))
     for j in 12:
         var dy:=(ridge-eaves)/12
         block(Vector3(0,eaves+dy*(j+.5),0),Vector3(2*half*(1-j/12.0),dy+.02,depth),OAK.lightened(.05*(j%2)))
 
 func barn(p:Vector3):
-    site(p+Vector3(-2,0,-2.8),.36)
+    site(p+Vector3(-3.1,0,-3.3),-.14)
     # A real recess with a back wall and hay just inside the doors.
     block(Vector3(0,2.1,-3.65),Vector3(10,4.2,.7),Color("392735"))
     block(Vector3(0,3.98,3.6),Vector3(10,.46,.8),Color("d4b68f"))
@@ -48,8 +57,12 @@ func barn(p:Vector3):
         for j in 10:
             for i in 4:
                 var c:=Color("cbab8e").lerp(LIME,rng.randf())
-                block(Vector3(s*(2.45+i*.72),.21+j*.414,4.01),Vector3(.69,.38,.09),c)
-                block(Vector3(s*5,.21+j*.414,-3+i*1.94+(j%2)*.24),Vector3(.09,.38,1.86),c)
+                stone(Vector3(s*(2.45+i*.72),.21+j*.414,4.01),Vector3(.735,.427,.21),c)
+            var z:=-4.0
+            while z<3.96:
+                var span:=minf(4-z,rng.randf_range(.8,1.6))
+                stone(Vector3(s*4.98,.21+j*.414,z+span*.5),Vector3(.17,.43,span+.02),LIME.darkened(rng.randf_range(.01,.17)))
+                z+=span
         var hinge:=Vector3(s*2.15,0,4.14)
         var turn:=Basis(Vector3.UP,-s*.55)
         for i in 7:
@@ -71,12 +84,27 @@ func barn(p:Vector3):
         if upper: x=6.68+(k-3)*1.48 if outside else -.25
         var pos:=Vector3(x,2.0 if upper else .73,3.1 if outside else 2.58)
         var turn:=axes*Basis(Vector3.RIGHT,PI*.5)
-        world._put("bale",origin+axes*pos,Vector3(1.48,1.94,1.48),Color("ffbf4a"),turn)
-        world._put("bale",origin+axes*(pos+Vector3.BACK*.98),Vector3(.95,.05,.95),Color("df9336"),turn)
+        world._put("bale",origin+axes*pos,Vector3(1.48,1.94,1.48),Color("eab354") if outside else Color("c18843"),turn)
+        world._put("bale",origin+axes*(pos+Vector3.BACK*.98),Vector3(.66,.05,.66),Color("bd7732") if outside else Color("995630"),turn)
 
 func cottage(p:Vector3,yaw:float,tiles:Color):
     site(p,yaw)
-    block(Vector3(0,1.6,0),Vector3(7.6,5.2,5.4),LIME)
+    var plaster:=LIME if yaw>0 else Color("eab480")
+    block(Vector3(0,1.6,0),Vector3(7.6,5.2,5.4),plaster)
+    block(Vector3(0,.27,0),Vector3(7.85,.56,5.62),Color("977f65"))
+    block(Vector3(0,4.08,0),Vector3(7.92,.28,5.65),OAK)
+    for s in [-1,1]:
+        block(Vector3(s*3.68,2.1,2.74),Vector3(.22,4.2,.19),OAK)
+        for z in [-1.4,1.4]:
+            block(Vector3(s*3.82,2.73,z),Vector3(.16,1.57,1.07),GLASS)
+            block(Vector3(s*3.93,2.73,z),Vector3(.11,.12,1.22),LIME)
+    if yaw>0:
+        block(Vector3(0,2.25,2.81),Vector3(7.6,.18,.17),OAK)
+        for x in [-1.1,1.1]:
+            block(Vector3(x,2.07,2.81),Vector3(.16,4.17,.16),OAK)
+        for s in [-1,1]:
+            block(Vector3(s*1.54,4.97,2.76),Vector3(2.46,.14,.15),LIME,Basis(Vector3.BACK,-s*.59))
+    block(Vector3(0,2.27,3.04),Vector3(1.95,.16,1.22),SLATE,Basis(Vector3.RIGHT,.28))
     roof(3.8,5.4,4.2,.57,tiles)
     block(Vector3(2.44,5.67,-.4),Vector3(.88,2.8,.96),Color("ac6141"))
     block(Vector3(2.44,7.06,-.4),Vector3(1.14,.28,1.2),OAK)
@@ -100,9 +128,17 @@ func church(p:Vector3):
             block(Vector3(i*1.58,12.41,2.25),Vector3(.82,.92,.6),Color("e5c7a2"))
             block(Vector3(i*.94,9.43,2.51),Vector3(.58,2.46,.14),GLASS)
         block(Vector3(2.36,5.75,2.36),Vector3(.75,14.4,.75),LIME)
+    for i in 4:
+        axes=Basis(Vector3.UP,.33+i*PI*.5)
+        for x in [-.81,.81]:
+            block(Vector3(x,4.23,2.53),Vector3(.84,2.75,.16),GLASS)
+            block(Vector3(x,4.23,2.64),Vector3(.11,2.82,.12),LIME)
     site(p+Vector3(4,0,-2),.33)
     block(Vector3(0,2,0),Vector3(6,6,9),LIME)
     roof(3,9,5,.65,SLATE)
+    for x in [-1.12,0,1.12]:
+        block(Vector3(x,2.84,4.51),Vector3(.77,2.49,.18),GLASS)
+        block(Vector3(x,2.84,4.61),Vector3(.1,2.52,.11),LIME)
 
 func wall(p:Vector3,yaw:float,length:float):
     site(p,yaw)
@@ -110,17 +146,21 @@ func wall(p:Vector3,yaw:float,length:float):
     for row in 5:
         var x:=0.0
         while x<length-.04:
-            var width:=minf(length-x,rng.randf_range(.43,.98))
+            var width:=minf(length-x,rng.randf_range(.32,.8))
             var tint:=Color("968578").lerp(Color("e4cba2"),rng.randf())
             if row==4: tint=tint.lerp(Color("869544"),rng.randf()*.7)
-            block(Vector3(x+width*.5,.12+row*.226,0),Vector3(width-.018,.214,rng.randf_range(.48,.62)),tint,Basis(Vector3.BACK,rng.randf_range(-.044,.044)))
+            var offset:=.04*sin(x*1.3)+rng.randf_range(-.02,.02)
+            var pos:=Vector3(x+width*.5,.12+row*.226+offset,rng.randf_range(-.05,.05))
+            stone(pos,Vector3(width+.025,.27,rng.randf_range(.51,.7)),tint,Basis(Vector3.BACK,rng.randf_range(-.12,.12)))
+            if row==4 and rng.randf()<.64:
+                stone(pos+Vector3.UP*.11,Vector3(width,.15,.61),Color("7e943a"))
             x+=width
 
 func village(bounds:Rect2):
     var north:=Vector3(bounds.get_center().x,0,bounds.position.y)
-    cottage(north+Vector3(4,0,-12),.12,Color("9f4935"))
-    cottage(north+Vector3(20,0,-11),-.45,SLATE)
-    church(north+Vector3(13,1,-23))
+    cottage(north+Vector3(3,0,-15),.53,Color("9f4935"))
+    cottage(north+Vector3(23,0,-12),-.09,SLATE)
+    church(north+Vector3(13,-.45,-28))
     wall(north+Vector3(-3,0,-1.7),0,17)
     wall(Vector3(-12,0,bounds.end.y+1.57),0,18)
 
@@ -166,3 +206,67 @@ func pasture(p:Vector2,grain:float)->Color:
     var grass:=Color("487840").lerp(Color("a6b958"),.2+.58*mask.r)
     var soil:=Color("9c6340").lerp(Color("e0a26e"),.5+grain)
     return grass.lerp(soil,mask.g).lightened(clampf(grain*.19,0,.15))
+
+# Chipped corners and a darker foot on each stone. A single reusable mesh
+# keeps the courses readable under grazing light without a second pass.
+static func stone_mesh()->ArrayMesh:
+    var st:=SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    var contour:=[Vector2(-.5,-.34),Vector2(-.38,-.5),Vector2(.42,-.49),Vector2(.5,-.4),
+        Vector2(.48,.39),Vector2(.34,.5),Vector2(-.41,.48),Vector2(-.5,.36)]
+    for ring in 4:
+        var w:float=[.82,1.,1.,.79][ring]
+        var y:float=[-.5,-.32,.29,.5][ring]
+        for j in 8:
+            var p:Vector2=contour[j]*w
+            st.set_color(Color.WHITE.darkened([.41,.19,.04,.0][ring]))
+            st.add_vertex(Vector3(p.x,y+.035*sin(19*j),p.y))
+            if ring>0:
+                var a:=(ring-1)*8+j
+                var b:=(ring-1)*8+(j+1)%8
+                for index in [a,b,a+8,b,b+8,a+8]: st.add_index(index)
+    for i in range(1,7):
+        for index in [0,i+1,i,24,24+i,25+i]: st.add_index(index)
+    st.generate_normals()
+    return st.commit()
+
+# A single mipmapped pigment texture shared with the leaves and clouds.
+# Project in metres so changing the size of a piece never stretches grain.
+static var finishes:Dictionary={}
+static func finish(batch:MultiMeshInstance3D,grain:Texture2D,wood:bool):
+    if finishes.has(wood):
+        batch.material_override=finishes[wood]
+        return
+    var shader:=Shader.new()
+    shader.code="""
+shader_type spatial;
+render_mode specular_disabled;
+uniform sampler2D pigment : repeat_enable, filter_linear_mipmap;
+uniform bool wood;
+varying vec2 tile;
+varying float shade;
+void vertex(){
+    vec3 scale_=vec3(length(MODEL_MATRIX[0].xyz),length(MODEL_MATRIX[1].xyz),length(MODEL_MATRIX[2].xyz));
+    vec3 local=VERTEX*scale_;
+    vec3 p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+    tile=vec2(local.x+local.z,local.y+.35*local.z)+MODEL_MATRIX[3].xz;
+    if(wood) tile*=scale_.y>scale_.z?vec2(1.7,.19):vec2(.17,1.9);
+    else tile*=vec2(.27,.44);
+    shade=mix(.8,1.,smoothstep(-.05,1.65,p.y));
+    shade*=mix(.72,1.,smoothstep(-.5,-.29,VERTEX.y));
+}
+void fragment(){
+    vec2 g;
+    g.x=texture(pigment,tile).r;
+    g.y=texture(pigment,tile*.27).r;
+    float brush=smoothstep(.22,.80,g.x*.68+g.y*.32);
+    ALBEDO=COLOR.rgb*mix(vec3(.61,.60,.63),vec3(.92,.9,.88),brush)*shade;
+    ROUGHNESS=1.;
+}
+"""
+    var mat:=ShaderMaterial.new()
+    mat.shader=shader
+    mat.set_shader_parameter("pigment",grain)
+    mat.set_shader_parameter("wood",wood)
+    finishes[wood]=mat
+    batch.material_override=mat

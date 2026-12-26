@@ -143,6 +143,8 @@ func _flush():
             mat.cull_mode=BaseMaterial3D.CULL_DISABLED
         elif kind in ["crown","hedge","quickset","bramble"]:
             mesh=_leaves(kind=="crown",kind in ["quickset","bramble"])
+        elif kind=="ragstone":
+            mesh=Village.stone_mesh()
         elif kind in ["stone","bloom"]:
             var s:=SphereMesh.new()
             s.radial_segments=4 if kind=="bloom" else 5
