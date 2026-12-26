@@ -67,12 +67,8 @@ func _ready():
 	# The preview site shares browser storage with the live game. Start from
 	# a copy of that progress and never write to it.
 	if OS.has_feature("preview"):
-		# Each copy on the site has its own folder, so each gets its own save.
-		var copy:="user://fields-preview.json"
-		var folder:=str(JavaScriptBridge.eval("(location.pathname.match(/astra-[a-z0-9-]+/)||[''])[0]")) if OS.has_feature("web") else ""
-		if folder.begins_with("astra-"): copy="user://fields-%s.json"%folder
-		if not FileAccess.file_exists(copy) and FileAccess.file_exists(save): DirAccess.copy_absolute(save,copy)
-		save=copy
+		if not FileAccess.file_exists("user://fields-preview.json") and FileAccess.file_exists(save): DirAccess.copy_absolute(save,"user://fields-preview.json")
+		save="user://fields-preview.json"
 	profile=Profile.new(save)
 	for item in JSON.parse_string(FileAccess.get_file_as_string("res://assets/manifest.json")).assets:
 		manifest[item.id]=item.clips if item.has("clips") else {}

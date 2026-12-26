@@ -1,10 +1,10 @@
 name: Full campaign
 on:
   push:
-    branches: [work/claude-final-six, work/claude-feel, 'work/astra-*']
+    branches: [work/fields]
 permissions:
   contents: read
-concurrency: {group: "campaign-${{ github.ref_name }}", cancel-in-progress: true}
+concurrency: {group: campaign, cancel-in-progress: true}
 env:
   EDITOR_NAME: Godot_v4.8-stable_linux.x86_64
 jobs:
