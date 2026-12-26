@@ -14,6 +14,7 @@ uniform vec3 warm:source_color;
 uniform vec3 pale:source_color;
 uniform float merle=0.;
 uniform float tan_points=0.;
+uniform float crook=1.;
 varying vec3 rest;
 varying vec3 paint;
 float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
@@ -30,6 +31,8 @@ vec3 flow(vec3 r){
 vec3 coat(vec3 c,vec3 r){
 	float lum=dot(c,vec3(.3,.59,.11));
 	float white=smoothstep(.10,.34,lum);
+	// The flank crook and stripe belong to Tess alone.
+	white*=1.-(1.-crook)*smoothstep(.325,.35,r.y)*smoothstep(.0,.03,r.z)*(1.-smoothstep(.17,.20,r.z));
 	vec3 ground=dark;
 	float patches=smoothstep(.50,.58,n3(r*17.+4.));
 	ground=mix(ground,warm,patches*merle);
@@ -164,6 +167,7 @@ func tint(m:ShaderMaterial,tones:Dictionary):
 	m.set_shader_parameter("pale",tones.light)
 	m.set_shader_parameter("merle",tones.merle)
 	m.set_shader_parameter("tan_points",tones.get("tan",0.0))
+	m.set_shader_parameter("crook",1.0 if tones==COATS.tess else 0.0)
 
 const WOOL="""
 shader_type spatial;

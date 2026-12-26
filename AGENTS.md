@@ -12,6 +12,7 @@ This section is current and wins over anything below it. The rest of the file is
 - Four dogs. Tess is the strongest overall. Her traits stay at exactly 1.0, because the 21 recorded drives depend on them.
 - The camera starts gentle, eases in and stays level on a sideways swipe.
 - It must stay smooth on iPhone Safari and Android Chrome. Try anything risky on a separate copy first.
+- Tess's shape and markings now match the real dog. To change them edit `tools/art/tess.py`, then run `python3 tools/art/repaint_tess.py` (no Blender). `tools/art/source/tess.blend` still has the old paint; do not export the glb from it.
 - Only `assets/voice.bank` and `assets/sheep.bank` are approved for the public repo. Never add Tess's photos, video, original recordings or speech.
 
 **How to work.**
