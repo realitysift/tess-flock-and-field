@@ -161,9 +161,10 @@ class Dog:
         L=lerp(L,.072,breech)
         tail=step(-.285,-.33,y);L=lerp(L,.100,tail*step(.50,.40,z))
         low=step(.27,.19,z)*(1-tail)
-        L=lerp(L,.0085,low)
-        fore=step(.28,.20,z)*step(.10,.14,z)*step(.0,.05,y)*step(.185,.155,y)
-        L=np.maximum(L,.034*fore)
+        L=lerp(L,.0135,low*step(.035,.06,z))
+        L=np.where(z<.035,np.minimum(L,.006),L)
+        fore=step(.29,.22,z)*step(.09,.13,z)*step(.0,.05,y)*step(.185,.155,y)
+        L=np.maximum(L,.046*fore)
         hd=step(.315,.375,y)*np.maximum(step(.49,.52,z),step(.425,.45,y))
         face=step(.355,.475,y)
         L=lerp(L,lerp(.032,.0062,face),hd)
@@ -329,7 +330,7 @@ def build(dog,locks=9000):
         tri=V[F];area=.5*np.linalg.norm(np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]),axis=1)
         mid=tri.mean(1);dens=np.ones(len(F))
         if part=='body':
-            dens=1.*np.ones(len(F));dens*=lerp(1.,.55,step(.24,.17,mid[:,2])*(mid[:,1]>-.30))
+            dens=1.*np.ones(len(F));dens*=lerp(1.,1.05,step(.24,.17,mid[:,2])*(mid[:,1]>-.30))*lerp(.5,1.,step(.02,.04,mid[:,2]))
             dens*=lerp(1.,1.7,step(-.29,-.33,mid[:,1]));dens*=lerp(1.,1.35,step(.10,.2,mid[:,1])*step(.30,.36,mid[:,2]))
             dens*=(dog.head(mid)>-.012)
         if part=='head':
