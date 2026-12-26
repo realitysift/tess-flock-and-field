@@ -48,12 +48,38 @@ vec3 coat(vec3 c,vec3 r){
 """
 const BASE="shader_type spatial;\nrender_mode cull_disabled,specular_disabled;\n"+SHARED+"""
 void vertex(){rest=vec3(UV,UV2.x);paint=COLOR.rgb;}
+// Paint the eye by direction from its centre, so it is round at any size:
+// pupil, amber iris that catches light low down, dark rim, wet highlight.
+vec4 eye_paint(vec3 r,vec3 n){
+	vec3 d=(vec3(abs(r.x),r.y,r.z)-vec3(.054,.578,-.463))/vec3(.0225,.0195,.0155);
+	float size_=length(d);
+	if(size_<.90 || size_>1.13) return vec4(0.);
+	d/=size_;
+	float a=acos(clamp(dot(d,normalize(vec3(.30,.03,-.95))),-1.,1.));
+	vec3 iris=mix(vec3(.085,.030,.010),vec3(.40,.165,.045),smoothstep(.35,-.55,d.y));
+	iris*=.82+.18*sin(atan(d.y,d.x)*23.);
+	vec3 c=mix(vec3(.008,.006,.006),iris,smoothstep(.50,.58,a));
+	c=mix(c,vec3(.010,.007,.007),smoothstep(.86,1.0,a));
+	float wet=smoothstep(.955,.975,dot(n,normalize(vec3(-.30,.50,.81))));
+	wet+=.35*smoothstep(.965,.985,dot(n,normalize(vec3(.42,-.12,.90))));
+	return vec4(mix(c,vec3(1.),clamp(wet,0.,1.)*step(a,1.05)),1.);
+}
 void fragment(){
 	float grain=n3(flow(rest)*vec3(190.,190.,20.));
 	ALBEDO=coat(paint,rest)*mix(.70,1.,grain);
 	ROUGHNESS=.95;
 	float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
 	EMISSION=vec3(1.,.72,.40)*rim*.10;
+	if(rest.z<-.44){
+		vec4 eye=eye_paint(rest,NORMAL);
+		if(eye.a>.5){ALBEDO=eye.rgb;EMISSION=eye.rgb*.34;}
+		else if(rest.z<-.532 && dot(paint,vec3(.33))<.05){
+			// Damp leather: soft light along the top of the nose.
+			ALBEDO=vec3(.036,.030,.033);
+			float top=max(dot(NORMAL,normalize(vec3(-.12,.80,.58))),0.);
+			EMISSION=vec3(.80,.84,.92)*(pow(top,5.)*.10+pow(top,26.)*.20);
+		}
+	}
 }
 """
 const SHELL="shader_type spatial;\nrender_mode cull_disabled,specular_disabled;\n"+SHARED+"""
@@ -66,7 +92,8 @@ void vertex(){
 	vec3 r=rest;
 	// Short on the face, feet and lower leg. Long at ruff, breeches and tail.
 	float body=smoothstep(.17,.33,r.y);
-	float head=smoothstep(-.33,-.40,r.z);
+	// Ears are short-haired too. Long hair there tore the thin tips apart.
+	float head=max(smoothstep(-.33,-.40,r.z),smoothstep(.585,.615,r.y)*step(r.z,-.30));
 	float ruff=smoothstep(-.10,-.20,r.z)*(1.-head)*(1.-smoothstep(.50,.60,r.y)*.35);
 	float tail=smoothstep(.27,.36,r.z);
 	tall=mix(.10,1.,max(body,tail));
@@ -82,13 +109,13 @@ void fragment(){
 	if(tall<.13) discard;
 	// No hair on the eyes or nose.
 	if(rest.z<-.44){
-		vec3 eye=(vec3(abs(rest.x),rest.y,rest.z)-vec3(.054,.578,-.468))/vec3(.023,.0205,.018);
+		vec3 eye=(vec3(abs(rest.x),rest.y,rest.z)-vec3(.054,.578,-.466))/vec3(.0245,.0215,.0215);
 		vec3 nose=(rest-vec3(0.,.546,-.572))/vec3(.036,.030,.030);
 		if(dot(eye,eye)<1. || dot(nose,nose)<1.) discard;
 	}
 	// Finer across the coat than along it, so tufts read as combed hair.
 	vec3 f=flow(rest);
-	vec3 p=f*vec3(300.,300.,26.);
+	vec3 p=f*vec3(430.,430.,24.);
 	vec3 cell=floor(p);
 	float id=h3(cell);
 	float clump=n3(f*vec3(58.,58.,7.));
@@ -97,7 +124,7 @@ void fragment(){
 	float thick=sqrt(max(1.-shell/length_,0.))*.66;
 	if(shell>length_ || dot(q,q)>thick*thick) discard;
 	vec3 c=coat(paint,rest);
-	ALBEDO=c*mix(.66,1.12,shell)*mix(.90,1.08,id)*mix(.82,1.08,clump);
+	ALBEDO=c*mix(.74,1.08,shell)*mix(.95,1.04,id)*mix(.87,1.06,clump);
 	ROUGHNESS=1.;
 	float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),2.2);
 	EMISSION=vec3(1.,.70,.38)*rim*mix(.03,.24,shell)*(.35+dot(c,vec3(.33)));

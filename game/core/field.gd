@@ -265,6 +265,7 @@ func set_screen(name_:String):
 		draw_start=0
 	portrait.close()
 	screen=name_
+	if world!=null: apply_view_quality()
 	if world!=null and screen not in ["active","paused"]: world.part_leaves(Vector3.ZERO,Vector3.ZERO,false)
 	if screen=="results":
 		frame_win()
@@ -435,8 +436,14 @@ func apply_view_quality():
 	var pixels:=maxf(1.0,maxf(window.y,sqrt(float(window.x)*window.y*9.0/16.0)))
 	var cap:float=[468.0,900.0,1440.0][tier]
 	vp.mesh_lod_threshold=[2.4,1.5,1.0][tier]
-	vp.msaa_3d=Viewport.MSAA_2X if tier==2 else Viewport.MSAA_DISABLED
-	vp.scaling_3d_scale=clampf(cap/pixels,.5,[.65,1.0,1.0][tier])
+	# Smooth edges. iPhones wait until someone has checked them there: open the
+	# page with ?smooth to try it (godotengine/godot#126426).
+	var smooth:=tier>0 and (not OS.has_feature("web_ios") or str(JavaScriptBridge.eval("location.search")).contains("smooth"))
+	vp.msaa_3d=Viewport.MSAA_4X if smooth and tier==2 else Viewport.MSAA_2X if smooth else Viewport.MSAA_DISABLED
+	var scale_:=clampf(cap/pixels,.5,[.65,1.0,1.0][tier])
+	# Nothing races on these screens, so draw Tess's close-up finer.
+	if smooth and screen in ["title","results","summary"]: scale_=clampf(1350.0/pixels,scale_,1.6)
+	vp.scaling_3d_scale=scale_
 
 func observe_tutorial():
 	# Observe real events even when the player has turned the text off.
