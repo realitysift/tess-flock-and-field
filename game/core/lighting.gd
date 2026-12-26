@@ -36,6 +36,13 @@ func detail()->ImageTexture:
 # Keep the existing batches, geometry, shadow costs and draw count.
 func _flush():
 	super._flush()
+	if first_paddock:
+		var rails:=ShaderMaterial.new()
+		rails.shader=load("res://game/art/paddock/rails.gdshader")
+		rails.set_shader_parameter("sheet",load("res://game/art/paddock/surfaces.webp"))
+		for key in ["post","rail"]:
+			var wood:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
+			if wood: wood.material_override=rails
 	if offham:
 		for key in ["masonry","courses","ragstone","outcrop","bale","timber","trunk","slates"]:
 			var part:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D

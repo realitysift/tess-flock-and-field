@@ -48,10 +48,10 @@ func _put(kind:String, p:Vector3, size:Vector3, tint:Color, basis:=Basis.IDENTIT
     if not batches.has(kind): batches[kind]=[]
     batches[kind].append([Transform3D(basis.scaled_local(size),p),tint])
 
-func _timber(a:Vector3,b:Vector3,width:float,depth:float,color:Color):
+func _timber(a:Vector3,b:Vector3,width:float,depth:float,color:Color,kind:="timber"):
     var direction := b-a
     var up := Vector3.UP if abs(direction.normalized().y)<.98 else Vector3.RIGHT
-    _put("timber",(a+b)*.5,Vector3(width,depth,direction.length()),color,Basis.looking_at(direction,up))
+    _put(kind,(a+b)*.5,Vector3(width,depth,direction.length()),color,Basis.looking_at(direction,up))
 
 func _tuft() -> ArrayMesh:
     var st:=SurfaceTool.new()
@@ -144,6 +144,8 @@ func _flush():
             mesh=instance.mesh
             mat=mesh.surface_get_material(0)
             source.free()
+        elif kind in ["rail","post"]:
+            mesh=preload("res://game/art/paddock/rails.gd").section(kind=="post")
         elif kind in ["tuft","reed"]:
             mesh=_tuft()
             mat.cull_mode=BaseMaterial3D.CULL_DISABLED
@@ -569,11 +571,11 @@ func _fence(a:Vector3,b:Vector3):
     if count==0:return
     for i in count+1:
         var base:=a.lerp(b,float(i)/count)
-        _put("timber",base+Vector3.UP*.57,Vector3(.127,1.15,.127),Color("89633d"))
+        _put("post" if first_paddock else "timber",base+Vector3.UP*.57,Vector3(.127,1.15,.127),Color("89633d"))
         if i==count:continue
         var end:=a.lerp(b,float(i+1)/count)
         for y in [.34,.65,.96]:
-            _timber(base+Vector3.UP*y,end+Vector3.UP*y,.073,.106,Color("b38b5e"))
+            _timber(base+Vector3.UP*y,end+Vector3.UP*y,.073,.106,Color("b38b5e"),"rail" if first_paddock else "timber")
 
 # Clipped yew. A drum and a dome stay under the camera boom's allowance
 # for a round obstacle (1.45 r - 0.30 m) and match its footprint.
