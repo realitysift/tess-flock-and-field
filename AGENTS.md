@@ -18,8 +18,11 @@ This section is current and wins over anything below it. The rest of the file is
 **How to work.**
 - Branch from current `main` and open a pull request. Jay approves merges and anything that goes live.
 - One builder per file at a time. `game/core/field.gd` is the busiest, so agree who has it.
-- A change to `game/sim/`, a level or Tess's traits needs all 21 jobs replayed. The Full campaign workflow does that: add your branch to its list in `.github/workflows/final-six.yml`.
-- `/preview/` on the site is a separate copy with its own save, built by `.github/workflows/preview.yml`. The live game changes only through `.github/workflows/publish-web.yml`.
+- A change to `game/sim/`, a level or Tess's traits needs all 21 jobs replayed. The Full campaign workflow does that.
+- Name your branch `work/astra-<job>`. Every push to it builds a playable copy at https://realitysift.github.io/tess-flock-and-field/astra/ and photographs all 7 farms and 7 screens at `/astra/look.html`. It also replays all 21 jobs. No workflow edits needed.
+- `/preview/` is Claude's copy, with the same pictures at `/preview/look.html`. Compare the two. Copies keep their own save. The live game changes only through `.github/workflows/publish-web.yml`.
+- **Look before you measure.** Open your own `look.html`, name the three weakest things in it, fix them and push again. Do at least three rounds before asking for a review.
+- Judge a change by what a player would notice. Write a test only for something that could break, and put it in the same pull request as the change it protects.
 - Report what a player can now see or do. Skip status rounds that change nothing. Say plainly what you did not test.
 
 ---

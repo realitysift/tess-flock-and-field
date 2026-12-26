@@ -52,6 +52,7 @@ func run():
 		await view(tag+"c-behind",spawn,PI*.75,.30)
 		await view(tag+"d-map",spawn,0.0,1.08)
 		if n==0:
+			await view(tag+"a-start",spawn,0.0,.355)
 			game.set_screen("paused")
 			await create_timer(1.2).timeout
 			await save("screen-5-pause")
