@@ -51,6 +51,10 @@ const BARN_YAW:=-.14
 
 func barn(p:Vector3):
     site(p+BARN_OFFSET,BARN_YAW)
+    if world.first_paddock:
+        load("res://game/art/paddock/village.gd").new().build(self,Vector3(0,0,world.bounds.position.y))
+        hay()
+        return
     # A real recess with a back wall and hay just inside the doors.
     block(Vector3(0,2.1,-3.65),Vector3(10,4.2,.7),Color("392735"))
     block(Vector3(0,3.98,3.6),Vector3(10,.46,.8),Color("d4b68f"))
@@ -86,6 +90,9 @@ func barn(p:Vector3):
     block(Vector3(0,5.08,4.02),Vector3(1.48,1.24,.15),GLASS)
     for y in [4.42,5.74]:
         block(Vector3(0,y,4.12),Vector3(1.74,.13,.12),LIME)
+    hay()
+
+func hay():
     for i in 8:
         var outside:=i>=3
         var k:=i-3 if outside else i
@@ -192,9 +199,10 @@ func wall(p:Vector3,yaw:float,length:float):
 
 func village(bounds:Rect2):
     var north:=Vector3(bounds.get_center().x,0,bounds.position.y)
-    cottage(north+Vector3(3,0,-15),.53,Color("9f4935"))
-    cottage(north+Vector3(23,0,-12),-.09,SLATE)
-    church(north+Vector3(13,-.45,-28))
+    if not world.first_paddock:
+        cottage(north+Vector3(3,0,-15),.53,Color("9f4935"))
+        cottage(north+Vector3(23,0,-12),-.09,SLATE)
+        church(north+Vector3(13,-.45,-28))
     wall(north+Vector3(-3,0,-1.7),0,17)
     wall(Vector3(-12,0,bounds.end.y+1.57),0,18)
 
