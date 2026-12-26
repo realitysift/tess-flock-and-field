@@ -2,9 +2,9 @@ extends Node3D
 ## A curtain call in the real field. Reuse a few of the flock in a quiet
 ## composition. The next job or retry always starts with fresh actors.
 const MARKS:=[
-	Vector3(-.84,-1.7,-1.06),Vector3(.65,-2.36,1.24),
-	Vector3(-1.83,-3.12,1.0),Vector3(-.35,-4.06,-.32),
-	Vector3(1.67,-4.15,1.73),Vector3(-2.6,-5.7,-1.4),
+	Vector3(-1.73,-3.1,-1.06),Vector3(.85,-2.6,1.24),
+	Vector3(-2.87,-4.0,1.0),Vector3(-.61,-4.96,-.32),
+	Vector3(1.67,-4.15,1.73),Vector3(-2.28,-6.55,-1.4),
 	Vector3(.59,-6.18,-.9),Vector3(2.54,-6.64,.35)
 ]
 var rig:Skeleton3D
@@ -82,8 +82,8 @@ func lie_down():
 		var x:float=-1 if side=="l" else 1
 		var f:String="f"+side
 		var b:String="b"+side
-		aim("upper_"+f,"lower_"+f,Vector3(.018*x,-.145,.112))
-		aim("lower_"+f,"ankle_"+f,Vector3(.013*x,-.015,-.187))
+		aim("upper_"+f,"lower_"+f,Vector3(.048*x,-.16,.058))
+		aim("lower_"+f,"ankle_"+f,Vector3(.012*x,.003,-.187))
 		aim("ankle_"+f,"paw_"+f,Vector3(0,-.006,-.055))
 		aim("upper_"+b,"lower_"+b,Vector3(.06*x,-.104,-.114))
 		aim("lower_"+b,"ankle_"+b,Vector3(.012*x,-.045,.189))

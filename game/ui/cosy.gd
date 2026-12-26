@@ -68,6 +68,7 @@ func plank(color:Color,edge:Color,pressed:=false)->StyleBoxFlat:
 func _button(txt:String,parent:Node,callback:Callable,primary:=false)->Button:
 	var b:=super._button(txt,parent,callback,primary)
 	if screen=="active": return b
+	b.custom_minimum_size.y=88
 	var tone:=SUNSET if primary else PLANK
 	var edge:=SUNSET_EDGE if primary else PLANK_EDGE
 	b.add_theme_stylebox_override("normal",plank(tone,edge))
@@ -137,6 +138,7 @@ func _rebuild()->void:
 func trim():
 	if screen=="active": return
 	for s in root.find_children("*","HSlider",true,false):
+		s.custom_minimum_size.y=88
 		var rail:=StyleBoxFlat.new()
 		rail.bg_color=Color("3a2012")
 		rail.set_corner_radius_all(9)
@@ -150,6 +152,7 @@ func trim():
 		for key in ["grabber","grabber_highlight"]: s.add_theme_icon_override(key,small_paw())
 	for b in root.find_children("*","Button",true,false):
 		if b is OptionButton or b is CheckButton:
+			b.custom_minimum_size.y=88
 			b.add_theme_font_override("font",face)
 			b.add_theme_color_override("font_color",Color("fff6e2"))
 			if b is OptionButton:
@@ -208,7 +211,7 @@ func front():
 	var rows:=[["Choose a job","jobs"],["Dogs","dogs"],["Settings","settings"]]
 	for item in rows:
 		var b:=_button(item[0],v,func(): _go(item[1]))
-		b.custom_minimum_size=Vector2(300,68)
+		b.custom_minimum_size=Vector2(300,88)
 		b.add_theme_font_size_override("font_size",24)
 		pop_in(b,.08+.06*row)
 		row+=1
@@ -313,7 +316,7 @@ func caption(parent:Node,txt:String,points:int)->Label:
 func choice(parent:Control,txt:String,callback:Callable,primary:=false)->Button:
 	var b:=_button(txt,parent,callback,primary)
 	b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	b.custom_minimum_size.y=90 if primary else 82
+	b.custom_minimum_size.y=90 if primary else 88
 	b.add_theme_font_size_override("font_size",30 if primary else 24)
 	if primary:
 		b.icon=picture("<path d='M18 10L50 32 18 54Z' fill='#fff4ce' stroke='#9c4213' stroke-width='5' stroke-linejoin='round'/>")
@@ -407,11 +410,11 @@ func homecoming():
 	caption(v,"All home",62)
 	caption(v,"That’ll do, Tess.",32)
 	awards(v,earned)
-	var line:="%s   •   %d stars" % [snapshot.get("title",""),earned]
+	var line:=str(snapshot.get("title",""))
 	if snapshot.get("settings",{}).get("timer",false):
 		var elapsed:=int(snapshot.get("seconds",0))
 		line+="   •   Time: %d:%02d" % [elapsed/60,elapsed%60]
-	caption(v,line,20)
+	caption(v,line,24)
 	if done>0:
 		var score:=caption(v,"%d farms   •   %d jobs   •   %d / %d stars" % [farms.size(),done,total,jobs.size()*3],25)
 		score.add_theme_stylebox_override("normal",_box_color(Color("4a2717eb")))

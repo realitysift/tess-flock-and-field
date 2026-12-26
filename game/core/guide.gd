@@ -38,10 +38,18 @@ func placement(point:Vector2,extent:Vector2,axis:Vector2)->Rect2:
 		origin=origin.lerp(size*.5,.14)
 	return Rect2()
 
-const INK:=Color("193b2e")
+const FACE=preload("res://assets/fonts/Poppins-Bold.ttf")
+const INK:=Color("492917")
+var tag:=StyleBoxFlat.new()
 const GOLD:=Color("ffdc82")
 const CREAM:=Color("fff7e5")
 func _ready():
+	tag.bg_color=INK
+	tag.set_corner_radius_all(18)
+	tag.set_border_width_all(2)
+	tag.border_color=Color("f7bf71")
+	tag.shadow_color=Color("39180588")
+	tag.shadow_size=3
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
@@ -114,9 +122,9 @@ func pin(p:Vector2,h:float,tint:Color,what:String,in_view:bool):
 		point=mid+dir*minf((mid.x-60)/maxf(absf(dir.x),.001),(.137*size.y)/maxf(absf(dir.y),.001))
 	var dist:float=game.sim.dog.p.distance_to(p)
 	var label:=what+"  "+str(roundi(dist))+" m"
-	var f:=ThemeDB.fallback_font
-	var span:=f.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x
-	var box:=placement(point,Vector2(span+18,30),Vector2.RIGHT.rotated(angle))
+	var f:=FACE
+	var span:=f.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,21).x
+	var box:=placement(point,Vector2(span+32,43),Vector2.RIGHT.rotated(angle))
 	if not box.has_area(): return
 	var anchor:=point.clamp(box.position,box.end)
 	if not outside and anchor.distance_to(point)>14:
@@ -125,9 +133,48 @@ func pin(p:Vector2,h:float,tint:Color,what:String,in_view:bool):
 		angle=(point-anchor).angle()
 	if outside:
 		point=anchor+Vector2.RIGHT.rotated(angle)*13.0
-	draw_rect(box,INK)
-	draw_string(f,box.position+Vector2(9,21),label,HORIZONTAL_ALIGNMENT_LEFT,-1,17,tint)
+	draw_style_box(tag,box)
+	draw_string(f,box.position+Vector2(16,29),label,HORIZONTAL_ALIGNMENT_LEFT,-1,21,tint)
 	var tri:=PackedVector2Array()
 	for q in [Vector2(9,0),Vector2(-4,6),Vector2(-4,-6)]: tri.append(point+q.rotated(angle))
 	draw_circle(point,11,INK)
 	draw_colored_polygon(tri,tint)
+
+# Preserve the particular landmark or group taught by each farm, even
+# on the shortest display. The first tip and the drive use the same
+# triggers as the longer lesson stored alongside the level.
+const LESSONS:={
+	"first_paddock":["Walk to the gold ring.","Walk behind them to the gate."],
+	"market_garden":["Circle behind the stray.","Aim for the garden gate."],
+	"meadow_gate":["Find both strays.","Line up with the meadow gate."],
+	"hedge_bend":["Gather the stray.","Go around the hedge."],
+	"orchard_edge":["Gather both groups.","Use the gap in the crop fence."],
+	"long_meadow":["Gather all three groups.","Aim for the middle gap."],
+	"orchard_rows":["Gather the pairs of sheep.","Follow the lane between trees."],
+	"the_turning_gate":["Gather the small groups.","Turn wide past the middle gate."],
+	"orchard_sweep":["Sweep the outer rows.","Line up in the clearing."],
+	"valley_gathering":["Gather both groups in the middle.","Line up with the pen."],
+	"streamside_drive":["Follow the grass by the stream.","Aim for the first gap."],
+	"hill_and_hollow":["Find the small group by the gap.","Leave room to turn."],
+	"downland_drive":["Bring each group to the middle.","Aim for the wide opening."],
+	"chalk_ridge":["Gather the outer groups.","Guide them over the ridge."],
+	"three_gate_trial":["Find the group by the rail.","Leave room between the rails."],
+	"woodland_margin":["Look behind the trees.","Take one group past the trees."],
+	"estate_roundup":["Take the middle group first.","Turn one side into the avenue."],
+	"golden_hill":["Pick a terrace to start on.","Turn on the level ground."],
+	"marsh_patrol":["Use the crossing in the middle.","Guide them along the ditch."],
+	"ditchside_gathering":["Clear the far field first.","Follow the ditch to the crossing."],
+	"tess_grand_trial":["Choose a field to start in.","Let them settle at each crossing."]
+}
+
+func short_tip(job:String,lesson:Dictionary)->String:
+	match lesson.trigger:
+		"look": return "Drag on the right to look."
+		"release": return "Back away to calm the sheep."
+		"focus": return "Hold Focus to creep."
+		"approach":
+			if lesson.id=="approach": return "Walk slowly towards the sheep."
+		"bark": return "Bark to move nearby sheep."
+		"nip": return "Try Nip close to a sheep."
+	if LESSONS.has(job): return LESSONS[job][int(lesson.trigger in ["gate","approach"])]
+	return lesson.text

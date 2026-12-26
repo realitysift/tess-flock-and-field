@@ -472,12 +472,12 @@ func observe_tutorial():
 func teaching_walk()->bool:
 	return index==0 and profile.settings.hints and not hint_closed and not tutorial.has("move")
 
-func hint()->String:
+func hint(brief:=false)->String:
 	if not profile.settings.hints or hint_closed: return ""
 	if sim.practice and sim.occupancy.size()==sim.sheep.size():
-		return "Everyone is in. Keep exploring, or pause to restart practice."
+		return "All in! Keep exploring." if brief else "Everyone is in. Keep exploring, or pause to restart practice."
 	if sim.won: return "All safely in."
-	if teaching_walk(): return "Move Tess at a walk. Slide the left stick up to the gold ring. Let go to stop."
+	if teaching_walk(): return "Push up to the gold ring." if brief else "Move Tess at a walk. Slide the left stick up to the gold ring. Let go to stop."
 	if sim.occupancy.size()==sim.sheep.size(): return "Hold back while the flock settles."
 	if sim.gaps.size()>2 and not sim.passed.is_empty():
 		var goal:int=guide.next_opening(sim)
@@ -485,20 +485,23 @@ func hint()->String:
 			var through:=0
 			for stage in sim.passed.values():
 				if stage>goal: through+=1
+			if brief: return "%d / %d through this gap" % [through,sim.sheep.size()]
 			return "%d/%d through gap %d of %d. Leave room for the turn." % [through,sim.sheep.size(),goal+1,sim.gaps.size()-1]
-		return "Guide this group into the pen. Check behind both fences for strays."
+		return "Take this group to the pen." if brief else "Guide this group into the pen. Check behind both fences for strays."
 	if sim.occupancy.size()>0:
 		for step in sim.level.tutorial:
-			if step.trigger=="win" and step.id=="rescue": return step.text
-		return "Circle wide behind the sheep still outside."
+			if step.trigger=="win" and step.id=="rescue": return "Circle behind the strays." if brief else step.text
+		return "Circle behind the strays." if brief else "Circle wide behind the sheep still outside."
 	if sim.sheep.size()>=18 and sim.passed.is_empty() and not tutorial.has("survey") and sim.ticks>=300 and sim.ticks<630 and not tutorial.has("approach"):
-		return "Pull down on the right to see the field map. Tap Recenter to come back."
-	if sim.dog.speed>4.3 and peak_pressure>0.1: return "Slow down near the flock. Give them room to stay together."
+		return "Swipe down on the right for the map." if brief else "Pull down on the right to see the field map. Tap Recenter to come back."
+	if sim.dog.speed>4.3 and peak_pressure>0.1: return "Slow down near the sheep." if brief else "Slow down near the flock. Give them room to stay together."
 	var nearby:=0.0
 	for s in sim.sheep: nearby=maxf(nearby,s.alert)
 	if sim.gaps.size()>1 and sim.passed.size()==sim.sheep.size():
-		return "The flock is through. Circle wide and guide them towards the pen."
+		return "Walk them towards the pen." if brief else "The flock is through. Circle wide and guide them towards the pen."
 	if sim.gaps.size()>1 and not sim.passed.is_empty():
+		if brief:
+			return "Walk behind the strays." if guide.guide_to_gap(sim) else "Take this group to the pen."
 		var progress:="%d/%d through the gap. " % [sim.passed.size(),sim.sheep.size()]
 		if guide.guide_to_gap(sim): return progress+"Walk behind the remaining group."
 		return progress+"Guide this group to the pen, then circle back."
@@ -510,14 +513,22 @@ func hint()->String:
 		if step.trigger=="focus" and sim.path_length>12: continue
 		if step.trigger=="bark" and (nearby<0.03 or sim.path_length>18): continue
 		if step.trigger=="nip" and sim.nip_target()==null: continue
-		return step.text
-	return "Walk behind the flock towards the gate."
+		return guide.short_tip(sim.level.id,step) if brief else step.text
+	return "Walk behind the flock." if brief else "Walk behind the flock towards the gate."
+
+func field_goal()->String:
+	if sim.practice: return "Practice • No score"
+	if sim.gaps.size()>1:
+		var gap:int=guide.next_opening(sim)
+		if gap<sim.gaps.size()-1:
+			return "Through the gap" if sim.gaps.size()==2 else "Through gap %d of %d" % [gap+1,sim.gaps.size()-1]
+	return "Bring the sheep into the pen"
 
 func update_hud():
 	if not sim: return
 	notice.text=profile.warning
 	stick.teach_walk=teaching_walk()
-	hud.present({"screen":screen,"job_id":sim.level.id,"title":sim.level.title,"jobs":jobs,"dogs":Dogs.ALL,"selected_dog":profile.selected_dog,"practice":sim.practice,"can_practice":jobs[index].get("completed",false),"objective":("Practice • "+sim.level.title+" • No score" if sim.practice else sim.level.objective),"count":sim.occupancy.size(),"total":sim.sheep.size(),"seconds":sim.ticks/60.0,"calm":sim.calm,"stars":stars,"settings":profile.settings,"hint":hint(),"can_bark":not sim.bark_wait,"can_nip":not sim.nip_wait and sim.nip_target()!=null})
+	hud.present({"screen":screen,"job_id":sim.level.id,"title":sim.level.title,"jobs":jobs,"dogs":Dogs.ALL,"selected_dog":profile.selected_dog,"practice":sim.practice,"can_practice":jobs[index].get("completed",false),"objective":field_goal(),"count":sim.occupancy.size(),"total":sim.sheep.size(),"seconds":sim.ticks/60.0,"calm":sim.calm,"stars":stars,"settings":profile.settings,"hint":hint(true),"can_bark":not sim.bark_wait,"can_nip":not sim.nip_wait and sim.nip_target()!=null})
 
 # Keep the live result playable during a storage outage. Retry from the
 # latest profile, never a cached snapshot, and stop on a revision conflict.
