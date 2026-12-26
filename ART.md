@@ -4,6 +4,27 @@ Sol and Jay's art direction, checked against the code by Claude. It leads all sc
 
 **In one line:** premium, colourful, stylised 3D. An idealised English countryside that is peaceful, nostalgic and unmistakably British. Not photorealistic, not blocky, not toy-like.
 
+## The target: Jay's example, 26 December
+Jay shared a picture and said this is where the landscape should go. He can attach it in your chat. It stays out of this public repo. What it shows:
+- **Low golden light from one side.** Warm on every edge that faces it, soft blue-green in the shade. A pale turquoise sky with a few small peach clouds.
+- **Haze that builds with distance.** Four or five layers of hills, each paler and warmer than the one in front, with woods and hedged fields on them.
+- **Flowers thick in the foreground.** Banks of purple and pink flower spikes frame the bottom of the view, then thin out into open golden grass.
+- **Trees with leafy, broken edges.** You can see light through them. One blossom tree stands alone.
+- **One characterful building.** An ivy-covered cottage with a tiled roof, two dormers and brick chimneys, small in the view.
+
+Offham is better than it was, but Jay says the graphics are not there yet. The gap is technique, not effort: solid shapes cannot make leaves, ivy or flowers look like this.
+
+## The leap: painted sheets
+1. **Foliage sheet.** One see-through 1024 px picture of leaf sprays, ivy, blossom, flower spikes, grass seed heads and hedge twigs. Trees become a trunk plus 40 to 90 small cards facing different ways, shaded as one round crown (point each card's normals away from the crown's centre). This replaces the solid ball crowns, and most likely with fewer triangles.
+2. **Surface sheet.** One 1024 px picture of ragstone, brick, roof tiles, weatherboard, plaster and bark, repeated across real shapes.
+3. **Painted distance.** One wide seamless picture per farm of sky, clouds and far hills, on a dome behind everything. It costs almost nothing to draw and gives the haze and depth of the example.
+4. **Light to match.** Set the sun's direction and colour, the haze and the shade colour from the painted distance, so near and far belong together.
+5. **Foreground banks.** Flower cards in drifts along the field edges, thickest near the start and the gates. None where the player steers or the flock runs.
+
+Make these pictures yourselves with your own image tool, for this game. Do not trace or crop Jay's example, a photo or anyone's game. Keep each under 500 KB as WebP where you can. Use alpha scissor for cut-outs, not blending. Hedges and bushes must still fold away from the lens (`part_leaves` in `lighting.gd`).
+
+**Prove it once first:** one tree, one bank of flowers and the painted distance at First Paddock. When that beats the present picture, do the rest of Offham, then the other farms.
+
 ## The look
 - **Colour:** rich greens, warm gold light, bright wildflowers, blue in the sky. Soft shadows that stay colourful, never grey.
 - **Shape:** rounded, slightly uneven and organic. No bare boxes, perfect cylinders or ruler-straight ridges. "Low-poly" is how we build, never how it should look.
@@ -24,7 +45,7 @@ Sol and Jay's art direction, checked against the code by Claude. It leads all sc
 
 ## How to build it
 - **A shared kit first.** Walls, roofs, stone, timber, trees, hedges and flowers that all seven farms can use. Build it once in Offham.
-- **Shape in the mesh, detail in one small texture.** Bevelled edges, sagging roof lines and uneven stones as real geometry. One shared painted texture, 1024 px at most, for stone, slate, wood, plaster and bark. Paint it ourselves. No downloaded textures.
+- **Shape in the mesh, detail in one small texture.** Bevelled edges, sagging roof lines and uneven stones as real geometry. Use the two painted sheets above. No downloaded textures.
 - **Vary each copy** by tint, scale and turn, so no two neighbours match.
 - **Hide the grass edge** by matching the ground colour and pattern to the grass above it, then fading tall blades into short ones. Do not solve it by adding thousands more blades.
 - **Bake soft shading** into vertex colours under eaves, at wall feet and inside crowns. It costs nothing to draw.

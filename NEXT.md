@@ -7,9 +7,9 @@ One game, built together on `work/fields`. Read "Read this first" in `AGENTS.md`
 
 | # | Job | Suggested | Who | State | Next step | Files |
 |---|---|---|---|---|---|---|
-| 1 | [Offham looks like the concept video](https://github.com/realitysift/tess-flock-and-field/issues/120) | Astra Medium | Astra Medium | In review | Claude's checks passed. Cottage fix in the review on #120, then job 3 | `game/art/`, `game/core/lighting.gd` |
+| 1 | [Offham looks like the concept video](https://github.com/realitysift/tess-flock-and-field/issues/120) | Astra Medium | Astra Medium | Not there yet | Jay wants a bigger leap. Do "The leap" in `ART.md`: one tree, one flower bank and the painted distance first | `game/art/`, `game/core/lighting.gd` |
 | 2 | [Screens and a real ending](https://github.com/realitysift/tess-flock-and-field/issues/122) | Astra High | Astra High | Ready for review | Claude's checks passed. Smaller hint box next, from the review on #122 | `game/ui/`, `survey.gd`, `guide.gd`, `portrait.gd`, `field_hud.gd`, `field.gd` |
-| 3 | [Seven farms you can tell apart](https://github.com/realitysift/tess-flock-and-field/issues/121) | Astra Medium | waiting | After Jay likes job 1 | Mereworth | as job 1 |
+| 3 | [Seven farms you can tell apart](https://github.com/realitysift/tess-flock-and-field/issues/121) | Astra Medium | waiting | After Jay likes the new Offham | Mereworth | as job 1 |
 | 4 | [Never stutters, always fluffy](https://github.com/realitysift/tess-flock-and-field/issues/123) | Astra High | waiting | After jobs 1 to 3 | Find the three costliest things | wool in `fur.gd`, `feel.gd` |
 | 5 | [The Android app](https://github.com/realitysift/tess-flock-and-field/issues/124) | Astra High | waiting | Last | Settle the signing key with Jay | `game/platform/`, `export_presets.cfg` |
 | – | Sheep sounds | Claude | waiting | Needs a longer recording | Jay to send or choose one | `assets/sheep.bank` |
@@ -18,6 +18,7 @@ One game, built together on `work/fields`. Read "Read this first" in `AGENTS.md`
 The suggested names are only suggestions. Anyone can pick up any line.
 
 ## Notes for whoever is next
+- Balanced now smooths its edges (2x MSAA), and draws the title and win screens finer. iPhones keep the old way until someone checks `?smooth` on one. Tess's eyes, nose and ears are redrawn in `fur.gd`.
 - **New since both of you last pushed:** Claude changed the camera and `part_leaves` in `lighting.gd`. Hedges and bushes now fold away in front of the lens. Pull before you start, and keep both.
 - Screens (#122) checked at three sizes. The gallery stages the ending on Offham without a save. Completing all 21 jobs shows campaign totals. Replay the Grand Trial to see them again. Check the first crossing says 40 sheep still to cross.
 - Offham uses `offham.gd` and `wildflowers.gd`. The first track reaches the barn. The side gates have shorter tracks. Local Balanced peak across all three jobs was 1,284,868 triangles and 245 draws facing the Meadow Gate flock. Check that view on phones.
