@@ -321,12 +321,12 @@
     },
     {
       "id": "bark",
-      "text": "A single bark can encourage nearby sheep to move. It is optional.",
+      "text": "Bark and every sheep nearby runs. Bark as often as you like.",
       "trigger": "bark"
     },
     {
       "id": "nip",
-      "text": "The nip button is optional and only works in the right close position.",
+      "text": "Get right up to a slow sheep and nip. It bolts and its friends follow.",
       "trigger": "nip"
     },
     {

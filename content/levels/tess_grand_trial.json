@@ -200,7 +200,7 @@
  "objective": "The last trial: 160 sheep, four fields and three crossings. Bring every one home.",
  "tutorial": [
   {"id": "orient", "trigger": "move", "text": "Four fields, forty sheep in each. Choose your order before you start the drive."},
-  {"id": "lane", "trigger": "gate", "text": "Settle the flock after each crossing, then turn it towards the next."},
+  {"id": "lane", "trigger": "gate", "text": "Bunch the flock up after each crossing, then turn it towards the next."},
   {"id": "rescue", "trigger": "win", "text": "Walk back through every field for strays. The trial ends with all 160 home."}
  ],
  "environment": "romney_marsh"

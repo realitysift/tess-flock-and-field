@@ -422,7 +422,7 @@
     },
     {
       "id": "rescue",
-      "text": "Check both fields for strays. Circle wide behind the sheep still outside the pen and gently guide them in.",
+      "text": "Check both fields for strays. Circle wide behind the sheep still outside the pen and drive them in.",
       "trigger": "win"
     }
   ],

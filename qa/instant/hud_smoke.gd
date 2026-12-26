@@ -29,7 +29,7 @@ func _run() -> void:
 	root.add_child(hud)
 	hud.command.connect(func(name,value): events.append([name,value]))
 	await process_frame
-	var state := {"screen":"active","objective":"Gather all sheep","count":2,"total":6,"calm":0.8,"hint":"Walk around the flock","can_bark":true,"can_nip":false}
+	var state := {"screen":"active","objective":"Gather all sheep","count":2,"total":6,"pace":{"stars":3,"left":0.8},"hint":"Walk around the flock","can_bark":true,"can_nip":false}
 	hud.present(state)
 	for i in 12: await process_frame
 	check(hud.root.size == Vector2(1280,720),"explicit landscape viewport")

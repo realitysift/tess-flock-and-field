@@ -2,6 +2,7 @@ extends Node3D
 const Flock=preload("res://game/sim/flock.gd")
 const Actor=preload("res://game/core/actor.gd")
 const Profile=preload("res://game/core/profile.gd")
+const Pace=preload("res://game/core/pace.gd")
 const DogScene=preload("res://assets/tess.glb")
 const SheepScene=preload("res://assets/sheep.glb")
 var hud=preload("res://game/ui/cosy.gd").new()
@@ -505,16 +506,15 @@ func hint(brief:=false)->String:
 		return "Circle behind the strays." if brief else "Circle wide behind the sheep still outside."
 	if sim.sheep.size()>=18 and sim.passed.is_empty() and not tutorial.has("survey") and sim.ticks>=300 and sim.ticks<630 and not tutorial.has("approach"):
 		return "Swipe down on the right for the map." if brief else "Pull down on the right to see the field map. Tap Recenter to come back."
-	if sim.dog.speed>4.3 and peak_pressure>0.1: return "Slow down near the sheep." if brief else "Slow down near the flock. Give them room to stay together."
 	var nearby:=0.0
 	for s in sim.sheep: nearby=maxf(nearby,s.alert)
 	if sim.gaps.size()>1 and sim.passed.size()==sim.sheep.size():
-		return "Walk them towards the pen." if brief else "The flock is through. Circle wide and guide them towards the pen."
+		return "Drive them to the pen." if brief else "The flock is through. Circle wide and guide them towards the pen."
 	if sim.gaps.size()>1 and not sim.passed.is_empty():
 		if brief:
-			return "Walk behind the strays." if guide.guide_to_gap(sim) else "Take this group to the pen."
+			return "Get behind the strays." if guide.guide_to_gap(sim) else "Take this group to the pen."
 		var progress:="%d/%d through the gap. " % [sim.passed.size(),sim.sheep.size()]
-		if guide.guide_to_gap(sim): return progress+"Walk behind the remaining group."
+		if guide.guide_to_gap(sim): return progress+"Get behind the remaining group."
 		return progress+"Guide this group to the pen, then circle back."
 	for step in sim.level.tutorial:
 		if step.trigger=="win" or tutorial.has(step.trigger): continue
@@ -522,10 +522,10 @@ func hint(brief:=false)->String:
 		if step.trigger=="look" and sim.path_length>5: continue
 		if step.trigger=="release" and nearby<0.65: continue
 		if step.trigger=="focus" and sim.path_length>12: continue
-		if step.trigger=="bark" and (nearby<0.03 or sim.path_length>18): continue
+		if step.trigger=="bark" and nearby<0.03: continue
 		if step.trigger=="nip" and sim.nip_target()==null: continue
 		return guide.short_tip(sim.level.id,step) if brief else step.text
-	return "Walk behind the flock." if brief else "Walk behind the flock towards the gate."
+	return "Get behind them and run!" if brief else "Get behind the flock and run them to the gate."
 
 func field_goal()->String:
 	if sim.practice: return "Practice • No score"
@@ -539,7 +539,7 @@ func update_hud():
 	if not sim: return
 	notice.text=profile.warning
 	stick.teach_walk=teaching_walk()
-	hud.present({"screen":screen,"job_id":sim.level.id,"title":sim.level.title,"jobs":jobs,"dogs":Dogs.ALL,"selected_dog":profile.selected_dog,"practice":sim.practice,"can_practice":jobs[index].get("completed",false),"objective":field_goal(),"count":sim.occupancy.size(),"total":sim.sheep.size(),"seconds":sim.ticks/60.0,"calm":sim.calm,"stars":stars,"settings":profile.settings,"hint":hint(true),"can_bark":not sim.bark_wait,"can_nip":not sim.nip_wait and sim.nip_target()!=null})
+	hud.present({"screen":screen,"job_id":sim.level.id,"title":sim.level.title,"jobs":jobs,"dogs":Dogs.ALL,"selected_dog":profile.selected_dog,"practice":sim.practice,"can_practice":jobs[index].get("completed",false),"objective":field_goal(),"count":sim.occupancy.size(),"total":sim.sheep.size(),"seconds":sim.clock/60.0,"pace":Pace.read(sim.level.id,sim.clock),"stars":stars,"settings":profile.settings,"hint":hint(true),"can_bark":not sim.bark_wait,"can_nip":not sim.nip_wait and sim.nip_target()!=null})
 
 # Keep the live result playable during a storage outage. Retry from the
 # latest profile, never a cached snapshot, and stop on a revision conflict.
@@ -666,7 +666,7 @@ func _physics_process(_dt):
 		step_distance=0.0
 		sound.cue("footstep",{"gain":0.20,"pitch":1.0+sin(sim.ticks)*0.08})
 	if victory:
-		stars=1+int(sim.calm>=0.65)+int(sim.calm>=0.90 and sim.path_length<sim.dog.p.distance_to(Flock.point(sim.level.dog.p))*1.8+19)
+		stars=Pace.stars(sim.level.id,sim.clock)
 		retries=0
 		var first_clear:bool=not jobs[index].completed
 		after_write(profile.record(sim.level.id,stars))

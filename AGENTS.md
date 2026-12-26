@@ -9,6 +9,7 @@ This section is current and wins over anything below it. The rest of the file is
 - Tess has weight. Skidding at speed is wanted. Do not spend time on paw-slide or planted-foot limits.
 - The look is warm and nostalgic, with thick grass and real fur. `ART.md` leads it, including the light for each farm. The menu is a living farm scene with wooden buttons and paw prints, not web panels.
 - Children play this. Rewards are earned and shown plainly. No loot boxes, random rewards, near misses, ads or purchases.
+- Stars are for pace, never for calm or creeping (`game/core/pace.gd`). Sheep gallop when chased, barked at or nipped, and none of that ever costs a star. Slow play is always allowed and always gets one star.
 - Four dogs. Tess is the strongest overall. Her traits stay at exactly 1.0, because the 21 recorded drives depend on them.
 - The camera starts gentle, eases in and stays level on a sideways swipe. Only the player tilts it. Nothing in the game may swing it towards the ground. Scenery between the lens and the dog folds away instead (`part_leaves` in `lighting.gd`), so new hedges and bushes should use the leaf material.
 - It must stay smooth on iPhone Safari and Android Chrome. The shared preview is the safe place to try things. The live site is not.
@@ -22,7 +23,7 @@ This section is current and wins over anything below it. The rest of the file is
 - **Stop or swap:** update your line in `NEXT.md` in the same push: what works, what is half done and the next step. Whoever comes next should need nothing else.
 - Two people at once is fine if they are on different lines of `NEXT.md`, which lists the files for each. Need a change in someone else's file? Make it small, say so in the commit message and push it soon.
 - `main` is the version Jay has approved. One open pull request carries `work/fields` into it. Only Jay's yes merges it, and the live site changes only when he says so.
-- A change to `game/sim/`, a level or Tess's traits must keep all 21 recorded drives passing.
+- A change to `game/sim/`, a level or Tess's traits must keep all 21 recorded drives passing, both the walking ones (`routes.gd`) and the flat-out ones (`chase.gd`).
 - Pull requests #75, #91, #96 and #113 are leftovers from 23 December. Do not build on them.
 - **Look before you measure.** Open `look.html`, name the three weakest things in your part, fix them and push again. Do at least three rounds before calling it done.
 - Judge a change by what a player would notice. Write a test only for something that could break, and push it with the change it protects.

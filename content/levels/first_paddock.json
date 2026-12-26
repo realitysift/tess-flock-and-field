@@ -208,17 +208,22 @@
     },
     {
       "id": "approach",
-      "text": "Walk towards the sheep slowly. They move away from Tess.",
+      "text": "Run at the sheep! They gallop away from Tess.",
       "trigger": "approach"
     },
     {
+      "id": "bark",
+      "text": "Press Bark. Every sheep nearby runs. Bark as often as you like.",
+      "trigger": "bark"
+    },
+    {
       "id": "release",
-      "text": "If they spread out, back away and give them room to settle.",
+      "text": "If they scatter, circle wide and bring them back together.",
       "trigger": "release"
     },
     {
       "id": "drive",
-      "text": "Walk behind the flock and guide it through the open gate.",
+      "text": "Get behind the flock and drive it through the open gate.",
       "trigger": "gate"
     },
     {

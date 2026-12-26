@@ -76,4 +76,4 @@ func update_pose(a,ground:float,action:="",event:=0,straight_release:=false):
 		player.seek(start*player.get_animation(clip).length,true)
 		pose=clip
 	var nominal:float=speeds.get(clip,0)
-	player.speed_scale=clampf(a.speed/nominal,0,1.65) if nominal>0 else 1.0
+	player.speed_scale=clampf(a.speed/nominal,0,1.65 if gesture else 2.2) if nominal>0 else 1.0

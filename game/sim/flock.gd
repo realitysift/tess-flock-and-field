@@ -7,7 +7,12 @@ const CELL := 5.0
 const WOOL_CORE := 0.875
 const CONTACT_RANGE := 1.36
 const BARK_RANGE := 7.5
-const NIP_RANGE := 1.28
+const NIP_RANGE := 1.70
+# Chase, bark or nip and the flock runs. Walk quietly and it still walks.
+# A bark carries for a couple of seconds, so timing beats hammering it.
+const CHASE_AT:=5.3
+const FLOCK_PACE:=6.2
+const FLOCK_TOP:=6.9
 const TROT_AT:=1.75
 const RUN_AT:=3.65
 const SPRINT_AT:=5.55
@@ -20,6 +25,7 @@ class Animal:
 	var target := Vector2.ZERO
 	var yaw:float
 	var alert := 0.0
+	var hurry := 0.0
 	var impulse := Vector2.ZERO
 	var trait_scale := 1.0
 	var regroup := Vector2.ZERO
@@ -54,8 +60,9 @@ var neighbourhoods:={}
 var level:Dictionary
 var occupancy := {}
 var passed := {}
-var calm := 1.0
 var ticks := 0
+# The clock for stars. It waits for the player's first move.
+var clock := 0
 var dwell_ticks := 0
 var won := false
 var practice := false
@@ -64,7 +71,6 @@ var nip_wait := 0
 var action := ""
 var action_id := 0
 var last_action := -1000
-var disturbance := 0.0
 var path_length := 0.0
 
 static func point(a:Array) -> Vector2:
@@ -261,19 +267,23 @@ func actions(bark:bool,nip:bool):
 	action=""
 	if bark and not bark_wait:
 		action="bark"
-		bark_wait=66
+		bark_wait=48
 		for s in sheep:
 			var to:=s.p-dog.p
 			if to.length()<BARK_RANGE*traits.bark and unobstructed(dog.p,s.p):
 				s.impulse+=to.normalized()*(1.0-to.length()/(BARK_RANGE*traits.bark))*3.0
+				s.hurry=1.0
 	elif nip and not nip_wait:
 		var s:=nip_target()
 		if s!=null:
-			s.impulse=(s.p-dog.p).normalized()*1.85
-			nip_wait=90
+			s.impulse=(s.p-dog.p).normalized()*3.4
+			s.hurry=1.0
+			# One bolts and the ewes beside it go too.
+			for other in sheep:
+				if other!=s and other.p.distance_squared_to(s.p)<16.0 and unobstructed(other.p,s.p): other.hurry=maxf(other.hurry,.75)
+			nip_wait=45
 			action="nip"
 	if action!="":
-		if ticks-last_action<170: disturbance+=0.11
 		action_id+=1
 		last_action=ticks
 
@@ -362,12 +372,14 @@ func steer(s:Animal,focus:bool):
 	if distance<radius and unobstructed(s.p,dog.p):
 		pressure=(1.0-distance/radius)*(0.7 if focus else 1.0)*(1.0+approach*0.15)
 	s.alert=move_toward(s.alert,minf(1,pressure+s.impulse.length()*0.35),DT*(2.0 if pressure>s.alert else 0.52))
+	if dog.speed>CHASE_AT and pressure>.04 and approach>1.5: s.hurry=move_toward(s.hurry,1.0,DT*3.0)
+	else: s.hurry=move_toward(s.hurry,0.0,DT*(1.6 if s.in_pen else .42))
 	var v:=direction*minf(5.5,pressure*5.4)+s.impulse
 	s.impulse*=0.925
 	if neighbours>0:
 		centre/=neighbours
 		align/=neighbours
-		v+=centre.limit_length(2.8)*lerpf(0.16,0.46,minf(1,s.alert*2.8+align.length()*0.45))
+		v+=centre.limit_length(2.8)*lerpf(0.16,0.46,minf(1,s.alert*2.8+align.length()*0.45))*(1.0+.7*s.hurry)
 		v+=align*0.24
 	# A scattered animal seeks the closest visible companion when disturbed.
 	# Spread long-range scans over ticks, keep the near field on the spatial grid.
@@ -382,7 +394,6 @@ func steer(s:Animal,focus:bool):
 				s.regroup=(other.p-s.p).normalized()
 		v+=s.regroup*minf(1.45,pressure*6+s.alert*2.0)
 	else: s.regroup=Vector2.ZERO
-	if s.alert>0.8 and approach>3.8: disturbance+=0.14*DT/sheep.size()
 	# A local gate steers only approaching animals already being driven across it.
 	for gap in gaps:
 		if pressure<.005: break
@@ -394,7 +405,7 @@ func steer(s:Animal,focus:bool):
 		var bearing:=towards.normalized()
 		var drive:=direction.dot(bearing)
 		if drive>.36 and towards.length_squared()>1.0 and unobstructed(s.p,mid):
-			var weight:=smoothstep(.36,.81,drive)*.72
+			var weight:=smoothstep(.36,.81,drive)*lerpf(.72,.92,s.hurry)
 			v=v.lerp(bearing*v.length(),weight)
 		if towards.length_squared()>55.0: continue
 		var tangent:Vector2=(gap[1]-gap[0]).normalized()
@@ -412,6 +423,9 @@ func steer(s:Animal,focus:bool):
 	if s.escape_ticks>0:
 		v=s.escape_axis*(2.55*s.trait_scale)
 		s.escape_ticks-=1
+	if s.hurry>0.0 and s.alert>.05:
+		var pace:=v.length()
+		if pace>.3: v*=maxf(1.0,FLOCK_PACE*s.hurry/pace)
 	v+=avoid
 	if s.alert>0.73: s.state="flight"
 	elif s.alert>0.14: s.state="drive"
@@ -419,7 +433,7 @@ func steer(s:Animal,focus:bool):
 	elif s.alert>0.04: s.state="alert"
 	else: s.state="graze"
 	if pressure<0.001 and s.alert<0.03 and v.length()<0.22: v=Vector2.ZERO
-	s.target=v.limit_length(4.6*s.trait_scale)
+	s.target=v.limit_length(lerpf(4.6,FLOCK_TOP,s.hurry)*s.trait_scale)
 
 # This is route guidance only. A drive around an open divider tip is
 # legitimate. A disconnected paddock beyond the same infinite line is not.
@@ -447,7 +461,7 @@ func passage_crossed(index:int,prev:Vector2,p:Vector2,forward:bool)->bool:
 
 func move_ewe(s:Animal):
 	var prev:=s.p
-	var p:=constrained(prev+s.v.move_toward(s.target,7.5*DT)*DT,EWE)
+	var p:=constrained(prev+s.v.move_toward(s.target,lerpf(7.5,13.0,s.hurry)*DT)*DT,EWE)
 	if p.distance_squared_to(dog.p)<(DOG+EWE)*(DOG+EWE):
 		p=constrained(dog.p+(p-dog.p).normalized()*(DOG+EWE),EWE)
 	# Do not crowd a neighbour stuck at a fence. Reject the inward component
@@ -502,10 +516,10 @@ func score() -> bool:
 func step(axis:Vector2,sprint:=false,focus:=false,bark:=false,nip:=false) -> bool:
 	if won: return false
 	ticks+=1
+	if clock>0 or axis.length_squared()>.0001 or bark or nip: clock+=1
 	advance_dog(axis.limit_length(),sprint,focus)
 	actions(bark,nip)
 	grid()
 	for s in sheep: steer(s,focus)
 	for s in sheep: move_ewe(s)
-	calm=clampf(1.0-disturbance,0.0,1.0)
 	return score()

@@ -152,7 +152,7 @@ func pin(p:Vector2,h:float,tint:Color,what:String,in_view:bool):
 # on the shortest display. The first tip and the drive use the same
 # triggers as the longer lesson stored alongside the level.
 const LESSONS:={
-	"first_paddock":["Walk to the gold ring.","Walk behind them to the gate."],
+	"first_paddock":["Walk to the gold ring.","Get behind them. Run to the gate."],
 	"market_garden":["Circle behind the stray.","Aim for the garden gate."],
 	"meadow_gate":["Find both strays.","Line up with the meadow gate."],
 	"hedge_bend":["Gather the stray.","Go around the hedge."],
@@ -172,17 +172,17 @@ const LESSONS:={
 	"golden_hill":["Pick a terrace to start on.","Turn on the level ground."],
 	"marsh_patrol":["Use the crossing in the middle.","Guide them along the ditch."],
 	"ditchside_gathering":["Clear the far field first.","Follow the ditch to the crossing."],
-	"tess_grand_trial":["Choose a field to start in.","Let them settle at each crossing."]
+	"tess_grand_trial":["Choose a field to start in.","Bunch them up before each crossing."]
 }
 
 func short_tip(job:String,lesson:Dictionary)->String:
 	match lesson.trigger:
 		"look": return "Drag on the right to look."
-		"release": return "Back away to calm the sheep."
-		"focus": return "Hold Focus to creep."
+		"release": return "Circle wide to gather them."
+		"focus": return "Hold Focus for tight turns."
 		"approach":
-			if lesson.id=="approach": return "Walk slowly towards the sheep."
-		"bark": return "Bark to move nearby sheep."
-		"nip": return "Try Nip close to a sheep."
+			if lesson.id=="approach": return "Run at the sheep!"
+		"bark": return "Bark! They all run."
+		"nip": return "Nip a slow one to make it bolt."
 	if LESSONS.has(job): return LESSONS[job][int(lesson.trigger in ["gate","approach"])]
 	return lesson.text

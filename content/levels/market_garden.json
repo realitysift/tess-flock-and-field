@@ -257,7 +257,7 @@
     },
     {
       "id": "focus",
-      "text": "Try crouch for slower, more precise movement near the sheep.",
+      "text": "Hold Focus for slow, careful turns close to the sheep.",
       "trigger": "focus"
     },
     {

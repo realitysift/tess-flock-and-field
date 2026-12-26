@@ -384,7 +384,7 @@ func intermission():
 	var wood:=_box_color(Color("4a2717eb"))
 	stats.add_theme_stylebox_override("normal",wood)
 	var praise:String="Well done, "+preload("res://game/core/dogs.gd").find(snapshot.get("selected_dog","tess")).name+"!"
-	if earned<3: praise="Next time, approach more gently." if snapshot.get("calm",1.0)<.65 else "Try a shorter, calmer drive."
+	praise=praise+" "+pace_note(earned) if earned>=3 else pace_note(earned)
 	caption(v,praise,26)
 	if jobs.is_empty() or snapshot.get("job_id","")!=jobs.back().id:
 		choice(v,"Next job",func(): _send("next"),true)

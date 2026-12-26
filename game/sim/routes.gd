@@ -539,6 +539,6 @@ func _initialize():
 			print("HEDGE forward crossings ",sim.passed.size())
 			ok=ok and sim.passed.size()==18
 		for s in sim.sheep: ok=ok and sim.inside(s.p)
-		print("PASS " if ok else "FAIL ",id," sheep ",sim.occupancy.size()," ticks ",sim.ticks," dwell ",sim.dwell_ticks," calm ",sim.calm)
+		print("PASS " if ok else "FAIL ",id," sheep ",sim.occupancy.size()," ticks ",sim.ticks," dwell ",sim.dwell_ticks)
 		if not ok: failures+=1
 	quit(1 if failures else 0)

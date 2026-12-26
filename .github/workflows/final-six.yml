@@ -65,6 +65,8 @@ jobs:
           run() { echo "::group::$*"; "$GODOT" --headless "$@" 2>&1 | tee one.log; code=${PIPESTATUS[0]}; echo "::endgroup::"
             if [ "$code" != 0 ] || grep -qE 'SCRIPT ERROR|^FAIL ' one.log; then echo "CHECK FAILED $*"; bad=1; else echo "CHECK OK $*"; fi; }
           run -s game/platform/start_stage.gd
+          run -s game/sim/chase.gd
+          run -s game/sim/regression.gd
           run --fixed-fps 60 -s tools/art/last_farms_check.gd -- --test-profile
           run --fixed-fps 60 -s game/core/play_test.gd -- --test-profile
           run --fixed-fps 60 -s game/platform/save_test.gd -- --test-profile

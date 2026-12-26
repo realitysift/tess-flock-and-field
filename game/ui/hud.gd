@@ -15,7 +15,8 @@ var root: Control
 var body: Control
 var objective: Label
 var count_label: Label
-var calm_bar: ProgressBar
+var pace_bar: ProgressBar
+var pace_label: Label
 var hint: Label
 var hint_row: HBoxContainer
 var timer_label: Label
@@ -232,7 +233,8 @@ func _clear() -> void:
 		child.queue_free()
 	objective = null
 	count_label = null
-	calm_bar = null
+	pace_bar = null
+	pace_label = null
 	hint = null
 	hint_row = null
 	timer_label = null
@@ -252,7 +254,14 @@ func present(data: Dictionary) -> void:
 		_rebuild()
 	if screen == "active":
 		_present_coach(data)
-		calm_bar.value = clampf(float(data.get("calm",1)),0,1)
+		# Stars still on offer. The bar empties, then the next star down takes
+		# over. One star is always safe and its bar never moves.
+		var pace:Dictionary=data.get("pace",{})
+		pace_bar.visible = not bool(data.get("practice",false))
+		pace_label.visible = pace_bar.visible
+		pace_bar.value = clampf(float(pace.get("left",1)),0,1)
+		var offer := int(pace.get("stars",3))
+		pace_label.text = "1 star" if offer==1 else "%d stars" % offer
 		timer_label.visible = bool(data.get("settings",{}).get("timer",false))
 		var seconds := maxi(0,int(data.get("seconds",0)))
 		timer_label.text = "%d:%02d" % [seconds/60,seconds%60]
@@ -446,13 +455,7 @@ func _rebuild() -> void:
 		else:
 			v.add_child(_label("★".repeat(earned) + "☆".repeat(3-earned),34))
 		v.add_child(_label("Best: %d / 3 stars • %d / %d jobs complete" % [best,done,available],18))
-		var calm := clampf(float(snapshot.get("calm",0)),0,1)
-		if earned == 3:
-			v.add_child(_label("Excellent calm, efficient handling.",18))
-		elif calm < 0.65:
-			v.add_child(_label("All sheep gathered. Next time, approach more gently and give the flock space.",18))
-		else:
-			v.add_child(_label("All sheep gathered. Aim for a calm flock and an efficient route for the third star.",18))
+		v.add_child(_label("All sheep home. "+pace_note(earned),18))
 		if bool(snapshot.get("settings",{}).get("timer",false)):
 			var elapsed := maxi(0,int(snapshot.get("seconds",0)))
 			v.add_child(_label("Time: %d:%02d" % [elapsed/60,elapsed%60],18))
@@ -483,6 +486,16 @@ func _rebuild() -> void:
 		_button("Dogs",v,func(): _go("dogs"))
 		_button("Settings",v,func(): _go("settings"))
 
+static func clock_text(seconds:float)->String:
+	var whole:=maxi(0,int(seconds))
+	return "%d:%02d" % [whole/60,whole%60]
+
+func pace_note(earned:int)->String:
+	var goals:Array=snapshot.get("pace",{}).get("goals",[])
+	var time:=clock_text(float(snapshot.get("seconds",0)))
+	if earned>=3 or goals.is_empty(): return "Your time: %s." % time
+	return "Your time: %s. Beat %s for %d stars." % [time,clock_text(goals[2-earned]),earned+1]
+
 func _build_hud() -> void:
 	# The lead owns lower-left joystick and remaining open-space camera input.
 	var p := _panel(root,Vector4(0.02,0.025,0.49,0.025),Vector4.ZERO)
@@ -504,24 +517,24 @@ func _build_hud() -> void:
 	count_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	count_label.add_theme_color_override("font_color", GOLD)
 	stats.add_child(count_label)
-	var calm_label := _label("Calm",15)
-	calm_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	stats.add_child(calm_label)
-	calm_bar = ProgressBar.new()
-	calm_bar.max_value = 1
-	calm_bar.show_percentage = false
-	calm_bar.custom_minimum_size = Vector2(72,8)
+	pace_label = _label("3 stars",15)
+	pace_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	stats.add_child(pace_label)
+	pace_bar = ProgressBar.new()
+	pace_bar.max_value = 1
+	pace_bar.show_percentage = false
+	pace_bar.custom_minimum_size = Vector2(72,8)
 	var track := StyleBoxFlat.new()
 	track.bg_color = Color("#263d35")
 	track.set_corner_radius_all(4)
 	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color("#b9db85")
+	fill.bg_color = Color("#ffd166")
 	fill.set_corner_radius_all(4)
-	calm_bar.add_theme_stylebox_override("background", track)
-	calm_bar.add_theme_stylebox_override("fill", fill)
-	calm_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	calm_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stats.add_child(calm_bar)
+	pace_bar.add_theme_stylebox_override("background", track)
+	pace_bar.add_theme_stylebox_override("fill", fill)
+	pace_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pace_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stats.add_child(pace_bar)
 	timer_label = _label("",16)
 	timer_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	stats.add_child(timer_label)

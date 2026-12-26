@@ -64,7 +64,7 @@ func _present_coach(data:Dictionary)->void:
 
 func _compact_coach()->void:
 	var stats:=count_label.get_parent() as HBoxContainer
-	var calm_label:=stats.get_child(1) as Label
+	var stars_label:=stats.get_child(1) as Label
 	var lines:=stats.get_parent() as VBoxContainer
 	var panel:=lines.get_parent() as PanelContainer
 	var frame:=panel.get_theme_stylebox("panel") as StyleBoxFlat
@@ -88,8 +88,8 @@ func _compact_coach()->void:
 	objective.clip_text=true
 	objective.add_theme_font_size_override("font_size",20)
 	objective.custom_minimum_size.x=198
-	calm_bar.custom_minimum_size=Vector2(50,12)
-	calm_label.add_theme_font_size_override("font_size",17)
+	pace_bar.custom_minimum_size=Vector2(50,12)
+	stars_label.add_theme_font_size_override("font_size",17)
 	timer_label.add_theme_font_size_override("font_size",18)
 	var skip:=hint_row.get_child(0) as Button
 	skip.accessibility_name=skip.text
