@@ -172,7 +172,7 @@ tube([(0,y,z,r,q,'head') for y,z,r,q in [(.293,.562,.005,.012),(.331,.567,.068,.
 for i in range(len(V)-skull):
     V[skull+i]=sculpt(RINGS[i//36],(i%36)*2*pi/36)
     C[skull+i]=mask(*V[skull+i])
-oval((0,.522,.5035),(.0425,.0585,.0028),nose,'jaw')
+oval((0,.523,.5030),(.0455,.0605,.0040),nose,'jaw')
 oval((0,.516,.4955),(.0385,.060,.0145),cream,'jaw')
 oval((0,.581,.5475),(.0275,.0225,.0215),(.029,.024,.025),'muzzle',20)
 for s in [-1,1]:
@@ -189,8 +189,9 @@ for s in [-1,1]:
     for y,z,r,c in [(.4500,.5830,(.0185,.0185,.0165),nose),(.4545,.583,(.004,.004,.004),nose),(.4545,.583,(.003,.003,.003),nose)]:
         oval((s*.0440,y+.004,z),r,c,'head',14)
     oval((s*.0500,.4585,.583),(.002,.002,.002),nose,'head',8,5)
+    # Spare: these whisker dots read as stitches, so they sit inside the muzzle.
     for j in range(5):
-        oval((s*(.0435+.002*(j%2)),.555-j*.008,.526+.003*sin(j*2)),(.0018,.0015,.0017),slate,'head',6,4)
+        oval((s*.020,.555-j*.008,.526),(.0018,.0015,.0017),slate,'head',6,4)
     for j in range(3):
         oval((s*(.073+.012*sin(j*5)),.225-.013*j,.146+.019*j),(.004,.004,.005),slate,'lower_f'+('r' if s>0 else 'l'),6,4)
 for n,(x,pts) in legs.items():
