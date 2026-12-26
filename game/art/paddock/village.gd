@@ -159,6 +159,16 @@ func tower(p:Vector3):
     stone_shell(4.5,3.,5.)
     roof(4.5,3.,5.,2.34,SLATE)
 
+func hedgebank(p:Vector3,length:float):
+    site=Transform3D(Basis.IDENTITY,p)
+    for i in int(length):
+        var h:=.86+.062*sin(i*1.32)
+        var next:=.86+.062*sin((i+1)*1.32)
+        for z in [-.275,.275]:
+            panel(Vector3(i,0,z),Vector3(i+1,0,z),Vector3(i+1,next,z),Vector3(i,h,z),STONE,MORTAR)
+        panel(Vector3(i,h,-.275),Vector3(i,h,.275),Vector3(i+1,next,.275),Vector3(i+1,next,-.275),STONE,Color("939457"))
+        if i%3==0: ivy(i+.4,h+.05,.29,1.47,.64)
+
 func build(v,p:Vector3):
     village=v
     shell.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -187,6 +197,8 @@ func build(v,p:Vector3):
     cottage(p+Vector3(3,0,-15),.35,Color("f8d6b3"))
     cottage(p+Vector3(23,0,-12),-.09,SLATE)
     tower(p+Vector3(13,-.45,-28))
+    hedgebank(Vector3(-3,0,p.z-1.7),17)
+    hedgebank(Vector3(-12,0,v.world.bounds.end.y+1.57),18)
     for st in [shell,vines]:
         st.index()
         var part:=MeshInstance3D.new()

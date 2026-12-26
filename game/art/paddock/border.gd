@@ -1,5 +1,5 @@
 extends RefCounted
-## One old orchard tree and the flower bank beside the east rail.
+## The orchard tree, east bank and leafy field margins.
 ## Separate seed and two static meshes. Only the tips move in the shader.
 const BLOSSOM:=Rect2(.004,.003,.490,.422)
 const LEAF:=Rect2(.506,.003,.49,.422)
@@ -11,12 +11,28 @@ var rng:=RandomNumberGenerator.new()
 var stems:=SurfaceTool.new()
 var sprays:=SurfaceTool.new()
 
-func plant(world,foot:Vector3)->ShaderMaterial:
+var trees:=PackedVector4Array()
+var apple_site:Vector3
+
+func plant(world)->ShaderMaterial:
     rng.seed=81346
     stems.begin(Mesh.PRIMITIVE_TRIANGLES)
     sprays.begin(Mesh.PRIMITIVE_TRIANGLES)
-    apple(foot)
+    apple(apple_site)
     bank(world.bounds.end.x,world.bounds.position.y)
+    for tree in trees:
+        oak(Vector3(tree.x,tree.y,tree.z),tree.w)
+    for clump in world.batches.get("hedge",[]):
+        hawthorn(clump)
+    # Distant field divisions need only silhouettes against the painting.
+    for clump in world.batches.get("belt",[]):
+        var at:Transform3D=clump[0]
+        var size:=at.basis.get_scale()
+        for j in 3:
+            var out:=Vector3.RIGHT.rotated(Vector3.UP,j*2.12+at.origin.x)
+            var root:=at.origin-Vector3.UP*size.y*.54+out*.5
+            card(root,out*size.x,Vector3.UP*size.y*.99,LEAF,Color(.34,.42,.33),at.origin-Vector3.UP)
+    world.batches.erase("belt")
     var wood:=StandardMaterial3D.new()
     wood.albedo_texture=load("res://game/art/paddock/surfaces.webp")
     wood.roughness=1.
@@ -117,3 +133,49 @@ func bank(east:float,north:float):
     for i in 6:
         var base:=Vector3(east+.34,-.08,north+2.8+2.4*i)
         limb(base,base+Vector3(-.09,.45+.16*cos(i),.04),.56,.36,STONE)
+
+# Nine forks in a spiral, higher and shorter towards the leader.
+# A few sprays cross into the next fork to break up the silhouette.
+func oak(foot:Vector3,h:float):
+    var angle:=rng.randf_range(-PI,PI)
+    var lean:=Vector3.RIGHT.rotated(Vector3.UP,angle)*rng.randf_range(.18,.54)*h
+    var knee:=foot+Vector3.UP*1.48*h+lean*.64
+    var fork:=knee+Vector3.UP*1.13*h-lean*.21
+    var centre:=fork+Vector3.UP*2.09*h+lean
+    var span:=rng.randf_range(.85,1.28)*h
+    var tint:=Color(.39,.56,.43).lerp(Color(.78,.69,.28),rng.randf())
+    limb(foot-Vector3.UP*.15,knee,.46*h,.31*h)
+    limb(knee-Vector3.UP*.12,fork,.328*h,.24*h)
+    for i in 9:
+        var a:=angle+i*2.4
+        var out:=Vector3(cos(a),0,sin(a))
+        var joint:=fork-Vector3.UP*h*(.63-.07*i)
+        var bend:=joint+out.rotated(Vector3.UP,.39*sin(a))*span*(1.46-.13*i)+Vector3.UP*h*(.49+i*.11)
+        var tip:=fork+out*span*(2.84-.31*i)+Vector3.UP*h*(.42+.36*i+.38*sin(2.2*a))+lean*.12*i
+        limb(joint,bend,.165*h,.105*h)
+        limb(bend,tip,.12*h,.036*h)
+        for j in 8:
+            var spray:=Vector3.RIGHT.rotated(Vector3.UP,j*2.4+a)
+            var root:=bend.lerp(tip,rng.randf_range(.41,1.07))+spray*span*.43
+            var rise:=(Vector3.UP+spray*rng.randf_range(.28,2.26)).normalized()
+            var wide:=spray.cross(Vector3.UP).rotated(rise,rng.randf_range(-1.42,1.42))
+            var size:=h*rng.randf_range(1.75,2.49)
+            var light:=rng.randf_range(.71,1.)*(.80+.024*i)
+            card(root-rise*.14*h,wide*size,rise*size,LEAF,tint*light,centre)
+
+func hawthorn(clump:Array):
+    # Keep a smaller dark heart in the existing MultiMesh. It continues
+    # to fold under the lens while the cutout shoots part independently.
+    var transform:Transform3D=clump[0]
+    var p:=transform.origin
+    var size:=transform.basis.get_scale()
+    clump[0]=transform.scaled_local(Vector3(.66,.68,.68))
+    clump[1]=Color("253d28")
+    var colour:=Color(.43,.56,.36).lerp(Color(.68,.68,.23),rng.randf())
+    for k in 6:
+        var dir:=Vector3.RIGHT.rotated(Vector3.UP,k*2.4+p.z+.15*p.x)
+        var base:=p+dir*size*.22-Vector3.UP*size.y*.35
+        var rise:=(Vector3.UP+dir*rng.randf_range(.22,1.2)).normalized()
+        var wide:=dir.cross(Vector3.UP)
+        var height:=size.y*rng.randf_range(.74,1.03)
+        card(base,wide*size.x*.78,rise*height,LEAF,colour*rng.randf_range(.66,.94),p)

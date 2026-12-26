@@ -14,6 +14,7 @@ var farm := ""
 var offham:=false
 var first_paddock:=false
 var painted_leaves:ShaderMaterial
+var border
 const Village=preload("res://game/art/offham.gd")
 var village:Village
 var chalk:=false
@@ -328,6 +329,9 @@ func _in_planting_bed(pos:Vector3) -> bool:
     return false
 
 func _tree(p:Vector3,scale_factor:float):
+    if first_paddock:
+        border.trees.append(Vector4(p.x,p.y,p.z,scale_factor))
+        return
     var wood:=Color("655039")
     var h:=scale_factor
     if offham:
@@ -812,6 +816,7 @@ func build(level:Dictionary):
     offham="Offham" in farm
     first_paddock=offham and level.get("id","")=="first_paddock"
     painted_leaves=null
+    border=load("res://game/art/paddock/border.gd").new() if first_paddock else null
     mere="Mereworth" in farm or level.get("environment","")=="mereworth"
     orchard=not mere and ("Faversham" in farm or "Orchard" in farm or level.get("environment","")=="faversham")
     weald="Weald" in farm or level.get("environment","")=="weald"
@@ -967,8 +972,7 @@ func build(level:Dictionary):
                 var scale_factor:=_r(.78,1.42)
                 # The lone tree on the north rail stands in front of the village.
                 if first_paddock and edge==0:
-                    var border=load("res://game/art/paddock/border.gd").new()
-                    painted_leaves=border.plant(self,Vector3(bounds.end.x-11.0,0,loc.y))
+                    border.apple_site=Vector3(bounds.end.x-11.0,0,loc.y)
                 else:
                     _tree(Vector3(loc.x,0,loc.y),scale_factor)
     if orchard:
@@ -995,5 +999,8 @@ func build(level:Dictionary):
         _put("tuft",pos,Vector3.ONE*k,meadow.lerp(canopy,_r(.05,.48)),Basis(Vector3.UP,_r(0,TAU)))
         if i%17==0 and not first_paddock:
             _put("bloom",pos+Vector3.UP*.086*k,Vector3(.052,.035,.05),Color("f9dd64") if i%3 else Color("fff8eb"))
+    if first_paddock:
+        painted_leaves=border.plant(self)
+        border=null
     _flush()
     set_quality(quality)

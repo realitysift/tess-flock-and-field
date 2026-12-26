@@ -11,7 +11,7 @@ void vertex() {
 	vec2 root = UV2;
 	float stretch = COLOR.a;
 	VERTEX.x += stretch * .038 * sin(1.7 * TIME + dot(root, vec2(.68, .47)));
-	if (parting && VERTEX.y < 1.8) {
+	if (parting && VERTEX.y < 2.85) {
 		vec2 sight = seat.xz - lens.xz;
 		float t = clamp(dot(root - lens.xz, sight) / max(dot(sight, sight), .01), 0., 1.);
 		float side = distance(root, lens.xz + sight * t);
@@ -29,6 +29,8 @@ void fragment() {
 	NORMAL = normalize(crown_normal);
 	ALBEDO = paint.rgb * COLOR.rgb;
 	vec3 scattered = UV.y < .43 ? vec3(.52, .45, .47) : vec3(.32, .23, .25);
+	// Let light through the new green shoots without bleaching the crown.
+	if (UV.y < .43 && UV.x > .5) scattered = vec3(.31, .37, .25);
 	EMISSION = ALBEDO * scattered;
 	ROUGHNESS = 1.;
 }

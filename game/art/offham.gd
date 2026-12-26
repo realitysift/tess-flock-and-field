@@ -199,10 +199,10 @@ func wall(p:Vector3,yaw:float,length:float):
 
 func village(bounds:Rect2):
     var north:=Vector3(bounds.get_center().x,0,bounds.position.y)
-    if not world.first_paddock:
-        cottage(north+Vector3(3,0,-15),.53,Color("9f4935"))
-        cottage(north+Vector3(23,0,-12),-.09,SLATE)
-        church(north+Vector3(13,-.45,-28))
+    if world.first_paddock: return
+    cottage(north+Vector3(3,0,-15),.53,Color("9f4935"))
+    cottage(north+Vector3(23,0,-12),-.09,SLATE)
+    church(north+Vector3(13,-.45,-28))
     wall(north+Vector3(-3,0,-1.7),0,17)
     wall(Vector3(-12,0,bounds.end.y+1.57),0,18)
 
