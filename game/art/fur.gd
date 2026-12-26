@@ -102,8 +102,15 @@ uniform float shell=0.;
 uniform float reach=.046;
 uniform vec3 blow=vec3(0.);
 varying float tall;
+varying flat float strand;
 void vertex(){
 	rest=vec3(UV,UV2.x);paint=COLOR.rgb;
+	// A hair thinner than a pixel turns into loose dots. From further back
+	// draw fewer, thicker locks, about two pixels wide. One size per dog, so
+	// the coat never swims.
+	vec3 seat=(VIEW_MATRIX*vec4(NODE_POSITION_WORLD,1.)).xyz;
+	float pixel=2.*max(-seat.z,.3)/(abs(PROJECTION_MATRIX[1][1])*VIEWPORT_SIZE.y);
+	strand=430./exp2(clamp(round(log2(430.*pixel*2.)),0.,3.));
 	vec3 r=rest;
 	// Short on the face, feet and lower leg. Long at ruff, breeches and tail.
 	float body=smoothstep(.17,.33,r.y);
@@ -140,7 +147,7 @@ void fragment(){
 	}
 	// Finer across the coat than along it, so tufts read as combed hair.
 	vec3 f=flow(rest);
-	vec3 p=f*vec3(430.,430.,24.);
+	vec3 p=f*vec3(strand,strand,24.);
 	vec3 cell=floor(p);
 	float id=h3(cell);
 	float clump=n3(f*vec3(58.,58.,7.));

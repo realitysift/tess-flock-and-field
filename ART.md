@@ -23,7 +23,14 @@ Offham is better than it was, but Jay says the graphics are not there yet. The g
 
 Make these pictures yourselves with your own image tool, for this game. Do not trace or crop Jay's example, a photo or anyone's game. Keep each under 500 KB as WebP where you can. Use alpha scissor for cut-outs, not blending. Hedges and bushes must still fold away from the lens (`part_leaves` in `lighting.gd`).
 
-**Prove it once first:** one tree, one bank of flowers and the painted distance at First Paddock. When that beats the present picture, do the rest of Offham, then the other farms.
+**The tree, flower bank and hills are proven (26 December).** Jay's verdict on everything around them: it still looks like Minecraft. Stay in First Paddock until that feeling is gone, in this order. The other farms wait.
+1. Buildings: small uneven stone, plaster, worn edges, recessed windows, ivy, slightly sagging roofs. No big square bricks, no log-cabin walls.
+2. Grass and ground: layered, thinner blades that blend into the ground. No bare flat green. Tiny flowers instead of loose square petals.
+3. Hedges and the other trees: the same real leaves, uneven outlines, detailed bark.
+4. Fences: weathered, slightly crooked timber. Never move a fence or gate, only its look. The sheep drives depend on them.
+5. Shadows and light: paint soft shade into models and ground where things meet. Softer edges between sun and shade.
+
+Judge it from behind Tess at phone size.
 
 ## The look
 - **Colour:** rich greens, warm gold light, bright wildflowers, blue in the sky. Soft shadows that stay colourful, never grey.
