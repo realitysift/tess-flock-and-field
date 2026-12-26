@@ -1,4 +1,29 @@
-# Tess: Flock & Field — overnight production control
+# Fields: working agreement
+
+## Read this first (26 December 2026)
+This section is current and wins over anything below it. The rest of the file is the plan for the 22-23 December overnight relay. Its deadline, schedule and role rota are over. Its privacy rules still apply.
+
+**State.** All 21 jobs across 7 farms are playable and tested. Read the last sections of `game/platform/HANDOVER.md` before changing anything.
+
+**Jay's decisions. Do not undo these.**
+- Tess has weight. Skidding at speed is wanted. Do not spend time on paw-slide or planted-foot limits.
+- The look is warm golden hour, with thick grass and real fur. The menu is a living farm scene with wooden buttons and paw prints, not web panels.
+- Children play this. Rewards are earned and shown plainly. No loot boxes, random rewards, near misses, ads or purchases.
+- Four dogs. Tess is the strongest overall. Her traits stay at exactly 1.0, because the 21 recorded drives depend on them.
+- The camera starts gentle, eases in and stays level on a sideways swipe.
+- It must stay smooth on iPhone Safari and Android Chrome. Try anything risky on a separate copy first.
+- Only `assets/voice.bank` and `assets/sheep.bank` are approved for the public repo. Never add Tess's photos, video, original recordings or speech.
+
+**How to work.**
+- Branch from current `main` and open a pull request. Jay approves merges and anything that goes live.
+- One builder per file at a time. `game/core/field.gd` is the busiest, so agree who has it.
+- A change to `game/sim/`, a level or Tess's traits needs all 21 jobs replayed. The Full campaign workflow does that: add your branch to its list in `.github/workflows/final-six.yml`.
+- `/preview/` on the site is a separate copy with its own save, built by `.github/workflows/preview.yml`. The live game changes only through `.github/workflows/publish-web.yml`.
+- Report what a player can now see or do. Skip status rounds that change nothing. Say plainly what you did not test.
+
+---
+
+# Earlier plan: 22-23 December overnight relay
 **Deadline:** 23 Dec 2026 10:00 Europe/London. **Source-only public repo.** No original photographs/video of Tess, personal information, private references, secrets, unlicensed assets, private files, APKs or paid services in this repository. Original game model/rig/animations/textures/code are permitted. Keep private reference media and release APK delivery separate.
 
 ## Authority

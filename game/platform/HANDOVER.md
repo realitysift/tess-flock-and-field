@@ -553,3 +553,35 @@ describe the old stop and are no longer a release gate. Final holds:
 The web page (web/shell.html) draws the landscape game sideways when a phone is
 upright, caps the pixel ratio at 2 and re-attaches off-screen colour textures on
 iOS (godotengine/godot#126426). Add ?debug to the address for on-screen errors.
+
+## Look, feel and dogs, 26 December 2026
+
+Everything here is presentation except the dog traits. Tess is exactly 1.0
+throughout, so the final holds above are unchanged.
+
+| File | What it does |
+|---|---|
+| game/art/fur.gd | Shell fur, coat colours for the four dogs, curly wool on small flocks |
+| game/art/meadow.gd | Dense swaying grass that wraps around the dog in the vertex shader |
+| game/core/lighting.gd | golden_hour(), dusk sky and loose leaves on trees and hedges |
+| game/core/feel.gd | Bark ripple, turf, birds, head look, camera lean, chimes and the detail guard |
+| game/core/dogs.gd | The four dogs, their pips and traits |
+| game/ui/cosy.gd | Warm menu theme over the existing HUD pages |
+| game/core/field.gd turn_view() | Eased, damped camera drag. Camera speed defaults to 0.6 |
+
+The detail guard in feel.gd lowers fur, grass and leaves when play stays under
+about 42 frames a second. It never changes input or the simulation.
+
+A build with the "preview" feature uses user://fields-preview.json, copied once
+from the live save, and opens every job.
+
+Not tested: frame rate on any phone, full jobs with Moss, Bracken or Fern, and
+an Android package with these changes.
+
+### Next, in Jay's order of interest
+1. Match the visual concept video: stone walls, cottages, foxgloves, better barns.
+2. Fuller recordings. The barks lost their high end in cleaning and the sheep
+   calls are cut short. New barks need Jay's original clip, kept private.
+3. Markings closer to the real Tess, from photos Jay will share privately.
+4. Frame times on a real Android phone and iPhone, with 6 and 160 sheep.
+5. A new Android package. The banks are now tracked in assets/.
