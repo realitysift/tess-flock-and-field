@@ -46,8 +46,11 @@ func roof(half:float,depth:float,eaves:float,angle:float,tint:Color):
         var dy:=(ridge-eaves)/12
         block(Vector3(0,eaves+dy*(j+.5),0),Vector3(2*half*(1-j/12.0),dy+.02,depth),OAK.lightened(.05*(j%2)))
 
+const BARN_OFFSET:=Vector3(-3.1,0,-3.3)
+const BARN_YAW:=-.14
+
 func barn(p:Vector3):
-    site(p+Vector3(-3.1,0,-3.3),-.14)
+    site(p+BARN_OFFSET,BARN_YAW)
     # A real recess with a back wall and hay just inside the doors.
     block(Vector3(0,2.1,-3.65),Vector3(10,4.2,.7),Color("392735"))
     block(Vector3(0,3.98,3.6),Vector3(10,.46,.8),Color("d4b68f"))
@@ -193,8 +196,12 @@ func village(bounds:Rect2):
 var stain:Image
 var area:Rect2
 
-func paint(level:Dictionary):
+func paint(level:Dictionary,barn_anchor:Vector3):
     area=world.bounds.grow(2)
+    # Only the first pen faces the barn. The other entrances face east.
+    var yard:bool=level.id=="first_paddock"
+    var sill:=barn_anchor+BARN_OFFSET+Vector3.BACK.rotated(Vector3.UP,BARN_YAW)*4
+    if yard: area=area.expand(Vector2(sill.x,sill.z-2))
     var gates:Array[Vector4]=[]
     for gate in level.gates:
         var a:=Vector2(gate.a[0],gate.a[1])
@@ -202,6 +209,7 @@ func paint(level:Dictionary):
         var c:=(a+b)*.5
         var across:=(b-a).normalized()
         gates.append(Vector4(c.x,c.y,across.x,across.y))
+    var door:=Vector2(sill.x-gates[0].x,gates[0].y-sill.z) if yard else Vector2.ZERO
     stain=Image.create(128,128,false,Image.FORMAT_RG8)
     for y in 128:
         for x in 128:
@@ -214,11 +222,21 @@ func paint(level:Dictionary):
                 var d:=p-Vector2(g.x,g.y)
                 var axis:=Vector2(g.z,g.w)
                 var along:=d.dot(axis.orthogonal())
-                if absf(along)>9: continue
-                var across:=absf(d.dot(axis)-.55*sin(.48*along)-.22*patch)
-                var width:=1.1+.86*exp(-absf(along)*.53)
-                var scuff:=1.0-smoothstep(width*.5,width+.66,across+patch*.52)
-                wear=maxf(wear,scuff*(1-smoothstep(2.2,8.5,absf(along)+patch)))
+                if along < -9 or along > (door.y+2 if yard else 9): continue
+                var bend:=.36*sin(.63*along)+.28*patch
+                var fade:=1.0-smoothstep(2.2,8.5,absf(along)+patch)
+                var width:=.98+.84*exp(-absf(along)*.56)
+                if yard and along>0:
+                    # Widen on the bend so the worn strip stays continuous
+                    # over the coarser ground vertices beyond the rails.
+                    var t:=smoothstep(.6,door.y,along)
+                    bend+=door.x*t
+                    width+=.9*sin(PI*t)+.64*t
+                    fade=1.0-smoothstep(door.y,door.y+2,along)
+                var edge:float=world.noise.get_noise_2dv(p*19)
+                var across:=absf(d.dot(axis)-bend)
+                var scuff:=1.0-smoothstep(width*.43,width+.61,across+.52*edge+.23*patch)
+                wear=maxf(wear,fade*scuff)
             stain.set_pixel(x,y,Color(sun,wear,0))
 
 func sample(p:Vector2)->Color:
@@ -228,7 +246,8 @@ func sample(p:Vector2)->Color:
 func pasture(p:Vector2,grain:float)->Color:
     var mask:=sample(p)
     var grass:=Color("487840").lerp(Color("a6b958"),.2+.58*mask.r)
-    var soil:=Color("9c6340").lerp(Color("e0a26e"),.5+grain)
+    var grit:float=world.noise.get_noise_2dv(p*32) if mask.g>0 else 0.0
+    var soil:=Color("67483a").lerp(Color("ad8966"),clampf(.55+grain+.48*grit,0,1))
     return grass.lerp(soil,mask.g).lightened(clampf(grain*.19,0,.15))
 
 # Chipped corners and a darker foot on each stone. A single reusable mesh

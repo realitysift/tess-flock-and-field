@@ -10,6 +10,7 @@ render_mode cull_disabled,specular_disabled;
 uniform vec3 focus;
 uniform vec3 dog;
 uniform vec4 area;
+uniform vec4 mask_area;
 uniform vec3 root_tint:source_color;
 uniform vec3 tip_tint:source_color;
 uniform float tile=26.;
@@ -26,18 +27,19 @@ void vertex(){
 	vec2 at=seat+tile*floor((focus.xz-seat)/tile+.5);
 	float away=distance(at,focus.xz);
 	float patch_=noise(at*.21);
+	float fleck=hash(floor(at*3.));
 	float inside=step(area.x,at.x)*step(area.y,at.y)*step(at.x,area.z)*step(at.y,area.w);
 	float grow=(1.-smoothstep(tile*.34,tile*.49,away))*mix(.62,1.12,patch_)*inside;
 	sun_patch=.5;
 	if(offham){
-		vec2 uv=(at-area.xy+2.)/(area.zw-area.xy+4.);
+		vec2 uv=(at-mask_area.xy)/mask_area.zw;
 		vec2 mask=textureLod(pasture_mask,uv,0.).rg;
 		sun_patch=mask.r;
 		float fade=1.-smoothstep(tile*.20,tile*.49,away+.85*(patch_-.5));
-		grow=inside*fade*mix(.58,1.12,patch_)*(1.-smoothstep(.17,.82,mask.g));
+		grow=inside*fade*mix(.58,1.12,patch_)*(1.-smoothstep(.16,.84,mask.g+.52*(fleck-.5)));
 	}
 	up=UV.y;
-	shade=noise(at*.55)*.6+hash(floor(at*3.))*.4;
+	shade=noise(at*.55)*.6+fleck*.4;
 	flower=UV.x;
 	// Few flowers, gathered in drifts.
 	if(flower>.5) grow*=step(.66,noise(at*.16+9.))*step(.55,hash(at));
@@ -125,6 +127,8 @@ func plant(world,quality:int):
 	ground.set_shader_parameter("tile",TILE)
 	if world.offham:
 		ground.set_shader_parameter("offham",true)
+		var mask:Rect2=world.village.area
+		ground.set_shader_parameter("mask_area",Vector4(mask.position.x,mask.position.y,mask.size.x,mask.size.y))
 		ground.set_shader_parameter("pasture_mask",ImageTexture.create_from_image(world.village.stain))
 	var b:Rect2=world.bounds
 	ground.set_shader_parameter("area",Vector4(b.position.x,b.position.y,b.end.x,b.end.y))

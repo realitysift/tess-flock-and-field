@@ -7,7 +7,7 @@ One game, built together on `work/fields`. Read "Read this first" in `AGENTS.md`
 
 | # | Job | Suggested | Who | State | Next step | Files |
 |---|---|---|---|---|---|---|
-| 1 | [Offham looks like the concept video](https://github.com/realitysift/tess-flock-and-field/issues/120) | Astra Medium | Astra Medium | In progress | Sky, shaded stone and hedged hills in. Next carry worn earth through the gate to the barn | `game/art/`, `game/core/lighting.gd` |
+| 1 | [Offham looks like the concept video](https://github.com/realitysift/tess-flock-and-field/issues/120) | Astra Medium | Astra Medium | In progress | Sky, stone, hills and barn track in. Next soften striped leaves, vary tree shapes and shade the barn | `game/art/`, `game/core/lighting.gd` |
 | 2 | [Screens and a real ending](https://github.com/realitysift/tess-flock-and-field/issues/122) | Astra High | Astra High | In review | Trail, dog and stars, sunset, short tips and touch layout in. Check shared pictures and replay on phones | `game/ui/`, `survey.gd`, `guide.gd`, `portrait.gd`, `field_hud.gd`, `field.gd` |
 | 3 | [Seven farms you can tell apart](https://github.com/realitysift/tess-flock-and-field/issues/121) | Astra Medium | waiting | After Jay likes job 1 | Mereworth | as job 1 |
 | 4 | [Never stutters, always fluffy](https://github.com/realitysift/tess-flock-and-field/issues/123) | Astra High | waiting | After jobs 1 to 3 | Find the three costliest things | wool in `fur.gd`, `feel.gd` |

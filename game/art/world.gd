@@ -833,9 +833,10 @@ func build(level:Dictionary):
     if chalk: sun.light_color=sun.light_color.lerp(Color("fff7e1"),.40)
     if marsh: sun.light_color=sun.light_color.lerp(Color("dcecff"),.36)
     village=null
+    var barn_anchor:=Vector3(bounds.get_center().x-9,0,bounds.position.y-6)
     if offham:
         village=Village.new(self)
-        village.paint(level)
+        village.paint(level,barn_anchor)
     _pasture(level)
     for seg in level.get("fences",[]):
         var start:=_point(seg.a)
@@ -897,7 +898,7 @@ func build(level:Dictionary):
         _windbreak(Vector3(bounds.end.x+19,0,bounds.get_center().y-17),Vector3.BACK,11)
         _windbreak(Vector3(bounds.position.x-19,0,bounds.end.y-18),Vector3.BACK,6)
     elif not marsh and not mere and not weald and not chalk and not estate:
-        _barn(Vector3(bounds.get_center().x-9,0,bounds.position.y-6))
+        _barn(barn_anchor)
     if estate:
         for j in 34:
             # Parkland belts on both flanks. The view north stays open.
