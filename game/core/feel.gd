@@ -18,6 +18,8 @@ var last_action:=-1
 var penned:=0
 var bells:Array[AudioStreamPlayer]=[]
 var won:=false
+# A menu or the win screen is showing the dog up close.
+var close:=false
 static var bell:AudioStreamWAV
 # 0 is full detail. Raised for the rest of the session if frames run long.
 static var relief:=0
@@ -48,7 +50,8 @@ func setup(owner_game):
 func dress():
 	var dog:Dictionary=preload("res://game/core/dogs.gd").find(game.profile.selected_dog)
 	game.hero.get_child(0).scale=Vector3.ONE*float(dog.scale)
-	fur.dress(game.hero,dog.id,game.world.quality,relief)
+	close=game.screen not in ["active","paused"]
+	fur.dress(game.hero,dog.id,game.world.quality,relief,close)
 
 func tier():
 	meadow.tier(game.world.quality,relief)
@@ -281,6 +284,7 @@ func guard(dt:float):
 func _process(_dt):
 	if game==null or not is_instance_valid(game.hero): return
 	guard(_dt)
+	if close!=(game.screen not in ["active","paused"]): dress()
 	ring_age+=_dt*1.5
 	ring.visible=ring_age<1.5
 	if ring.visible: ring_mat.set_shader_parameter("age",ring_age)

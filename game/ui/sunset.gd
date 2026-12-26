@@ -39,7 +39,7 @@ func settle(game):
 	dog=preload("res://assets/tess.glb").instantiate()
 	add_child(dog)
 	dog.rotation.y=2.14
-	preload("res://game/art/fur.gd").new().dress(dog,"tess",game.world.quality,game.feel.relief)
+	preload("res://game/art/fur.gd").new().dress(dog,"tess",game.world.quality,game.feel.relief,true)
 	rig=dog.find_children("*","Skeleton3D",true,false)[0]
 	rig.reset_bone_poses()
 	lie_down()

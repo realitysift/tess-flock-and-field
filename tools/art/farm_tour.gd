@@ -30,6 +30,32 @@ func page(label:String,name_:String):
 	game.update_hud()
 	await create_timer(1.2).timeout
 	await save(label)
+# Every dog, close, from the sides that matter, standing and at full stretch.
+func dogs():
+	var cam:Camera3D=game.get_node("View")
+	var was:=cam.global_transform
+	var fov:=cam.fov
+	game.set_process(false)
+	game.feel.set_process(false)
+	game.hud.hide()
+	for id in ["tess","moss","bracken","fern"]:
+		game.profile.selected_dog=id
+		game.feel.dress()
+		for shot in [["1-face",.55,1.15,.50,.50,30.0,"idle",.2],["2-side",1.5,1.75,.36,.55,34.0,"idle",.2],["3-run",1.2,1.95,.36,.55,36.0,"sprint",.3],["4-bark",.7,1.4,.42,.55,32.0,"bark",.5],["5-behind",PI,3.4,.36,1.5,50.0,"run",.6]]:
+			var p:AnimationPlayer=game.hero.player
+			p.play(shot[6]);p.seek(p.current_animation_length*shot[7],true);p.pause()
+			var at:Vector3=game.hero.global_position+Vector3(0,shot[3],0)
+			if shot[1]<1.0: at-=game.hero.global_basis.z*.36
+			cam.global_position=at+(-game.hero.global_basis.z).rotated(Vector3.UP,shot[1])*shot[2]+Vector3(0,shot[4]-shot[3],0)
+			cam.look_at(at);cam.fov=shot[5];cam.reset_physics_interpolation()
+			await save("dog-"+id+"-"+shot[0])
+	game.profile.selected_dog="tess"
+	game.feel.dress()
+	game.hero.player.play("idle")
+	cam.global_transform=was;cam.fov=fov;cam.reset_physics_interpolation()
+	game.hud.show()
+	game.set_process(true)
+	game.feel.set_process(true)
 func run():
 	dest=OS.get_environment("FIELDS_CAPTURE")
 	if dest=="" or "--test-profile" not in OS.get_cmdline_user_args(): quit(2);return
@@ -44,6 +70,7 @@ func run():
 	await page("screen-3-dogs","dogs")
 	await page("screen-4-settings","settings")
 	game.hud._go("")
+	if size_=="": await dogs()
 	for n in (1 if size_!="" else FARMS.size()):
 		for j in game.jobs.size():
 			if game.jobs[j].id==FARMS[n]: game.begin(j)

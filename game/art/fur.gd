@@ -1,180 +1,213 @@
 extends RefCounted
-## Shell fur and coat colours for the working dogs. The authored mesh, rig and
-## painted markings stay as they are. Rest positions are copied into the UVs
-## once, so each strand stays rooted to the skin while the body moves.
-const COATS={
-	"tess":{"dark":Color("2b262e"),"warm":Color("2b262e"),"light":Color("fff6e8"),"merle":0.0},
-	"moss":{"dark":Color("6f7f92"),"warm":Color("2a2c35"),"light":Color("fbf6ec"),"merle":1.0},
-	"bracken":{"dark":Color("8a3f1d"),"warm":Color("a8552a"),"light":Color("fff3df"),"merle":0.0},
-	"fern":{"dark":Color("1d1712"),"warm":Color("b5682f"),"light":Color("fff4e2"),"merle":0.0,"tan":1.0}
-}
-const SHARED="""
-uniform vec3 dark:source_color;
-uniform vec3 warm:source_color;
-uniform vec3 pale:source_color;
-uniform float merle=0.;
-uniform float tan_points=0.;
-uniform float crook=1.;
-varying vec3 rest;
-varying vec3 paint;
-float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
-float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-	return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
-	mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
-// Coordinates that run with the coat: back along the body, then down the
-// chest and legs. x and y cross the strand, z follows it.
-vec3 flow(vec3 r){
-	float a=1.5708*max(smoothstep(-.10,-.27,r.z)*(1.-smoothstep(-.36,-.42,r.z)),1.-smoothstep(.20,.34,r.y));
-	float c=cos(a),s=sin(a);
-	return vec3(r.x,r.y*c-r.z*s,r.z*c+r.y*s);
-}
-float dab(vec3 r,vec3 at,vec3 size_){vec3 d=(vec3(abs(r.x),r.y,-r.z)-at)/size_;return exp(-dot(d,d));}
-// Soft shade in the hollows of the face, so the fur keeps the skull's planes:
-// under the cheekbone, the inner corner of the eye, the stop and the lips.
-float form(vec3 r){
-	if(r.z>-.34) return 1.;
-	float f=1.;
-	f-=.34*dab(r,vec3(.064,.534,.452),vec3(.026,.016,.040));
-	f-=.42*dab(r,vec3(.033,.586,.474),vec3(.011,.015,.012));
-	f-=.16*dab(r,vec3(0.,.592,.480),vec3(.024,.012,.014));
-	f-=.26*dab(r,vec3(.040,.504,.525),vec3(.016,.007,.050));
-	f-=.22*smoothstep(.512,.488,r.y)*smoothstep(-.36,-.42,r.z);
-	f+=.20*dab(r,vec3(.047,.619,.456),vec3(.018,.009,.018));
-	f+=.12*dab(r,vec3(.078,.570,.425),vec3(.020,.010,.030));
-	return f;
-}
-vec3 coat(vec3 c,vec3 r){
-	float lum=dot(c,vec3(.3,.59,.11));
-	float white=smoothstep(.10,.34,lum);
-	// The flank crook and stripe belong to Tess alone.
-	white*=1.-(1.-crook)*smoothstep(.325,.35,r.y)*smoothstep(.0,.03,r.z)*(1.-smoothstep(.17,.20,r.z));
-	vec3 ground=dark;
-	float patches=smoothstep(.50,.58,n3(r*17.+4.));
-	ground=mix(ground,warm,patches*merle);
-	// Tan points: brow and cheek, and the band above each white sock.
-	float points=smoothstep(.10,.15,r.y)*(1.-smoothstep(.22,.30,r.y))+smoothstep(-.36,-.42,r.z)*smoothstep(.50,.45,r.y);
-	ground=mix(ground,warm,clamp(points,0.,1.)*tan_points);
-	// Keep eyes, nose and tongue exactly as painted.
-	float face=smoothstep(-.455,-.475,r.z);
-	float hue=max(max(c.r,c.g),c.b)-min(min(c.r,c.g),c.b);
-	vec3 made=mix(ground,pale*mix(.82,1.,lum),white);
-	return mix(made,c,max(face*(1.-white),smoothstep(.12,.22,hue)*step(r.z,-.36)));
-}
-"""
-const BASE="shader_type spatial;\nrender_mode cull_disabled,specular_disabled;\n"+SHARED+"""
-void vertex(){rest=vec3(UV,UV2.x);paint=COLOR.rgb;}
-// Paint the eye by direction from its centre, so it is round at any size:
-// pupil, amber iris that catches light low down, dark rim, wet highlight.
-vec4 eye_paint(vec3 r,vec3 n){
-	vec3 d=(vec3(abs(r.x),r.y,r.z)-vec3(.044,.583,-.454))/vec3(.0185,.0165,.0185);
-	float size_=length(d);
-	if(size_<.90 || size_>1.13) return vec4(0.);
-	d/=size_;
-	float a=acos(clamp(dot(d,normalize(vec3(.30,.03,-.95))),-1.,1.));
-	vec3 iris=mix(vec3(.085,.030,.010),vec3(.40,.165,.045),smoothstep(.35,-.55,d.y));
-	iris*=.82+.18*sin(atan(d.y,d.x)*23.);
-	vec3 c=mix(vec3(.008,.006,.006),iris,smoothstep(.50,.58,a));
-	c=mix(c,vec3(.010,.007,.007),smoothstep(.86,1.0,a));
-	float wet=smoothstep(.955,.975,dot(n,normalize(vec3(-.30,.50,.81))));
-	wet+=.35*smoothstep(.965,.985,dot(n,normalize(vec3(.42,-.12,.90))));
-	return vec4(mix(c,vec3(1.),clamp(wet,0.,1.)*step(a,1.05)),1.);
+## The dogs' bodies and coats, and the sheep's wool.
+##
+## tools/art/collie.py sculpts each dog and packs it into assets/dogs.bank:
+## a skin, and a coat of tapered hair locks. Each lock is a thin ribbon that
+## always turns to face the lens, so fur is smooth solid shape, never dots.
+## tess.glb still supplies the bones and every movement.
+const BANK:="res://assets/dogs.bank"
+const SKIN="""
+shader_type spatial;
+render_mode cull_back,diffuse_lambert_wrap;
+varying vec3 turn;
+void vertex(){turn=COLOR.rgb*2.-1.;}
+// Eyes are painted by direction from the centre of the ball, so they stay
+// round at any size: pupil, amber iris lit from below, dark rim, wet light.
+vec3 eye_paint(vec3 d,float side,vec3 n,out float shine){
+	float a=acos(clamp(dot(d,normalize(vec3(.30*side,.03,-.95))),-1.,1.));
+	vec3 iris=mix(vec3(.23,.085,.020),vec3(.050,.017,.007),smoothstep(-.45,.5,d.y));
+	iris*=.88+.12*sin(atan(d.y,d.x)*21.);
+	vec3 c=mix(vec3(.006,.005,.005),iris,smoothstep(.50,.58,a));
+	c=mix(c,vec3(.008,.006,.006),smoothstep(.86,1.,a));
+	shine=smoothstep(.962,.978,dot(n,normalize(vec3(-.30,.52,.80))))+.22*smoothstep(.965,.985,dot(n,normalize(vec3(.42,-.14,.90))));
+	return c;
 }
 void fragment(){
-	float grain=n3(flow(rest)*vec3(190.,190.,20.));
-	ALBEDO=coat(paint,rest)*form(rest)*mix(.70,1.,grain);
-	ROUGHNESS=.95;
-	float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
-	EMISSION=vec3(1.,.72,.40)*rim*.10;
-	if(rest.z<-.44){
-		vec4 eye=eye_paint(rest,NORMAL);
-		if(eye.a>.5){ALBEDO=eye.rgb;EMISSION=eye.rgb*.34;}
-		else if(rest.z<-.545 && rest.y>.522 && dot(paint,vec3(.33))<.05){
-			// Damp leather: soft light along the top of the nose.
-			ALBEDO=vec3(.036,.030,.033);
-			float top=max(dot(NORMAL,normalize(vec3(-.12,.80,.58))),0.);
-			EMISSION=vec3(.80,.84,.92)*(pow(top,5.)*.10+pow(top,26.)*.20);
-		}
+	vec3 c=COLOR.rgb;
+	float kind=COLOR.a;
+	SPECULAR=0.;ROUGHNESS=.6;
+	if(kind>.9){
+		ALBEDO=c*c;
+		float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
+		EMISSION=vec3(1.,.80,.55)*rim*.05*(.3+c*c);
+	}else if(kind>.5){
+		float shine;
+		ALBEDO=eye_paint(normalize(turn),kind>.6?1.:-1.,NORMAL,shine);
+		EMISSION=ALBEDO*.40+vec3(shine*.85);
+		ROUGHNESS=.3;
+	}else{
+		// Damp leather.
+		ALBEDO=c*c;
+		float top=max(dot(NORMAL,normalize(vec3(-.12,.80,.58))),0.);
+		EMISSION=vec3(.80,.86,.95)*(pow(top,5.)*.035+pow(top,30.)*.28);
 	}
 }
 """
-const SHELL="shader_type spatial;\nrender_mode cull_disabled,specular_disabled;\n"+SHARED+"""
-uniform float shell=0.;
-uniform float reach=.046;
+const LOCKS="""
+shader_type spatial;
+render_mode cull_disabled,diffuse_lambert_wrap;
+uniform float wide=1.;
 uniform vec3 blow=vec3(0.);
-varying float tall;
-varying flat float strand;
+varying float near_;
 void vertex(){
-	rest=vec3(UV,UV2.x);paint=COLOR.rgb;
-	// A hair thinner than a pixel turns into loose dots. From further back
-	// draw fewer, thicker locks, about two pixels wide. One size per dog, so
-	// the coat never swims.
-	vec3 seat=(VIEW_MATRIX*vec4(NODE_POSITION_WORLD,1.)).xyz;
-	float pixel=2.*max(-seat.z,.3)/(abs(PROJECTION_MATRIX[1][1])*VIEWPORT_SIZE.y);
-	strand=430./exp2(clamp(round(log2(430.*pixel*2.)),0.,3.));
-	vec3 r=rest;
-	// Short on the face, feet and lower leg. Long at ruff, breeches and tail.
-	float body=smoothstep(.17,.33,r.y);
-	// Ears are short-haired too. Long hair there tore the thin tips apart.
-	float head=max(smoothstep(-.33,-.40,r.z),smoothstep(.585,.615,r.y)*step(r.z,-.30));
-	float ruff=smoothstep(-.10,-.20,r.z)*(1.-head)*(1.-smoothstep(.50,.60,r.y)*.35);
-	float tail=smoothstep(.27,.36,r.z);
-	tall=mix(.10,1.,max(body,tail));
-	tall=mix(tall,1.35,ruff*body);
-	tall=mix(tall,1.75,tail);
-	// Collie feathering: behind the forelegs, down the breeches and along the
-	// belly. It hangs from the back edge only, so the leg still reads as fine.
-	vec3 n=normalize(NORMAL);
-	float trail=smoothstep(.15,.75,n.z);
-	float fore=trail*step(r.z,-.05)*smoothstep(.07,.15,r.y)*(1.-smoothstep(.30,.38,r.y));
-	float breech=trail*smoothstep(.19,.25,r.z)*smoothstep(.15,.23,r.y)*(1.-tail);
-	float fringe=smoothstep(.35,.85,-n.y)*smoothstep(.17,.21,r.y)*(1.-smoothstep(.33,.37,r.y))*step(abs(r.z),.22);
-	float feather=max(max(fore,breech),fringe*.8);
-	tall=max(tall,mix(tall,1.75,feather));
-	tall*=mix(1.,.16,head);
-	float t=shell*shell*.45+shell*.55;
-	vec3 lie=vec3(0.,-1.15,1.25)*mix(1.,.35,head);
-	lie=mix(lie,vec3(0.,-1.9,.25),ruff);
-	lie=mix(lie,vec3(0.,-1.5,1.05),feather)+blow*3.;
-	VERTEX+=normalize(NORMAL*mix(1.,.62,shell)+lie*shell)*reach*tall*t;
+	// UV.x is which edge of the lock, UV.y how far along it.
+	vec3 eye=(inverse(MODEL_MATRIX)*vec4(CAMERA_POSITION_WORLD,1.)).xyz-VERTEX;
+	float half_=COLOR.a*.008*wide;
+	float pixel=2.*length(eye)/(abs(PROJECTION_MATRIX[1][1])*VIEWPORT_SIZE.y);
+	// Fade the light and dark between locks once they are finer than a pixel,
+	// so a distant coat reads as one soft surface and never sparkles.
+	near_=clamp(half_*2.2/pixel,0.,1.);
+	half_=max(half_,pixel*.42);
+	VERTEX+=blow/(1.+2.*length(blow))*UV.y*UV.y*COLOR.a*.25;
+	VERTEX+=normalize(cross(TANGENT,eye))*UV.x*half_;
 }
 void fragment(){
-	if(tall<.13) discard;
-	// No hair on the eyes or nose.
-	if(rest.z<-.44){
-		vec3 eye=(vec3(abs(rest.x),rest.y,rest.z)-vec3(.044,.583,-.457))/vec3(.0205,.0185,.0235);
-		vec3 nose=(rest-vec3(0.,.5475,-.586))/vec3(.031,.025,.027);
-		if(dot(eye,eye)<1. || dot(nose,nose)<1.) discard;
-	}
-	// Finer across the coat than along it, so tufts read as combed hair.
-	vec3 f=flow(rest);
-	vec3 p=f*vec3(strand,strand,24.);
-	vec3 cell=floor(p);
-	float id=h3(cell);
-	float clump=n3(f*vec3(58.,58.,7.));
-	float length_=mix(.62,1.,id)*mix(.42,1.15,clump);
-	vec2 q=fract(p.xy)-.5;
-	float thick=sqrt(max(1.-shell/length_,0.))*.66;
-	if(shell>length_ || dot(q,q)>thick*thick) discard;
-	vec3 c=coat(paint,rest);
-	ALBEDO=c*form(rest)*mix(.74,1.08,shell)*mix(.95,1.04,id)*mix(.87,1.06,clump);
-	ROUGHNESS=1.;
-	float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),2.2);
-	EMISSION=vec3(1.,.70,.38)*rim*mix(.03,.24,shell)*(.35+dot(c,vec3(.33)));
+	if(!FRONT_FACING) NORMAL=-NORMAL;
+	vec3 c=COLOR.rgb;
+	c*=c;
+	float t=UV.y;
+	// Fine painted strands inside each lock.
+	float strand=.5+.5*sin(UV.x*7.+t*3.+COLOR.a*90.);
+	float shade=mix(.40,1.16,pow(t,.8))*mix(.90,1.06,strand);
+	ALBEDO=c*mix(.84,shade,near_);
+	ROUGHNESS=.6;SPECULAR=0.;
+	// A cool sheen along the back, and warm light through the outline.
+	vec3 up=(VIEW_MATRIX*vec4(0.,1.,0.,0.)).xyz;
+	float sheen=pow(max(dot(NORMAL,normalize(up+VIEW)),0.),9.);
+	float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),2.5);
+	EMISSION=vec3(.62,.72,.90)*sheen*.022*mix(.5,1.5,t*strand)+vec3(1.,.74,.45)*rim*(.012+.10*c)*t;
 }
 """
-var parts:Array[MeshInstance3D]=[]
-var shells:Array[ShaderMaterial]=[]
-var base:ShaderMaterial
-static var cache:={}
+var coat:MeshInstance3D
+var hair:ShaderMaterial
+static var file:PackedByteArray
+static var index_:Dictionary
+static var built:={}
 static var code:={}
 
-static func shader(key:String)->Shader:
+static func shader(key:String,text:String)->Shader:
 	if not code.has(key):
 		var s:=Shader.new()
-		s.code=BASE if key=="base" else SHELL
+		s.code=text
 		code[key]=s
 	return code[key]
 
+# Everything is unpacked with whole-array engine calls, so a dog is ready in
+# a moment even on an old phone. Nothing here loops over the vertices.
+static func grid(raw:PackedByteArray,at:Array,count:int,format:int,size:int,into:int)->PackedByteArray:
+	var n:=count*size
+	var im:=Image.create_from_data(1024,count/1024,false,format,raw.slice(at[0],at[0]+n))
+	at[0]+=n
+	im.convert(into)
+	return im.get_data()
+
+static func unpack(id:String)->Dictionary:
+	if built.has(id): return built[id]
+	if file.is_empty():
+		file=FileAccess.get_file_as_bytes(BANK)
+		index_=JSON.parse_string(file.slice(4,4+file.decode_u32(0)).get_string_from_utf8())
+	var entry:Dictionary=index_.dogs[0]
+	for d in index_.dogs:
+		if d.id==id: entry=d
+	var base:int=4+file.decode_u32(0)+int(entry.at)
+	var raw:=file.slice(base,base+int(entry.packed)).decompress(int(entry.size),FileAccess.COMPRESSION_DEFLATE)
+	var at:=[0]
+	var n:=int(entry.skin)
+	var a:=[]
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX]=grid(raw,at,n,Image.FORMAT_RGBH,6,Image.FORMAT_RGBF).to_vector3_array()
+	a[Mesh.ARRAY_NORMAL]=grid(raw,at,n,Image.FORMAT_RGBH,6,Image.FORMAT_RGBF).to_vector3_array()
+	a[Mesh.ARRAY_COLOR]=grid(raw,at,n,Image.FORMAT_RGBA8,4,Image.FORMAT_RGBAF).to_color_array()
+	a[Mesh.ARRAY_BONES]=grid(raw,at,n,Image.FORMAT_RGBAH,8,Image.FORMAT_RGBAF).to_float32_array()
+	a[Mesh.ARRAY_WEIGHTS]=grid(raw,at,n,Image.FORMAT_RGBA8,4,Image.FORMAT_RGBAF).to_float32_array()
+	a[Mesh.ARRAY_INDEX]=raw.slice(at[0],at[0]+int(entry.index)*4).to_int32_array()
+	at[0]+=int(entry.index)*4
+	var skin:=ArrayMesh.new()
+	skin.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
+	var k:=int(entry.locks)
+	var line:=[]
+	for i in 3: line.append(grid(raw,at,k,Image.FORMAT_RGBH,6,Image.FORMAT_RGBF).to_vector3_array())
+	var out:={"skin":skin,"line":line,"count":k,"coats":{}}
+	out.normal=grid(raw,at,k,Image.FORMAT_RGBH,6,Image.FORMAT_RGBF).to_vector3_array()
+	out.tangent=grid(raw,at,k,Image.FORMAT_RGBAH,8,Image.FORMAT_RGBAF).to_float32_array()
+	out.color=grid(raw,at,k,Image.FORMAT_RGBA8,4,Image.FORMAT_RGBAF).to_color_array()
+	out.bones=grid(raw,at,k,Image.FORMAT_RGBAH,8,Image.FORMAT_RGBAF).to_float32_array()
+	out.weights=grid(raw,at,k,Image.FORMAT_RGBA8,4,Image.FORMAT_RGBAF).to_float32_array()
+	built[id]=out
+	return out
+
+# The first n locks of a dog. They are stored shuffled, so any number of them
+# covers the whole body evenly.
+static func locks(dog:Dictionary,n:int)->ArrayMesh:
+	if dog.coats.has(n): return dog.coats[n]
+	var points:=PackedVector3Array()
+	var normal:=PackedVector3Array()
+	var tangent:=PackedFloat32Array()
+	var color:=PackedColorArray()
+	var bones:=PackedFloat32Array()
+	var weights:=PackedFloat32Array()
+	var uv:=PackedVector2Array()
+	for part in [[0,Vector2(-.8,0)],[0,Vector2(.8,0)],[1,Vector2(-1,.5)],[1,Vector2(1,.5)],[2,Vector2(0,1)]]:
+		points.append_array(dog.line[part[0]].slice(0,n))
+		normal.append_array(dog.normal.slice(0,n))
+		tangent.append_array(dog.tangent.slice(0,n*4))
+		color.append_array(dog.color.slice(0,n))
+		bones.append_array(dog.bones.slice(0,n*4))
+		weights.append_array(dog.weights.slice(0,n*4))
+		var spot:=PackedVector2Array()
+		spot.resize(n)
+		spot.fill(part[1])
+		uv.append_array(spot)
+	var index:=PackedInt32Array()
+	index.resize(n*9)
+	var w:=0
+	for i in n:
+		index[w]=i;index[w+1]=i+n;index[w+2]=i+3*n
+		index[w+3]=i;index[w+4]=i+3*n;index[w+5]=i+2*n
+		index[w+6]=i+2*n;index[w+7]=i+3*n;index[w+8]=i+4*n
+		w+=9
+	var a:=[]
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX]=points
+	a[Mesh.ARRAY_NORMAL]=normal
+	a[Mesh.ARRAY_TANGENT]=tangent
+	a[Mesh.ARRAY_COLOR]=color
+	a[Mesh.ARRAY_TEX_UV]=uv
+	a[Mesh.ARRAY_BONES]=bones
+	a[Mesh.ARRAY_WEIGHTS]=weights
+	a[Mesh.ARRAY_INDEX]=index
+	var mesh:=ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
+	dog.coats[n]=mesh
+	return mesh
+
+func dress(actor:Node3D,id:String,quality:int,relief:=0,close:=false):
+	var body:MeshInstance3D
+	for part in actor.find_children("*","MeshInstance3D",true,false):
+		if part.name!="Coat": body=part;break
+	var dog:=unpack(id)
+	body.mesh=dog.skin
+	var m:=ShaderMaterial.new()
+	m.shader=shader("skin",SKIN)
+	body.material_override=m
+	if coat==null:
+		coat=MeshInstance3D.new()
+		coat.name="Coat"
+		body.add_sibling(coat)
+		coat.transform=body.transform
+		coat.skin=body.skin
+		coat.skeleton=body.skeleton
+		coat.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		hair=ShaderMaterial.new()
+		hair.shader=shader("locks",LOCKS)
+		coat.material_override=hair
+	# The menus and win screens get every lock. Out in the field she is a few
+	# metres off, so fewer and broader locks look the same and cost less.
+	var n:int=dog.count if close and quality>0 else int(float(dog.count)*[.20,.50,1.0][quality]*[1.0,.6,.4][relief])
+	coat.mesh=locks(dog,n)
+	hair.set_shader_parameter("wide",clampf(sqrt(float(dog.count)/n),1.0,1.9))
+
+static var cache:={}
 static func rooted(mesh:Mesh)->ArrayMesh:
 	var key:=mesh.get_rid().get_id()
 	if cache.has(key): return cache[key]
@@ -197,36 +230,6 @@ static func rooted(mesh:Mesh)->ArrayMesh:
 		out.surface_set_material(i,mesh.surface_get_material(i))
 	cache[key]=out
 	return out
-
-func dress(actor:Node3D,id:String,quality:int,relief:=0):
-	var tones:Dictionary=COATS.get(id,COATS.tess)
-	if parts.is_empty():
-		for part in actor.find_children("*","MeshInstance3D",true,false):
-			part.mesh=rooted(part.mesh)
-			parts.append(part)
-	shells.clear()
-	base=ShaderMaterial.new()
-	base.shader=shader("base")
-	tint(base,tones)
-	var last:=base
-	var count:int=int([0,9,14][quality]*[1.0,.6,.4][relief])
-	for i in count:
-		var layer:=ShaderMaterial.new()
-		layer.shader=shader("shell")
-		tint(layer,tones)
-		layer.set_shader_parameter("shell",(i+1.0)/count)
-		last.next_pass=layer
-		shells.append(layer)
-		last=layer
-	for part in parts: part.material_override=base
-
-func tint(m:ShaderMaterial,tones:Dictionary):
-	m.set_shader_parameter("dark",tones.dark)
-	m.set_shader_parameter("warm",tones.warm)
-	m.set_shader_parameter("pale",tones.light)
-	m.set_shader_parameter("merle",tones.merle)
-	m.set_shader_parameter("tan_points",tones.get("tan",0.0))
-	m.set_shader_parameter("crook",1.0 if tones==COATS.tess else 0.0)
 
 const WOOL="""
 shader_type spatial;
@@ -277,15 +280,11 @@ static func woolly(flock:Array,quality:int,relief:=0):
 static func stack(tint_:Color,layers:int)->ShaderMaterial:
 	var key:=tint_.to_html()+str(layers)
 	if fleece.has(key): return fleece[key]
-	if not code.has("wool"):
-		var s:=Shader.new()
-		s.code=WOOL
-		code["wool"]=s
 	var first:ShaderMaterial
 	var last:ShaderMaterial
 	for i in layers:
 		var m:=ShaderMaterial.new()
-		m.shader=code["wool"]
+		m.shader=shader("wool",WOOL)
 		m.set_shader_parameter("shell",(i+1.0)/layers)
 		m.set_shader_parameter("tint",tint_)
 		if last: last.next_pass=m
@@ -295,4 +294,4 @@ static func stack(tint_:Color,layers:int)->ShaderMaterial:
 	return first
 
 func wind(v:Vector3):
-	for s in shells: s.set_shader_parameter("blow",v)
+	if hair: hair.set_shader_parameter("blow",v)
