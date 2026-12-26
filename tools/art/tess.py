@@ -78,26 +78,54 @@ def tube(sections,col,N=16,steps=2,vertical=False):
 def oval(pos,r,col,n,N=12,rows=8):
     x,y,z=pos
     tube([(x,y-r[1]*cos(pi*i/rows),z,r[0]*sin(pi*i/rows),r[2]*sin(pi*i/rows),n) for i in range(rows+1)],col,N,1)
+def smudge(x,y,z,spots):
+    return sum(exp(-((x-a)/r)**2-((y-u)/r)**2-((z-h)/r)**2) for a,u,h,r in spots)
+def segment(y,z,a,c):
+    # Distance to a segment, and how far along it the nearest point is.
+    dy,dz=c[0]-a[0],c[1]-a[1]
+    t=clamp(((y-a[0])*dy+(z-a[1])*dz)/(dy*dy+dz*dz))
+    return hypot(y-a[0]-t*dy,z-a[1]-t*dz),t
+def stroke(y,z,points):
+    # Signed inside distance of a tapered brush line: y, z, half width.
+    best=-1
+    for a,c in zip(points,points[1:]):
+        d,t=segment(y,z,a,c)
+        best=max(best,a[2]+(c[2]-a[2])*t-d)
+    return best
+# Tess's own markings. Right flank: a white crook that climbs the front of the
+# haunch, curls forward over a black oval and ends in a broad tip. Left flank:
+# one tapered white stripe. The collar runs right round the neck.
+CROOK=[(-.026,.268,.030),(-.066,.322,.021),(-.103,.366,.0155),(-.128,.404,.0155),(-.134,.446,.016),(-.112,.474,.018),(-.072,.476,.023),(-.046,.459,.017)]
+STRIPE=[(-.028,.262,.032),(-.082,.330,.020),(-.110,.384,.014),(-.118,.432,.007)]
+FINGER=[(-.004,.262,.018),(-.022,.312,.013),(-.030,.348,.003)]
 def coat(x,y,z):
-    ripple=.0035*sin(166*y+52*z)+.002*sin(270*z+32*y)
-    edge=y-.183-.026*sin(17*z)+ripple
-    bib=max(clamp(edge*175+.5),clamp((.27-.042*cos(y*19)-z+ripple)*110))
-    if x>.023:
-        u=y+.108+.004*sin(29*z)
-        v=z-.434
-        radial=hypot(u/.055,v/.051)+ripple*4
-        loop=min(clamp((radial-.61)*6),clamp((1.125+.105*sin(atan2(v,u)*2)-radial)*10))
-        stem=clamp((.021-abs(y+.106+.28*(z-.39))+ripple)*180)*clamp((.399-z)*110)
-        bib=max(bib,loop,stem)
-    return mix(dark(ink, .62+.88*clamp((z-.32)*5)+.14*sin(z*123+y*39)+.09*sin(x*226+y*61)),cream,bib)
+    ripple=.0024*sin(120*y+52*z)+.0014*sin(170*z+32*y)
+    # The saddle leans: further forward at the withers than at the elbow.
+    edge=y-.108-.36*(z-.25)+ripple
+    belly=.246+.050*clamp((.05-y)*8)-.075*clamp((-.055-y)*16)-z+ripple
+    white=max(clamp(edge*170+.5),clamp(belly*120+.5))
+    if x>.018:white=max(white,clamp((stroke(y,z,CROOK)+ripple*.8)*170+.5),clamp((stroke(y,z,FINGER)+ripple)*170+.5))
+    if x<-.018:white=max(white,clamp((stroke(y,z,STRIPE)+ripple*.8)*170+.5))
+    return mix(dark(ink, .62+.88*clamp((z-.32)*5)+.14*sin(z*123+y*39)+.09*sin(x*226+y*61)),cream,white)
+def ruff(x,y,z):
+    # Soft grey ticking over the nape, a little right of centre.
+    tick=smudge(x,y,z,[(.012,.262,.60,.026),(.034,.236,.565,.02),(-.018,.292,.605,.017),(.052,.285,.575,.013),(.07,.30,.53,.01),(-.066,.268,.55,.011)])
+    return mix(cream,slate,tick*(.72+.28*sin(410*y+260*x)))
 tube([(0,y,z,r*1.125,q,n) for y,z,r,q,n in [
 (-.327,.377,.004,.011,'spine'),(-.30,.376,.078,.097,'spine'),(-.241,.375,.121,.141,'spine'),(-.166,.382,.121,.14,'spine'),(-.076,.376,.111,.134,'spine'),(.012,.361,.12,.151,'spine'),(.104,.351,.131,.168,'spine'),(.179,.357,.136,.172,{'chest':.5,'spine':.5}),(.236,.371,.129,.172,'chest'),(.298,.392,.101,.128,'chest'),(.345,.405,.008,.021,'chest')]],coat,46,8)
-tube([(0,y,z,r,q,n) for y,z,r,q,n in [(.163,.44,.043,.05,'chest'),(.212,.451,.108,.09,'chest'),(.269,.468,.123,.137,'neck'),(.327,.499,.11,.122,'neck'),(.375,.535,.091,.091,'head'),(.404,.55,.04,.052,'head')]],cream,24,3)
+tube([(0,y,z,r,q,n) for y,z,r,q,n in [(.163,.44,.043,.05,'chest'),(.212,.451,.108,.09,'chest'),(.269,.468,.123,.137,'neck'),(.327,.499,.11,.122,'neck'),(.375,.535,.091,.091,'head'),(.404,.55,.04,.052,'head')]],ruff,24,3)
 def mask(x,y,z):
-    blaze=.024+.034*clamp((.594-z)*17)+.011*clamp((z-.61)*30)+.002*sin(z*155)
-    shade=exp(-((abs(x)-.067)/.033)**2-((z-.567)/.034)**2)
-    base=mix(ink,slate,shade*(.76+.18*sin(390*z+87*x)))
-    return mix(base,cream,max(clamp((blaze-abs(x))*250+.5)*clamp((y-.354)*34),clamp((.487-z)*125)))
+    # Black over each eye, ear and cheek. White muzzle, brow blaze and crown.
+    wave=.0022*sin(z*155)+.0016*sin(y*190+x*70)
+    blaze=.0215+.027*clamp((.452-y)*11)+.004*clamp((z-.61)*30)+wave
+    front=.486-.80*clamp(.566-z)+wave
+    under=.470+.20*clamp(y-.385)+wave
+    back=.338-.35*clamp(abs(x)-.05)
+    patch=min(clamp((abs(x)-blaze)*230+.5),clamp((front-y)*150+.5),clamp((z-under)*130+.5),clamp((y-back)*90+.5))
+    shade=exp(-((abs(x)-.067)/.036)**2-((z-.560)/.040)**2)+.5*exp(-((y-.452)/.03)**2-((z-.525)/.03)**2)
+    base=mix(ink,slate,shade*(.52+.24*sin(390*z+87*x)))
+    tick=smudge(x,y,z,[(.008,.40,.655,.007),(-.014,.375,.655,.006),(.02,.36,.65,.007)])
+    return mix(mix(cream,slate,tick*.8),base,patch)
 tube([(0,y,z,r,q,'head') for y,z,r,q in [(.293,.559,.005,.012),(.331,.564,.076,.073),(.372,.565,.107,.095),(.412,.561,.106,.095),(.446,.551,.092,.078),(.47,.539,.074,.055),(.502,.533,.061,.044),(.546,.533,.049,.036),(.564,.538,.023,.022)]],mask,36,5)
 oval((0,.508,.502),(.047,.052,.003),nose,'jaw')
 oval((0,.503,.493),(.044,.057,.015),cream,'jaw')
@@ -105,12 +133,15 @@ oval((0,.556,.546),(.033,.026,.026),(.029,.024,.025),'muzzle',20)
 for s in [-1,1]:
     oval((s*.015,.579,.545),(.008,.004,.005),(.001,.001,.001),'muzzle')
     ear='ear_'+('r' if s>0 else 'l')
+    fold=s>0
+    def earpaint(x,y,z):
+        return mix(ink,cream,clamp((abs(x)-(.176 if fold else .178))*(110 if fold else 60))*.9)
     for inner in [False,True]:
-        rows=[(.157,.328,.67,.005,.006),(.132,.341,.669,.029,.024),(.108,.354,.65,.042,.031),(.091,.365,.613,.039,.027),(.076,.37,.588,.015,.012)]
-        tube([(s*x,y+(.024 if inner else 0),z+(.018 if s<0 else 0),r*(.53 if inner else 1),q*(.26 if inner else 1),ear) for x,y,z,r,q in rows],(.059,.039,.035) if inner else ink,12,3,True)
-    for y,z,r,c in [(.459,.578,(.020,.014,.017),nose),(.466,.577,(.015,.011,.014),(.28,.116,.035)),(.471,.58,(.010,.007,.011),nose)]:
+        rows=[(.188,.338,.648,.005,.006),(.163,.344,.672,.026,.019),(.127,.352,.664,.043,.028),(.097,.363,.622,.043,.027),(.076,.37,.588,.018,.013)] if fold else [(.181,.332,.702,.004,.005),(.155,.343,.691,.026,.021),(.122,.353,.665,.043,.029),(.095,.363,.622,.043,.027),(.076,.37,.588,.018,.013)]
+        tube([(s*x,y+(.024 if inner else 0),z,r*(.53 if inner else 1),q*(.26 if inner else 1),ear) for x,y,z,r,q in rows],(.075,.048,.043) if inner else earpaint,12,3,True)
+    for y,z,r,c in [(.459,.578,(.0225,.0155,.0195),nose),(.4665,.577,(.0172,.0125,.0162),(.235,.092,.028)),(.4722,.5785,(.0138,.0092,.0138),nose)]:
         oval((s*.054,y+.004,z),r,c,'head',14)
-    oval((s*.051,.482,.585),(.0042,.0024,.0042),(1,1,1),'head',8,5)
+    oval((s*.050,.4855,.5855),(.0046,.0026,.0046),(1,1,1),'head',8,5)
     for j in range(5):
         oval((s*(.025+.004*(j%2)),.548-j*.006,.526+.003*sin(j*2)),(.0018,.0015,.0017),slate,'head',6,4)
     for j in range(3):
@@ -121,17 +152,17 @@ for n,(x,pts) in legs.items():
     y0,z0=pts[0]; y1,z1=pts[1]; y2,z2=pts[2]; y3,z3=pts[3]
     def legpaint(X,Y,Z):
         if not front:
-            sock=clamp((.213+(Y+.22)*.45+.005*sin(Y*86)-Z)*120)
-            # Continue the stem across the top of the moving right haunch.
-            return mix(coat(X,Y,Z) if X>0 and Y>-.152 else ink,cream,sock)
-        dots=sum(exp(-((Z-h)/.008)**2-((Y-u)/.016)**2) for h,u in [(.156,.197),(.185,.199),(.186,.18),(.133,.211),(.2,.178),(.125,.201)])
+            sock=clamp((.222+(Y+.22)*.52+.005*sin(Y*86)-Z)*120)
+            # Carry the flank markings across the top of the moving haunch.
+            return mix(coat(X,Y,Z) if Y>-.158 else ink,cream,sock)
+        dots=sum(exp(-((Z-h)/.008)**2-((Y-u)/.016)**2) for h,u in [(.156,.197),(.185,.199),(.186,.18),(.133,.211),(.2,.178),(.125,.201),(.235,.165),(.222,.196),(.168,.186),(.108,.214),(.145,.19)])
         return mix(cream,slate,dots*.89)
     tube([(x,y,z,r,q,w) for y,z,r,q,w in [
     (y0,z0+.046,.014,.019,a),(y0,z0-.02,.061,.077 if front else .104,a),((y0+y1)/2,.325,.062,.073 if front else .099,a),(y1,z1,.043,.049 if front else .065,{a:.45,bn:.55}),((y1+y2)/2,(z1+z2)/2,.032 if front else .039,.034 if front else .055,bn),(y2,z2,.027,.032,{bn:.45,c:.55}),((y2+y3)/2,(z2+z3)/2,.023,.024,c),(y3,z3,.022,.023,c),(y3,.023,.012,.015,paw)]],legpaint,12,4,True)
     oval((x,y3+.014,.027),(.035,.046,.027),cream,paw)
     for j in [-1,0,1]:
         oval((x+j*.018,y3+.045-.005*abs(j),.017),(.015,.023,.017),cream,paw,8,6)
-tube([(0,y,z,r,q,w) for y,z,r,q,w in [(-.268,.46,.022,.022,'tail'),(-.308,.406,.047,.053,'tail'),(-.344,.339,.048,.051,'tail'),(-.371,.26,.05,.057,'tail1'),(-.398,.195,.05,.053,'tail2'),(-.422,.142,.039,.044,'tail2'),(-.458,.096,.019,.028,'tail3'),(-.481,.081,.002,.003,'tail3')]],lambda x,y,z:mix(ink,cream,clamp((.205-z+sin(87*y)*.006)*110)),16,4,True)
+tube([(0,y,z,r,q,w) for y,z,r,q,w in [(-.268,.46,.022,.022,'tail'),(-.308,.406,.047,.053,'tail'),(-.344,.339,.048,.051,'tail'),(-.371,.26,.05,.057,'tail1'),(-.398,.195,.05,.053,'tail2'),(-.422,.142,.039,.044,'tail2'),(-.458,.096,.019,.028,'tail3'),(-.481,.081,.002,.003,'tail3')]],lambda x,y,z:mix(ink,cream,clamp((.222-z+sin(87*y)*.006)*110)),16,4,True)
 # Short tapered locks, deliberately clustered at the outline. No alpha or extra surfaces.
 rng=random.Random(217)
 def lock(start,tip,radius,color,joint):
