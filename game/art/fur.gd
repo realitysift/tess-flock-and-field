@@ -51,7 +51,7 @@ void vertex(){rest=vec3(UV,UV2.x);paint=COLOR.rgb;}
 // Paint the eye by direction from its centre, so it is round at any size:
 // pupil, amber iris that catches light low down, dark rim, wet highlight.
 vec4 eye_paint(vec3 r,vec3 n){
-	vec3 d=(vec3(abs(r.x),r.y,r.z)-vec3(.054,.578,-.463))/vec3(.0225,.0195,.0155);
+	vec3 d=(vec3(abs(r.x),r.y,r.z)-vec3(.050,.583,-.4585))/vec3(.0205,.0178,.0148);
 	float size_=length(d);
 	if(size_<.90 || size_>1.13) return vec4(0.);
 	d/=size_;
@@ -73,7 +73,7 @@ void fragment(){
 	if(rest.z<-.44){
 		vec4 eye=eye_paint(rest,NORMAL);
 		if(eye.a>.5){ALBEDO=eye.rgb;EMISSION=eye.rgb*.34;}
-		else if(rest.z<-.532 && dot(paint,vec3(.33))<.05){
+		else if(rest.z<-.545 && rest.y>.522 && dot(paint,vec3(.33))<.05){
 			// Damp leather: soft light along the top of the nose.
 			ALBEDO=vec3(.036,.030,.033);
 			float top=max(dot(NORMAL,normalize(vec3(-.12,.80,.58))),0.);
@@ -99,18 +99,28 @@ void vertex(){
 	tall=mix(.10,1.,max(body,tail));
 	tall=mix(tall,1.35,ruff*body);
 	tall=mix(tall,1.75,tail);
+	// Collie feathering: behind the forelegs, down the breeches and along the
+	// belly. It hangs from the back edge only, so the leg still reads as fine.
+	vec3 n=normalize(NORMAL);
+	float trail=smoothstep(.15,.75,n.z);
+	float fore=trail*step(r.z,-.05)*smoothstep(.07,.15,r.y)*(1.-smoothstep(.30,.38,r.y));
+	float breech=trail*smoothstep(.19,.25,r.z)*smoothstep(.15,.23,r.y)*(1.-tail);
+	float fringe=smoothstep(.35,.85,-n.y)*smoothstep(.17,.21,r.y)*(1.-smoothstep(.33,.37,r.y))*step(abs(r.z),.22);
+	float feather=max(max(fore,breech),fringe*.8);
+	tall=max(tall,mix(tall,1.75,feather));
 	tall*=mix(1.,.16,head);
 	float t=shell*shell*.45+shell*.55;
 	vec3 lie=vec3(0.,-1.15,1.25)*mix(1.,.35,head);
-	lie=mix(lie,vec3(0.,-1.9,.25),ruff)+blow*3.;
+	lie=mix(lie,vec3(0.,-1.9,.25),ruff);
+	lie=mix(lie,vec3(0.,-1.5,1.05),feather)+blow*3.;
 	VERTEX+=normalize(NORMAL*mix(1.,.62,shell)+lie*shell)*reach*tall*t;
 }
 void fragment(){
 	if(tall<.13) discard;
 	// No hair on the eyes or nose.
 	if(rest.z<-.44){
-		vec3 eye=(vec3(abs(rest.x),rest.y,rest.z)-vec3(.054,.578,-.466))/vec3(.0245,.0215,.0215);
-		vec3 nose=(rest-vec3(0.,.546,-.572))/vec3(.036,.030,.030);
+		vec3 eye=(vec3(abs(rest.x),rest.y,rest.z)-vec3(.050,.583,-.4615))/vec3(.0225,.0198,.0200);
+		vec3 nose=(rest-vec3(0.,.5475,-.586))/vec3(.031,.025,.027);
 		if(dot(eye,eye)<1. || dot(nose,nose)<1.) discard;
 	}
 	// Finer across the coat than along it, so tufts read as combed hair.
