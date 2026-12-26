@@ -17,10 +17,15 @@ This section is current and wins over anything below it. The rest of the file is
 
 **How to work.**
 - Branch from current `main` and open a pull request. Jay approves merges and anything that goes live.
-- One builder per file at a time. `game/core/field.gd` is the busiest, so agree who has it.
+- **Farm briefs (#120, #121) own** `game/art/world.gd`, `game/core/lighting.gd`, `game/art/meadow.gd`, new files in `game/art/`, and new models with their `assets/manifest.json` entries.
+- **The screens brief (#122) owns** `game/ui/`, `game/core/survey.gd`, `guide.gd`, `portrait.gd`, `field_hud.gd` and `field.gd`, plus the tests that read the screens.
+- If you need a change in a file the other brief owns, put the exact change in your pull request description and carry on without it.
+- Before opening a pull request, merge current `main` into your branch and look at the new pictures.
+- Pull requests #75, #91, #96 and #113 are leftovers from 23 December. Do not build on them.
 - A change to `game/sim/`, a level or Tess's traits needs all 21 jobs replayed. The Full campaign workflow does that.
-- Name your branch `work/astra-<job>`. Every push to it builds a playable copy at https://realitysift.github.io/tess-flock-and-field/astra/ and photographs all 7 farms and 7 screens at `/astra/look.html`. It also replays all 21 jobs. No workflow edits needed.
-- `/preview/` is Claude's copy, with the same pictures at `/preview/look.html`. Compare the two. Copies keep their own save. The live game changes only through `.github/workflows/publish-web.yml`.
+- Use the branch named in your brief. Every push to `work/astra-<job>` builds your own playable copy at `https://realitysift.github.io/tess-flock-and-field/astra-<job>/`, with its own save, and replays all 21 jobs. No workflow edits needed. Use only a-z, 0-9 and hyphens in the name.
+- `look.html` in that folder shows all 7 farms, every screen on a wide phone, a small phone and a tablet, and how much each farm costs to draw. `/preview/` is Claude's copy of current `main`. Compare the two.
+- Pushing again cancels your previous run, so push when you have something worth looking at, then wait for its pictures.
 - **Look before you measure.** Open your own `look.html`, name the three weakest things in it, fix them and push again. Do at least three rounds before asking for a review.
 - Judge a change by what a player would notice. Write a test only for something that could break, and put it in the same pull request as the change it protects.
 - Report what a player can now see or do. Skip status rounds that change nothing. Say plainly what you did not test.
