@@ -186,7 +186,9 @@ func begin(i:int,title:=false,practice:=false):
 func resized_field():
 	if world!=null: apply_view_quality()
 	clear_inputs()
-	if screen=="title" and is_instance_valid(hero):
+	if screen=="results" and is_instance_valid(hero):
+		frame_win()
+	elif screen=="title" and is_instance_valid(hero):
 		camera(true)
 		$View.reset_physics_interpolation()
 
@@ -237,12 +239,33 @@ func report_draws():
 		print("Fields draws ",sim.level.id," ",profile.settings.quality," n ",n," p50_us ",intervals[(n-1)>>1]," p95_us ",intervals[ceili(n*.95)-1]," above_50ms ",slow)
 	intervals.clear()
 
+# Stage the working dog at the clear start spot. The finishing position
+# can be right against a wall. Only the actor moves, never the simulation.
+func frame_win():
+	var start:=Flock.point(sim.level.dog.p)
+	hero.position=Vector3(start.x,height(start),start.y)
+	hero.rotation.y=0
+	hero.reset_physics_interpolation()
+	var aspect:=get_viewport().get_visible_rect().size.aspect()
+	var reach:=maxf(1.0,1.72/aspect)
+	var aim:Vector3=hero.position+Vector3(0,.40,-.12)
+	var eye:=Vector3(.68,.24,-1.31)
+	$View.position=aim+eye*reach
+	var right:=Vector3.UP.cross(eye).normalized()
+	$View.look_at(aim-right*minf(.86,aspect*.37)*reach)
+	$View.reset_physics_interpolation()
+
 func set_screen(name_:String):
 	if draw_start>0:
 		report_draws()
 		draw_start=0
 	portrait.close()
 	screen=name_
+	if screen=="results":
+		frame_win()
+		hero.player.speed_scale=1.0
+		hero.player.play("celebrate",.15)
+		hero.player.queue("idle")
 	if OS.is_debug_build(): print("Fields screen ",screen," job ",sim.level.id," ticks ",sim.ticks," distance ",sim.path_length)
 	clear_inputs()
 	stick.visible=screen=="active"
