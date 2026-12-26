@@ -123,3 +123,46 @@ func village(bounds:Rect2):
     church(north+Vector3(13,1,-23))
     wall(north+Vector3(-3,0,-1.7),0,17)
     wall(Vector3(-12,0,bounds.end.y+1.57),0,18)
+
+# Shared world-space mask. Red is sun, green is wear. The same samples
+# tint the ground vertices and shorten the moving grass at either gate.
+var stain:Image
+var area:Rect2
+
+func paint(level:Dictionary):
+    area=world.bounds.grow(2)
+    var gates:Array[Vector4]=[]
+    for gate in level.gates:
+        var a:=Vector2(gate.a[0],gate.a[1])
+        var b:=Vector2(gate.b[0],gate.b[1])
+        var c:=(a+b)*.5
+        var across:=(b-a).normalized()
+        gates.append(Vector4(c.x,c.y,across.x,across.y))
+    stain=Image.create(128,128,false,Image.FORMAT_RG8)
+    for y in 128:
+        for x in 128:
+            var p:=area.position+area.size*Vector2(x+.5,y+.5)/128.0
+            var patch:float=world.noise.get_noise_2dv(p*1.72)
+            var pool:=sin(p.y*.42+p.x*.18+patch*1.9)+.58*sin(p.x*.62-p.y*.16)
+            var sun:=smoothstep(-1.5,1.42,pool+patch*.85)
+            var wear:=0.0
+            for g in gates:
+                var d:=p-Vector2(g.x,g.y)
+                var axis:=Vector2(g.z,g.w)
+                var along:=d.dot(axis.orthogonal())
+                if absf(along)>9: continue
+                var across:=absf(d.dot(axis)-.55*sin(.48*along)-.22*patch)
+                var width:=1.1+.86*exp(-absf(along)*.53)
+                var scuff:=1.0-smoothstep(width*.5,width+.66,across+patch*.52)
+                wear=maxf(wear,scuff*(1-smoothstep(2.2,8.5,absf(along)+patch)))
+            stain.set_pixel(x,y,Color(sun,wear,0))
+
+func sample(p:Vector2)->Color:
+    var uv:=(p-area.position)/area.size*128
+    return stain.get_pixel(clampi(int(uv.x),0,127),clampi(int(uv.y),0,127))
+
+func pasture(p:Vector2,grain:float)->Color:
+    var mask:=sample(p)
+    var grass:=Color("487840").lerp(Color("a6b958"),.2+.58*mask.r)
+    var soil:=Color("9c6340").lerp(Color("e0a26e"),.5+grain)
+    return grass.lerp(soil,mask.g).lightened(clampf(grain*.19,0,.15))

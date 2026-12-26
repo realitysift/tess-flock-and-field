@@ -13,6 +13,9 @@ uniform vec4 area;
 uniform vec3 root_tint:source_color;
 uniform vec3 tip_tint:source_color;
 uniform float tile=26.;
+uniform sampler2D pasture_mask : filter_linear, repeat_disable;
+uniform bool offham=false;
+varying float sun_patch;
 varying float up;
 varying float shade;
 varying float flower;
@@ -25,6 +28,14 @@ void vertex(){
 	float patch_=noise(at*.21);
 	float inside=step(area.x,at.x)*step(area.y,at.y)*step(at.x,area.z)*step(at.y,area.w);
 	float grow=(1.-smoothstep(tile*.34,tile*.49,away))*mix(.62,1.12,patch_)*inside;
+	sun_patch=.5;
+	if(offham){
+		vec2 uv=(at-area.xy+2.)/(area.zw-area.xy+4.);
+		vec2 mask=textureLod(pasture_mask,uv,0.).rg;
+		sun_patch=mask.r;
+		float fade=1.-smoothstep(tile*.20,tile*.49,away+.85*(patch_-.5));
+		grow=inside*fade*mix(.58,1.12,patch_)*(1.-smoothstep(.17,.82,mask.g));
+	}
 	up=UV.y;
 	shade=noise(at*.55)*.6+hash(floor(at*3.))*.4;
 	flower=UV.x;
@@ -43,7 +54,8 @@ void vertex(){
 }
 void fragment(){
 	vec3 c=mix(root_tint,tip_tint,up*mix(.65,1.12,shade));
-	if(flower>.5 && up>.8) c=COLOR.rgb;
+	if(offham) c*=mix(vec3(.75,.85,1.04),vec3(1.13,1.03,.86),sun_patch);
+	if(flower>.5 && up>.8) c=offham && shade<.55 ? vec3(1.,.61,.045) : COLOR.rgb;
 	ALBEDO=c;
 	ROUGHNESS=1.;
 	// Low sun shows through the tips.
@@ -111,6 +123,9 @@ func plant(world,quality:int):
 	ground=ShaderMaterial.new()
 	ground.shader=s
 	ground.set_shader_parameter("tile",TILE)
+	if world.offham:
+		ground.set_shader_parameter("offham",true)
+		ground.set_shader_parameter("pasture_mask",ImageTexture.create_from_image(world.village.stain))
 	var b:Rect2=world.bounds
 	ground.set_shader_parameter("area",Vector4(b.position.x,b.position.y,b.end.x,b.end.y))
 	ground.set_shader_parameter("root_tint",Color("3f7422").lerp(world.meadow,.10))

@@ -12,6 +12,8 @@ var meadow := Color("a2b757")
 var canopy := Color("54783a")
 var farm := ""
 var offham:=false
+const Village=preload("res://game/art/offham.gd")
+var village:Village
 var chalk:=false
 var weald:=false
 var mere:=false
@@ -261,6 +263,8 @@ func _pasture(level:Dictionary):
                 color=color.lerp(Color("658970") if mere else Color("759263"),.25 if mere else .4+.2*sin(p.x*.2))
             for t in tracks:
                 color=color.lerp(Color("c2ae74"),.78*(1-smoothstep(1.0,3.6,p.distance_to(t))))
+            if offham and village.area.has_point(p):
+                color=village.pasture(p,mottling)
             st.set_uv(p*.25)
             st.set_color(color)
             st.add_vertex(Vector3(p.x,h,p.y))
@@ -676,7 +680,6 @@ func _showground():
 
 func _barn(p:Vector3):
     if offham:
-        var village:=preload("res://game/art/offham.gd").new(self)
         village.barn(p)
         village.village(bounds)
         return
@@ -800,6 +803,10 @@ func build(level:Dictionary):
     if weald: sun.light_color=sun.light_color.lerp(Color("ffcd8c"),.34)
     if chalk: sun.light_color=sun.light_color.lerp(Color("fff7e1"),.40)
     if marsh: sun.light_color=sun.light_color.lerp(Color("dcecff"),.36)
+    village=null
+    if offham:
+        village=Village.new(self)
+        village.paint(level)
     _pasture(level)
     for seg in level.get("fences",[]):
         var start:=_point(seg.a)
@@ -921,6 +928,7 @@ func build(level:Dictionary):
         var z:=_r(bounds.position.y,bounds.end.y)
         var pos:=Vector3(x,0,z)
         if (orchard or weald or chalk or estate or marsh) and _in_planting_bed(pos): continue
+        if offham and village.sample(Vector2(x,z)).g>.35: continue
         var k:=_r(.35,.91)
         _put("tuft",pos,Vector3.ONE*k,meadow.lerp(canopy,_r(.05,.48)),Basis(Vector3.UP,_r(0,TAU)))
         if i%17==0:

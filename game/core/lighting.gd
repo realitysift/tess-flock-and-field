@@ -134,6 +134,7 @@ render_mode unshaded, fog_disabled, shadows_disabled;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform vec3 to_sun=vec3(.5,.4,.5);
 uniform float warmth=0.;
+uniform bool afternoon=false;
 varying vec3 ray;
 void vertex(){ray=VERTEX/172.;}
 void fragment(){
@@ -141,6 +142,7 @@ void fragment(){
 	float t=smoothstep(-.04,.40,d.y);
 	vec3 sky=mix(vec3(.98,.89,.71),vec3(.20,.54,.81),t);
 	vec2 uv=d.xz/(.21+max(d.y,0.))*.41;
+	if(afternoon) uv.x+=TIME*.002;
 	float mist=texture(grain,uv).r*.76+texture(grain,uv*2.84).r*.24;
 	float clouds=smoothstep(.49,.69,mist)*smoothstep(.025,.15,d.y);
 	// Golden hour: peach horizon, a soft sun and clouds lit from beneath.
@@ -148,6 +150,10 @@ void fragment(){
 	float s=max(dot(d,normalize(to_sun)),0.);
 	dusk+=vec3(1.,.72,.34)*(pow(s,6.)*.26+pow(s,48.)*.42+smoothstep(.9965,.9985,s)*.9);
 	sky=mix(sky,dusk,warmth);
+	if(afternoon){
+		sky=mix(vec3(1.,.84,.61),vec3(.2,.52,.86),smoothstep(.015,.29,d.y));
+		sky+=vec3(1.,.76,.36)*(.28*pow(s,9.)+.52*pow(s,60.)+smoothstep(.997,.999,s));
+	}
 	vec3 lit=mix(vec3(.98,.965,.92),mix(vec3(.93,.74,.68),vec3(1.,.93,.80),clamp(mist*1.5-.55+s*.3,0.,1.)),warmth);
 	ALBEDO=mix(sky,lit,clouds*.83);
 }
@@ -173,6 +179,15 @@ func golden_hour():
 	air.fog_light_color=Color("dcd3b8")
 	air.fog_density=.0028
 	air.background_color=Color("f3c993")
+	if offham:
+		sun.rotation_degrees=Vector3(-29,72,0)
+		sun.light_color=Color("ffdaaa")
+		air.ambient_light_color=Color("c7d9ff")
+		sun.light_energy=.84
+		air.ambient_light_energy=.49
+		air.fog_light_color=Color("fde4ba")
+		air.fog_density=.0021
+		dome.set_shader_parameter("afternoon",true)
 	dome.set_shader_parameter("to_sun",sun.global_basis.z)
 	dome.set_shader_parameter("warmth",1.0)
 
@@ -185,7 +200,7 @@ func set_quality(value:int):
 	var field:=get_node_or_null("Pasture") as MeshInstance3D
 	if field and field.material_override is BaseMaterial3D:
 		var turf:=field.material_override as BaseMaterial3D
-		turf.albedo_color=Color("cfe39a")
+		turf.albedo_color=Color("e5edc7") if offham else Color("cfe39a")
 		turf.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC if quality==2 else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	shadow_budget(quality)
 	if not is_instance_valid(sun): return
