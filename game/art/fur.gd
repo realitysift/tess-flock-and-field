@@ -101,6 +101,10 @@ static func grid(raw:PackedByteArray,at:Array,count:int,format:int,size:int,into
 	im.convert(into)
 	return im.get_data()
 
+static func whole(raw:PackedByteArray,at:Array,count:int)->PackedInt32Array:
+	at[0]+=count*4
+	return raw.slice(at[0]-count*4,at[0]).to_int32_array()
+
 static func unpack(id:String)->Dictionary:
 	if built.has(id): return built[id]
 	if file.is_empty():
@@ -118,10 +122,9 @@ static func unpack(id:String)->Dictionary:
 	a[Mesh.ARRAY_VERTEX]=grid(raw,at,n,Image.FORMAT_RGBH,6,Image.FORMAT_RGBF).to_vector3_array()
 	a[Mesh.ARRAY_NORMAL]=grid(raw,at,n,Image.FORMAT_RGBH,6,Image.FORMAT_RGBF).to_vector3_array()
 	a[Mesh.ARRAY_COLOR]=grid(raw,at,n,Image.FORMAT_RGBA8,4,Image.FORMAT_RGBAF).to_color_array()
-	a[Mesh.ARRAY_BONES]=grid(raw,at,n,Image.FORMAT_RGBAH,8,Image.FORMAT_RGBAF).to_float32_array()
+	a[Mesh.ARRAY_BONES]=whole(raw,at,n*4)
 	a[Mesh.ARRAY_WEIGHTS]=grid(raw,at,n,Image.FORMAT_RGBA8,4,Image.FORMAT_RGBAF).to_float32_array()
-	a[Mesh.ARRAY_INDEX]=raw.slice(at[0],at[0]+int(entry.index)*4).to_int32_array()
-	at[0]+=int(entry.index)*4
+	a[Mesh.ARRAY_INDEX]=whole(raw,at,int(entry.index))
 	var skin:=ArrayMesh.new()
 	skin.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
 	var k:=int(entry.locks)
@@ -131,7 +134,7 @@ static func unpack(id:String)->Dictionary:
 	out.normal=grid(raw,at,k,Image.FORMAT_RGBH,6,Image.FORMAT_RGBF).to_vector3_array()
 	out.tangent=grid(raw,at,k,Image.FORMAT_RGBAH,8,Image.FORMAT_RGBAF).to_float32_array()
 	out.color=grid(raw,at,k,Image.FORMAT_RGBA8,4,Image.FORMAT_RGBAF).to_color_array()
-	out.bones=grid(raw,at,k,Image.FORMAT_RGBAH,8,Image.FORMAT_RGBAF).to_float32_array()
+	out.bones=whole(raw,at,k*4)
 	out.weights=grid(raw,at,k,Image.FORMAT_RGBA8,4,Image.FORMAT_RGBAF).to_float32_array()
 	built[id]=out
 	return out
@@ -144,7 +147,7 @@ static func locks(dog:Dictionary,n:int)->ArrayMesh:
 	var normal:=PackedVector3Array()
 	var tangent:=PackedFloat32Array()
 	var color:=PackedColorArray()
-	var bones:=PackedFloat32Array()
+	var bones:=PackedInt32Array()
 	var weights:=PackedFloat32Array()
 	var uv:=PackedVector2Array()
 	for part in [[0,Vector2(-.8,0)],[0,Vector2(.8,0)],[1,Vector2(-1,.5)],[1,Vector2(1,.5)],[2,Vector2(0,1)]]:

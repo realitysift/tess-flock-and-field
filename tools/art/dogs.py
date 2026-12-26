@@ -107,11 +107,11 @@ def pack(dog,locks):
     F=F[:,::-1]  # Godot winds the other way
     side=1024;n=len(V);m=-(-n//side)*side;k=len(L['root'])//side*side
     V,N,C,J,W=[pad(q,m) for q in (V,N,C,J,W)]
-    out=[H(V),H(N),C.astype('u1').tobytes(),H(J),W.tobytes(),F.astype('<i4').tobytes()]
+    out=[H(V),H(N),C.astype('u1').tobytes(),J.astype('<i4').tobytes(),W.tobytes(),F.astype('<i4').tobytes()]
     q={a:b[:k] for a,b in L.items()}
     T=q['tip']-q['root'];T/=np.linalg.norm(T,axis=1)[:,None]
     c=np.concatenate([tone8(q['C']*np.exp(q['tone']*.20)[:,None]),np.round(np.clip(q['width']/.008,0,1)*255).astype('u1')[:,None]],1)
-    out+=[H(gl(q['root'])),H(gl(q['mid'])),H(gl(q['tip'])),H(gl(q['N'])),H(np.concatenate([gl(T),np.ones((k,1))],1)),c.tobytes(),H(q['J']),eight(q['W']).tobytes()]
+    out+=[H(gl(q['root'])),H(gl(q['mid'])),H(gl(q['tip'])),H(gl(q['N'])),H(np.concatenate([gl(T),np.ones((k,1))],1)),c.tobytes(),q['J'].astype('<i4').tobytes(),eight(q['W']).tobytes()]
     return m,len(F)*3,k,b''.join(out)
 def bank(path,locks=12600):
     head=[];body=b''
