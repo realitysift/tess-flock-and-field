@@ -14,7 +14,9 @@ func triangle(a:Vector3,b:Vector3,c:Vector3,tint:Color):
 
 func stalk(a:Vector3,b:Vector3,w:float):
     for dir in [Vector3.RIGHT,Vector3.BACK]:
-        triangle(a-dir*w,a+dir*w,b,STEM)
+        var end:Vector3=dir*w*.49
+        triangle(a-dir*w,a+dir*w,b+end,STEM)
+        triangle(a-dir*w,b+end,b-end,STEM)
 
 func leaves(size:float):
     for i in 8:
@@ -60,7 +62,7 @@ func mesh(kind:String)->ArrayMesh:
         for i in 4:
             var foot:=Vector3(cos(i*2.4),0,sin(i*2.4))*(.04+i*.062)
             var p:=foot*1.2+Vector3.UP*(.19+.037*i)
-            stalk(foot,p,.008)
-            flower(p,.058,Color.WHITE)
+            stalk(foot,p,.005)
+            flower(p,.046,Color.WHITE)
     st.index()
     return st.commit()

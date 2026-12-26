@@ -53,6 +53,7 @@ float h(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return 
 void fragment(){
 	if(shell>0.){vec3 q=fract(leaf)-.5;float id=h(floor(leaf));if(id<.28+.42*shell||dot(q,q)>.21*(1.25-shell)) discard;}
 	float clump=texture(grain,branch).r;
+	if(breeze) clump=mix(clump,.49,.32);
 	float light=max(smoothstep(.26,.79,clump+.35*(top-.5)),shell*.42);
 	ALBEDO=COLOR.rgb*mix(vec3(.50,.70,.62),vec3(1.42,1.42,.86),light)*mix(1.,1.16,shell);
 	EMISSION=COLOR.rgb*vec3(.22,.17,.02)*light*top;

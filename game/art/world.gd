@@ -110,13 +110,16 @@ func _leaves(crown:bool,clipped:=false) -> ArrayMesh:
     var ball:=SphereMesh.new()
     ball.radial_segments=6 if weald and crown else 8 if crown else 7 if clipped else 6
     ball.rings=3 if weald and crown else 4 if crown else 3 if clipped else 2
+    if offham:
+        ball.radial_segments=11 if crown else 7 if clipped else 8
+        ball.rings=6 if crown else 3 if clipped else 4
     var arrays:=ball.get_mesh_arrays()
     var verts:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
     var shades:=PackedColorArray()
     for i in verts.size():
         var p:=verts[i]
         var n:=noise.get_noise_3dv(p*105)
-        verts[i]=p*(clampf(1.0+n*.16,.87,1.0) if clipped else 1.0+n*.31)
+        verts[i]=p*(clampf(1.0+n*.16,.87,1.0) if clipped else 1.0+n*(.18 if offham else .31))
         shades.append(Color("9eac89").lerp(Color.WHITE,clampf(.55+p.y+n*.36,0,1)))
     arrays[Mesh.ARRAY_VERTEX]=verts
     arrays[Mesh.ARRAY_COLOR]=shades
@@ -147,7 +150,7 @@ func _flush():
             mesh=preload("res://game/art/wildflowers.gd").new().mesh(kind)
             mat.cull_mode=BaseMaterial3D.CULL_DISABLED
         elif kind=="belt":
-            mesh=_leaves(false)
+            mesh=_leaves(false,true)
         elif kind=="ragstone":
             mesh=Village.stone_mesh()
         elif kind in ["stone","bloom"]:
@@ -326,8 +329,8 @@ func _tree(p:Vector3,scale_factor:float):
             var tip:=fork+(axis*(1.93-.16*i)+Vector3.UP*(.83+.31*i))*h
             _timber(fork-Vector3.UP*.45*h,tip,.23*h,.19*h,wood)
             var colour:=canopy.lerp(Color("96af41"),.12+i*.069)
-            _put("crown",tip,Vector3(3.62,2.52+.45*sin(a),3.12)*h,colour,Basis(Vector3.UP,-a))
-            _put("hedge",tip+axis*1.07*h,Vector3(2.07,1.52,1.76)*h,colour.lightened(.045))
+            _put("crown",tip,Vector3(3.38,2.71+.48*sin(a),3.35)*h,colour,Basis(Vector3.UP,-a))
+            _put("hedge",tip+axis*1.07*h,Vector3(1.95,1.94,1.86)*h,colour.lightened(.045))
         return
     _put("trunk",p+Vector3.UP*1.43*h,Vector3(.57,3.02,.57)*h,wood)
     for i in 6:

@@ -288,7 +288,7 @@ func distant_colour(p:Vector2,base:Color)->Color:
     var strip:=sin(.092*p.x+.14*p.y+.7*sin(p.x*.08))
     var crop:=Color("729457").lerp(Color("c5af52"),smoothstep(-.4,.4,strip))
     crop=crop.lerp(Color("648c77"),smoothstep(34,66,d)*.78)
-    crop=crop.lerp(Color("8094ae"),smoothstep(68,101,d)*.94)
+    crop=crop.lerp(Color("7891af"),smoothstep(68,101,d)*.94)
     return base.lerp(crop,smoothstep(2,18,d))
 
 func boundary(grid:PackedVector3Array,width:int):
@@ -299,7 +299,7 @@ func boundary(grid:PackedVector3Array,width:int):
         var span:=absf(along.dot(b.size))
         var edge:=centre+side*absf(b.size.dot(side))*.5
         for layer in 3:
-            var spacing:=2.75+layer*1.35
+            var spacing:=2.54+layer*1.16
             var length:float=span+2.0*[26,55,89][layer]
             for i in ceili(length/spacing):
                 var t:=i*spacing-length*.5
@@ -307,18 +307,18 @@ func boundary(grid:PackedVector3Array,width:int):
                 var q:=edge+along*t+side*distance
                 if side==Vector2.UP and layer==0 and q.x>-6 and q.x<31: continue
                 var y:float=world._surface_y(q,grid,width)
-                var h:=rng.randf_range(1.7,3.8) if i%7 else rng.randf_range(3.9,6.6)
+                var h:=rng.randf_range(1.35,2.52) if i%9 else rng.randf_range(3.4,5.1)
                 var tint:Color=[Color("43693c"),Color("516f5c"),Color("758886")][layer]
-                var size:=Vector3(spacing*1.65,h,spacing*1.27)
-                world._put("belt",Vector3(q.x,y+h*.19,q.y),size,tint.lightened(rng.randf_range(.0,.11)),Basis(Vector3.UP,rng.randf_range(-.6,.6)))
+                var size:=Vector3(spacing*2.35,h,spacing*1.72)
+                world._put("belt",Vector3(q.x,y+h*.11,q.y),size,tint.lightened(rng.randf_range(.0,.11)),Basis(Vector3.UP,rng.randf_range(-.35,.35)+(PI*.5 if side.x!=0 else 0)))
         for j in ceili(span/4):
             var q:=edge+along*(j*4-span*.5+rng.randf_range(.3,2.4))
             var foot:=Vector3(q.x,0,q.y)
             var out:=Vector3(side.x,0,side.y)
             var dir:=Vector3(along.x,0,along.y)
-            verge(foot+out*.52,dir,4+j%5)
+            verge(foot+out*.62,dir,4+j%5)
             if j%3==0:
-                rock(foot+out*.95,rng.randf_range(.59,1.24))
+                rock(foot+out*1.16,rng.randf_range(.59,1.24))
             drift(foot-out*.69,dir,6)
     # Low flowers around the near side of the pasture and beside each
     # entrance. Taller stems and rocks stay behind the outer rails.
@@ -326,9 +326,10 @@ func boundary(grid:PackedVector3Array,width:int):
         var q:=Vector3(rng.randf_range(b.position.x+3,b.end.x-3),0,rng.randf_range(b.position.y+2,b.end.y-2))
         drift(q,Vector3.RIGHT,7)
     for s in [-1,1]:
-        drift(Vector3(s*2.15,0,b.end.y-7.5),Vector3.FORWARD,15)
+        var centre_x:float=s*2.22
+        drift(Vector3(centre_x,0,b.end.y-7.7+s*.58),Vector3.FORWARD,12 if s<0 else 8)
         verge(Vector3(s*3,0,b.end.y+.61),Vector3.RIGHT,11)
-        rock(Vector3(s*4.8,0,b.end.y+.91),1.18)
+        rock(Vector3(s*4.8,0,b.end.y+1.12),1.18)
     for j in 17:
         var x:=rng.randf_range(-20,25)
         world._put("hedge",Vector3(x,.66,b.position.y-18+sin(x)),Vector3(4.2,3.2,3.6),Color("537536"))
@@ -347,7 +348,7 @@ func verge(p:Vector3,dir:Vector3,count:int):
 
 func drift(p:Vector3,dir:Vector3,count:int):
     for i in count:
-        var q:=p+dir*rng.randf_range(-1.28,1.28)+dir.cross(Vector3.UP)*rng.randf_range(-.45,.45)
+        var q:=p+dir*rng.randf_range(-1.49,1.49)+dir.cross(Vector3.UP)*rng.randf_range(-.57,.57)
         if not world.bounds.has_point(Vector2(q.x,q.z)) or sample(Vector2(q.x,q.z)).g>.08: continue
-        var tint:=Color("ffba2d") if rng.randf()<.45 else Color("fff9dc")
-        world._put("daisy",q,Vector3.ONE*rng.randf_range(.69,1.06),tint,Basis(Vector3.UP,i*2.4))
+        var tint:=Color("ffba2d") if rng.randf()<.45 else Color("fff2d6")
+        world._put("daisy",q,Vector3.ONE*rng.randf_range(.59,.98),tint,Basis(Vector3.UP,i*2.4))
