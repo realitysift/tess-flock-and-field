@@ -11,6 +11,9 @@ var last_sink:=-1.0
 var meadow := Color("a2b757")
 var canopy := Color("54783a")
 var farm := ""
+var offham:=false
+const Village=preload("res://game/art/offham.gd")
+var village:Village
 var chalk:=false
 var weald:=false
 var mere:=false
@@ -107,13 +110,16 @@ func _leaves(crown:bool,clipped:=false) -> ArrayMesh:
     var ball:=SphereMesh.new()
     ball.radial_segments=6 if weald and crown else 8 if crown else 7 if clipped else 6
     ball.rings=3 if weald and crown else 4 if crown else 3 if clipped else 2
+    if offham:
+        ball.radial_segments=10 if crown else 5 if clipped else 7
+        ball.rings=5 if crown else 2 if clipped else 3
     var arrays:=ball.get_mesh_arrays()
     var verts:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
     var shades:=PackedColorArray()
     for i in verts.size():
         var p:=verts[i]
         var n:=noise.get_noise_3dv(p*105)
-        verts[i]=p*(clampf(1.0+n*.16,.87,1.0) if clipped else 1.0+n*.31)
+        verts[i]=p*(clampf(1.0+n*.16,.87,1.0) if clipped else 1.0+n*(.18 if offham else .31))
         shades.append(Color("9eac89").lerp(Color.WHITE,clampf(.55+p.y+n*.36,0,1)))
     arrays[Mesh.ARRAY_VERTEX]=verts
     arrays[Mesh.ARRAY_COLOR]=shades
@@ -140,6 +146,17 @@ func _flush():
             mat.cull_mode=BaseMaterial3D.CULL_DISABLED
         elif kind in ["crown","hedge","quickset","bramble"]:
             mesh=_leaves(kind=="crown",kind in ["quickset","bramble"])
+        elif kind in ["foxglove","parsley","daisy"]:
+            mesh=preload("res://game/art/wildflowers.gd").new().mesh(kind)
+            mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+        elif kind=="belt":
+            mesh=_leaves(false,true)
+        elif kind=="courses":
+            mesh=QuadMesh.new()
+        elif kind=="outcrop":
+            mesh=Village.outcrop_mesh()
+        elif kind=="ragstone":
+            mesh=Village.stone_mesh()
         elif kind in ["stone","bloom"]:
             var s:=SphereMesh.new()
             s.radial_segments=4 if kind=="bloom" else 5
@@ -168,7 +185,9 @@ func _flush():
         group.name=kind
         group.multimesh=mm
         group.material_override=mat
-        if kind in ["bloom","tuft","reed","ditch","stone","smock_mill"] or (chalk and kind in ["trunk","hedge"]):
+        # The barn and walls already cast a continuous shadow from the
+        # backing masonry. Skip a second shadow of every facing stone.
+        if kind in ["ragstone","bloom","tuft","reed","ditch","stone","smock_mill","courses","belt","foxglove","parsley","daisy"] or (chalk and kind in ["trunk","hedge"]):
             group.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         if kind in ["tuft","bloom"]:
             ground_detail.append(group)
@@ -180,6 +199,7 @@ func _height(p:Vector2) -> float:
     var v:Vector2=(p-bounds.get_center()).abs()-bounds.size*.5
     var margin:float=max(v.x,v.y)
     if margin<12: return 0
+    if offham: return village.hills(p,margin)
     if chalk:
         # A long scarp and a second, gentler fold. Keep a flat apron at
         # the fence and a level seat under the mill, away from the boom.
@@ -214,7 +234,7 @@ func _pasture(level:Dictionary):
     # SurfaceTool can reorder vertices when baking normals. Preserve the
     # row-major heights for the exterior placement pass only.
     var grid_points:=PackedVector3Array()
-    if weald or chalk: grid_points.resize(width*width)
+    if weald or chalk or offham: grid_points.resize(width*width)
     var tracks:Array[Vector2]=[]
     for gate in level.get("gates",[]):
         var p:=(_point(gate.a)+_point(gate.b))*.5
@@ -260,10 +280,14 @@ func _pasture(level:Dictionary):
                 color=color.lerp(Color("658970") if mere else Color("759263"),.25 if mere else .4+.2*sin(p.x*.2))
             for t in tracks:
                 color=color.lerp(Color("c2ae74"),.78*(1-smoothstep(1.0,3.6,p.distance_to(t))))
+            if offham and village.area.has_point(p):
+                color=village.pasture(p,mottling)
+            elif offham:
+                color=village.distant_colour(p,color)
             st.set_uv(p*.25)
             st.set_color(color)
             st.add_vertex(Vector3(p.x,h,p.y))
-            if weald or chalk: grid_points[z*width+x]=Vector3(p.x,h,p.y)
+            if weald or chalk or offham: grid_points[z*width+x]=Vector3(p.x,h,p.y)
             if x>0 and z>0:
                 var k:=z*width+x
                 for index in [k-width-1,k-width,k,k-width-1,k,k-1]:
@@ -278,6 +302,7 @@ func _pasture(level:Dictionary):
     ground.material_override=turf
     ground.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     add_child(ground)
+    if offham: village.boundary(grid_points,width)
     if weald: _valley(grid_points,width)
     if chalk: _downs(grid_points,width)
 
@@ -300,6 +325,28 @@ func _in_planting_bed(pos:Vector3) -> bool:
 func _tree(p:Vector3,scale_factor:float):
     var wood:=Color("655039")
     var h:=scale_factor
+    if offham:
+        # Each tree has its own lean, fork height, spread and summer colour.
+        # Derive them from its position so quality changes keep the silhouette.
+        var seed_angle:=p.x*.73+p.z*1.63
+        var lean:=Vector3(cos(seed_angle),0,sin(seed_angle))
+        var shape:=sin(p.x*.97-p.z*.37)
+        var fork:=p+(lean*.39+Vector3.UP*(2.35+.32*shape))*h
+        var green:=canopy.lerp(Color("5b802f"),.45+.4*cos(seed_angle))
+        _timber(p,fork,.47*h,.44*h,wood)
+        for i in 9:
+            var a:=i*2.4+seed_angle
+            var axis:=Vector3(cos(a),0,sin(a))
+            var spread:=(1.97-.16*i)*(1.-.19*shape)+.19*sin(a*3.2)
+            var rise:=.98+.30*i+shape*i*.07+.35*cos(a*1.7)
+            var tip:=fork+(axis*spread+Vector3.UP*rise+lean*.08*i)*h
+            _timber(fork-Vector3.UP*.45*h,tip,.23*h,.19*h,wood)
+            var colour:=green.lerp(Color("89a543"),.07+i*.063)
+            var size:=Vector3(3.43+.4*sin(a),2.6+.38*shape+.43*cos(a),3.12)
+            _put("crown",tip,size*h,colour,Basis(Vector3.UP,-a))
+            var spray:=tip+(axis*1.14+Vector3.UP*(.41*sin(a)))*h
+            _put("hedge",spray,Vector3(2.12,1.58+.29*cos(a),1.86)*h,colour.lightened(.025))
+        return
     _put("trunk",p+Vector3.UP*1.43*h,Vector3(.57,3.02,.57)*h,wood)
     for i in 6:
         var a:=i*2.4
@@ -674,6 +721,10 @@ func _showground():
     _put("timber",tent+Vector3(0,1.15,3.06),Vector3(2.2,2.3,.1),Color("4a5a50"))
 
 func _barn(p:Vector3):
+    if offham:
+        village.barn(p)
+        village.village(bounds)
+        return
     _put("walls",p+Vector3.UP*2.1,Vector3(9,4.2,6),Color("984e32"))
     for side in [-1,1]:
         _put("roof",p+Vector3(side*2.34,5.03,0),Vector3(5.15,.18,6.78),Color("45515a"),Basis(Vector3.BACK,-side*.4))
@@ -753,6 +804,7 @@ func build(level:Dictionary):
     farm=str(level.get("farm","Offham"))
     var rect=level.bounds
     bounds=Rect2(rect[0],rect[1],rect[2]-rect[0],rect[3]-rect[1])
+    offham="Offham" in farm
     mere="Mereworth" in farm or level.get("environment","")=="mereworth"
     orchard=not mere and ("Faversham" in farm or "Orchard" in farm or level.get("environment","")=="faversham")
     weald="Weald" in farm or level.get("environment","")=="weald"
@@ -793,6 +845,11 @@ func build(level:Dictionary):
     if weald: sun.light_color=sun.light_color.lerp(Color("ffcd8c"),.34)
     if chalk: sun.light_color=sun.light_color.lerp(Color("fff7e1"),.40)
     if marsh: sun.light_color=sun.light_color.lerp(Color("dcecff"),.36)
+    village=null
+    var barn_anchor:=Vector3(bounds.get_center().x-9,0,bounds.position.y-6)
+    if offham:
+        village=Village.new(self)
+        village.paint(level,barn_anchor)
     _pasture(level)
     for seg in level.get("fences",[]):
         var start:=_point(seg.a)
@@ -832,6 +889,9 @@ func build(level:Dictionary):
             var scale_y:=minf(1.0,scale_xz)*_r(.91,1.0)
             var tint:=Color.WHITE.lerp(Color("ffe4ad"),_r(0,.35))
             _put("apple",pos,Vector3(scale_xz,scale_y,scale_xz),tint,Basis(Vector3.UP,_r(0,TAU)))
+        elif offham:
+            var turn:=Basis(Vector3.UP,pos.x*.23+pos.z*.46)
+            _put("outcrop",pos+Vector3.UP*.25*r,Vector3(1.94,1.4,1.89)*r,Color.WHITE,turn)
         else:_put("stone",pos+Vector3.UP*.25*r,Vector3(1.94,1.4,1.89)*r,Color("999682"))
     if estate:
         sun.light_color=Color("ffd6a3")
@@ -854,7 +914,7 @@ func build(level:Dictionary):
         _windbreak(Vector3(bounds.end.x+19,0,bounds.get_center().y-17),Vector3.BACK,11)
         _windbreak(Vector3(bounds.position.x-19,0,bounds.end.y-18),Vector3.BACK,6)
     elif not marsh and not mere and not weald and not chalk and not estate:
-        _barn(Vector3(bounds.get_center().x-9,0,bounds.position.y-6))
+        _barn(barn_anchor)
     if estate:
         for j in 34:
             # Parkland belts on both flanks. The view north stays open.
@@ -883,6 +943,9 @@ func build(level:Dictionary):
             var v:=start+dir*i
             var dx:=v.x-bounds.get_center().x
             var yard:=edge==0 and (absf(dx-7)<10 if orchard else absf(dx+11)<15 if mere else absf(dx)<18 if estate else absf(dx+9)<5)
+            if offham:
+                if edge==0 and dx>-18 and dx<15: continue
+                if edge==2 and dx>=-12 and dx<=6: continue
             if not marsh and not yard:
                 _put("hedge",Vector3(v.x,.54,v.y),Vector3(_r(1.65,2.2),_r(1.4,2.1),_r(1.7,2.1)),canopy.darkened(_r(0,.24)))
                 var shoulder:=v+dir*.43-side*.33
@@ -891,6 +954,9 @@ func build(level:Dictionary):
             var spacing:=13 if mere else 8
             if i%spacing==0 and not marsh and (edge!=0 or absf(dx+9)>(30 if estate else 6)):
                 var loc:=v+side*_r(2,6)
+                if offham:
+                    if edge==0 and dx<21: continue
+                    loc+=dir*village.rng.randf_range(-2.8,2.8)
                 _tree(Vector3(loc.x,0,loc.y),_r(.78,1.42))
     if orchard:
         # Packing area beyond the north boundary. Keep stacked bins out of play.
@@ -911,6 +977,7 @@ func build(level:Dictionary):
         var z:=_r(bounds.position.y,bounds.end.y)
         var pos:=Vector3(x,0,z)
         if (orchard or weald or chalk or estate or marsh) and _in_planting_bed(pos): continue
+        if offham and village.sample(Vector2(x,z)).g>.35: continue
         var k:=_r(.35,.91)
         _put("tuft",pos,Vector3.ONE*k,meadow.lerp(canopy,_r(.05,.48)),Basis(Vector3.UP,_r(0,TAU)))
         if i%17==0:

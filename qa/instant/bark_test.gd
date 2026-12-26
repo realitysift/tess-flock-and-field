@@ -1,5 +1,6 @@
 extends SceneTree
 ## Tess's recorded barks play, vary and respect repeats and mute.
+## 120 barks, so chance alone cannot leave one of the six unheard.
 func _initialize(): run.call_deferred()
 func run():
 	var sound=load("res://game/core/mobile_audio.gd").new()
@@ -7,7 +8,7 @@ func run():
 	var bad:=0 if sound.calls.size()==6 else 1
 	var seen:={}
 	if not bad:
-		for i in 24:
+		for i in 120:
 			var last:int=sound.last_call
 			sound.cue("bark",{"event_id":i})
 			var player:AudioStreamPlayer=sound.voices[0]

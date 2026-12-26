@@ -1,15 +1,14 @@
 name: Preview
-# A separate copy on the site: work/claude-feel at /preview/, work/astra-* at
-# /astra/. Each has look.html with pictures of every farm and screen.
-# The live game's files are untouched.
+# The one shared preview: everyone's work on work/fields, at /preview/ on the
+# site. look.html there has pictures of every farm and screen. The live game's
+# files are untouched.
 on:
   push:
-    branches: [work/claude-feel, 'work/astra-*']
+    branches: [work/fields]
 permissions:
   contents: write
-concurrency: {group: "preview-${{ startsWith(github.ref_name, 'work/astra-') && 'astra' || 'claude' }}", cancel-in-progress: true}
-env:
-  COPY: ${{ startsWith(github.ref_name, 'work/astra-') && 'astra' || 'preview' }}
+# A running build finishes. Of the pushes made meanwhile, only the newest waits.
+concurrency: {group: preview, cancel-in-progress: false}
 jobs:
   preview:
     runs-on: ubuntu-24.04
@@ -46,8 +45,11 @@ jobs:
           export LIBGL_ALWAYS_SOFTWARE=1 FIELDS_CAPTURE="$RUNNER_TEMP/web/look"
           mkdir -p "$FIELDS_CAPTURE"
           xvfb-run -a "$GODOT" --audio-driver Dummy --rendering-method gl_compatibility --resolution 1280x592 -s tools/art/farm_tour.gd -- --test-profile 2>&1 | tee tour.log
+          for shape in small-:854x480 tablet-:1024x768; do
+            FIELDS_SIZE="${shape%%:*}" xvfb-run -a "$GODOT" --audio-driver Dummy --rendering-method gl_compatibility --resolution "${shape#*:}" -s tools/art/farm_tour.gd -- --test-profile 2>&1 | tee -a tour.log
+          done
           if grep -E 'SHADER ERROR|SCRIPT ERROR|^FAIL ' tour.log; then exit 1; fi
-          python3 tools/qa/tour_page.py "$RUNNER_TEMP/web" "Fields: ${GITHUB_REF_NAME#work/}"
+          python3 tools/qa/tour_page.py "$RUNNER_TEMP/web" "Fields: the latest shared version"
       - name: Put the copy on the site
         run: |
           set -euo pipefail
@@ -57,8 +59,8 @@ jobs:
             git worktree remove --force "$RUNNER_TEMP/site" 2>/dev/null || true
             git worktree add -B gh-pages "$RUNNER_TEMP/site" FETCH_HEAD
             ( cd "$RUNNER_TEMP/site"
-              rm -rf "$COPY" && mkdir "$COPY" && cp -a "$RUNNER_TEMP/web/." "$COPY/"
-              git add -A "$COPY"
+              rm -rf preview && mkdir preview && cp -a "$RUNNER_TEMP/web/." preview/
+              git add -A preview
               git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Preview build from $sha"
               git push origin gh-pages ) && exit 0
             sleep 7

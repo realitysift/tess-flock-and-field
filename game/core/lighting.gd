@@ -10,6 +10,14 @@ var leaf_loose:Material
 func leafy(on:bool):
 	if leaf_base: leaf_base.next_pass=leaf_loose if on else null
 
+func part_leaves(lens:Vector3,seat:Vector3,on:bool):
+	var m:Material=leaf_base
+	while m is ShaderMaterial:
+		m.set_shader_parameter("lens",lens)
+		m.set_shader_parameter("seat",seat)
+		m.set_shader_parameter("parting",on)
+		m=m.next_pass
+
 func detail()->ImageTexture:
 	if flecks==null:
 		var grain:=FastNoiseLite.new()
@@ -24,13 +32,22 @@ func detail()->ImageTexture:
 # Keep the existing batches, geometry, shadow costs and draw count.
 func _flush():
 	super._flush()
+	if offham:
+		for key in ["masonry","courses","ragstone","outcrop","bale","timber","trunk","slates"]:
+			var part:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
+			if part: Village.finish(part,detail(),key in ["timber","trunk","bale"])
 	var leaves:=Shader.new()
 	leaves.code="""
 shader_type spatial;
 render_mode diffuse_lambert, specular_disabled;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform float shell=0.;
+uniform bool breeze=false;
+uniform vec3 lens;
+uniform vec3 seat;
+uniform bool parting=false;
 varying vec2 branch;
+varying vec3 side_grain;
 varying float top;
 varying vec3 leaf;
 void vertex(){
@@ -38,8 +55,33 @@ void vertex(){
 	NORMAL=normalize(VERTEX+vec3(0.,.0001,0.));
 	vec3 size_=vec3(length(MODEL_MATRIX[0].xyz),length(MODEL_MATRIX[1].xyz),length(MODEL_MATRIX[2].xyz));
 	VERTEX+=NORMAL*shell*.30/max(size_,vec3(.5));
+	// A clump standing between the lens and the dog folds down out of the way.
+	// Whole clumps move, so there is no discard and nothing extra to draw.
+	if(parting){
+		vec3 o=MODEL_MATRIX[3].xyz;
+		vec2 sight=seat.xz-lens.xz;
+		float t=dot(o.xz-lens.xz,sight)/max(dot(sight,sight),.01);
+		float wide=.5*max(size_.x,size_.z);
+		float off=length(o.xz-lens.xz-sight*clamp(t,0.,1.));
+		float line=mix(lens.y,seat.y,clamp(t,0.,1.));
+		float hide=1.-smoothstep(wide+.30,wide+.95,off);
+		hide*=smoothstep(-1.2,-.2,t*length(sight)+wide)*(1.-smoothstep(.90,1.02,t));
+		hide*=1.-smoothstep(-.05,.35,line-o.y-.5*size_.y);
+		hide*=smoothstep(-.75,-.20,line-o.y+.5*size_.y);
+		// Loose leaves would hang in front of the lens as large discs.
+		if(shell>0.) hide=step(.02,hide);
+		VERTEX=mix(VERTEX,vec3(0.,-.5,0.),hide);
+	}
 	vec3 p=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
+	if(breeze) VERTEX.x+=.014*sin(TIME*1.2+p.x*.72+p.z)*smoothstep(.2,2.,p.y);
 	branch=vec2(p.x+p.z*.39, p.y-.45*p.z)*.36;
+	// Switch projection on the flanks to keep the pigment from stretching
+	// into horizontal streaks along the direction of the first projection.
+	if(breeze){
+		vec3 n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
+		side_grain.xy=vec2(p.z-.39*p.x,p.y+.43*p.x)*.31;
+		side_grain.z=1.-smoothstep(.24,.76,abs(dot(n,normalize(vec3(-.39,.45,1.)))));
+	}
 	top=clamp(.52+VERTEX.y*1.25,0.,1.);
 	leaf=p*7.5;
 }
@@ -47,6 +89,10 @@ float h(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return 
 void fragment(){
 	if(shell>0.){vec3 q=fract(leaf)-.5;float id=h(floor(leaf));if(id<.28+.42*shell||dot(q,q)>.21*(1.25-shell)) discard;}
 	float clump=texture(grain,branch).r;
+	if(breeze){
+		clump=mix(clump,texture(grain,side_grain.xy).r,side_grain.z);
+		clump=mix(clump,.46,.39);
+	}
 	float light=max(smoothstep(.26,.79,clump+.35*(top-.5)),shell*.42);
 	ALBEDO=COLOR.rgb*mix(vec3(.50,.70,.62),vec3(1.42,1.42,.86),light)*mix(1.,1.16,shell);
 	EMISSION=COLOR.rgb*vec3(.22,.17,.02)*light*top;
@@ -57,7 +103,8 @@ void fragment(){
 	leaf_material.shader=leaves
 	leaf_material.set_shader_parameter("grain",detail())
 	var tier:=leaf_material
-	for i in 3:
+	leaf_material.set_shader_parameter("breeze",offham)
+	for i in (0 if offham else 3):
 		var loose:=ShaderMaterial.new()
 		loose.shader=leaves
 		loose.set_shader_parameter("grain",detail())
@@ -66,7 +113,7 @@ void fragment(){
 		tier=loose
 	leaf_base=leaf_material
 	leaf_loose=leaf_material.next_pass
-	for key in ["crown","hedge","quickset","bramble"]:
+	for key in ["crown","hedge","quickset","bramble","belt"]:
 		var batch:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
 		if batch: batch.material_override=leaf_material
 	# Sink subpixel blades instead of allowing dark dots to flicker
@@ -134,6 +181,7 @@ render_mode unshaded, fog_disabled, shadows_disabled;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform vec3 to_sun=vec3(.5,.4,.5);
 uniform float warmth=0.;
+uniform bool afternoon=false;
 varying vec3 ray;
 void vertex(){ray=VERTEX/172.;}
 void fragment(){
@@ -141,6 +189,9 @@ void fragment(){
 	float t=smoothstep(-.04,.40,d.y);
 	vec3 sky=mix(vec3(.98,.89,.71),vec3(.20,.54,.81),t);
 	vec2 uv=d.xz/(.21+max(d.y,0.))*.41;
+	// Offham has broad cloud banks. Sample the coarsest shapes in the
+	// same two reads as the other skies and let the edges dissolve.
+	if(afternoon) uv=d.xz*(.156/(.38+max(d.y,0.)))+vec2(.17+TIME*.00072,.24);
 	float mist=texture(grain,uv).r*.76+texture(grain,uv*2.84).r*.24;
 	float clouds=smoothstep(.49,.69,mist)*smoothstep(.025,.15,d.y);
 	// Golden hour: peach horizon, a soft sun and clouds lit from beneath.
@@ -148,7 +199,14 @@ void fragment(){
 	float s=max(dot(d,normalize(to_sun)),0.);
 	dusk+=vec3(1.,.72,.34)*(pow(s,6.)*.26+pow(s,48.)*.42+smoothstep(.9965,.9985,s)*.9);
 	sky=mix(sky,dusk,warmth);
+	if(afternoon){
+		clouds=smoothstep(.495,.745,mist)*smoothstep(.02,.19,d.y);
+		sky=mix(vec3(1.,.87,.69),vec3(.47,.705,.88),smoothstep(.025,.31,d.y));
+		sky=mix(sky,vec3(.30,.58,.82),smoothstep(.31,.88,d.y));
+		sky+=vec3(1.,.76,.36)*(.28*pow(s,9.)+.52*pow(s,60.)+smoothstep(.997,.999,s));
+	}
 	vec3 lit=mix(vec3(.98,.965,.92),mix(vec3(.93,.74,.68),vec3(1.,.93,.80),clamp(mist*1.5-.55+s*.3,0.,1.)),warmth);
+	if(afternoon) lit=mix(vec3(.94,.83,.76),vec3(1.,.97,.91),smoothstep(.46,.69,mist));
 	ALBEDO=mix(sky,lit,clouds*.83);
 }
 """
@@ -173,6 +231,15 @@ func golden_hour():
 	air.fog_light_color=Color("dcd3b8")
 	air.fog_density=.0028
 	air.background_color=Color("f3c993")
+	if offham:
+		sun.rotation_degrees=Vector3(-29,72,0)
+		sun.light_color=Color("ffdaaa")
+		air.ambient_light_color=Color("c7d9ff")
+		sun.light_energy=.84
+		air.ambient_light_energy=.49
+		air.fog_light_color=Color("f1e4ce")
+		air.fog_density=.0024
+		dome.set_shader_parameter("afternoon",true)
 	dome.set_shader_parameter("to_sun",sun.global_basis.z)
 	dome.set_shader_parameter("warmth",1.0)
 
@@ -185,7 +252,7 @@ func set_quality(value:int):
 	var field:=get_node_or_null("Pasture") as MeshInstance3D
 	if field and field.material_override is BaseMaterial3D:
 		var turf:=field.material_override as BaseMaterial3D
-		turf.albedo_color=Color("cfe39a")
+		turf.albedo_color=Color("e5edc7") if offham else Color("cfe39a")
 		turf.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC if quality==2 else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	shadow_budget(quality)
 	if not is_instance_valid(sun): return

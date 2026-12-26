@@ -68,6 +68,7 @@ func plank(color:Color,edge:Color,pressed:=false)->StyleBoxFlat:
 func _button(txt:String,parent:Node,callback:Callable,primary:=false)->Button:
 	var b:=super._button(txt,parent,callback,primary)
 	if screen=="active": return b
+	b.custom_minimum_size.y=88
 	var tone:=SUNSET if primary else PLANK
 	var edge:=SUNSET_EDGE if primary else PLANK_EDGE
 	b.add_theme_stylebox_override("normal",plank(tone,edge))
@@ -109,6 +110,10 @@ func sticker(tex:Texture2D,size_:float)->TextureRect:
 	return r
 
 func _rebuild()->void:
+	if local_page=="jobs":
+		_clear()
+		preload("res://game/ui/trail.gd").new().build(self)
+		return
 	if screen=="title" and local_page=="":
 		_clear()
 		front()
@@ -117,14 +122,23 @@ func _rebuild()->void:
 		_clear()
 		kennel()
 		return
+	if local_page=="" and screen=="summary":
+		_clear()
+		homecoming()
+		return
+	if local_page=="" and screen in ["paused","results"]:
+		_clear()
+		intermission()
+		return
 	super._rebuild()
 	trim()
-	if screen in ["results","summary"] and local_page=="": party()
+
 
 # Sliders and switches from the base pages, in the same warm set.
 func trim():
 	if screen=="active": return
 	for s in root.find_children("*","HSlider",true,false):
+		s.custom_minimum_size.y=88
 		var rail:=StyleBoxFlat.new()
 		rail.bg_color=Color("3a2012")
 		rail.set_corner_radius_all(9)
@@ -138,6 +152,7 @@ func trim():
 		for key in ["grabber","grabber_highlight"]: s.add_theme_icon_override(key,small_paw())
 	for b in root.find_children("*","Button",true,false):
 		if b is OptionButton or b is CheckButton:
+			b.custom_minimum_size.y=88
 			b.add_theme_font_override("font",face)
 			b.add_theme_color_override("font_color",Color("fff6e2"))
 			if b is OptionButton:
@@ -196,7 +211,7 @@ func front():
 	var rows:=[["Choose a job","jobs"],["Dogs","dogs"],["Settings","settings"]]
 	for item in rows:
 		var b:=_button(item[0],v,func(): _go(item[1]))
-		b.custom_minimum_size=Vector2(300,68)
+		b.custom_minimum_size=Vector2(300,88)
 		b.add_theme_font_size_override("font_size",24)
 		pop_in(b,.08+.06*row)
 		row+=1
@@ -276,44 +291,138 @@ func meet(id:String):
 	_send("dog",id)
 	_rebuild()
 
-# The score is earned, so every star is shown and none is teased.
-func party():
-	var order:=0
-	for star in root.find_children("*","TextureRect",true,false):
-		if star.custom_minimum_size!=Vector2(40,40): continue
-		star.custom_minimum_size=Vector2(66,66)
-		star.pivot_offset=Vector2(33,33)
+# Leave the field visible. Both screens keep their buttons in reach without
+# scrolling, including the extra practice and timer options on a replay.
+func sign_column()->VBoxContainer:
+	var side:=CenterContainer.new()
+	root.add_child(side)
+	side.anchor_left=.055
+	side.anchor_right=.43 if screen=="paused" else .49
+	side.anchor_bottom=1.0
+	side.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	var v:=_column(side)
+	v.custom_minimum_size.x=454 if screen=="paused" else 530
+	v.add_theme_constant_override("separation",10)
+	return v
+
+func caption(parent:Node,txt:String,points:int)->Label:
+	var l:=_label(txt,points)
+	l.autowrap_mode=TextServer.AUTOWRAP_OFF
+	l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_constant_override("outline_size",maxi(8,points/3))
+	parent.add_child(l)
+	return l
+
+func choice(parent:Control,txt:String,callback:Callable,primary:=false)->Button:
+	var b:=_button(txt,parent,callback,primary)
+	b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size.y=90 if primary else 88
+	b.add_theme_font_size_override("font_size",30 if primary else 24)
+	if primary:
+		b.icon=picture("<path d='M18 10L50 32 18 54Z' fill='#fff4ce' stroke='#9c4213' stroke-width='5' stroke-linejoin='round'/>")
+		b.expand_icon=true
+		b.add_theme_constant_override("icon_max_width",52)
+		pop_in(b,0)
+	return b
+
+func pair(v:Control)->HBoxContainer:
+	var row:=HBoxContainer.new()
+	row.add_theme_constant_override("separation",12)
+	v.add_child(row)
+	return row
+
+static func medal()->Texture2D:
+	return picture("<path d='M32 5L41 21 59 25 46 39 49 58 32 49 15 58 18 39 5 25 23 21Z' fill='#ffb123' stroke='#673112' stroke-width='6' stroke-linejoin='round'/><path d='M32 6L41 22 58 25 45 38 48 56 32 48 16 56 19 38 6 25 23 22Z' fill='#ffcb32' stroke='#fff1ab' stroke-width='2' stroke-linejoin='round'/><path d='M32 7L32 33 8 26 24 23Z' fill='#fff599'/><path d='M32 33L45 38 48 55 32 47 17 55Z' fill='#f69218'/>")
+
+func awards(v:Control,earned:int):
+	var row:=pair(v)
+	row.alignment=BoxContainer.ALIGNMENT_CENTER
+	for i in earned:
+		var star:=sticker(medal(),122 if i==1 else 104)
+		star.name="EarnedStar"+str(i)
+		star.size_flags_vertical=Control.SIZE_SHRINK_END
+		row.add_child(star)
+		star.rotation=(i-(earned-1)*.5)*.16
 		star.scale=Vector2.ZERO
 		var t:=star.create_tween()
-		t.tween_interval(.25+.32*order)
-		t.tween_property(star,"scale",Vector2.ONE*1.35,.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		t.tween_property(star,"scale",Vector2.ONE,.16)
-		order+=1
-	for side in 2:
-		var p:=CPUParticles2D.new()
-		p.texture=paw(Color.WHITE,Color("6b3b1c"))
-		p.amount=26
-		p.lifetime=3.2
-		p.one_shot=true
-		p.explosiveness=.82
-		p.direction=Vector2(1.0 if side==0 else -1.0,-1.35)
-		p.spread=26
-		p.gravity=Vector2(0,520)
-		p.initial_velocity_min=520
-		p.initial_velocity_max=960
-		p.angular_velocity_min=-220
-		p.angular_velocity_max=220
-		p.angle_max=360
-		p.scale_amount_min=.14
-		p.scale_amount_max=.34
-		var hues:=Gradient.new()
-		hues.interpolation_mode=Gradient.GRADIENT_INTERPOLATE_CONSTANT
-		hues.offsets=PackedFloat32Array([0,.2,.4,.6,.8])
-		hues.colors=PackedColorArray([Color("ff8f2e"),Color("ffdf8a"),Color("f26a6a"),Color("8cc152"),Color("6fb7e8")])
-		p.color_initial_ramp=hues
-		p.position=Vector2(root.size.x*(.02 if side==0 else .98),root.size.y*1.02)
-		root.add_child(p)
-		p.emitting=true
+		t.tween_interval(.12+.26*i)
+		t.tween_property(star,"scale",Vector2(1.2,1.2),.15).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		t.tween_property(star,"scale",Vector2(1.12,.84),.07)
+		t.tween_property(star,"scale",Vector2.ONE,.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func intermission():
+	var v:=sign_column()
+	var practice:bool=bool(snapshot.get("can_practice",false)) and not snapshot.get("practice",false)
+	if screen=="paused":
+		caption(v,"Paused",62)
+		caption(v,snapshot.get("title",""),28)
+		choice(v,"Resume",func(): _send("resume"),true)
+		choice(v,"Settings",func(): _go("settings"))
+		choice(v,"Restart practice" if snapshot.get("practice",false) else "Retry job",func(): _go("confirm_retry"))
+		if practice: choice(v,"Practice this job",func(): _go("confirm_practice"))
+		choice(v,"Main menu",func(): _go("confirm_title"))
+		return
+	var earned:=clampi(snapshot.get("stars",0),0,3)
+	var best:=earned
+	var done:=0
+	var jobs:Array=snapshot.get("jobs",[])
+	for j in jobs:
+		if j.get("completed",false): done+=1
+		if j.id==snapshot.get("job_id",""): best=maxi(best,j.stars)
+	v.add_theme_constant_override("separation",6)
+	caption(v,"Job complete",52)
+	awards(v,earned)
+	var line:="%s   •   %d sheep" % [snapshot.get("title",""),snapshot.get("total",0)]
+	caption(v,line,26)
+	var score:="Best: %d / 3 stars" % best
+	if done>0: score+="   •   %d / %d jobs" % [done,jobs.size()]
+	var timed:=bool(snapshot.get("settings",{}).get("timer",false))
+	if timed:
+		var elapsed:=int(snapshot.get("seconds",0))
+		score+="   •   Time: %d:%02d" % [elapsed/60,elapsed%60]
+	var stats:=caption(v,score,21 if timed else 24)
+	var wood:=_box_color(Color("4a2717eb"))
+	stats.add_theme_stylebox_override("normal",wood)
+	var praise:String="Well done, "+preload("res://game/core/dogs.gd").find(snapshot.get("selected_dog","tess")).name+"!"
+	if earned<3: praise="Next time, approach more gently." if snapshot.get("calm",1.0)<.65 else "Try a shorter, calmer drive."
+	caption(v,praise,26)
+	if jobs.is_empty() or snapshot.get("job_id","")!=jobs.back().id:
+		choice(v,"Next job",func(): _send("next"),true)
+	var row:=pair(v)
+	choice(row,"Retry",func(): _send("retry"))
+	if practice: choice(row,"Practice this job",func(): _send("practice"))
+	row=pair(v)
+	choice(row,"Job map",func(): _go("jobs"))
+	choice(row,"Main menu",func(): _send("title"))
+
+func homecoming():
+	var v:=sign_column()
+	var jobs:Array=snapshot.get("jobs",[])
+	var done:=0
+	var total:=0
+	var farms:={}
+	for j in jobs:
+		if j.completed:
+			done+=1
+			total+=j.stars
+			farms[j.farm]=true
+	var earned:=clampi(snapshot.get("stars",0),0,3)
+	caption(v,"All home",62)
+	caption(v,"That’ll do, Tess.",32)
+	awards(v,earned)
+	var line:=str(snapshot.get("title",""))
+	if snapshot.get("settings",{}).get("timer",false):
+		var elapsed:=int(snapshot.get("seconds",0))
+		line+="   •   Time: %d:%02d" % [elapsed/60,elapsed%60]
+	caption(v,line,24)
+	if done>0:
+		var score:=caption(v,"%d farms   •   %d jobs   •   %d / %d stars" % [farms.size(),done,total,jobs.size()*3],25)
+		score.add_theme_stylebox_override("normal",_box_color(Color("4a2717eb")))
+	choice(v,"Job map",func(): _go("jobs"),true)
+	var row:=pair(v)
+	choice(row,"Retry",func(): _send("retry"))
+	if snapshot.get("can_practice",false): choice(row,"Practice this job",func(): _send("practice"))
+	choice(v,"Main menu",func(): _send("title"))
 
 func cheer():
 	if not is_instance_valid(count_label): return

@@ -1,7 +1,7 @@
 name: Android smoke
 on:
   push:
-    branches: [work/astra1-engine]
+    branches: [work/fields]
     paths: ['.github/workflows/android.yml', 'game/platform/android.sh', 'game/platform/build-id']
   workflow_dispatch:
 permissions:

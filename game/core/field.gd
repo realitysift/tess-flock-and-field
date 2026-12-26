@@ -45,6 +45,7 @@ var straight_travel:=false
 var step_distance:=0.0
 var stars:=0
 var countdown:=0
+var finish_story:=false
 var practice_hold:=0
 var tutorial:={}
 var peak_pressure:=0.0
@@ -54,6 +55,7 @@ const RETRY_TICKS:=[60,120,240]
 var save_pending:=false
 var retries:=0
 var notice:Label
+var sunset
 var portrait=preload("res://game/core/portrait.gd").new()
 var guide=preload("res://game/core/guide.gd").new()
 const Dogs=preload("res://game/core/dogs.gd")
@@ -186,7 +188,11 @@ func begin(i:int,title:=false,practice:=false):
 func resized_field():
 	if world!=null: apply_view_quality()
 	clear_inputs()
-	if screen=="title" and is_instance_valid(hero):
+	if screen=="summary" and is_instance_valid(sunset):
+		sunset.frame($View)
+	elif screen=="results" and is_instance_valid(hero):
+		frame_win()
+	elif screen=="title" and is_instance_valid(hero):
 		camera(true)
 		$View.reset_physics_interpolation()
 
@@ -237,12 +243,38 @@ func report_draws():
 		print("Fields draws ",sim.level.id," ",profile.settings.quality," n ",n," p50_us ",intervals[(n-1)>>1]," p95_us ",intervals[ceili(n*.95)-1]," above_50ms ",slow)
 	intervals.clear()
 
+# Stage the working dog at the clear start spot. The finishing position
+# can be right against a wall. Only the actor moves, never the simulation.
+func frame_win():
+	var start:=Flock.point(sim.level.dog.p)
+	hero.position=Vector3(start.x,height(start),start.y)
+	hero.rotation.y=0
+	hero.reset_physics_interpolation()
+	var aspect:=get_viewport().get_visible_rect().size.aspect()
+	var reach:=maxf(1.0,1.72/aspect)
+	var aim:Vector3=hero.position+Vector3(0,.40,-.12)
+	var eye:=Vector3(.68,.24,-1.31)
+	$View.position=aim+eye*reach
+	var right:=Vector3.UP.cross(eye).normalized()
+	$View.look_at(aim-right*minf(.86,aspect*.37)*reach)
+	$View.reset_physics_interpolation()
+
 func set_screen(name_:String):
 	if draw_start>0:
 		report_draws()
 		draw_start=0
 	portrait.close()
 	screen=name_
+	if world!=null: apply_view_quality()
+	if world!=null and screen not in ["active","paused"]: world.part_leaves(Vector3.ZERO,Vector3.ZERO,false)
+	if screen=="results":
+		frame_win()
+		hero.player.speed_scale=1.0
+		hero.player.play("celebrate",.15)
+		hero.player.queue("idle")
+	elif screen=="summary":
+		sunset=preload("res://game/ui/sunset.gd").new()
+		sunset.settle(self)
 	if OS.is_debug_build(): print("Fields screen ",screen," job ",sim.level.id," ticks ",sim.ticks," distance ",sim.path_length)
 	clear_inputs()
 	stick.visible=screen=="active"
@@ -378,6 +410,7 @@ func camera(snap:=false):
 	aim*=1.0-.84*smoothstep(1.16,1.51,elevation)
 	$View.position=eye
 	$View.look_at(pivot-back*aim+Vector3.UP*.19*(1.0-survey))
+	world.part_leaves(eye,p+Vector3.UP*.40,true)
 
 
 func quality():
@@ -403,8 +436,14 @@ func apply_view_quality():
 	var pixels:=maxf(1.0,maxf(window.y,sqrt(float(window.x)*window.y*9.0/16.0)))
 	var cap:float=[468.0,900.0,1440.0][tier]
 	vp.mesh_lod_threshold=[2.4,1.5,1.0][tier]
-	vp.msaa_3d=Viewport.MSAA_2X if tier==2 else Viewport.MSAA_DISABLED
-	vp.scaling_3d_scale=clampf(cap/pixels,.5,[.65,1.0,1.0][tier])
+	# Smooth edges. iPhones wait until someone has checked them there: open the
+	# page with ?smooth to try it (godotengine/godot#126426).
+	var smooth:=tier>0 and (not OS.has_feature("web_ios") or str(JavaScriptBridge.eval("location.search")).contains("smooth"))
+	vp.msaa_3d=Viewport.MSAA_4X if smooth and tier==2 else Viewport.MSAA_2X if smooth else Viewport.MSAA_DISABLED
+	var scale_:=clampf(cap/pixels,.5,[.65,1.0,1.0][tier])
+	# Nothing races on these screens, so draw Tess's close-up finer.
+	if smooth and screen in ["title","results","summary"]: scale_=clampf(1350.0/pixels,scale_,1.6)
+	vp.scaling_3d_scale=scale_
 
 func observe_tutorial():
 	# Observe real events even when the player has turned the text off.
@@ -442,12 +481,12 @@ func observe_tutorial():
 func teaching_walk()->bool:
 	return index==0 and profile.settings.hints and not hint_closed and not tutorial.has("move")
 
-func hint()->String:
+func hint(brief:=false)->String:
 	if not profile.settings.hints or hint_closed: return ""
 	if sim.practice and sim.occupancy.size()==sim.sheep.size():
-		return "Everyone is in. Keep exploring, or pause to restart practice."
+		return "All in! Keep exploring." if brief else "Everyone is in. Keep exploring, or pause to restart practice."
 	if sim.won: return "All safely in."
-	if teaching_walk(): return "Move Tess at a walk. Slide the left stick up to the gold ring. Let go to stop."
+	if teaching_walk(): return "Push up to the gold ring." if brief else "Move Tess at a walk. Slide the left stick up to the gold ring. Let go to stop."
 	if sim.occupancy.size()==sim.sheep.size(): return "Hold back while the flock settles."
 	if sim.gaps.size()>2 and not sim.passed.is_empty():
 		var goal:int=guide.next_opening(sim)
@@ -455,20 +494,25 @@ func hint()->String:
 			var through:=0
 			for stage in sim.passed.values():
 				if stage>goal: through+=1
+			# Some sheep start beyond this crossing. Count the work
+			# left here, without crediting the player for those groups.
+			if brief: return "%d sheep still to cross" % (sim.sheep.size()-through)
 			return "%d/%d through gap %d of %d. Leave room for the turn." % [through,sim.sheep.size(),goal+1,sim.gaps.size()-1]
-		return "Guide this group into the pen. Check behind both fences for strays."
+		return "Take this group to the pen." if brief else "Guide this group into the pen. Check behind both fences for strays."
 	if sim.occupancy.size()>0:
 		for step in sim.level.tutorial:
-			if step.trigger=="win" and step.id=="rescue": return step.text
-		return "Circle wide behind the sheep still outside."
+			if step.trigger=="win" and step.id=="rescue": return "Circle behind the strays." if brief else step.text
+		return "Circle behind the strays." if brief else "Circle wide behind the sheep still outside."
 	if sim.sheep.size()>=18 and sim.passed.is_empty() and not tutorial.has("survey") and sim.ticks>=300 and sim.ticks<630 and not tutorial.has("approach"):
-		return "Pull down on the right to see the field map. Tap Recenter to come back."
-	if sim.dog.speed>4.3 and peak_pressure>0.1: return "Slow down near the flock. Give them room to stay together."
+		return "Swipe down on the right for the map." if brief else "Pull down on the right to see the field map. Tap Recenter to come back."
+	if sim.dog.speed>4.3 and peak_pressure>0.1: return "Slow down near the sheep." if brief else "Slow down near the flock. Give them room to stay together."
 	var nearby:=0.0
 	for s in sim.sheep: nearby=maxf(nearby,s.alert)
 	if sim.gaps.size()>1 and sim.passed.size()==sim.sheep.size():
-		return "The flock is through. Circle wide and guide them towards the pen."
+		return "Walk them towards the pen." if brief else "The flock is through. Circle wide and guide them towards the pen."
 	if sim.gaps.size()>1 and not sim.passed.is_empty():
+		if brief:
+			return "Walk behind the strays." if guide.guide_to_gap(sim) else "Take this group to the pen."
 		var progress:="%d/%d through the gap. " % [sim.passed.size(),sim.sheep.size()]
 		if guide.guide_to_gap(sim): return progress+"Walk behind the remaining group."
 		return progress+"Guide this group to the pen, then circle back."
@@ -480,14 +524,22 @@ func hint()->String:
 		if step.trigger=="focus" and sim.path_length>12: continue
 		if step.trigger=="bark" and (nearby<0.03 or sim.path_length>18): continue
 		if step.trigger=="nip" and sim.nip_target()==null: continue
-		return step.text
-	return "Walk behind the flock towards the gate."
+		return guide.short_tip(sim.level.id,step) if brief else step.text
+	return "Walk behind the flock." if brief else "Walk behind the flock towards the gate."
+
+func field_goal()->String:
+	if sim.practice: return "Practice • No score"
+	if sim.gaps.size()>1:
+		var gap:int=guide.next_opening(sim)
+		if gap<sim.gaps.size()-1:
+			return "Through the gap" if sim.gaps.size()==2 else "Through gap %d of %d" % [gap+1,sim.gaps.size()-1]
+	return "Bring the sheep into the pen"
 
 func update_hud():
 	if not sim: return
 	notice.text=profile.warning
 	stick.teach_walk=teaching_walk()
-	hud.present({"screen":screen,"job_id":sim.level.id,"title":sim.level.title,"jobs":jobs,"dogs":Dogs.ALL,"selected_dog":profile.selected_dog,"practice":sim.practice,"can_practice":jobs[index].get("completed",false),"objective":("Practice • "+sim.level.title+" • No score" if sim.practice else sim.level.objective),"count":sim.occupancy.size(),"total":sim.sheep.size(),"seconds":sim.ticks/60.0,"calm":sim.calm,"stars":stars,"settings":profile.settings,"hint":hint(),"can_bark":not sim.bark_wait,"can_nip":not sim.nip_wait and sim.nip_target()!=null})
+	hud.present({"screen":screen,"job_id":sim.level.id,"title":sim.level.title,"jobs":jobs,"dogs":Dogs.ALL,"selected_dog":profile.selected_dog,"practice":sim.practice,"can_practice":jobs[index].get("completed",false),"objective":field_goal(),"count":sim.occupancy.size(),"total":sim.sheep.size(),"seconds":sim.ticks/60.0,"calm":sim.calm,"stars":stars,"settings":profile.settings,"hint":hint(true),"can_bark":not sim.bark_wait,"can_nip":not sim.nip_wait and sim.nip_target()!=null})
 
 # Keep the live result playable during a storage outage. Retry from the
 # latest profile, never a cached snapshot, and stop on a revision conflict.
@@ -579,7 +631,10 @@ func _physics_process(_dt):
 	if screen!="active": return
 	if countdown>0:
 		countdown-=1
-		if not countdown: set_screen("results" if index+1<jobs.size() else "summary")
+		if not countdown:
+			# The preview can finish the last trial before the other farms.
+			# Show the ending on earning the last missing job in any order.
+			set_screen("summary" if finish_story else "results")
 		return
 	turn_view()
 	var move:=Vector2(int(keys.has(KEY_D) or keys.has(KEY_RIGHT))-int(keys.has(KEY_A) or keys.has(KEY_LEFT)),int(keys.has(KEY_S) or keys.has(KEY_DOWN))-int(keys.has(KEY_W) or keys.has(KEY_UP)))
@@ -613,8 +668,10 @@ func _physics_process(_dt):
 	if victory:
 		stars=1+int(sim.calm>=0.65)+int(sim.calm>=0.90 and sim.path_length<sim.dog.p.distance_to(Flock.point(sim.level.dog.p))*1.8+19)
 		retries=0
+		var first_clear:bool=not jobs[index].completed
 		after_write(profile.record(sim.level.id,stars))
 		refresh_jobs()
+		finish_story=(first_clear or index==jobs.size()-1) and jobs.all(func(job): return job.completed)
 		clear_inputs()
 		sim.action="celebrate"
 		sim.action_id+=1
