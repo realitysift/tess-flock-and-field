@@ -7,7 +7,7 @@ This section is current and wins over anything below it. The rest of the file is
 
 **Jay's decisions. Do not undo these.**
 - Tess has weight. Skidding at speed is wanted. Do not spend time on paw-slide or planted-foot limits.
-- The look is warm golden hour, with thick grass and real fur. The menu is a living farm scene with wooden buttons and paw prints, not web panels.
+- The look is warm and nostalgic, with thick grass and real fur. `ART.md` leads it, including the light for each farm. The menu is a living farm scene with wooden buttons and paw prints, not web panels.
 - Children play this. Rewards are earned and shown plainly. No loot boxes, random rewards, near misses, ads or purchases.
 - Four dogs. Tess is the strongest overall. Her traits stay at exactly 1.0, because the 21 recorded drives depend on them.
 - The camera starts gentle, eases in and stays level on a sideways swipe.

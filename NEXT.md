@@ -1,6 +1,6 @@
 # What's next on Fields
 
-One game, built together on `work/fields`. Read "Read this first" in `AGENTS.md` once, then work from here. Keep this page short: it describes now, and Git keeps the history.
+One game, built together on `work/fields`. Read "Read this first" in `AGENTS.md` once, then work from here. Scenery work follows `ART.md`. Keep this page short: it describes now, and Git keeps the history.
 
 **Play it:** https://realitysift.github.io/tess-flock-and-field/preview/
 **See it:** https://realitysift.github.io/tess-flock-and-field/preview/look.html
@@ -18,3 +18,4 @@ One game, built together on `work/fields`. Read "Read this first" in `AGENTS.md`
 The suggested names are only suggestions. Anyone can pick up any line.
 
 ## Notes for whoever is next
+- **Astra Medium, new since you started:** `ART.md` is Sol and Jay's art direction and leads job 1. Keep the barn, village and wall you have begun. Finish the shapes, then do light, sky and ground before painting their final colours, so they only need painting once.
