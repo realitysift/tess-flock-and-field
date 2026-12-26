@@ -150,7 +150,9 @@ void fragment(){
 	float t=smoothstep(-.04,.40,d.y);
 	vec3 sky=mix(vec3(.98,.89,.71),vec3(.20,.54,.81),t);
 	vec2 uv=d.xz/(.21+max(d.y,0.))*.41;
-	if(afternoon) uv.x+=TIME*.002;
+	// Offham has broad cloud banks. Sample the coarsest shapes in the
+	// same two reads as the other skies and let the edges dissolve.
+	if(afternoon) uv=d.xz*(.156/(.38+max(d.y,0.)))+vec2(.17+TIME*.00072,.24);
 	float mist=texture(grain,uv).r*.76+texture(grain,uv*2.84).r*.24;
 	float clouds=smoothstep(.49,.69,mist)*smoothstep(.025,.15,d.y);
 	// Golden hour: peach horizon, a soft sun and clouds lit from beneath.
@@ -159,10 +161,13 @@ void fragment(){
 	dusk+=vec3(1.,.72,.34)*(pow(s,6.)*.26+pow(s,48.)*.42+smoothstep(.9965,.9985,s)*.9);
 	sky=mix(sky,dusk,warmth);
 	if(afternoon){
-		sky=mix(vec3(1.,.84,.61),vec3(.2,.52,.86),smoothstep(.015,.29,d.y));
+		clouds=smoothstep(.495,.745,mist)*smoothstep(.02,.19,d.y);
+		sky=mix(vec3(1.,.87,.69),vec3(.47,.705,.88),smoothstep(.025,.31,d.y));
+		sky=mix(sky,vec3(.30,.58,.82),smoothstep(.31,.88,d.y));
 		sky+=vec3(1.,.76,.36)*(.28*pow(s,9.)+.52*pow(s,60.)+smoothstep(.997,.999,s));
 	}
 	vec3 lit=mix(vec3(.98,.965,.92),mix(vec3(.93,.74,.68),vec3(1.,.93,.80),clamp(mist*1.5-.55+s*.3,0.,1.)),warmth);
+	if(afternoon) lit=mix(vec3(.94,.83,.76),vec3(1.,.97,.91),smoothstep(.46,.69,mist));
 	ALBEDO=mix(sky,lit,clouds*.83);
 }
 """
