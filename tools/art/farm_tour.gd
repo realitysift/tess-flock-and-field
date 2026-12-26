@@ -5,10 +5,13 @@ extends SceneTree
 const FARMS:=["first_paddock","long_meadow","orchard_rows","hill_and_hollow","chalk_ridge","estate_roundup","marsh_patrol"]
 var game
 var dest:=""
+var cost:={}
+## Set FIELDS_SIZE to a prefix such as "small-" to photograph the screens only.
+var size_:=OS.get_environment("FIELDS_SIZE")
 func _initialize(): run.call_deferred()
 func save(label:String,wait:=6):
 	for i in wait: await RenderingServer.frame_post_draw
-	if root.get_texture().get_image().save_jpg(dest+"/"+label+".jpg",.86)!=OK: print("FAIL ",label)
+	if root.get_texture().get_image().save_jpg(dest+"/"+size_+label+".jpg",.86)!=OK: print("FAIL ",label)
 	else: print("SHOT ",label)
 func view(label:String,p:Vector2,yaw:float,pitch:float):
 	game.sim.dog.p=p
@@ -21,6 +24,7 @@ func view(label:String,p:Vector2,yaw:float,pitch:float):
 	game.field.reset_physics_interpolation()
 	game.get_node("View").reset_physics_interpolation()
 	await save(label)
+	if size_=="": cost[label]=[RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)]
 func page(label:String,name_:String):
 	game.hud._go(name_)
 	game.update_hud()
@@ -40,7 +44,7 @@ func run():
 	await page("screen-3-dogs","dogs")
 	await page("screen-4-settings","settings")
 	game.hud._go("")
-	for n in FARMS.size():
+	for n in (1 if size_!="" else FARMS.size()):
 		for j in game.jobs.size():
 			if game.jobs[j].id==FARMS[n]: game.begin(j)
 		await process_frame
@@ -48,8 +52,8 @@ func run():
 		var spawn:Vector2=game.sim.dog.p
 		var pen=game.sim.gaps[-1]
 		await view(tag+"a-start",spawn,0.0,.355)
-		await view(tag+"b-gate",(pen[0]+pen[1])*.5+Vector2(0,7),.2,.32)
-		await view(tag+"c-behind",spawn,PI*.75,.30)
+		if size_=="": await view(tag+"b-gate",(pen[0]+pen[1])*.5+Vector2(0,7),.2,.32)
+		if size_=="": await view(tag+"c-behind",spawn,PI*.75,.30)
 		await view(tag+"d-map",spawn,0.0,1.08)
 		if n==0:
 			await view(tag+"a-start",spawn,0.0,.355)
@@ -64,6 +68,7 @@ func run():
 			await create_timer(2.0).timeout
 			await save("screen-7-ending")
 			game.set_screen("active")
+	if size_=="": FileAccess.open(dest+"/cost.json",FileAccess.WRITE).store_string(JSON.stringify(cost))
 	game.sound.cue("pause",{})
 	game.sound.cue("ambience",{"enabled":false})
 	OS.delay_msec(160)
