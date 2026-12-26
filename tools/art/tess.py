@@ -118,8 +118,8 @@ def mask(x,y,z):
     # Black over each eye, ear and cheek. White muzzle, brow blaze and crown.
     wave=.0022*sin(z*155)+.0016*sin(y*190+x*70)
     blaze=.0185+.025*clamp((.452-y)*11)+.004*clamp((z-.61)*30)+wave
-    front=.482-.80*clamp(.572-z)+wave
-    under=.488+.22*clamp(y-.385)+wave
+    front=.480-.95*clamp(.572-z)+wave
+    under=.494+.26*clamp(y-.385)+wave
     back=.338-.35*clamp(abs(x)-.05)
     patch=min(clamp((abs(x)-blaze)*230+.5),clamp((front-y)*150+.5),clamp((z-under)*130+.5),clamp((y-back)*90+.5))
     shade=exp(-((abs(x)-.060)/.030)**2-((z-.566)/.036)**2)+.5*exp(-((y-.452)/.03)**2-((z-.525)/.03)**2)
@@ -127,7 +127,51 @@ def mask(x,y,z):
     base=mix(ink,slate,shade*(.52+.24*sin(390*z+87*x))+brow*1.15)
     tick=smudge(x,y,z,[(.008,.40,.645,.007),(-.014,.375,.650,.006),(.02,.36,.642,.007)])
     return mix(mix(cream,slate,tick*.8),base,patch)
+def table(rows,y):
+    # Smooth curve through (y, values...) rows, with no overshoot.
+    y=min(max(y,rows[0][0]),rows[-1][0])
+    i=max(j for j in range(len(rows)-1) if rows[j][0]<=y)
+    a,c=rows[i],rows[i+1];h=c[0]-a[0];t=(y-a[0])/h
+    def slope(j,m):
+        if j in (0,len(rows)-1):return 0
+        p,q,w=rows[j-1],rows[j],rows[j+1]
+        d,e=(q[m]-p[m])/(q[0]-p[0]),(w[m]-q[m])/(w[0]-q[0])
+        return 0 if d*e<=0 else 2*d*e/(d+e)
+    return tuple(a[m]*(1+2*t)*(1-t)**2+c[m]*t*t*(3-2*t)+h*(slope(i,m)*t*(1-t)**2-slope(i+1,m)*t*t*(1-t)) for m in range(1,len(a)))
+# A collie's head in planes, not an egg. Each row: y, half width, top, widest
+# level, bottom, squareness, how much the top and the underside narrow.
+HEAD=[(.293,.004,.574,.562,.552,2,0,0),(.318,.046,.620,.568,.514,2.2,.12,.15),(.345,.070,.6420,.566,.500,2.5,.26,.30),(.385,.0860,.6455,.562,.4900,2.7,.34,.40),
+(.420,.0850,.6430,.560,.4885,2.8,.38,.44),(.446,.0750,.6330,.556,.4895,2.8,.38,.42),(.462,.0630,.6100,.551,.4910,2.7,.36,.36),(.478,.0525,.5850,.544,.4925,2.8,.34,.26),
+(.500,.0465,.5740,.537,.4940,3.0,.36,.16),(.530,.0430,.5700,.533,.4955,3.1,.36,.12),(.560,.0400,.5670,.531,.4980,3.0,.32,.12),(.578,.0330,.5630,.531,.5040,2.5,.20,.10),(.588,.0140,.5480,.533,.5190,2,0,0)]
+RINGS=[.293,.300,.309,.319,.330,.342,.354,.366,.378,.390,.401,.411,.420,.428,.435,.441,.446,.451,.455,.459,.463,.467,.471,.475,.479,.483,.488,.494,.501,.509,.518,.527,.536,.545,.553,.560,.567,.573,.579,.584,.588]
+def bump(x,y,z,at,size):
+    return exp(-sum(((u-a)/r)**2 for u,a,r in zip((x,y,z),at,size)))
+def sculpt(y,theta):
+    w,top,mid,low,n,narrow,under=table(HEAD,y)
+    c,q=cos(theta),sin(theta)
+    side=1 if c>0 else -1
+    X=w*abs(c)**(2/n);H=abs(q)**(2/n)
+    z=mid+(top-mid)*H if q>0 else mid-(mid-low)*H
+    X*=1-(narrow if q>0 else under)*H*H
+    # Landmarks, pushed out or pressed in on both sides at once.
+    out=lambda at,size:bump(X,y,z,at,size)
+    brow=out((.046,.454,.612),(.019,.014,.012))
+    socket=out((.058,.474,.578),(.018,.013,.017))
+    cheek=out((.078,.430,.566),(.03,.030,.011))
+    hollow=out((.060,.460,.533),(.025,.024,.016))
+    jaw=out((.076,.385,.522),(.03,.026,.020))
+    temple=out((.078,.408,.612),(.022,.026,.016))
+    lip=out((.043,.533,.508),(.02,.035,.008))
+    furrow=bump(X,y,z,(0,.445,.64),(.011,.036,.03))
+    X+=.0085*brow-.0065*socket+.0105*cheek-.0120*hollow+.0050*jaw-.0070*temple+.0030*lip
+    z+=.0080*brow-.0070*furrow
+    y+=.0085*brow-.0015*socket
+    return side*X,y,z
+skull=len(V)
 tube([(0,y,z,r,q,'head') for y,z,r,q in [(.293,.562,.005,.012),(.331,.567,.068,.066),(.372,.572,.087,.081),(.412,.570,.087,.079),(.446,.558,.076,.067),(.472,.544,.062,.052),(.508,.534,.052,.043),(.560,.530,.043,.0355),(.584,.533,.021,.020)]],mask,36,5)
+for i in range(len(V)-skull):
+    V[skull+i]=sculpt(RINGS[i//36],(i%36)*2*pi/36)
+    C[skull+i]=mask(*V[skull+i])
 oval((0,.522,.5035),(.0425,.0585,.0028),nose,'jaw')
 oval((0,.516,.4955),(.0385,.060,.0145),cream,'jaw')
 oval((0,.581,.5475),(.0275,.0225,.0215),(.029,.024,.025),'muzzle',20)
@@ -142,8 +186,8 @@ for s in [-1,1]:
         tube([(s*x,y+(.024 if inner else 0),z,r*(.53 if inner else 1),q*(.26 if inner else 1),ear) for x,y,z,r,q in rows],(.075,.048,.043) if inner else earpaint,12,3,True)
     # One smooth eyeball. fur.gd paints pupil, iris and highlight on it. The
     # inner two are spare and tucked inside, to keep the vertex count.
-    for y,z,r,c in [(.4545,.583,(.0205,.0148,.0178),nose),(.4545,.583,(.004,.004,.004),nose),(.4545,.583,(.003,.003,.003),nose)]:
-        oval((s*.0500,y+.004,z),r,c,'head',14)
+    for y,z,r,c in [(.4500,.5830,(.0185,.0185,.0165),nose),(.4545,.583,(.004,.004,.004),nose),(.4545,.583,(.003,.003,.003),nose)]:
+        oval((s*.0440,y+.004,z),r,c,'head',14)
     oval((s*.0500,.4585,.583),(.002,.002,.002),nose,'head',8,5)
     for j in range(5):
         oval((s*(.0435+.002*(j%2)),.555-j*.008,.526+.003*sin(j*2)),(.0018,.0015,.0017),slate,'head',6,4)

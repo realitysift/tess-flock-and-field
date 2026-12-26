@@ -28,6 +28,21 @@ vec3 flow(vec3 r){
 	float c=cos(a),s=sin(a);
 	return vec3(r.x,r.y*c-r.z*s,r.z*c+r.y*s);
 }
+float dab(vec3 r,vec3 at,vec3 size_){vec3 d=(vec3(abs(r.x),r.y,-r.z)-at)/size_;return exp(-dot(d,d));}
+// Soft shade in the hollows of the face, so the fur keeps the skull's planes:
+// under the cheekbone, the inner corner of the eye, the stop and the lips.
+float form(vec3 r){
+	if(r.z>-.34) return 1.;
+	float f=1.;
+	f-=.34*dab(r,vec3(.064,.534,.452),vec3(.026,.016,.040));
+	f-=.42*dab(r,vec3(.033,.586,.474),vec3(.011,.015,.012));
+	f-=.16*dab(r,vec3(0.,.592,.480),vec3(.024,.012,.014));
+	f-=.26*dab(r,vec3(.040,.504,.525),vec3(.016,.007,.050));
+	f-=.22*smoothstep(.512,.488,r.y)*smoothstep(-.36,-.42,r.z);
+	f+=.20*dab(r,vec3(.047,.619,.456),vec3(.018,.009,.018));
+	f+=.12*dab(r,vec3(.078,.570,.425),vec3(.020,.010,.030));
+	return f;
+}
 vec3 coat(vec3 c,vec3 r){
 	float lum=dot(c,vec3(.3,.59,.11));
 	float white=smoothstep(.10,.34,lum);
@@ -51,7 +66,7 @@ void vertex(){rest=vec3(UV,UV2.x);paint=COLOR.rgb;}
 // Paint the eye by direction from its centre, so it is round at any size:
 // pupil, amber iris that catches light low down, dark rim, wet highlight.
 vec4 eye_paint(vec3 r,vec3 n){
-	vec3 d=(vec3(abs(r.x),r.y,r.z)-vec3(.050,.583,-.4585))/vec3(.0205,.0178,.0148);
+	vec3 d=(vec3(abs(r.x),r.y,r.z)-vec3(.044,.583,-.454))/vec3(.0185,.0165,.0185);
 	float size_=length(d);
 	if(size_<.90 || size_>1.13) return vec4(0.);
 	d/=size_;
@@ -66,7 +81,7 @@ vec4 eye_paint(vec3 r,vec3 n){
 }
 void fragment(){
 	float grain=n3(flow(rest)*vec3(190.,190.,20.));
-	ALBEDO=coat(paint,rest)*mix(.70,1.,grain);
+	ALBEDO=coat(paint,rest)*form(rest)*mix(.70,1.,grain);
 	ROUGHNESS=.95;
 	float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
 	EMISSION=vec3(1.,.72,.40)*rim*.10;
@@ -119,7 +134,7 @@ void fragment(){
 	if(tall<.13) discard;
 	// No hair on the eyes or nose.
 	if(rest.z<-.44){
-		vec3 eye=(vec3(abs(rest.x),rest.y,rest.z)-vec3(.050,.583,-.4615))/vec3(.0225,.0198,.0200);
+		vec3 eye=(vec3(abs(rest.x),rest.y,rest.z)-vec3(.044,.583,-.457))/vec3(.0205,.0185,.0235);
 		vec3 nose=(rest-vec3(0.,.5475,-.586))/vec3(.031,.025,.027);
 		if(dot(eye,eye)<1. || dot(nose,nose)<1.) discard;
 	}
@@ -134,7 +149,7 @@ void fragment(){
 	float thick=sqrt(max(1.-shell/length_,0.))*.66;
 	if(shell>length_ || dot(q,q)>thick*thick) discard;
 	vec3 c=coat(paint,rest);
-	ALBEDO=c*mix(.74,1.08,shell)*mix(.95,1.04,id)*mix(.87,1.06,clump);
+	ALBEDO=c*form(rest)*mix(.74,1.08,shell)*mix(.95,1.04,id)*mix(.87,1.06,clump);
 	ROUGHNESS=1.;
 	float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),2.2);
 	EMISSION=vec3(1.,.70,.38)*rim*mix(.03,.24,shell)*(.35+dot(c,vec3(.33)));
