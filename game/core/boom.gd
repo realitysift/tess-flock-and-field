@@ -1,29 +1,25 @@
 extends RefCounted
-## Fixed tick camera boom. Raise the arc over low obstacles instead of cutting
-## to a close-up inside the rail. A narrow angular skirt anticipates an orbit.
+## The player owns the camera. This only adds a small, slow rise when a rail,
+## hedge or bush is directly between the lens and the dog. It never tips the
+## view towards the ground: hedges in the way duck instead (see lighting.gd).
+const CEILING:=.60
 var lift:=0.0
 
-static func clearance(offset:Vector2,back:Vector2,radius:float,rise:float,reach:float)->float:
+static func clearance(offset:Vector2,back:Vector2,radius:float,reach:float)->float:
 	var distance:=offset.length()
 	var gap:=distance-radius
-	if gap>reach+.65 or distance<.001: return 0.0
-	# A wall parallel to the view needs no lift. Blend into the clearance
-	# envelope before the sightline reaches an endpoint or a round stone.
-	var side:=offset.dot(back)/distance
-	var weight:=smoothstep(-.78,.0,side)
-	var fade:=1.0-smoothstep(reach,reach+.65,gap)
-	return atan2(rise,maxf(.085,gap-.16))*weight*fade
+	if gap>reach or distance<.001: return 0.0
+	# Only what stands behind her counts. Running alongside does nothing.
+	var behind:=smoothstep(.25,.85,offset.dot(back)/distance)
+	return CEILING*behind*(1.0-smoothstep(reach*.45,reach,gap))
 
 func solve(sim,back:Vector2,requested:float,reach:float,snap:bool)->float:
 	var p:Vector2=sim.dog.p
 	var limit:=0.0
 	for wall in sim.walls:
 		var q:=Geometry2D.get_closest_point_to_segment(p,wall[0],wall[1])
-		limit=maxf(limit,clearance(q-p,back,0.0,.96,reach))
+		limit=maxf(limit,clearance(q-p,back,0.0,reach))
 	for stone in sim.stones:
-		var offset:=Vector2(stone.x,stone.y)-p
-		limit=maxf(limit,clearance(offset,back,stone.z,maxf(.5,stone.z*1.45-.30),reach))
-	# Never ease through geometry on approach. Dampen the return independently
-	# of the player's pitch so a temporary lift cannot trigger survey zoom.
-	lift=limit if snap or limit>=lift else lerpf(lift,limit,.105)
+		limit=maxf(limit,clearance(Vector2(stone.x,stone.y)-p,back,stone.z,reach))
+	lift=limit if snap else lerpf(lift,limit,.07)
 	return maxf(requested,lift)

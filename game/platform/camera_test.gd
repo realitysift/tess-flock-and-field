@@ -19,23 +19,54 @@ func orbit(p:Vector2):
 		game.yaw=TAU*i/180
 		game.camera(i==0)
 		var pos:=cam.position
-		var xz:=Vector2(pos.x,pos.z)
 		if i>0: worst=maxf(worst,last.distance_to(pos))
 		last=pos
 		check(pos.y>.7 and pos.is_finite(),"eye height")
+		check(tilt(cam)<37.0,"looks at the ground "+str(tilt(cam)))
 		for y in [0.0,.8]:
 			var projected:=cam.unproject_position(Vector3(p.x,y,p.y))
 			check(root.get_visible_rect().has_point(projected),"Tess leaves frame "+str(projected))
-		for wall in game.sim.walls:
-			var hit=Geometry2D.segment_intersects_segment(p,xz,wall[0],wall[1])
-			if hit!=null:
-				var h:=lerpf(.63,pos.y,p.distance_to(hit)/p.distance_to(xz))
-				check(h>1.42,"rail clipping "+str(h))
-		for o in game.sim.stones:
-			for j in range(1,21):
-				if p.lerp(xz,j*.05).distance_to(Vector2(o.x,o.y))<o.z:
-					check(lerpf(.63,pos.y,j*.05)>o.z*1.45,"stone clipping")
 		probes+=1
+
+# How far the view points below the horizon, in degrees.
+func tilt(cam:Camera3D)->float:
+	return rad_to_deg(asin(cam.global_basis.z.normalized().y))
+
+# Jay, 26 December: near hedges and bushes the view swung down at the grass
+# and neither the thumb nor Recenter could bring it back. Press Tess against
+# both sides of every rail and every bush in every job, from every direction.
+func pressed():
+	var cam:Camera3D=game.get_node("View")
+	var steepest:=0.0
+	var spots:=0
+	for j in game.jobs.size():
+		game.jobs[j].unlocked=true
+		game.begin(j)
+		var at:=[]
+		for w in game.sim.walls:
+			var side:Vector2=(w[1]-w[0]).normalized().orthogonal()*.34
+			for u in [.08,.5,.92]:
+				at.append(w[0].lerp(w[1],u)+side)
+				at.append(w[0].lerp(w[1],u)-side)
+		for o in game.sim.stones:
+			for a in 4: at.append(Vector2(o.x,o.y)+Vector2.RIGHT.rotated(a*PI*.5)*(o.z+.34))
+		for p in at:
+			game.sim.dog.p=p
+			game.paint()
+			spots+=1
+			for i in 12:
+				game.yaw=TAU*i/12
+				game.camera(true)
+				steepest=maxf(steepest,tilt(cam))
+		# The thumb still tilts, and Recenter always brings the view home.
+		game.pitch=1.1
+		for i in 60: game.camera()
+		var high:=tilt(cam)
+		game.command("reset_camera")
+		for i in 90: game.camera()
+		check(high>40.0 and tilt(cam)<37.0,"Recenter "+game.sim.level.id+" "+str(high)+" to "+str(tilt(cam)))
+	print("CAMERA pressed spots ",spots," steepest degrees ",steepest)
+	check(steepest<37.0,"steep near a hedge")
 
 func run():
 	if "--test-profile" not in OS.get_cmdline_user_args(): quit(2);return
@@ -63,6 +94,8 @@ func run():
 	for d in [.30,1.0,2.0,3.1]: orbit(Vector2(2-d,0))
 	print("CAMERA probes ",probes," peak 2-degree step metres ",worst," pin pairs 297 failures ",failures)
 	check(worst<.48,"abrupt orbit")
+	pressed()
+	if failures: print("CAMERA failures ",failures)
 	game.sound.cue("pause",{})
 	game.sound.cue("ambience",{"enabled":false})
 	OS.delay_msec(140)

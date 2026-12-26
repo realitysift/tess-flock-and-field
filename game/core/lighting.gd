@@ -10,6 +10,14 @@ var leaf_loose:Material
 func leafy(on:bool):
 	if leaf_base: leaf_base.next_pass=leaf_loose if on else null
 
+func part_leaves(lens:Vector3,seat:Vector3,on:bool):
+	var m:Material=leaf_base
+	while m is ShaderMaterial:
+		m.set_shader_parameter("lens",lens)
+		m.set_shader_parameter("seat",seat)
+		m.set_shader_parameter("parting",on)
+		m=m.next_pass
+
 func detail()->ImageTexture:
 	if flecks==null:
 		var grain:=FastNoiseLite.new()
@@ -35,6 +43,9 @@ render_mode diffuse_lambert, specular_disabled;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform float shell=0.;
 uniform bool breeze=false;
+uniform vec3 lens;
+uniform vec3 seat;
+uniform bool parting=false;
 varying vec2 branch;
 varying vec3 side_grain;
 varying float top;
@@ -44,6 +55,21 @@ void vertex(){
 	NORMAL=normalize(VERTEX+vec3(0.,.0001,0.));
 	vec3 size_=vec3(length(MODEL_MATRIX[0].xyz),length(MODEL_MATRIX[1].xyz),length(MODEL_MATRIX[2].xyz));
 	VERTEX+=NORMAL*shell*.30/max(size_,vec3(.5));
+	// A clump standing between the lens and the dog folds down out of the way.
+	// Whole clumps move, so there is no discard and nothing extra to draw.
+	if(parting){
+		vec3 o=MODEL_MATRIX[3].xyz;
+		vec2 sight=seat.xz-lens.xz;
+		float t=dot(o.xz-lens.xz,sight)/max(dot(sight,sight),.01);
+		float wide=.5*max(size_.x,size_.z);
+		float off=length(o.xz-lens.xz-sight*clamp(t,0.,1.));
+		float line=mix(lens.y,seat.y,clamp(t,0.,1.));
+		float hide=1.-smoothstep(wide+.30,wide+.95,off);
+		hide*=smoothstep(-1.2,-.2,t*length(sight)+wide)*(1.-smoothstep(.90,1.02,t));
+		hide*=1.-smoothstep(-.05,.35,line-o.y-.5*size_.y);
+		hide*=smoothstep(-.75,-.20,line-o.y+.5*size_.y);
+		VERTEX=mix(VERTEX,vec3(0.,-.5,0.),hide);
+	}
 	vec3 p=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
 	if(breeze) VERTEX.x+=.014*sin(TIME*1.2+p.x*.72+p.z)*smoothstep(.2,2.,p.y);
 	branch=vec2(p.x+p.z*.39, p.y-.45*p.z)*.36;

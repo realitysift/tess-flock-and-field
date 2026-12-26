@@ -265,6 +265,7 @@ func set_screen(name_:String):
 		draw_start=0
 	portrait.close()
 	screen=name_
+	if world!=null and screen not in ["active","paused"]: world.part_leaves(Vector3.ZERO,Vector3.ZERO,false)
 	if screen=="results":
 		frame_win()
 		hero.player.speed_scale=1.0
@@ -408,6 +409,7 @@ func camera(snap:=false):
 	aim*=1.0-.84*smoothstep(1.16,1.51,elevation)
 	$View.position=eye
 	$View.look_at(pivot-back*aim+Vector3.UP*.19*(1.0-survey))
+	world.part_leaves(eye,p+Vector3.UP*.40,true)
 
 
 func quality():
