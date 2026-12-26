@@ -68,6 +68,15 @@ func run():
 			await create_timer(2.0).timeout
 			await save("screen-7-ending")
 			game.set_screen("active")
+	if size_=="":
+		# Tess pressed against a hedge and a bush with the lens behind them.
+		for j in game.jobs.size():
+			if game.jobs[j].id=="orchard_edge": game.begin(j)
+		await process_frame
+		await view("close-1-hedge-behind",Vector2(-3.66,-18),-PI*.5,.355)
+		await view("close-2-hedge-beside",Vector2(-3.66,-18),0.0,.355)
+		await view("close-3-bush-behind",Vector2(3,14.26),0.0,.355)
+		await view("close-4-bush-corner",Vector2(.26,17),PI*.4,.355)
 	if size_=="": FileAccess.open(dest+"/cost.json",FileAccess.WRITE).store_string(JSON.stringify(cost))
 	game.sound.cue("pause",{})
 	game.sound.cue("ambience",{"enabled":false})
