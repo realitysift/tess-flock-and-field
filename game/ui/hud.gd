@@ -21,6 +21,7 @@ var hint_row: HBoxContainer
 var timer_label: Label
 var bark: Button
 var nip: Button
+var nip_disabled_label := "Nip • wait"
 var held := {"sprint": false, "crouch": false}
 var action_buttons: Dictionary = {}
 var action_touches: Dictionary = {}
@@ -91,7 +92,7 @@ func _add_action_glyph(b: Button, key: String) -> void:
 			style.content_margin_right = 8
 			b.add_theme_stylebox_override(state,style)
 	# Reserve space for the longest label so eligibility cannot move the thumb target.
-	var longest := "Nip • wait" if key == "nip" else b.text
+	var longest := nip_disabled_label if key == "nip" else b.text
 	var text_width := b.get_theme_font("font").get_string_size(longest,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x
 	b.custom_minimum_size.x = maxf(b.custom_minimum_size.x,ceilf(text_width + 20.0 + 6.0 + 16.0))
 	if b.get_parent() is GridContainer:
@@ -250,19 +251,22 @@ func present(data: Dictionary) -> void:
 	elif screen == "active" and not is_instance_valid(count_label):
 		_rebuild()
 	if screen == "active":
-		objective.text = str(data.get("objective", "Guide the flock into the pen"))
-		count_label.text = "%d / %d sheep" % [int(data.get("count",0)), int(data.get("total",0))]
+		_present_coach(data)
 		calm_bar.value = clampf(float(data.get("calm",1)),0,1)
-		hint.text = str(data.get("hint",""))
-		hint_row.visible = not hint.text.is_empty()
 		timer_label.visible = bool(data.get("settings",{}).get("timer",false))
 		var seconds := maxi(0,int(data.get("seconds",0)))
 		timer_label.text = "%d:%02d" % [seconds/60,seconds%60]
 		bark.disabled = not bool(data.get("can_bark",true))
 		nip.disabled = not bool(data.get("can_nip",false))
-		nip.text = "Nip" if not nip.disabled else "Nip • wait"
+		nip.text = "Nip" if not nip.disabled else nip_disabled_label
 		_update_action_glyph(bark,action_touches.values().has("bark"))
 		_update_action_glyph(nip,action_touches.values().has("nip"))
+
+func _present_coach(data: Dictionary) -> void:
+	count_label.text = "%d / %d sheep" % [int(data.get("count",0)), int(data.get("total",0))]
+	objective.text = str(data.get("objective", "Guide the flock into the pen"))
+	hint.text = str(data.get("hint",""))
+	hint_row.visible = not hint.text.is_empty()
 
 # Browsers offer no system font fallback and the bundled font has no star
 # glyphs, so draw them. Native builds keep the original text.

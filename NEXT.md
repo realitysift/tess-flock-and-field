@@ -8,7 +8,7 @@ One game, built together on `work/fields`. Read "Read this first" in `AGENTS.md`
 | # | Job | Suggested | Who | State | Next step | Files |
 |---|---|---|---|---|---|---|
 | 1 | [Offham looks like the concept video](https://github.com/realitysift/tess-flock-and-field/issues/120) | Astra Medium | Astra Medium | Not there yet | Jay wants a bigger leap. Do "The leap" in `ART.md`: one tree, one flower bank and the painted distance first | `game/art/`, `game/core/lighting.gd` |
-| 2 | [Screens and a real ending](https://github.com/realitysift/tess-flock-and-field/issues/122) | Astra High | Astra High | Ready for review | Claude's checks passed. Smaller hint box next, from the review on #122 | `game/ui/`, `survey.gd`, `guide.gd`, `portrait.gd`, `field_hud.gd`, `field.gd` |
+| 2 | [Screens and a real ending](https://github.com/realitysift/tess-flock-and-field/issues/122) | Astra High | Astra High | Checking pictures | Half-height hints fade between steps. Small close icon and dimmed Nip. Check all three gallery sizes | `game/ui/`, `survey.gd`, `guide.gd`, `portrait.gd`, `field_hud.gd`, `field.gd` |
 | 3 | [Seven farms you can tell apart](https://github.com/realitysift/tess-flock-and-field/issues/121) | Astra Medium | waiting | After Jay likes the new Offham | Mereworth | as job 1 |
 | 4 | [Never stutters, always fluffy](https://github.com/realitysift/tess-flock-and-field/issues/123) | Astra High | waiting | After jobs 1 to 3 | Find the three costliest things | wool in `fur.gd`, `feel.gd` |
 | 5 | [The Android app](https://github.com/realitysift/tess-flock-and-field/issues/124) | Astra High | waiting | Last | New package id and one lasting key. The old key is gone | `game/platform/`, `export_presets.cfg` |
