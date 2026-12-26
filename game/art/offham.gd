@@ -253,6 +253,8 @@ func sample(p:Vector2)->Color:
 func pasture(p:Vector2,grain:float)->Color:
     var mask:=sample(p)
     var grass:=Color("487840").lerp(Color("a6b958"),.2+.58*mask.r)
+    if world.first_paddock:
+        grass=Color("365f38").lerp(Color("a2b553"),.14+.68*mask.r)
     var grit:float=world.noise.get_noise_2dv(p*32) if mask.g>0 else 0.0
     var soil:=Color("67483a").lerp(Color("ad8966"),clampf(.55+grain+.48*grit,0,1))
     return grass.lerp(soil,mask.g).lightened(clampf(grain*.19,0,.15))
@@ -350,6 +352,8 @@ void fragment(){
 # Three overlapping folds beyond the flat apron. Off-centre ridges keep
 # a gap over the church and vary the skyline through a full camera turn.
 func hills(p:Vector2,margin:float)->float:
+    # The painted Downs take over beyond the village in First Paddock.
+    if world.first_paddock: return .9*smoothstep(16,35,margin)
     var bend:=sin(.051*p.x+.033*p.y)*4+cos(.082*p.y-.029*p.x)*3
     var d:=margin+bend
     var near_hill:=smoothstep(14,32,d)*(1-smoothstep(33,50,d))*(4.4+2.2*sin(p.x*.095+p.y*.055))
@@ -399,6 +403,11 @@ func boundary(grid:PackedVector3Array,width:int):
                 if side==Vector2.UP and layer==0 and q.x>-6 and q.x<31: continue
                 var y:float=world._surface_y(q,grid,width)
                 var h:=rng.randf_range(1.28,2.46)
+                if world.first_paddock and layer>0:
+                    # Preserve the verge and tree seed sequence.
+                    rng.randf()
+                    rng.randf()
+                    continue
                 if (i+layer*5)%17==3:
                     copse(q,grid,width,layer)
                     if layer<2:
@@ -443,6 +452,7 @@ func verge(p:Vector3,dir:Vector3,count:int):
     for i in count:
         var q:=p+dir*rng.randf_range(-1.06,1.06)
         var size:=rng.randf_range(.61,1.3)
+        if world.first_paddock and q.x>world.bounds.end.x and q.z<-4: continue
         world._put("parsley" if i%3==0 else "foxglove",q,Vector3.ONE*size,Color.WHITE,Basis(Vector3.UP,i*2.4))
 
 func drift(p:Vector3,dir:Vector3,count:int):

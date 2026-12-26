@@ -152,6 +152,9 @@ func plant(world,quality:int):
 	ground.set_shader_parameter("area",Vector4(b.position.x,b.position.y,b.end.x,b.end.y))
 	ground.set_shader_parameter("root_tint",Color("3f7422").lerp(world.meadow,.10))
 	ground.set_shader_parameter("tip_tint",Color("98bf3c").lerp(world.meadow,.18))
+	if world.first_paddock:
+		ground.set_shader_parameter("root_tint",Color("466934"))
+		ground.set_shader_parameter("tip_tint",Color("cebf60"))
 	material_override=ground
 	tier(quality)
 

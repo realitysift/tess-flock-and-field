@@ -12,6 +12,8 @@ var meadow := Color("a2b757")
 var canopy := Color("54783a")
 var farm := ""
 var offham:=false
+var first_paddock:=false
+var painted_leaves:ShaderMaterial
 const Village=preload("res://game/art/offham.gd")
 var village:Village
 var chalk:=false
@@ -805,6 +807,8 @@ func build(level:Dictionary):
     var rect=level.bounds
     bounds=Rect2(rect[0],rect[1],rect[2]-rect[0],rect[3]-rect[1])
     offham="Offham" in farm
+    first_paddock=offham and level.get("id","")=="first_paddock"
+    painted_leaves=null
     mere="Mereworth" in farm or level.get("environment","")=="mereworth"
     orchard=not mere and ("Faversham" in farm or "Orchard" in farm or level.get("environment","")=="faversham")
     weald="Weald" in farm or level.get("environment","")=="weald"
@@ -957,7 +961,13 @@ func build(level:Dictionary):
                 if offham:
                     if edge==0 and dx<21: continue
                     loc+=dir*village.rng.randf_range(-2.8,2.8)
-                _tree(Vector3(loc.x,0,loc.y),_r(.78,1.42))
+                var scale_factor:=_r(.78,1.42)
+                # The lone tree on the north rail stands in front of the village.
+                if first_paddock and edge==0:
+                    var border=load("res://game/art/paddock/border.gd").new()
+                    painted_leaves=border.plant(self,Vector3(bounds.end.x-11.0,0,loc.y))
+                else:
+                    _tree(Vector3(loc.x,0,loc.y),scale_factor)
     if orchard:
         # Packing area beyond the north boundary. Keep stacked bins out of play.
         for i in 8:

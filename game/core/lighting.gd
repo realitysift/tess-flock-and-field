@@ -11,6 +11,10 @@ func leafy(on:bool):
 	if leaf_base: leaf_base.next_pass=leaf_loose if on else null
 
 func part_leaves(lens:Vector3,seat:Vector3,on:bool):
+	if painted_leaves:
+		painted_leaves.set_shader_parameter("lens",lens)
+		painted_leaves.set_shader_parameter("seat",seat)
+		painted_leaves.set_shader_parameter("parting",on)
 	var m:Material=leaf_base
 	while m is ShaderMaterial:
 		m.set_shader_parameter("lens",lens)
@@ -211,8 +215,12 @@ void fragment(){
 }
 """
 	var mat:=ShaderMaterial.new()
-	mat.shader=shader
-	mat.set_shader_parameter("grain",detail())
+	if first_paddock:
+		mat.shader=load("res://game/art/paddock/downs.gdshader")
+		mat.set_shader_parameter("downs",load("res://game/art/paddock/downs.webp"))
+	else:
+		mat.shader=shader
+		mat.set_shader_parameter("grain",detail())
 	sphere.material=mat
 	dome=mat
 	horizon.mesh=sphere
@@ -231,6 +239,16 @@ func golden_hour():
 	air.fog_light_color=Color("dcd3b8")
 	air.fog_density=.0028
 	air.background_color=Color("f3c993")
+	if first_paddock:
+		sun.rotation_degrees=Vector3(-20,-122,0)
+		sun.light_color=Color("ffdbab")
+		sun.light_energy=.94
+		air.ambient_light_color=Color("b7d4ee")
+		air.ambient_light_energy=.48
+		air.fog_light_color=Color("ffdeb8")
+		air.fog_density=.0026
+		dome.set_shader_parameter("to_sun",sun.global_basis.z)
+		return
 	if offham:
 		sun.rotation_degrees=Vector3(-29,72,0)
 		sun.light_color=Color("ffdaaa")

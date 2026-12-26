@@ -7,7 +7,7 @@ One game, built together on `work/fields`. Read "Read this first" in `AGENTS.md`
 
 | # | Job | Suggested | Who | State | Next step | Files |
 |---|---|---|---|---|---|---|
-| 1 | [Offham looks like the concept video](https://github.com/realitysift/tess-flock-and-field/issues/120) | Astra Medium | Astra Medium | Not there yet | Jay wants a bigger leap. Do "The leap" in `ART.md`: one tree, one flower bank and the painted distance first | `game/art/`, `game/core/lighting.gd` |
+| 1 | [Offham looks like the concept video](https://github.com/realitysift/tess-flock-and-field/issues/120) | Astra Medium | Astra Medium | First Paddock for review | Wait for Jay before extending the painted scenery anywhere else. Check the east rail on phones | `game/art/`, `game/core/lighting.gd` |
 | 2 | [Screens and a real ending](https://github.com/realitysift/tess-flock-and-field/issues/122) | Astra High | Astra High | Checking pictures | Half-height hints fade between steps. Small close icon and dimmed Nip. Check all three gallery sizes | `game/ui/`, `survey.gd`, `guide.gd`, `portrait.gd`, `field_hud.gd`, `field.gd` |
 | 3 | [Seven farms you can tell apart](https://github.com/realitysift/tess-flock-and-field/issues/121) | Astra Medium | waiting | After Jay likes the new Offham | Mereworth | as job 1 |
 | 4 | [Never stutters, always fluffy](https://github.com/realitysift/tess-flock-and-field/issues/123) | Astra High | waiting | After jobs 1 to 3 | Find the three costliest things | wool in `fur.gd`, `feel.gd` |
@@ -21,4 +21,5 @@ The suggested names are only suggestions. Anyone can pick up any line.
 - Balanced now smooths its edges (2x MSAA), and draws the title and win screens finer. iPhones keep the old way until someone checks `?smooth` on one. Tess's eyes, nose and ears are redrawn in `fur.gd`.
 - **New since both of you last pushed:** Claude changed the camera and `part_leaves` in `lighting.gd`. Hedges and bushes now fold away in front of the lens. Pull before you start, and keep both.
 - Screens (#122) checked at three sizes. The gallery stages the ending on Offham without a save. Completing all 21 jobs shows campaign totals. Replay the Grand Trial to see them again. Check the first crossing says 40 sheep still to cross.
-- Offham uses `offham.gd` and `wildflowers.gd`. The first track reaches the barn. The side gates have shorter tracks. Local Balanced peak across all three jobs was 1,284,868 triangles and 245 draws facing the Meadow Gate flock. Check that view on phones.
+- First Paddock only. Follow the right rail towards the church for the flower bank, blossom tree and painted Downs. `game/art/paddock/` holds three original WebPs and two meshes built by `border.gd`. Flowers use the camera sightline from `part_leaves`. Cottages and other trees still use the old art.
+- Camera, skyline and foliage checks passed locally. The stock quality test already fails four edge checks on `9220da6`. It expects no MSAA on Balanced and 2x on High. The game uses 2x and 4x on desktop.
