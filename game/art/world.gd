@@ -289,6 +289,9 @@ func _pasture(level:Dictionary):
                 color=village.pasture(p,mottling)
             elif offham:
                 color=village.distant_colour(p,color)
+            if first_paddock:
+                const Shade=preload("res://game/art/paddock/shade.gd")
+                st.set_uv2((p*(Shade.SCALE/Shade.SIZE)+Vector2(.5,.5)).clamp(Vector2(.001,.001),Vector2(.999,.999)))
             st.set_uv(p*.25)
             st.set_color(color)
             st.add_vertex(Vector3(p.x,h,p.y))
@@ -1003,6 +1006,7 @@ func build(level:Dictionary):
             _put("bloom",pos+Vector3.UP*.086*k,Vector3(.052,.035,.05),Color("f9dd64") if i%3 else Color("fff8eb"))
     if first_paddock:
         painted_leaves=border.plant(self)
+        preload("res://game/art/paddock/shade.gd").new().plant(self,border)
         border=null
     _flush()
     set_quality(quality)

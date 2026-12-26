@@ -249,7 +249,9 @@ func golden_hour():
 	if first_paddock:
 		sun.rotation_degrees=Vector3(-20,-122,0)
 		sun.light_color=Color("ffdbab")
-		sun.light_energy=.94
+		sun.light_energy=.88
+		sun.shadow_opacity=.68
+		sun.shadow_blur=1.65
 		air.ambient_light_color=Color("b7d4ee")
 		air.ambient_light_energy=.48
 		air.fog_light_color=Color("ffdeb8")
