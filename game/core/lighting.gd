@@ -34,6 +34,7 @@ shader_type spatial;
 render_mode diffuse_lambert, specular_disabled;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform float shell=0.;
+uniform bool breeze=false;
 varying vec2 branch;
 varying float top;
 varying vec3 leaf;
@@ -43,6 +44,7 @@ void vertex(){
 	vec3 size_=vec3(length(MODEL_MATRIX[0].xyz),length(MODEL_MATRIX[1].xyz),length(MODEL_MATRIX[2].xyz));
 	VERTEX+=NORMAL*shell*.30/max(size_,vec3(.5));
 	vec3 p=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
+	if(breeze) VERTEX.x+=.014*sin(TIME*1.2+p.x*.72+p.z)*smoothstep(.2,2.,p.y);
 	branch=vec2(p.x+p.z*.39, p.y-.45*p.z)*.36;
 	top=clamp(.52+VERTEX.y*1.25,0.,1.);
 	leaf=p*7.5;
@@ -61,7 +63,8 @@ void fragment(){
 	leaf_material.shader=leaves
 	leaf_material.set_shader_parameter("grain",detail())
 	var tier:=leaf_material
-	for i in 3:
+	leaf_material.set_shader_parameter("breeze",offham)
+	for i in (0 if offham else 3):
 		var loose:=ShaderMaterial.new()
 		loose.shader=leaves
 		loose.set_shader_parameter("grain",detail())
@@ -70,7 +73,7 @@ void fragment(){
 		tier=loose
 	leaf_base=leaf_material
 	leaf_loose=leaf_material.next_pass
-	for key in ["crown","hedge","quickset","bramble"]:
+	for key in ["crown","hedge","quickset","bramble","belt"]:
 		var batch:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
 		if batch: batch.material_override=leaf_material
 	# Sink subpixel blades instead of allowing dark dots to flicker

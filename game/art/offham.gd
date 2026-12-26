@@ -270,3 +270,84 @@ void fragment(){
     mat.set_shader_parameter("wood",wood)
     finishes[wood]=mat
     batch.material_override=mat
+
+# Three overlapping folds beyond the flat apron. Off-centre ridges keep
+# a gap over the church and vary the skyline through a full camera turn.
+func hills(p:Vector2,margin:float)->float:
+    var bend:=sin(.051*p.x+.033*p.y)*4+cos(.082*p.y-.029*p.x)*3
+    var d:=margin+bend
+    var near_hill:=smoothstep(14,32,d)*(1-smoothstep(33,50,d))*(4.4+2.2*sin(p.x*.095+p.y*.055))
+    var middle:=smoothstep(40,66,d)*(1-smoothstep(66,86,d))*(10.3+3.1*cos(.056*p.x-.074*p.y))
+    var far_hill:=smoothstep(68,111,margin)*(19+4*cos(p.x*.04+p.y*.062)+bend*.42)
+    var village_floor:=smoothstep(13,26,world.bounds.position.y-p.y)*(1-smoothstep(22,39,absf(p.x-10)))
+    return (near_hill+middle+far_hill)*smoothstep(12,21,margin)*(1-village_floor*(1-smoothstep(28,44,margin)))
+
+func distant_colour(p:Vector2,base:Color)->Color:
+    var v:Vector2=(p-world.bounds.get_center()).abs()-world.bounds.size*.5
+    var d:=maxf(v.x,v.y)
+    var strip:=sin(.092*p.x+.14*p.y+.7*sin(p.x*.08))
+    var crop:=Color("729457").lerp(Color("c5af52"),smoothstep(-.4,.4,strip))
+    crop=crop.lerp(Color("648c77"),smoothstep(34,66,d)*.78)
+    crop=crop.lerp(Color("8094ae"),smoothstep(68,101,d)*.94)
+    return base.lerp(crop,smoothstep(2,18,d))
+
+func boundary(grid:PackedVector3Array,width:int):
+    var b:Rect2=world.bounds
+    var centre:=b.get_center()
+    for side:Vector2 in [Vector2.LEFT,Vector2.RIGHT,Vector2.UP,Vector2.DOWN]:
+        var along:Vector2=side.orthogonal()
+        var span:=absf(along.dot(b.size))
+        var edge:=centre+side*absf(b.size.dot(side))*.5
+        for layer in 3:
+            var spacing:=2.75+layer*1.35
+            var length:float=span+2.0*[26,55,89][layer]
+            for i in ceili(length/spacing):
+                var t:=i*spacing-length*.5
+                var distance:float=[25,54,89][layer]+4.4*sin(.094*t+layer*3)+2.4*sin(.15*t+side.y)
+                var q:=edge+along*t+side*distance
+                if side==Vector2.UP and layer==0 and q.x>-6 and q.x<31: continue
+                var y:float=world._surface_y(q,grid,width)
+                var h:=rng.randf_range(1.7,3.8) if i%7 else rng.randf_range(3.9,6.6)
+                var tint:Color=[Color("43693c"),Color("516f5c"),Color("758886")][layer]
+                var size:=Vector3(spacing*1.65,h,spacing*1.27)
+                world._put("belt",Vector3(q.x,y+h*.19,q.y),size,tint.lightened(rng.randf_range(.0,.11)),Basis(Vector3.UP,rng.randf_range(-.6,.6)))
+        for j in ceili(span/4):
+            var q:=edge+along*(j*4-span*.5+rng.randf_range(.3,2.4))
+            var foot:=Vector3(q.x,0,q.y)
+            var out:=Vector3(side.x,0,side.y)
+            var dir:=Vector3(along.x,0,along.y)
+            verge(foot+out*.52,dir,4+j%5)
+            if j%3==0:
+                rock(foot+out*.95,rng.randf_range(.59,1.24))
+            drift(foot-out*.69,dir,6)
+    # Low flowers around the near side of the pasture and beside each
+    # entrance. Taller stems and rocks stay behind the outer rails.
+    for i in 12:
+        var q:=Vector3(rng.randf_range(b.position.x+3,b.end.x-3),0,rng.randf_range(b.position.y+2,b.end.y-2))
+        drift(q,Vector3.RIGHT,7)
+    for s in [-1,1]:
+        drift(Vector3(s*2.15,0,b.end.y-7.5),Vector3.FORWARD,15)
+        verge(Vector3(s*3,0,b.end.y+.61),Vector3.RIGHT,11)
+        rock(Vector3(s*4.8,0,b.end.y+.91),1.18)
+    for j in 17:
+        var x:=rng.randf_range(-20,25)
+        world._put("hedge",Vector3(x,.66,b.position.y-18+sin(x)),Vector3(4.2,3.2,3.6),Color("537536"))
+    world._tree(Vector3(-7.3,0,b.end.y+3.6),1.63)
+
+func rock(p:Vector3,r:float):
+    var turn:=Basis(Vector3.UP,rng.randf_range(-1,1))*Basis(Vector3.BACK,.18)
+    world._put("stone",p+Vector3.UP*.28*r,Vector3(1.57,1.29,1.36)*r,Color("968977"),turn)
+    world._put("stone",p+Vector3.UP*.59*r,Vector3(1.31,.72,1.18)*r,Color("819037"),turn)
+
+func verge(p:Vector3,dir:Vector3,count:int):
+    for i in count:
+        var q:=p+dir*rng.randf_range(-1.06,1.06)
+        var size:=rng.randf_range(.61,1.3)
+        world._put("parsley" if i%3==0 else "foxglove",q,Vector3.ONE*size,Color.WHITE,Basis(Vector3.UP,i*2.4))
+
+func drift(p:Vector3,dir:Vector3,count:int):
+    for i in count:
+        var q:=p+dir*rng.randf_range(-1.28,1.28)+dir.cross(Vector3.UP)*rng.randf_range(-.45,.45)
+        if not world.bounds.has_point(Vector2(q.x,q.z)) or sample(Vector2(q.x,q.z)).g>.08: continue
+        var tint:=Color("ffba2d") if rng.randf()<.45 else Color("fff9dc")
+        world._put("daisy",q,Vector3.ONE*rng.randf_range(.69,1.06),tint,Basis(Vector3.UP,i*2.4))
