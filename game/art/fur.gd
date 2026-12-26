@@ -15,29 +15,29 @@ void vertex(){turn=COLOR.rgb*2.-1.;}
 // round at any size: pupil, amber iris lit from below, dark rim, wet light.
 vec3 eye_paint(vec3 d,float side,vec3 n,out float shine){
 	float a=acos(clamp(dot(d,normalize(vec3(.40*side,.05,-.91))),-1.,1.));
-	vec3 iris=mix(vec3(.36,.150,.040),vec3(.095,.034,.012),smoothstep(-.45,.5,d.y));
+	vec3 iris=mix(vec3(.58,.36,.16),vec3(.27,.15,.08),smoothstep(-.45,.5,d.y));
 	iris*=.88+.12*sin(atan(d.y,d.x)*21.);
-	vec3 c=mix(vec3(.006,.005,.005),iris,smoothstep(.60,.70,a));
-	c=mix(c,vec3(.008,.006,.006),smoothstep(1.05,1.20,a));
+	vec3 c=mix(vec3(.03,.025,.025),iris,smoothstep(.60,.70,a));
+	c=mix(c,vec3(.05,.04,.04),smoothstep(1.05,1.20,a));
 	shine=smoothstep(.978,.988,dot(n,normalize(vec3(-.30,.52,.80))))+.22*smoothstep(.965,.985,dot(n,normalize(vec3(.42,-.14,.90))));
 	return c;
 }
 void fragment(){
-	vec3 c=pow(COLOR.rgb,vec3(1.66));
+	vec3 c=pow(COLOR.rgb,vec3(1.10));
 	float kind=COLOR.a;
 	SPECULAR=0.;ROUGHNESS=.6;
 	if(kind>.9){
 		ALBEDO=c;
 		float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
-		EMISSION=vec3(1.,.80,.55)*rim*.05*(.3+c)+c*.14;
+		EMISSION=vec3(1.,.80,.55)*rim*.05*(.3+c)+c*.05;
 	}else if(kind>.5){
 		float shine;
 		ALBEDO=eye_paint(normalize(turn),kind>.6?1.:-1.,NORMAL,shine);
-		EMISSION=ALBEDO*.45+vec3(shine*.9);
+		EMISSION=ALBEDO*.25+vec3(shine*.9);
 		ROUGHNESS=.3;
 	}else{
 		// Damp leather.
-		ALBEDO=c*.6;
+		ALBEDO=c*.9;
 		float top=max(dot(NORMAL,normalize(vec3(-.12,.80,.58))),0.);
 		EMISSION=vec3(.80,.86,.95)*(pow(top,5.)*.035+pow(top,30.)*.28);
 	}
@@ -63,11 +63,11 @@ void vertex(){
 }
 void fragment(){
 	if(!FRONT_FACING) NORMAL=-NORMAL;
-	vec3 c=pow(COLOR.rgb,vec3(1.66));
+	vec3 c=pow(COLOR.rgb,vec3(1.10));
 	float t=UV.y;
 	// Fine painted strands inside each lock.
 	float strand=.5+.5*sin(UV.x*7.+t*3.+COLOR.a*90.);
-	float shade=mix(.60,1.14,pow(t,.8))*mix(.90,1.06,strand);
+	float shade=mix(.68,1.12,pow(t,.8))*mix(.90,1.06,strand);
 	// Short hair on the face lies flat, so it keeps one even tone.
 	ALBEDO=c*mix(.92,shade,near_*smoothstep(.09,.17,COLOR.a));
 	ROUGHNESS=.6;SPECULAR=0.;
@@ -75,7 +75,7 @@ void fragment(){
 	vec3 up=(VIEW_MATRIX*vec4(0.,1.,0.,0.)).xyz;
 	float sheen=pow(max(dot(NORMAL,normalize(up+VIEW)),0.),9.);
 	float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),2.5);
-	EMISSION=vec3(.62,.72,.90)*sheen*.045*mix(.5,1.5,t*strand)+vec3(1.,.74,.45)*rim*(.012+.10*c)*t+ALBEDO*.16;
+	EMISSION=vec3(.62,.72,.90)*sheen*.10*mix(.5,1.5,t*strand)+vec3(1.,.74,.45)*rim*(.012+.10*c)*t+ALBEDO*.05;
 }
 """
 var coat:MeshInstance3D
