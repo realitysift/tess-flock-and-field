@@ -322,17 +322,26 @@ func _tree(p:Vector3,scale_factor:float):
     var wood:=Color("655039")
     var h:=scale_factor
     if offham:
-        var tilt:=.4*sin(p.x*.73+p.z)
-        var fork:=p+Vector3(tilt,2.2,0)*h
+        # Each tree has its own lean, fork height, spread and summer colour.
+        # Derive them from its position so quality changes keep the silhouette.
+        var seed_angle:=p.x*.73+p.z*1.63
+        var lean:=Vector3(cos(seed_angle),0,sin(seed_angle))
+        var shape:=sin(p.x*.97-p.z*.37)
+        var fork:=p+(lean*.39+Vector3.UP*(2.35+.32*shape))*h
+        var green:=canopy.lerp(Color("5b802f"),.45+.4*cos(seed_angle))
         _timber(p,fork,.47*h,.44*h,wood)
         for i in 9:
-            var a:=i*2.4+p.x
+            var a:=i*2.4+seed_angle
             var axis:=Vector3(cos(a),0,sin(a))
-            var tip:=fork+(axis*(1.93-.16*i)+Vector3.UP*(.83+.31*i))*h
+            var spread:=(1.97-.16*i)*(1.-.19*shape)+.19*sin(a*3.2)
+            var rise:=.98+.30*i+shape*i*.07+.35*cos(a*1.7)
+            var tip:=fork+(axis*spread+Vector3.UP*rise+lean*.08*i)*h
             _timber(fork-Vector3.UP*.45*h,tip,.23*h,.19*h,wood)
-            var colour:=canopy.lerp(Color("96af41"),.12+i*.069)
-            _put("crown",tip,Vector3(3.38,2.71+.48*sin(a),3.35)*h,colour,Basis(Vector3.UP,-a))
-            _put("hedge",tip+axis*1.07*h,Vector3(1.95,1.94,1.86)*h,colour.lightened(.045))
+            var colour:=green.lerp(Color("89a543"),.07+i*.063)
+            var size:=Vector3(3.43+.4*sin(a),2.6+.38*shape+.43*cos(a),3.12)
+            _put("crown",tip,size*h,colour,Basis(Vector3.UP,-a))
+            var spray:=tip+(axis*1.14+Vector3.UP*(.41*sin(a)))*h
+            _put("hedge",spray,Vector3(2.12,1.58+.29*cos(a),1.86)*h,colour.lightened(.025))
         return
     _put("trunk",p+Vector3.UP*1.43*h,Vector3(.57,3.02,.57)*h,wood)
     for i in 6:

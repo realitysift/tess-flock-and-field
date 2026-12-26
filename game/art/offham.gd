@@ -58,13 +58,20 @@ func barn(p:Vector3):
         block(Vector3(4.5*s,2.1,0),Vector3(1,4.2,8),Color("d5bd98"))
         block(Vector3(3.55*s,1.9,3.52),Vector3(2.9,3.8,.96),Color("ad937f"))
         for j in 10:
+            var shade:=.23*(1-smoothstep(0,3,j))+.27*smoothstep(7,9,j)
+            var x:=2.1
             for i in 4:
-                var c:=Color("cbab8e").lerp(LIME,rng.randf())
-                stone(Vector3(s*(2.45+i*.72),.21+j*.414,4.01),Vector3(.735,.427,.21),c)
+                # Offset the interior joints, keeping the jamb and corner fixed.
+                var end:=2.1+(i+1)*.725
+                if i<3: end+=.16*sin(j*2.72+i*.86+s)
+                var c:=Color("b89b80").lerp(Color("d5bd98"),rng.randf()).darkened(shade)
+                stone(Vector3(s*(x+end)*.5,.21+j*.414,4.01),Vector3(end-x+.025,.427,.21),c)
+                x=end
             var z:=-4.0
             while z<3.96:
                 var span:=minf(4-z,rng.randf_range(.8,1.6))
-                stone(Vector3(s*4.98,.21+j*.414,z+span*.5),Vector3(.17,.43,span+.02),LIME.darkened(rng.randf_range(.01,.17)))
+                var c:=Color("d5bd98").darkened(shade+rng.randf_range(.03,.16))
+                stone(Vector3(s*4.98,.21+j*.414,z+span*.5),Vector3(.17,.43,span+.02),c)
                 z+=span
         var hinge:=Vector3(s*2.15,0,4.14)
         var turn:=Basis(Vector3.UP,-s*.55)

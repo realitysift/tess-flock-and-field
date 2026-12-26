@@ -36,6 +36,7 @@ uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform float shell=0.;
 uniform bool breeze=false;
 varying vec2 branch;
+varying vec3 side_grain;
 varying float top;
 varying vec3 leaf;
 void vertex(){
@@ -46,6 +47,13 @@ void vertex(){
 	vec3 p=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
 	if(breeze) VERTEX.x+=.014*sin(TIME*1.2+p.x*.72+p.z)*smoothstep(.2,2.,p.y);
 	branch=vec2(p.x+p.z*.39, p.y-.45*p.z)*.36;
+	// Switch projection on the flanks to keep the pigment from stretching
+	// into horizontal streaks along the direction of the first projection.
+	if(breeze){
+		vec3 n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
+		side_grain.xy=vec2(p.z-.39*p.x,p.y+.43*p.x)*.31;
+		side_grain.z=1.-smoothstep(.24,.76,abs(dot(n,normalize(vec3(-.39,.45,1.)))));
+	}
 	top=clamp(.52+VERTEX.y*1.25,0.,1.);
 	leaf=p*7.5;
 }
@@ -53,7 +61,10 @@ float h(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return 
 void fragment(){
 	if(shell>0.){vec3 q=fract(leaf)-.5;float id=h(floor(leaf));if(id<.28+.42*shell||dot(q,q)>.21*(1.25-shell)) discard;}
 	float clump=texture(grain,branch).r;
-	if(breeze) clump=mix(clump,.49,.32);
+	if(breeze){
+		clump=mix(clump,texture(grain,side_grain.xy).r,side_grain.z);
+		clump=mix(clump,.46,.39);
+	}
 	float light=max(smoothstep(.26,.79,clump+.35*(top-.5)),shell*.42);
 	ALBEDO=COLOR.rgb*mix(vec3(.50,.70,.62),vec3(1.42,1.42,.86),light)*mix(1.,1.16,shell);
 	EMISSION=COLOR.rgb*vec3(.22,.17,.02)*light*top;
