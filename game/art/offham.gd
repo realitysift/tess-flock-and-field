@@ -436,6 +436,17 @@ func boundary(grid:PackedVector3Array,width:int):
             if j%3==0:
                 rock(foot+out*1.16,rng.randf_range(.59,1.24))
             drift(foot-out*.69,dir,6)
+    if world.first_paddock:
+        # Keep meadow scatter independent of tree positions and the level seed.
+        var scatter:=RandomNumberGenerator.new()
+        scatter.seed=9031
+        for i in 39:
+            var patch:=Vector2(scatter.randf_range(-23,23),scatter.randf_range(-20,20))
+            for j in 6:
+                var q:=patch+Vector2.from_angle(j*2.4)*scatter.randf_range(.1,1.42)
+                if sample(q).g>.12: continue
+                var hue:=Color("ffd855") if i%3==1 else Color("fff4cb")
+                world._put("daisy",Vector3(q.x,0,q.y),Vector3.ONE*scatter.randf_range(.54,.98),hue,Basis(Vector3.UP,j))
     # Low flowers around the near side of the pasture and beside each
     # entrance. Taller stems and rocks stay behind the outer rails.
     for i in 12:

@@ -7,7 +7,7 @@ One game, built together on `work/fields`. Read "Read this first" in `AGENTS.md`
 
 | # | Job | Suggested | Who | State | Next step | Files |
 |---|---|---|---|---|---|---|
-| 1 | [Offham looks like the concept video](https://github.com/realitysift/tess-flock-and-field/issues/120) | Astra Medium | Astra Medium | Buildings done | Next, grass and ground, then foliage, fences and shade | `game/art/`, `game/core/lighting.gd` |
+| 1 | [Offham looks like the concept video](https://github.com/realitysift/tess-flock-and-field/issues/120) | Astra Medium | Astra Medium | Village and grass done | Next, hedges and trees, weather the rails, then shade | `game/art/`, `game/core/lighting.gd` |
 | 2 | [Screens and a real ending](https://github.com/realitysift/tess-flock-and-field/issues/122) | Astra High | Astra High | Done | Half-height hints fade between steps. Close icon and dimmed Nip checked on wide phone, small phone and tablet pictures at `9220da6`. All 21 jobs passed. Wait for all farms before job 4 | `game/ui/`, `survey.gd`, `guide.gd`, `portrait.gd`, `field_hud.gd`, `field.gd` |
 | 3 | [Seven farms you can tell apart](https://github.com/realitysift/tess-flock-and-field/issues/121) | Astra Medium | waiting | After Jay likes the new Offham | Mereworth | as job 1 |
 | 4 | [Never stutters, always fluffy](https://github.com/realitysift/tess-flock-and-field/issues/123) | Astra High | waiting | After jobs 1 to 3 | Find the three costliest things | wool in `fur.gd`, `feel.gd` |
@@ -22,5 +22,5 @@ The suggested names are only suggestions. Anyone can pick up any line.
 - Balanced now smooths its edges (2x MSAA), and draws the title and win screens finer. iPhones keep the old way until someone checks `?smooth` on one. Tess's eyes, nose and ears are redrawn in `fur.gd`.
 - **New since both of you last pushed:** Claude changed the camera and `part_leaves` in `lighting.gd`. Hedges and bushes now fold away in front of the lens. Pull before you start, and keep both.
 - Screens (#122) checked at three sizes. The gallery stages the ending on Offham without a save. Completing all 21 jobs shows campaign totals. Replay the Grand Trial to see them again. Check the first crossing says 40 sheep still to cross.
-- First Paddock only. The barn, cottages and church use paddock/village.gd. Look from the east rail towards the church. Keep the blossom tree, flower bank and hills. Other farms wait.
+- First Paddock only. Keep the blossom tree, flower bank and hills. The grazing texture continues under six thinner blades per tuft. Tiny stemmed flowers replace the floating heads. Other farms wait.
 - Camera, skyline and foliage checks passed locally. The stock quality test already fails four edge checks on `9220da6`. It expects no MSAA on Balanced and 2x on High. The game uses 2x and 4x on desktop.

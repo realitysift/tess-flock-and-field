@@ -58,6 +58,19 @@ func mesh(kind:String)->ArrayMesh:
             var head:=fork+Vector3(cos(i*2.4)*.17,.23+.08*(i%2),sin(i*2.4)*.17)
             stalk(fork,head,.009)
             flower(head,.092,Color("fff6df"))
+    elif kind=="clover":
+        # Tiny cupped heads on stems, with five petals joined to a gold eye.
+        for i in 3:
+            var foot:=Vector3(cos(i*2.4),0,sin(i*2.4))*(.07+i*.088)
+            var p:=foot*1.23+Vector3.UP*(.145+.038*i)
+            stalk(foot,p,.004)
+            for j in 5:
+                var d:=Vector3(cos(j*TAU/5),0,sin(j*TAU/5))
+                var mid:=p+d*.028+Vector3.UP*.01
+                var side:=d.cross(Vector3.UP)*.014
+                triangle(p,mid-side,mid+side,Color.WHITE)
+                triangle(mid-side,mid+d*.011,mid+side,Color.WHITE)
+            triangle(p+Vector3(-.013,.007,-.012),p+Vector3(.013,.007,-.012),p+Vector3(0,.008,.015),Color("e68627"))
     else:
         for i in 4:
             var foot:=Vector3(cos(i*2.4),0,sin(i*2.4))*(.04+i*.062)

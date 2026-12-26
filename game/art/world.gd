@@ -149,7 +149,7 @@ func _flush():
         elif kind in ["crown","hedge","quickset","bramble"]:
             mesh=_leaves(kind=="crown",kind in ["quickset","bramble"])
         elif kind in ["foxglove","parsley","daisy"]:
-            mesh=preload("res://game/art/wildflowers.gd").new().mesh(kind)
+            mesh=preload("res://game/art/wildflowers.gd").new().mesh("clover" if first_paddock and kind=="daisy" else kind)
             mat.cull_mode=BaseMaterial3D.CULL_DISABLED
         elif kind=="belt":
             mesh=_leaves(false,true)
@@ -300,6 +300,9 @@ func _pasture(level:Dictionary):
     ground.mesh=st.commit()
     var turf:=_paint()
     turf.albedo_texture=preload("res://assets/sward.png")
+    if first_paddock:
+        turf.albedo_texture=load("res://game/art/paddock/grazing.webp")
+        turf.uv1_scale=Vector3(.82,.82,1)
     turf.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
     ground.material_override=turf
     ground.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -990,7 +993,7 @@ func build(level:Dictionary):
         if offham and village.sample(Vector2(x,z)).g>.35: continue
         var k:=_r(.35,.91)
         _put("tuft",pos,Vector3.ONE*k,meadow.lerp(canopy,_r(.05,.48)),Basis(Vector3.UP,_r(0,TAU)))
-        if i%17==0:
+        if i%17==0 and not first_paddock:
             _put("bloom",pos+Vector3.UP*.086*k,Vector3(.052,.035,.05),Color("f9dd64") if i%3 else Color("fff8eb"))
     _flush()
     set_quality(quality)

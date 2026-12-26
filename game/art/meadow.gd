@@ -4,6 +4,7 @@ extends MultiMeshInstance3D
 const TILE:=21.0
 const COUNT=[0,8200,13000]
 var ground:ShaderMaterial
+var paddock_focus:=false
 const CODE="""
 shader_type spatial;
 render_mode cull_disabled,specular_disabled;
@@ -16,6 +17,7 @@ uniform vec3 tip_tint:source_color;
 uniform float tile=26.;
 uniform sampler2D pasture_mask : filter_linear, repeat_disable;
 uniform bool offham=false;
+uniform bool paddock=false;
 varying float sun_patch;
 varying float up;
 varying float shade;
@@ -36,6 +38,7 @@ void vertex(){
 		vec2 mask=textureLod(pasture_mask,uv,0.).rg;
 		sun_patch=mask.r;
 		float fade=1.-smoothstep(tile*.20,tile*.49,away+.85*(patch_-.5));
+		if(paddock) fade=1.-smoothstep(3.35,10.25,away+1.08*(patch_-.5));
 		grow=inside*fade*mix(.58,1.12,patch_)*(1.-smoothstep(.16,.84,mask.g+.52*(fleck-.5)));
 	}
 	up=UV.y;
@@ -57,6 +60,11 @@ void vertex(){
 void fragment(){
 	vec3 c=mix(root_tint,tip_tint,up*mix(.65,1.12,shade));
 	if(offham) c*=mix(vec3(.75,.85,1.04),vec3(1.13,1.03,.86),sun_patch);
+	if(paddock){
+		// Match the green hollows and straw-coloured high spots on the ground.
+		vec3 turf=mix(vec3(.23,.37,.21),vec3(.60,.66,.31),sun_patch);
+		c=mix(turf*.81,c,up*.62+.37);
+	}
 	if(flower>.5 && up>.8) c=offham && shade<.55 ? vec3(1.,.61,.045) : COLOR.rgb;
 	ALBEDO=c;
 	ROUGHNESS=1.;
@@ -66,7 +74,7 @@ void fragment(){
 }
 """
 
-static func tuft(compact:=false)->ArrayMesh:
+static func tuft(compact:=false,paddock:=false)->ArrayMesh:
 	var v:=PackedVector3Array()
 	var uv:=PackedVector2Array()
 	var col:=PackedColorArray()
@@ -78,10 +86,19 @@ static func tuft(compact:=false)->ArrayMesh:
 		var tall:float=.15+.028*((i*5)%4)
 		var knee:=foot+d*.02+Vector3.UP*tall*.55
 		var tip:=foot+d*(.055+.012*(i%3))+Vector3.UP*tall
+		if paddock:
+			# Short straight shoots between longer curving blades. Keep
+			# six blades per tuft and spend the flower quads on the bends.
+			side*=.93
+			foot-=Vector3.UP*.008
+			tall*=.91 if i%3 else 1.43
+			knee=foot+d*.016+Vector3.UP*tall*.61
+			tip=foot+d*(.065+.009*i)+Vector3.UP*tall
 		# Offham retains all six swaying blades. Match the projected area of
 		# the bent blade with a broader base and one tapered face.
-		if compact:
-			for p in [foot-side*1.35,foot+side*1.35,tip]:
+		if compact and (not paddock or i%3!=0):
+			var width:=side if paddock else side*1.35
+			for p in [foot-width,foot+width,tip]:
 				v.append(p)
 				uv.append(Vector2(0,p.y/tall))
 				col.append(Color.WHITE)
@@ -92,7 +109,7 @@ static func tuft(compact:=false)->ArrayMesh:
 			col.append(Color.WHITE)
 	# One little flower on a stalk. The shader hides most of them.
 	var head:=Vector3(.05,.23,.02)
-	if compact:
+	if compact and not paddock:
 		# Two facets cover the same tiny flower head, most of which are
 		# collapsed by the patch mask even when the grass is fully grown.
 		var a:=Vector3(.034,.009,0)
@@ -101,7 +118,7 @@ static func tuft(compact:=false)->ArrayMesh:
 			v.append(p)
 			uv.append(Vector2(1,1))
 			col.append(Color("fff3d6"))
-	else:
+	elif not paddock:
 		for k in 5:
 			var a:=k*TAU/5
 			var b:=a+TAU/5*.86
@@ -130,7 +147,8 @@ func plant(world,quality:int):
 	rng.seed=5
 	var mm:=MultiMesh.new()
 	mm.transform_format=MultiMesh.TRANSFORM_3D
-	mm.mesh=tuft(world.offham)
+	paddock_focus=world.first_paddock
+	mm.mesh=tuft(world.offham,paddock_focus)
 	mm.instance_count=COUNT[2]
 	for i in mm.instance_count:
 		var turn:=Basis(Vector3.UP,rng.randf_range(0,TAU)).scaled(Vector3.ONE*rng.randf_range(.75,1.25))
@@ -153,6 +171,7 @@ func plant(world,quality:int):
 	ground.set_shader_parameter("root_tint",Color("3f7422").lerp(world.meadow,.10))
 	ground.set_shader_parameter("tip_tint",Color("98bf3c").lerp(world.meadow,.18))
 	if world.first_paddock:
+		ground.set_shader_parameter("paddock",true)
 		ground.set_shader_parameter("root_tint",Color("466934"))
 		ground.set_shader_parameter("tip_tint",Color("cebf60"))
 	material_override=ground
@@ -167,5 +186,5 @@ func tier(quality:int,relief:=0):
 
 func follow(eye:Vector3,dog:Vector3):
 	if not visible: return
-	ground.set_shader_parameter("focus",eye)
+	ground.set_shader_parameter("focus",dog.lerp(eye,.57) if paddock_focus else eye)
 	ground.set_shader_parameter("dog",dog)
