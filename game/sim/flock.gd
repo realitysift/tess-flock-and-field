@@ -70,6 +70,9 @@ var path_length := 0.0
 static func point(a:Array) -> Vector2:
 	return Vector2(a[0],a[1])
 
+# Set before setup for another dog. Tess keeps 1.0 throughout.
+var traits:={"speed":1.0,"turn":1.0,"bark":1.0,"gentle":1.0}
+
 func setup(data:Dictionary) -> bool:
 	if data.get("version") != 1 or data.get("sheep",[]).is_empty() or data.get("pen",[]).size()<3:
 		return false
@@ -216,10 +219,11 @@ func advance_dog(axis:Vector2,sprint:bool,focus:bool):
 	if sprint and not focus:
 		var slack:=1.0-strength
 		speed=SPEEDS.sprint*(1.0-slack*slack*slack)
+	speed*=traits.speed
 	if strength>0.001:
 		var desired:=atan2(-axis.x,-axis.y)
 		var turn:=lerpf(10.5,3.6,clampf(dog.speed/7.5,0,1))
-		dog.yaw=rotate_toward(dog.yaw,desired,turn*DT)
+		dog.yaw=rotate_toward(dog.yaw,desired,turn*traits.turn*DT)
 		speed*=maxf(0.0,dog.forward().dot(axis.normalized()))
 	# Paws grip at a walk. Near a gallop her weight carries on, about 1 g
 	# on grass, so she skids out of a stop and swings wide in a sharp turn.
@@ -260,8 +264,8 @@ func actions(bark:bool,nip:bool):
 		bark_wait=66
 		for s in sheep:
 			var to:=s.p-dog.p
-			if to.length()<BARK_RANGE and unobstructed(dog.p,s.p):
-				s.impulse+=to.normalized()*(1.0-to.length()/BARK_RANGE)*3.0
+			if to.length()<BARK_RANGE*traits.bark and unobstructed(dog.p,s.p):
+				s.impulse+=to.normalized()*(1.0-to.length()/(BARK_RANGE*traits.bark))*3.0
 	elif nip and not nip_wait:
 		var s:=nip_target()
 		if s!=null:
@@ -353,7 +357,7 @@ func steer(s:Animal,focus:bool):
 	var distance:=away.length()
 	var direction:=away.normalized()
 	var approach:=maxf(0.0,dog.v.dot(direction))
-	var radius:=s.trait_scale*(5.6 if focus else 7.2)+approach*0.32
+	var radius:float=s.trait_scale*(5.6 if focus else 7.2)*traits.gentle+approach*0.32
 	var pressure:=0.0
 	if distance<radius and unobstructed(s.p,dog.p):
 		pressure=(1.0-distance/radius)*(0.7 if focus else 1.0)*(1.0+approach*0.15)

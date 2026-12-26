@@ -6,6 +6,8 @@ var tracks:={}
 var clip:Animation
 var current:=""
 var elapsed:=0.0
+# Extra yaw shared by neck and head so the dog can watch the flock.
+var look:=0.0
 
 func bind(player:AnimationPlayer,model:Node):
 	rig=model.find_children("*","Skeleton3D")[0]
@@ -35,6 +37,12 @@ func tick():
 		current=""
 
 func apply():
+	if absf(look)>.002:
+		for step in [["neck",.45],["head",.55]]:
+			var idx:=rig.find_bone(step[0])
+			var parent:=rig.get_bone_global_pose(rig.get_bone_parent(idx)).basis.orthonormalized()
+			var whole:=rig.get_bone_global_pose(idx).basis.orthonormalized()
+			rig.set_bone_pose_rotation(idx,(parent.inverse()*Basis(Vector3.UP,look*step[1])*whole).get_rotation_quaternion())
 	if not clip: return
 	var weight:=smoothstep(.0,.065,minf(elapsed,clip.length-elapsed))
 	for track in tracks[current]:

@@ -64,10 +64,10 @@ func up(id:int):
 func _draw():
 	var p:=centre if touch!=-1 else Vector2(145,size.y-145)
 	var ivory:=Color("fff4d2")
-	var dark:=Color("11322c")
+	var dark:=Color("4a2a17")
 	var knob:=p+axis*radius
-	draw_circle(p+Vector2.DOWN*4,radius+3,Color("0a271c55"),true,-1,true)
-	draw_circle(p,radius,Color("0e302a82"),true,-1,true)
+	draw_circle(p+Vector2.DOWN*4,radius+3,Color("2a140a55"),true,-1,true)
+	draw_circle(p,radius,Color("4a2a1788"),true,-1,true)
 	draw_arc(p,radius,0,TAU,80,Color("f2e7bbcf"),2.5,true)
 	for i in 16:
 		var direction:=Vector2.UP.rotated(i*TAU/16.0)
@@ -81,12 +81,12 @@ func _draw():
 	# floating origin so it stays accurate if the player starts elsewhere.
 	if pace>=0:
 		var amber:=Color("ffda82")
-		draw_arc(p,radius+8,0,TAU,80,Color("173b32"),10,true)
+		draw_arc(p,radius+8,0,TAU,80,Color("4a2a17"),10,true)
 		if pace>0: draw_arc(p,radius+8,-PI/2,-PI/2+TAU*pace/32,80,amber,6,true)
 		for i in (2 if gallop else 1):
 			var tip:=p+Vector2.UP*(105+i*12)
 			var points:=PackedVector2Array([tip+Vector2(-14,8),tip,tip+Vector2(14,8)])
-			draw_polyline(points,Color("173b32"),10,true)
+			draw_polyline(points,Color("4a2a17"),10,true)
 			draw_polyline(points,amber,5,true)
 	elif teach_walk:
 		draw_arc(p,40,0,TAU,64,Color("ffda82"),3,true)
@@ -94,7 +94,7 @@ func _draw():
 			for offset in [49,61]:
 				var tip:Vector2=p+Vector2.UP*offset
 				draw_polyline(PackedVector2Array([tip+Vector2(-10,8),tip,tip+Vector2(10,8)]),Color("ffeaaf"),4,true)
-	draw_circle(knob+Vector2.DOWN*4,34,Color("061d19a3"),true,-1,true)
+	draw_circle(knob+Vector2.DOWN*4,34,Color("2a140aa3"),true,-1,true)
 	draw_circle(knob,34,dark,true,-1,true)
 	draw_circle(knob,31,Color("ffda82") if gallop else ivory,true,-1,true)
 	draw_arc(knob,28,PI,TAU,40,Color("ffffffaa"),2,true)

@@ -4,7 +4,7 @@ const Actor=preload("res://game/core/actor.gd")
 const Profile=preload("res://game/core/profile.gd")
 const DogScene=preload("res://assets/tess.glb")
 const SheepScene=preload("res://assets/sheep.glb")
-var hud=preload("res://game/core/field_hud.gd").new()
+var hud=preload("res://game/ui/cosy.gd").new()
 var sound=preload("res://game/core/mobile_audio.gd").new()
 var stick=preload("res://game/core/stick.gd").new()
 var profile
@@ -33,6 +33,10 @@ var camera_pitch:=0.355
 var camera_distance:=4.2
 var boom=preload("res://game/core/boom.gd").new()
 var orbit_remaining:=0.0
+var tilt_remaining:=0.0
+var look_step:=0.0
+var look_ticks:=0
+var look_flow:=Vector2.ZERO
 var lead:=0.0
 var hint_closed:=false
 var has_looked:=false
@@ -52,12 +56,20 @@ var retries:=0
 var notice:Label
 var portrait=preload("res://game/core/portrait.gd").new()
 var guide=preload("res://game/core/guide.gd").new()
+const Dogs=preload("res://game/core/dogs.gd")
+var feel
 
 func _ready():
 	get_tree().quit_on_go_back=false
 	if OS.is_debug_build() and OS.has_feature("android"):
 		RenderingServer.frame_post_draw.connect(sample_draw)
-	profile=Profile.new("user://fields-test.json" if "--test-profile" in OS.get_cmdline_user_args() else "user://fields-v1.json")
+	var save:="user://fields-test.json" if "--test-profile" in OS.get_cmdline_user_args() else "user://fields-v1.json"
+	# The preview site shares browser storage with the live game. Start from
+	# a copy of that progress and never write to it.
+	if OS.has_feature("preview"):
+		if not FileAccess.file_exists("user://fields-preview.json") and FileAccess.file_exists(save): DirAccess.copy_absolute(save,"user://fields-preview.json")
+		save="user://fields-preview.json"
+	profile=Profile.new(save)
 	for item in JSON.parse_string(FileAccess.get_file_as_string("res://assets/manifest.json")).assets:
 		manifest[item.id]=item.clips if item.has("clips") else {}
 	levels=Profile.campaign()
@@ -92,7 +104,7 @@ func refresh_jobs():
 	var available:=true
 	for i in levels.size():
 		var l=levels[i]
-		jobs.append({"id":l.id,"title":l.title,"farm":l.farm,"order":l.order,"unlocked":available,"stars":profile.best.get(l.id,0),"completed":profile.best.has(l.id)})
+		jobs.append({"id":l.id,"title":l.title,"farm":l.farm,"order":l.order,"unlocked":available or OS.has_feature("preview"),"stars":profile.best.get(l.id,0),"completed":profile.best.has(l.id)})
 		available=available and profile.best.has(l.id)
 
 func height(p:Vector2)->float:
@@ -103,6 +115,7 @@ func begin(i:int,title:=false,practice:=false):
 	if practice and (title or not jobs[i].get("completed",false)): return
 	var fresh=Flock.new()
 	fresh.practice=practice
+	fresh.traits=Dogs.find(profile.selected_dog).traits
 	if not fresh.setup(levels[i]):
 		notice.text="That field could not be loaded."
 		return
@@ -119,6 +132,8 @@ func begin(i:int,title:=false,practice:=false):
 	world=preload("res://game/core/lighting.gd").new()
 	field.add_child(world)
 	world.build(levels[i])
+	world.golden_hour()
+	feel=null
 	grounding=null
 	flock_shadow=null
 	quality()
@@ -132,6 +147,9 @@ func begin(i:int,title:=false,practice:=false):
 		actor.bind(SheepScene,manifest.sheep,fposmod(flock.size()*0.618,1.0))
 		actor.phase=preload("res://game/art/ewe_coats.gd").apply(actor.get_child(0),s.id)
 		flock.append(actor)
+	feel=preload("res://game/core/feel.gd").new()
+	field.add_child(feel)
+	feel.setup(self)
 	yaw=sim.dog.yaw
 	recentering=false
 	pitch=0.355
@@ -176,7 +194,7 @@ func clear_inputs():
 	straight_travel=false
 	portrait.cancel()
 	keys.clear()
-	orbit_remaining=0.0
+	settle_view()
 	stick.reset()
 	sprint=false
 	focus=false
@@ -238,7 +256,7 @@ func command(name_:String,value:Variant=true):
 			if screen!="title": return
 			var next:=0
 			for j in jobs.size():
-				if jobs[j].unlocked: next=j
+				if jobs[j].unlocked and (not OS.has_feature("preview") or j==0 or jobs[j-1].completed): next=j
 			begin(next)
 		"select_job":
 			for j in jobs.size():
@@ -266,10 +284,12 @@ func command(name_:String,value:Variant=true):
 			hold_save=12
 			update_hud()
 		"dog":
-			if value=="tess":
-				if OS.is_debug_build(): print("Fields selected Tess after orbit radians ",portrait.angle)
-				profile.selected_dog="tess"
+			if Dogs.find(str(value)).id==value:
+				if OS.is_debug_build(): print("Fields selected ",Dogs.find(value).name," after orbit radians ",portrait.angle)
+				profile.selected_dog=value
+				if feel!=null: feel.dress()
 				hold_save=1
+				update_hud()
 		_:
 			if screen!="active" or sim.won: return
 			match name_:
@@ -278,7 +298,7 @@ func command(name_:String,value:Variant=true):
 				"bark": bark=value
 				"nip": nip=value
 				"reset_camera":
-					orbit_remaining=0.0
+					settle_view()
 					target_yaw=sim.dog.yaw
 					recentering=true
 					pitch=0.355
@@ -363,6 +383,7 @@ func camera(snap:=false):
 func quality():
 	world.set_quality({"low":0,"balanced":1,"high":2}.get(profile.settings.quality,1))
 	apply_view_quality()
+	if feel!=null: feel.tier()
 	if flock_shadow!=null: flock_shadow.enable(world.quality==1)
 	if world.quality==0 and grounding==null:
 		grounding=preload("res://game/core/grounding.gd").new()
@@ -466,7 +487,7 @@ func update_hud():
 	if not sim: return
 	notice.text=profile.warning
 	stick.teach_walk=teaching_walk()
-	hud.present({"screen":screen,"job_id":sim.level.id,"title":sim.level.title,"jobs":jobs,"dogs":[{"id":"tess","name":"Tess"}],"selected_dog":"tess","practice":sim.practice,"can_practice":jobs[index].get("completed",false),"objective":("Practice • "+sim.level.title+" • No score" if sim.practice else sim.level.objective),"count":sim.occupancy.size(),"total":sim.sheep.size(),"seconds":sim.ticks/60.0,"calm":sim.calm,"stars":stars,"settings":profile.settings,"hint":hint(),"can_bark":not sim.bark_wait,"can_nip":not sim.nip_wait and sim.nip_target()!=null})
+	hud.present({"screen":screen,"job_id":sim.level.id,"title":sim.level.title,"jobs":jobs,"dogs":Dogs.ALL,"selected_dog":profile.selected_dog,"practice":sim.practice,"can_practice":jobs[index].get("completed",false),"objective":("Practice • "+sim.level.title+" • No score" if sim.practice else sim.level.objective),"count":sim.occupancy.size(),"total":sim.sheep.size(),"seconds":sim.ticks/60.0,"calm":sim.calm,"stars":stars,"settings":profile.settings,"hint":hint(),"can_bark":not sim.bark_wait,"can_nip":not sim.nip_wait and sim.nip_target()!=null})
 
 # Keep the live result playable during a storage outage. Retry from the
 # latest profile, never a cached snapshot, and stop on a revision conflict.
@@ -494,6 +515,54 @@ func paint(straight_release:=false):
 		var s=sim.sheep[i]
 		flock[i].update_pose(s,height(s.p))
 
+func settle_view():
+	orbit_remaining=0.0
+	tilt_remaining=0.0
+	look_step=0.0
+	look_ticks=0
+	look_flow=Vector2.ZERO
+
+# Phones hold back a drag until it is clearly not a tap, then report all
+# of it at once. Ease the first moments of each touch so that arrives as a
+# nudge, then follow the thumb through a critically damped step.
+func turn_view():
+	var drag:Vector2=stick.delta
+	stick.delta=Vector2.ZERO
+	var pace:float=profile.settings.sensitivity
+	if drag.length()*pace>0.2:
+		has_looked=true
+		recentering=false
+	if recentering:
+		var turn:=angle_difference(yaw,target_yaw)
+		yaw+=clampf(turn*.18,-.12,.12)
+		if absf(turn)<.001:
+			yaw=target_yaw
+			recentering=false
+	var gain:=1.0
+	if stick.orbit==-1:
+		# Lifting the thumb ends the turn. Leave only a short glide.
+		if look_ticks>0: orbit_remaining=clampf(orbit_remaining,-.30,.30)
+		look_ticks=0
+	elif look_ticks>0 or not drag.is_zero_approx():
+		look_ticks+=1
+		gain=lerpf(.12,1.0,smoothstep(0.0,8.0,look_ticks))
+	# A sideways swipe always wanders a little. Tilt only once the drag is
+	# mostly up or down, so looking around cannot start the field map.
+	look_flow=look_flow*.82+drag.abs()
+	var tilt:=smoothstep(.42,.70,look_flow.y/maxf(look_flow.x+look_flow.y,.001))
+	if drag.x*orbit_remaining<0: orbit_remaining*=.3
+	orbit_remaining=clampf(orbit_remaining+drag.x*pace*.004*gain,-1.5,1.5)
+	look_step=lerpf(look_step,clampf(orbit_remaining*.18,-.06,.06),.7)
+	if absf(orbit_remaining)<.0015 and absf(look_step)<.0015: look_step=orbit_remaining
+	yaw-=look_step
+	orbit_remaining-=look_step
+	# A quick pull must still reach the field map. Height is smoothed twice
+	# below and in camera(), so it needs less easing than a turn.
+	tilt_remaining+=drag.y*sqrt(pace)*.003*tilt*maxf(gain,.65)
+	var before:=pitch
+	pitch=clampf(pitch+tilt_remaining*.25,0.21,1.16)
+	tilt_remaining=tilt_remaining*.75 if not is_equal_approx(before,pitch) else 0.0
+
 func _physics_process(_dt):
 	if hold_save>0:
 		hold_save-=1
@@ -512,26 +581,7 @@ func _physics_process(_dt):
 		countdown-=1
 		if not countdown: set_screen("results" if index+1<jobs.size() else "summary")
 		return
-	var drag:Vector2=stick.delta*profile.settings.sensitivity
-	stick.delta=Vector2.ZERO
-	if drag.length()>0.2:
-		has_looked=true
-		recentering=false
-	if recentering:
-		var turn:=angle_difference(yaw,target_yaw)
-		yaw+=clampf(turn*.18,-.12,.12)
-		if absf(turn)<.001:
-			yaw=target_yaw
-			recentering=false
-	# Preserve flick displacement across batched events. Limit the residual
-	# to a short tail and discard it immediately when the thumb reverses.
-	if drag.x*orbit_remaining<0: orbit_remaining=0.0
-	orbit_remaining=clampf(orbit_remaining+drag.x*.004,-1.5,1.5)
-	var orbit_step:=clampf(orbit_remaining*.55,-.16,.16)
-	if absf(orbit_remaining)<.002: orbit_step=orbit_remaining
-	yaw-=orbit_step
-	orbit_remaining-=orbit_step
-	pitch=clampf(pitch+drag.y*0.003,0.21,1.16)
+	turn_view()
 	var move:=Vector2(int(keys.has(KEY_D) or keys.has(KEY_RIGHT))-int(keys.has(KEY_A) or keys.has(KEY_LEFT)),int(keys.has(KEY_S) or keys.has(KEY_DOWN))-int(keys.has(KEY_W) or keys.has(KEY_UP)))
 	if stick.touch!=-1: move=stick.axis
 	var running:=sprint or keys.has(KEY_SHIFT)
@@ -572,4 +622,5 @@ func _physics_process(_dt):
 		countdown=66
 	paint(straight_release)
 	camera()
+	if feel!=null: feel.tick()
 	if sim.ticks%4==0 or sim.action!="" or victory: update_hud()

@@ -1,0 +1,131 @@
+extends MultiMeshInstance3D
+## Dense swaying grass around the dog. One batch wraps with her in the vertex
+## shader, so the number of blades never depends on the size of the field.
+const TILE:=21.0
+const COUNT=[0,8200,13000]
+var ground:ShaderMaterial
+const CODE="""
+shader_type spatial;
+render_mode cull_disabled,specular_disabled;
+uniform vec3 focus;
+uniform vec3 dog;
+uniform vec4 area;
+uniform vec3 root_tint:source_color;
+uniform vec3 tip_tint:source_color;
+uniform float tile=26.;
+varying float up;
+varying float shade;
+varying float flower;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+void vertex(){
+	vec2 seat=MODEL_MATRIX[3].xz;
+	vec2 at=seat+tile*floor((focus.xz-seat)/tile+.5);
+	float away=distance(at,focus.xz);
+	float patch_=noise(at*.21);
+	float inside=step(area.x,at.x)*step(area.y,at.y)*step(at.x,area.z)*step(at.y,area.w);
+	float grow=(1.-smoothstep(tile*.34,tile*.49,away))*mix(.62,1.12,patch_)*inside;
+	up=UV.y;
+	shade=noise(at*.55)*.6+hash(floor(at*3.))*.4;
+	flower=UV.x;
+	// Few flowers, gathered in drifts.
+	if(flower>.5) grow*=step(.66,noise(at*.16+9.))*step(.55,hash(at));
+	VERTEX*=grow;
+	float gust=noise(at*.11+vec2(TIME*.55,TIME*.21));
+	vec2 bend=vec2(.62,.24)*(gust-.32)*.24+vec2(sin(TIME*2.7+at.x*1.9),cos(TIME*2.2+at.y*1.7))*.018;
+	vec2 press=at-dog.xz;
+	float near=1.-smoothstep(.12,.85,length(press));
+	bend+=normalize(press+vec2(.001))*near*.24;
+	VERTEX.xz+=bend*up*up*grow;
+	VERTEX.y-=near*.11*up;
+	VERTEX.xz+=at-seat;
+	NORMAL=normalize(vec3(bend.x*.8,1.,bend.y*.8));
+}
+void fragment(){
+	vec3 c=mix(root_tint,tip_tint,up*mix(.65,1.12,shade));
+	if(flower>.5 && up>.8) c=COLOR.rgb;
+	ALBEDO=c;
+	ROUGHNESS=1.;
+	// Low sun shows through the tips.
+	EMISSION=(flower>.5?vec3(.05):vec3(.20,.16,.02))*up*up*shade;
+	NORMAL=normalize((VIEW_MATRIX*vec4(0.,1.,0.,0.)).xyz);
+}
+"""
+
+static func tuft()->ArrayMesh:
+	var v:=PackedVector3Array()
+	var uv:=PackedVector2Array()
+	var col:=PackedColorArray()
+	for i in 6:
+		var a:=i*2.39996
+		var d:=Vector3(cos(a),0,sin(a))
+		var side:=d.cross(Vector3.UP)*(.011+.002*(i%3))
+		var foot:=d*(.03+.021*i)
+		var tall:float=.15+.028*((i*5)%4)
+		var knee:=foot+d*.02+Vector3.UP*tall*.55
+		var tip:=foot+d*(.055+.012*(i%3))+Vector3.UP*tall
+		for p in [[foot-side,0],[foot+side,0],[knee+side*.8,.55],[foot-side,0],[knee+side*.8,.55],[knee-side*.8,.55],[knee-side*.8,.55],[knee+side*.8,.55],[tip,1]]:
+			v.append(p[0])
+			uv.append(Vector2(0,p[1]))
+			col.append(Color.WHITE)
+	# One little flower on a stalk. The shader hides most of them.
+	var head:=Vector3(.05,.23,.02)
+	for k in 5:
+		var a:=k*TAU/5
+		var b:=a+TAU/5*.86
+		for p in [head,head+Vector3(cos(a),.12,sin(a))*.034,head+Vector3(cos(b),.12,sin(b))*.034]:
+			v.append(p)
+			uv.append(Vector2(1,1))
+			col.append(Color("fff3d6"))
+	var arrays:=[]
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX]=v
+	arrays[Mesh.ARRAY_TEX_UV]=uv
+	arrays[Mesh.ARRAY_COLOR]=col
+	var n:=PackedVector3Array()
+	n.resize(v.size())
+	n.fill(Vector3.UP)
+	arrays[Mesh.ARRAY_NORMAL]=n
+	var mesh:=ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	return mesh
+
+func plant(world,quality:int):
+	name="Meadow"
+	physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
+	cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=5
+	var mm:=MultiMesh.new()
+	mm.transform_format=MultiMesh.TRANSFORM_3D
+	mm.mesh=tuft()
+	mm.instance_count=COUNT[2]
+	for i in mm.instance_count:
+		var turn:=Basis(Vector3.UP,rng.randf_range(0,TAU)).scaled(Vector3.ONE*rng.randf_range(.75,1.25))
+		mm.set_instance_transform(i,Transform3D(turn,Vector3(rng.randf_range(-TILE,TILE)*.5,0,rng.randf_range(-TILE,TILE)*.5)))
+	mm.custom_aabb=AABB(Vector3(-300,-1,-300),Vector3(600,3,600))
+	multimesh=mm
+	var s:=Shader.new()
+	s.code=CODE.replace("VERTEX*=grow;","VERTEX=(MODEL_MATRIX*vec4(VERTEX*grow,0.)).xyz;").replace("NORMAL=normalize(vec3(bend.x*.8,1.,bend.y*.8));","VERTEX=(VIEW_MATRIX*vec4(VERTEX+vec3(seat.x,0.,seat.y),1.)).xyz;")
+	s.code=s.code.replace("render_mode cull_disabled","render_mode skip_vertex_transform,cull_disabled")
+	ground=ShaderMaterial.new()
+	ground.shader=s
+	ground.set_shader_parameter("tile",TILE)
+	var b:Rect2=world.bounds
+	ground.set_shader_parameter("area",Vector4(b.position.x,b.position.y,b.end.x,b.end.y))
+	ground.set_shader_parameter("root_tint",Color("3f7422").lerp(world.meadow,.10))
+	ground.set_shader_parameter("tip_tint",Color("98bf3c").lerp(world.meadow,.18))
+	material_override=ground
+	tier(quality)
+
+func tier(quality:int,relief:=0):
+	visible=quality>0
+	# The old sparse tufts stay for Low graphics only.
+	var sparse=get_parent().game.world.get_node_or_null("tuft") if get_parent() else null
+	if sparse and quality>0: sparse.multimesh.visible_instance_count=0
+	multimesh.visible_instance_count=int(COUNT[quality]*[1.0,.55,.3][relief])
+
+func follow(eye:Vector3,dog:Vector3):
+	if not visible: return
+	ground.set_shader_parameter("focus",eye)
+	ground.set_shader_parameter("dog",dog)

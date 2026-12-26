@@ -2,7 +2,7 @@ extends RefCounted
 # One writer per profile. Keep last readable save if a rename or write fails.
 var file:String
 var best:={}
-var settings:={"master":0.85,"sfx":0.8,"ambience":0.55,"music":0.0,"timer":false,"hints":true,"mute":false,"sensitivity":1.0,"quality":"balanced"}
+var settings:={"master":0.85,"sfx":0.8,"ambience":0.55,"music":0.0,"timer":false,"hints":true,"mute":false,"sensitivity":0.6,"quality":"balanced"}
 var selected_dog:="tess"
 var warning:=""
 var revision:=""
@@ -32,6 +32,10 @@ func _init(path:="user://fields-v1.json"):
 		best=raw.best
 		for id in best: best[id]=int(best[id])
 		patch(raw.settings)
+		# The camera was retuned. Move the old untouched default to the new
+		# one once, and keep any speed the player chose.
+		if not raw.has("look") and settings.sensitivity==1.0: settings.sensitivity=.6
+		selected_dog=preload("res://game/core/dogs.gd").find(str(raw.get("dog","tess"))).id
 		if src!=file: warning="Recovered the last good save."
 		return
 	if not warning.is_empty(): warning="Save unreadable. Playing with defaults."
@@ -61,7 +65,7 @@ func patch(values:Dictionary):
 		elif settings[key] is bool:
 			if v is bool: settings[key]=v
 		elif v is int or v is float:
-			settings[key]=clampf(v,0.5,2.0) if key=="sensitivity" else clampf(v,0.0,1.0)
+			settings[key]=clampf(v,0.3,2.0) if key=="sensitivity" else clampf(v,0.0,1.0)
 
 func save()->bool:
 	conflict=false
@@ -70,7 +74,7 @@ func save()->bool:
 		warning="Unsaved. Another session changed this save. Reload before continuing."
 		return false
 	if not valid_scores(best): return false
-	var body:=JSON.stringify({"version":1,"best":best,"settings":settings,"dog":selected_dog})
+	var body:=JSON.stringify({"version":1,"best":best,"settings":settings,"dog":selected_dog,"look":2})
 	var stream:=FileAccess.open(file+".tmp",FileAccess.WRITE)
 	if not stream: return false
 	stream.store_string(body)

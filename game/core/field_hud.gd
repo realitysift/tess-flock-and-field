@@ -27,8 +27,8 @@ func _build_hud()->void:
 	frame.shadow_size=0
 	tray.add_theme_stylebox_override("panel",frame)
 	var inactive:=_action_style(false,true)
-	inactive.bg_color=Color("1b302bdb")
-	inactive.border_color=Color("7e9183")
+	inactive.bg_color=Color("4b3a30db")
+	inactive.border_color=Color("9a8472")
 	inactive.shadow_size=1
 	for key in action_buttons:
 		var b:Button=action_buttons[key]

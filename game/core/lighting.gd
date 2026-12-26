@@ -2,6 +2,14 @@ extends "res://game/art/world.gd"
 # One small, tileable, mipmapped noise field for banks of cloud and
 # leaf clusters. Generate once without consuming the level RNG.
 static var flecks:ImageTexture
+var air:Environment
+var dome:ShaderMaterial
+var leaf_base:ShaderMaterial
+var leaf_loose:Material
+
+func leafy(on:bool):
+	if leaf_base: leaf_base.next_pass=leaf_loose if on else null
+
 func detail()->ImageTexture:
 	if flecks==null:
 		var grain:=FastNoiseLite.new()
@@ -21,23 +29,43 @@ func _flush():
 shader_type spatial;
 render_mode diffuse_lambert, specular_disabled;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
+uniform float shell=0.;
 varying vec2 branch;
 varying float top;
+varying vec3 leaf;
 void vertex(){
+	// One soft round canopy instead of flat facets, then loose leaves on top.
+	NORMAL=normalize(VERTEX+vec3(0.,.0001,0.));
+	vec3 size_=vec3(length(MODEL_MATRIX[0].xyz),length(MODEL_MATRIX[1].xyz),length(MODEL_MATRIX[2].xyz));
+	VERTEX+=NORMAL*shell*.30/max(size_,vec3(.5));
 	vec3 p=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
 	branch=vec2(p.x+p.z*.39, p.y-.45*p.z)*.36;
 	top=clamp(.52+VERTEX.y*1.25,0.,1.);
+	leaf=p*7.5;
 }
+float h(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 void fragment(){
+	if(shell>0.){vec3 q=fract(leaf)-.5;float id=h(floor(leaf));if(id<.28+.42*shell||dot(q,q)>.21*(1.25-shell)) discard;}
 	float clump=texture(grain,branch).r;
-	float light=smoothstep(.26,.79,clump+.35*(top-.5));
-	ALBEDO=COLOR.rgb*mix(vec3(.62,.79,.83),vec3(1.49,1.33,.99),light);
+	float light=max(smoothstep(.26,.79,clump+.35*(top-.5)),shell*.42);
+	ALBEDO=COLOR.rgb*mix(vec3(.50,.70,.62),vec3(1.42,1.42,.86),light)*mix(1.,1.16,shell);
+	EMISSION=COLOR.rgb*vec3(.22,.17,.02)*light*top;
 	ROUGHNESS=1.;
 }
 """
 	var leaf_material:=ShaderMaterial.new()
 	leaf_material.shader=leaves
 	leaf_material.set_shader_parameter("grain",detail())
+	var tier:=leaf_material
+	for i in 3:
+		var loose:=ShaderMaterial.new()
+		loose.shader=leaves
+		loose.set_shader_parameter("grain",detail())
+		loose.set_shader_parameter("shell",(i+1)/3.0)
+		tier.next_pass=loose
+		tier=loose
+	leaf_base=leaf_material
+	leaf_loose=leaf_material.next_pass
 	for key in ["crown","hedge","quickset","bramble"]:
 		var batch:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
 		if batch: batch.material_override=leaf_material
@@ -91,6 +119,7 @@ func _light():
 	sky_env.fog_density=.0023
 	sun.light_energy=.62
 	sun.light_color=sun.light_color.lerp(Color.WHITE,.60)
+	air=sky_env
 	var horizon:=MeshInstance3D.new()
 	var sphere:=SphereMesh.new()
 	sphere.radius=172
@@ -103,6 +132,8 @@ func _light():
 shader_type spatial;
 render_mode unshaded, fog_disabled, shadows_disabled;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
+uniform vec3 to_sun=vec3(.5,.4,.5);
+uniform float warmth=0.;
 varying vec3 ray;
 void vertex(){ray=VERTEX/172.;}
 void fragment(){
@@ -112,16 +143,38 @@ void fragment(){
 	vec2 uv=d.xz/(.21+max(d.y,0.))*.41;
 	float mist=texture(grain,uv).r*.76+texture(grain,uv*2.84).r*.24;
 	float clouds=smoothstep(.49,.69,mist)*smoothstep(.025,.15,d.y);
-	ALBEDO=mix(sky,vec3(.98,.965,.92),clouds*.83);
+	// Golden hour: peach horizon, a soft sun and clouds lit from beneath.
+	vec3 dusk=mix(mix(vec3(1.,.80,.50),vec3(.98,.72,.56),smoothstep(0.,.10,d.y)),mix(vec3(.52,.66,.82),vec3(.24,.44,.72),smoothstep(.15,.7,d.y)),smoothstep(.03,.34,d.y));
+	float s=max(dot(d,normalize(to_sun)),0.);
+	dusk+=vec3(1.,.72,.34)*(pow(s,6.)*.26+pow(s,48.)*.42+smoothstep(.9965,.9985,s)*.9);
+	sky=mix(sky,dusk,warmth);
+	vec3 lit=mix(vec3(.98,.965,.92),mix(vec3(.93,.74,.68),vec3(1.,.93,.80),clamp(mist*1.5-.55+s*.3,0.,1.)),warmth);
+	ALBEDO=mix(sky,lit,clouds*.83);
 }
 """
 	var mat:=ShaderMaterial.new()
 	mat.shader=shader
 	mat.set_shader_parameter("grain",detail())
 	sphere.material=mat
+	dome=mat
 	horizon.mesh=sphere
 	horizon.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(horizon)
+
+# Warm low light over the finished farm. Each farm keeps some of its own
+# colour, so the marsh stays cooler than the orchard.
+func golden_hour():
+	if not is_instance_valid(sun) or air==null: return
+	sun.light_color=sun.light_color.lerp(Color("ffc27a"),.50)
+	sun.light_energy=.94
+	sun.rotation_degrees.x=-27
+	air.ambient_light_color=Color("c4bfe6")
+	air.ambient_light_energy=.46
+	air.fog_light_color=Color("dcd3b8")
+	air.fog_density=.0028
+	air.background_color=Color("f3c993")
+	dome.set_shader_parameter("to_sun",sun.global_basis.z)
+	dome.set_shader_parameter("warmth",1.0)
 
 # Keep the near shadow on Balanced. One short projection avoids a
 # second draw of every distant tree, rail and moving animal.
@@ -132,7 +185,7 @@ func set_quality(value:int):
 	var field:=get_node_or_null("Pasture") as MeshInstance3D
 	if field and field.material_override is BaseMaterial3D:
 		var turf:=field.material_override as BaseMaterial3D
-		turf.albedo_color=Color("e2efd9")
+		turf.albedo_color=Color("cfe39a")
 		turf.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC if quality==2 else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	shadow_budget(quality)
 	if not is_instance_valid(sun): return

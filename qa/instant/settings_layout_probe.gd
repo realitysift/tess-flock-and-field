@@ -6,7 +6,7 @@ var events: Array = []
 var checks := 0
 var failures := 0
 var settings := {"master":0.2,"ambience":0.1,"sfx":0.3,"sensitivity":1.8,"quality":"high","mute":true,"hints":false,"timer":true}
-const EXPECTED := {"master":0.85,"ambience":0.55,"sfx":0.8,"sensitivity":1.0,"quality":"balanced","mute":false,"hints":true,"timer":false}
+const EXPECTED := {"master":0.85,"ambience":0.55,"sfx":0.8,"sensitivity":0.6,"quality":"balanced","mute":false,"hints":true,"timer":false}
 
 func _initialize():
 	call_deferred("run")

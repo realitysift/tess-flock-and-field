@@ -73,8 +73,8 @@ func run():
 	for i in 8: await physics_frame
 	verify(game.stick.touch==3 and game.stick.orbit==-1 and game.sim.dog.p.x>0 and game.yaw<0 and game.sim.action_id==1,"three fingers, camera drag, one local bark, continued diagonal")
 	touch(4,right,true)
-	for i in 6:
-		drag(4,right+Vector2(0,50*(i+1)),Vector2(0,50))
+	for i in 20:
+		drag(4,right+Vector2(0,18*(i+1)),Vector2(0,18))
 		await physics_frame
 	touch(4,right,false)
 	for i in 48: await physics_frame

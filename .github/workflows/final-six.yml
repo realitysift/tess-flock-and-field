@@ -1,7 +1,7 @@
 name: Full campaign
 on:
   push:
-    branches: [work/claude-final-six]
+    branches: [work/claude-final-six, work/claude-feel]
 permissions:
   contents: read
 env:
@@ -71,6 +71,9 @@ jobs:
           run -s qa/instant/hud_smoke.gd
           run -s game/platform/sheep_audio_test.gd -- --sheep
           run -s qa/instant/bark_test.gd
+          run -s qa/instant/look_test.gd -- --test-profile
+          run --fixed-fps 60 -s game/platform/motion_test.gd -- --test-profile
+          run -s qa/instant/settings_layout_probe.gd
           run -s qa/instant/audio_smoke.gd
           run -s qa/instant/map_results_probe.gd
           exit $bad
