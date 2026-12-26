@@ -10,7 +10,7 @@ One game, built together on `work/fields`. Read "Read this first" in `AGENTS.md`
 | 1 | [Offham looks like the concept video](https://github.com/realitysift/tess-flock-and-field/issues/120) | Astra Medium | Astra Medium | Five First Paddock steps pushed for review | Check the east rail and barn on a phone with Jay. Other farms on hold. | `game/art/`, `game/core/lighting.gd` |
 | 2 | [Screens and a real ending](https://github.com/realitysift/tess-flock-and-field/issues/122) | Astra High | Astra High | Done | Half-height hints fade between steps. Close icon and dimmed Nip checked on wide phone, small phone and tablet pictures at `9220da6`. All 21 jobs passed. | `game/ui/`, `survey.gd`, `guide.gd`, `portrait.gd`, `field_hud.gd`, `field.gd` |
 | 3 | [Seven farms you can tell apart](https://github.com/realitysift/tess-flock-and-field/issues/121) | Astra Medium | waiting | After Jay likes the new Offham | Mereworth | as job 1 |
-| 4 | [Never stutters, always fluffy](https://github.com/realitysift/tess-flock-and-field/issues/123) | Astra High | Astra High | Checking gallery | Closer dogs and painted backgrounds on title, picker, job trail, results and ending. Check 3 sizes | `game/sim/flock.gd`, `game/core/`, `game/ui/` |
+| 4 | [Never stutters, always fluffy](https://github.com/realitysift/tess-flock-and-field/issues/123) | Astra High | Astra High | CPU and menus checked | Reviewed title, dog picker, job map, win and ending on wide phone, small phone and tablet at `d5af380`. Time Three-Gate Trial and Tess’s Grand Trial on phones next. | `game/sim/flock.gd`, `game/core/`, `game/ui/` |
 | 5 | [The Android app](https://github.com/realitysift/tess-flock-and-field/issues/124) | Astra High | waiting | Last | New package id and one lasting key. The old key is gone | `game/platform/`, `export_presets.cfg` |
 | – | Sheep sounds | Claude | waiting | Needs a longer recording | Jay to send or choose one | `assets/sheep.bank` |
 | – | Testing, and full jobs with Moss, Bracken and Fern | Claude | ongoing | 62 of 63 dog and job pairs won in the solver at `3e97d39`. Reviews of jobs 1 and 2 are on their issues | | |
@@ -18,9 +18,40 @@ One game, built together on `work/fields`. Read "Read this first" in `AGENTS.md`
 The suggested names are only suggestions. Anyone can pick up any line.
 
 ## Notes for whoever is next
-- Gallop CPU (`1602b92` → `c54a766`). Keep ordered groups until cells change, reuse unchanged neighbour sums and resting targets, and narrow collision and sight checks to nearby rails and rocks. Both `routes.gd` and `chase.gd` passed 21/21 at `4ef0419`. Paired chases matched sheep positions, velocities, targets, gait, pressure, crossings and occupancy for 135,862 ticks.
-- Godot 4.8 headless, alternating old/new per tick for each full chase. Median simulation ms by sheep count, 100 **7.07→5.97**, 110 **7.19→3.86**, 120 **5.70→3.30**, 130 **5.19→3.20**, 140 **4.33→2.32**, 150 **5.94→2.93**, 160 **5.28→3.19**. Medians fell 9–29% at 22–90 and changed by ≤0.002 ms at 6–18. Shared runner timings vary. Check Three Gate Trial first on phones (p95 29.60→26.91 ms), then Grand Trial (13.20→10.64). No GPU or phone FPS claim.
-- Gallop profiling against `1602b92` (Godot 4.8 headless). Reuse ordered groups until a cell crossing, reuse steering only for unchanged neighbours, and narrow rail and rock checks to local candidates. First 400 Grand Trial ticks, median simulation time 12.52 → 8.01 ms on a busy runner. Full runs in progress. No phone FPS measurement.
+- Gallop CPU (`1602b92` → `c54a766`). Keep ordered groups until cells change, reuse unchanged neighbour sums and resting targets, and narrow collision and sight checks to nearby rails and rocks. Paired chases matched sheep positions, velocities, targets, gait, pressure, crossings and occupancy for 135,862 ticks. [Both `routes.gd` and `chase.gd` passed 21/21](https://github.com/realitysift/tess-flock-and-field/actions/runs/52015057152) at `d5af380`. All chases earned three stars. Touch and no-hints runs both reloaded all 21 wins.
+- Median simulation time fell 16–51% with 100–160 sheep. Three-Gate Trial still has the highest 95th percentile (29.60 → 26.91 ms). Check it on phones first. The smallest four jobs changed by at most 0.002 ms at the median, with higher p95s on First Paddock and Hedge Bend.
+
+<details>
+<summary>All 21 gallops · simulation time per tick in ms, before → after</summary>
+
+Godot 4.8 headless on a shared runner. Each full chase used identical inputs, alternating which solver ran first each tick. Timings vary and exclude rendering. Phone FPS remains unmeasured.
+
+| Job | Sheep | Median (ms) | 95th percentile (ms) |
+|---|---:|---:|---:|
+| First Paddock | 6 | 0.064 → 0.064 | 0.351 → 0.707 |
+| Market Garden | 10 | 0.086 → 0.088 | 0.429 → 0.407 |
+| Meadow Gate | 14 | 0.171 → 0.171 | 1.157 → 1.130 |
+| Hedge Bend | 18 | 0.211 → 0.213 | 1.377 → 1.506 |
+| Orchard Edge | 22 | 0.259 → 0.210 | 1.441 → 1.253 |
+| Long Meadow | 26 | 0.354 → 0.311 | 1.922 → 1.808 |
+| Orchard Rows | 32 | 0.425 → 0.326 | 2.606 → 2.115 |
+| The Turning Gate | 38 | 1.088 → 0.883 | 6.599 → 4.869 |
+| Orchard Sweep | 46 | 0.791 → 0.612 | 3.589 → 3.096 |
+| Valley Gathering | 54 | 1.277 → 0.978 | 5.203 → 4.985 |
+| Streamside Drive | 62 | 3.471 → 3.167 | 12.442 → 11.504 |
+| Hill and Hollow | 70 | 3.367 → 2.390 | 18.618 → 15.154 |
+| Downland Drive | 80 | 4.708 → 3.450 | 17.267 → 14.277 |
+| Chalk Ridge | 90 | 5.775 → 4.593 | 22.450 → 20.414 |
+| Three-Gate Trial | 100 | 7.068 → 5.972 | 29.596 → 26.909 |
+| Woodland Margin | 110 | 7.188 → 3.864 | 19.363 → 12.828 |
+| Estate Roundup | 120 | 5.704 → 3.302 | 19.371 → 16.428 |
+| Golden Hill | 130 | 5.187 → 3.204 | 15.017 → 10.928 |
+| Marsh Patrol | 140 | 4.332 → 2.320 | 12.043 → 9.697 |
+| Ditchside Gathering | 150 | 5.941 → 2.927 | 13.682 → 10.293 |
+| Tess's Grand Trial | 160 | 5.277 → 3.190 | 13.204 → 10.638 |
+
+</details>
+
 - **All four dogs are rebuilt.** `tools/art/collie.py` (shape, coat) and `tools/art/dogs.py` (each dog's build and markings) write `assets/dogs.bank`: run `python3 tools/art/dogs.py assets/dogs.bank`. `fur.gd` draws it as a skin plus hair locks that face the lens. `tess.glb` now only gives bones and clips, and its own body and `repaint_tess.py` are no longer used. Coat colours are stored as they appear on screen. Pictures: "The dogs" in the tour. Judge heads side by side with a real border collie, never on their own.
 - **New rule from Jay: running wins.** Stars are for pace, not calm (`pace.gd`). A chase, bark or nip makes sheep gallop. The Calm bar is now the stars still on offer (`pace_bar`, `pace_label` in `hud.gd`). Do not add hints that tell players to slow down. Target times are a first guess and need Jay's thumbs.
 - Balanced now smooths its edges (2x MSAA), and draws the title and win screens finer. iPhones keep the old way until someone checks `?smooth` on one. Tess's eyes, nose and ears are redrawn in `fur.gd`.
