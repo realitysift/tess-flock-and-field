@@ -485,7 +485,9 @@ func hint(brief:=false)->String:
 			var through:=0
 			for stage in sim.passed.values():
 				if stage>goal: through+=1
-			if brief: return "%d / %d through this gap" % [through,sim.sheep.size()]
+			# Some sheep start beyond this crossing. Count the work
+			# left here, without crediting the player for those groups.
+			if brief: return "%d sheep still to cross" % (sim.sheep.size()-through)
 			return "%d/%d through gap %d of %d. Leave room for the turn." % [through,sim.sheep.size(),goal+1,sim.gaps.size()-1]
 		return "Take this group to the pen." if brief else "Guide this group into the pen. Check behind both fences for strays."
 	if sim.occupancy.size()>0:

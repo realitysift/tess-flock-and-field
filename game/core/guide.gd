@@ -121,12 +121,20 @@ func pin(p:Vector2,h:float,tint:Color,what:String,in_view:bool):
 		angle=dir.angle()
 		point=mid+dir*minf((mid.x-60)/maxf(absf(dir.x),.001),(.137*size.y)/maxf(absf(dir.y),.001))
 	var dist:float=game.sim.dog.p.distance_to(p)
-	var label:=what+"  "+str(roundi(dist))+" m"
+	var label:=what+"  •  "+str(roundi(dist))+" m"
 	var f:=FACE
 	var span:=f.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,21).x
 	var box:=placement(point,Vector2(span+32,43),Vector2.RIGHT.rotated(angle))
 	if not box.has_area(): return
 	var anchor:=point.clamp(box.position,box.end)
+	# If the projection lands under a control, point from the free edge
+	# of the label. Never run a guide line through text or a touch target.
+	if not outside:
+		for area in reserved:
+			if area.grow(12).has_point(point):
+				angle=(point-anchor).angle()
+				outside=true
+				break
 	if not outside and anchor.distance_to(point)>14:
 		draw_line(anchor,point,INK,4.0,true)
 		draw_line(anchor,point,tint,1.6,true)
