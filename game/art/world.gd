@@ -151,6 +151,8 @@ func _flush():
             mat.cull_mode=BaseMaterial3D.CULL_DISABLED
         elif kind=="belt":
             mesh=_leaves(false,true)
+        elif kind=="courses":
+            mesh=QuadMesh.new()
         elif kind=="ragstone":
             mesh=Village.stone_mesh()
         elif kind in ["stone","bloom"]:
@@ -181,7 +183,7 @@ func _flush():
         group.name=kind
         group.multimesh=mm
         group.material_override=mat
-        if kind in ["bloom","tuft","reed","ditch","stone","smock_mill","belt","foxglove","parsley","daisy"] or (chalk and kind in ["trunk","hedge"]):
+        if kind in ["bloom","tuft","reed","ditch","stone","smock_mill","courses","belt","foxglove","parsley","daisy"] or (chalk and kind in ["trunk","hedge"]):
             group.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         if kind in ["tuft","bloom"]:
             ground_detail.append(group)

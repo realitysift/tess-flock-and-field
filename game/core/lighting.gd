@@ -25,7 +25,7 @@ func detail()->ImageTexture:
 func _flush():
 	super._flush()
 	if offham:
-		for key in ["masonry","ragstone","bale","timber","trunk","slates"]:
+		for key in ["masonry","courses","ragstone","bale","timber","trunk","slates"]:
 			var part:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
 			if part: Village.finish(part,detail(),key in ["timber","trunk","bale"])
 	var leaves:=Shader.new()
@@ -198,8 +198,8 @@ func golden_hour():
 		air.ambient_light_color=Color("c7d9ff")
 		sun.light_energy=.84
 		air.ambient_light_energy=.49
-		air.fog_light_color=Color("fde4ba")
-		air.fog_density=.0021
+		air.fog_light_color=Color("f1e4ce")
+		air.fog_density=.0024
 		dome.set_shader_parameter("afternoon",true)
 	dome.set_shader_parameter("to_sun",sun.global_basis.z)
 	dome.set_shader_parameter("warmth",1.0)

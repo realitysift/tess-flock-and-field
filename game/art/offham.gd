@@ -87,10 +87,34 @@ func barn(p:Vector3):
         world._put("bale",origin+axes*pos,Vector3(1.48,1.94,1.48),Color("eab354") if outside else Color("c18843"),turn)
         world._put("bale",origin+axes*(pos+Vector3.BACK*.98),Vector3(.66,.05,.66),Color("bd7732") if outside else Color("995630"),turn)
 
+# Only the outer face of each course is needed at village distance.
+# Stagger joints, shade the lowest stones and tuck the top row under the eaves.
+func courses(size:Vector3,bottom:float,tone:Color):
+    var mortar:=tone.darkened(.29)
+    block(Vector3.UP*(bottom+size.y*.5),size,mortar)
+    var rows:=ceili((size.y+bottom)/.46)
+    var rise:=(size.y+bottom)/rows
+    var pattern:=RandomNumberGenerator.new()
+    pattern.seed=rows*227
+    for side in 4:
+        var facing:=axes*Basis(Vector3.UP,PI*.5*side)
+        var span:=size.x if side%2==0 else size.z
+        var depth:=size.z if side%2==0 else size.x
+        for row in rows:
+            var x:=-span*.5
+            var y:=(row+.5)*rise
+            var shade:=.25*(1-smoothstep(.0,1.42,y))+.26*smoothstep(size.y+bottom-1.,size.y+bottom,y)
+            while x<span*.5-.07:
+                var width:=minf(span*.5-x,pattern.randf_range(.66,1.38))
+                var c:=tone.lerp(Color("ebca91"),pattern.randf_range(.02,.23))
+                c=c.darkened(shade+pattern.randf_range(.01,.14))
+                var pos:=Vector3(x+width*.5,y,depth*.5+.024)
+                world._put("courses",origin+facing*pos,Vector3(width-.028,rise-.023,1),c,facing)
+                x+=width
+
 func cottage(p:Vector3,yaw:float,tiles:Color):
     site(p,yaw)
-    var plaster:=LIME if yaw>0 else Color("eab480")
-    block(Vector3(0,1.6,0),Vector3(7.6,5.2,5.4),plaster)
+    courses(Vector3(7.6,5.2,5.4),-1,Color("d8bb91") if yaw>0 else Color("d3a279"))
     block(Vector3(0,.27,0),Vector3(7.85,.56,5.62),Color("977f65"))
     block(Vector3(0,4.08,0),Vector3(7.92,.28,5.65),OAK)
     for s in [-1,1]:
@@ -119,22 +143,22 @@ func cottage(p:Vector3,yaw:float,tiles:Color):
 
 func church(p:Vector3):
     site(p,.33)
-    block(Vector3(0,5,0),Vector3(5,14,5),Color("c7ab92"))
+    courses(Vector3(5,14,5),-2,Color("bdab93"))
     for y in [6.8,11.8]:
-        block(Vector3(0,y,0),Vector3(5.45,.42,5.45),LIME)
+        block(Vector3(0,y,0),Vector3(5.45,.42,5.45),Color("d3bb94"))
     for side in 4:
         axes=Basis(Vector3.UP,.33+side*PI*.5)
         for i in [-1,0,1]:
             block(Vector3(i*1.58,12.41,2.25),Vector3(.82,.92,.6),Color("e5c7a2"))
             block(Vector3(i*.94,9.43,2.51),Vector3(.58,2.46,.14),GLASS)
-        block(Vector3(2.36,5.75,2.36),Vector3(.75,14.4,.75),LIME)
+        block(Vector3(2.36,5.75,2.36),Vector3(.75,14.4,.75),Color("c7ae8d"))
     for i in 4:
         axes=Basis(Vector3.UP,.33+i*PI*.5)
         for x in [-.81,.81]:
             block(Vector3(x,4.23,2.53),Vector3(.84,2.75,.16),GLASS)
             block(Vector3(x,4.23,2.64),Vector3(.11,2.82,.12),LIME)
     site(p+Vector3(4,0,-2),.33)
-    block(Vector3(0,2,0),Vector3(6,6,9),LIME)
+    courses(Vector3(6,6,9),-1,Color("c7b397"))
     roof(3,9,5,.65,SLATE)
     for x in [-1.12,0,1.12]:
         block(Vector3(x,2.84,4.51),Vector3(.77,2.49,.18),GLASS)
@@ -285,11 +309,26 @@ func hills(p:Vector2,margin:float)->float:
 func distant_colour(p:Vector2,base:Color)->Color:
     var v:Vector2=(p-world.bounds.get_center()).abs()-world.bounds.size*.5
     var d:=maxf(v.x,v.y)
-    var strip:=sin(.092*p.x+.14*p.y+.7*sin(p.x*.08))
+    var x:=p.x+.24*p.y+sin(p.y*.09)*2.8
+    var z:=p.y-.17*p.x+sin(p.x*.07)*3.1
+    # Subtle field boundaries at the larger grid spacing beyond the rails.
+    var strip:=sin(x*.109)*cos(z*.083)+.16*sin(z*.25)
     var crop:=Color("729457").lerp(Color("c5af52"),smoothstep(-.4,.4,strip))
     crop=crop.lerp(Color("648c77"),smoothstep(34,66,d)*.78)
-    crop=crop.lerp(Color("7891af"),smoothstep(68,101,d)*.94)
+    crop=crop.lerp(Color("859da5"),smoothstep(62,94,d)*.89)
+    crop=crop.lerp(Color("abc1c7"),smoothstep(88,121,d)*.77)
     return base.lerp(crop,smoothstep(2,18,d))
+
+# Connect hedge lines across the slopes. Group crowns at the junctions
+# instead of spacing isolated trees evenly along every ridge.
+func copse(q:Vector2,grid:PackedVector3Array,width:int,layer:int):
+    var colour:Color=[Color("395c36"),Color("516957"),Color("7d9187")][layer]
+    for k in 6:
+        var a:=2.4*k+q.x*.42
+        var root:=q+Vector2(cos(a),sin(a))*(k*.96)
+        var y:float=world._surface_y(root,grid,width)
+        var h:=6.2-k*.61+.77*sin(a*3.1)
+        world._put("belt",Vector3(root.x,y+h*.26,root.y),Vector3(4.4,h,4.7),colour.lightened(.03*k),Basis(Vector3.UP,a))
 
 func boundary(grid:PackedVector3Array,width:int):
     var b:Rect2=world.bounds
@@ -307,8 +346,16 @@ func boundary(grid:PackedVector3Array,width:int):
                 var q:=edge+along*t+side*distance
                 if side==Vector2.UP and layer==0 and q.x>-6 and q.x<31: continue
                 var y:float=world._surface_y(q,grid,width)
-                var h:=rng.randf_range(1.35,2.52) if i%9 else rng.randf_range(3.4,5.1)
-                var tint:Color=[Color("43693c"),Color("516f5c"),Color("758886")][layer]
+                var h:=rng.randf_range(1.28,2.46)
+                if (i+layer*5)%17==3:
+                    copse(q,grid,width,layer)
+                    if layer<2:
+                        for k in range(1,8):
+                            var link:=q+side*k*4.45+along*(k*(.33+sin(t*.19))+.62*sin(k*.65))
+                            var base:float=world._surface_y(link,grid,width)
+                            var belt:=Vector3(3.42,2.14,6.83) if side.y!=0 else Vector3(6.83,2.14,3.42)
+                            world._put("belt",Vector3(link.x,base+.14,link.y),belt,Color("507042") if layer==0 else Color("687e61"))
+                var tint:Color=[Color("43693c"),Color("516f5c"),Color("93a39d")][layer]
                 var size:=Vector3(spacing*2.35,h,spacing*1.72)
                 world._put("belt",Vector3(q.x,y+h*.11,q.y),size,tint.lightened(rng.randf_range(.0,.11)),Basis(Vector3.UP,rng.randf_range(-.35,.35)+(PI*.5 if side.x!=0 else 0)))
         for j in ceili(span/4):
