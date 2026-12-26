@@ -33,7 +33,18 @@ class Animal:
 	var escape_ticks:=0
 	var escape_axis:=Vector2.ZERO
 	var in_pen := false
-	var close:Array[Animal]=[]
+	# A steering sample depends on the nine cells around this animal.
+	# Keep indices for contacts so cached neighbours cannot form ref cycles.
+	var resting:=false
+	var slot:int
+	var cell:Vector2i
+	var sampled_p:=Vector2.INF
+	var sampled_v:=Vector2.ZERO
+	var close:Array[int]=[]
+	var avoid:=Vector2.ZERO
+	var centre:=Vector2.ZERO
+	var align:=Vector2.ZERO
+	var neighbours:=0
 	var state := "graze"
 	var speed := 0.0
 	var gait := "idle"
@@ -54,9 +65,14 @@ var pen_bounds:=Rect2()
 # Static field geometry only. Direct moving contacts still run every tick.
 const TILE:=3.0
 var occupied_tiles:={}
+var sight_tiles:={}
 var indexed_counts:=Vector2i.ZERO
 var bins := {}
 var neighbourhoods:={}
+var cache_groups:=false
+var max_pressure_sq:=0.0
+var changed:={}
+var refresh:={}
 var level:Dictionary
 var occupancy := {}
 var passed := {}
@@ -94,7 +110,8 @@ func setup(data:Dictionary) -> bool:
 		seen[def.id]=true
 		var s:=Animal.new(def)
 		s.trait_scale=rng.randf_range(0.95,1.05)
-		s.scan_tick=sheep.size()%15
+		s.slot=sheep.size()
+		s.scan_tick=s.slot%15
 		sheep.append(s)
 	for def in data.fences:
 		walls.append(PackedVector2Array([point(def.a),point(def.b)]))
@@ -163,23 +180,40 @@ func joined(a:Vector2,b:Vector2)->bool:
 		if (w[0]==a and w[1]==b) or (w[0]==b and w[1]==a): return true
 	return false
 
-func mark_tiles(lo:Vector2,hi:Vector2):
+class Tile:
+	var rails:Array[PackedVector2Array]=[]
+	var rocks:Array[Vector3]=[]
+
+func mark_tiles(index:Dictionary,reach:float,lo:Vector2,hi:Vector2,wall:PackedVector2Array,rock:Vector3):
 	# Padded outward beyond the maximum static collision radius. Floor
 	# rather than truncate because all farms span negative coordinates.
-	var pad:=Vector2.ONE*(EWE+.01)
+	var pad:=Vector2.ONE*(reach+.01)
 	var start:=Vector2i(((lo-pad)/TILE).floor())
 	var end:=Vector2i(((hi+pad)/TILE).floor())
 	for x in range(start.x,end.x+1):
 		for y in range(start.y,end.y+1):
-			occupied_tiles[Vector2i(x,y)]=true
+			var key:=Vector2i(x,y)
+			if not index.has(key): index[key]=Tile.new()
+			var tile:Tile=index[key]
+			if wall.is_empty(): tile.rocks.append(rock)
+			else: tile.rails.append(wall)
 
 func index_field():
+	# Small flocks tend to move as one. Tracking still groups costs more there.
+	cache_groups=sheep.size()>=20
 	occupied_tiles.clear()
+	sight_tiles.clear()
+	for s in sheep: s.sampled_p=Vector2.INF
 	for wall in walls:
-		mark_tiles(wall[0].min(wall[1]),wall[0].max(wall[1]))
+		var lo:=wall[0].min(wall[1])
+		var hi:=wall[0].max(wall[1])
+		mark_tiles(occupied_tiles,EWE,lo,hi,wall,Vector3.ZERO)
+		mark_tiles(sight_tiles,CELL,lo,hi,wall,Vector3.ZERO)
 	for o in stones:
 		var c:=Vector2(o.x,o.y)
-		mark_tiles(c-Vector2.ONE*o.z,c+Vector2.ONE*o.z)
+		var radius:=Vector2.ONE*o.z
+		mark_tiles(occupied_tiles,EWE,c-radius,c+radius,PackedVector2Array(),o)
+		mark_tiles(sight_tiles,CELL,c-radius,c+radius,PackedVector2Array(),o)
 	indexed_counts=Vector2i(walls.size(),stones.size())
 	pen_bounds=Rect2(pen[0],Vector2.ZERO)
 	for v in pen: pen_bounds=pen_bounds.expand(v)
@@ -190,9 +224,17 @@ func signed_area() -> float:
 	return a*0.5
 
 func constrained(p:Vector2,r:float) -> Vector2:
-	if r<=EWE and indexed_counts==Vector2i(walls.size(),stones.size()) and not occupied_tiles.has(Vector2i((p/TILE).floor())):
-		return p
-	return solve_contacts(p,r)
+	if r>EWE or indexed_counts!=Vector2i(walls.size(),stones.size()): return solve_contacts(p,r)
+	var tile:Tile=occupied_tiles.get(Vector2i((p/TILE).floor()))
+	if tile==null: return p
+	# Test only shapes that could cause the first correction. After any
+	# hit, restart with the full solver: a corner can push into a new tile.
+	for wall in tile.rails:
+		if Geometry2D.get_closest_point_to_segment(p,wall[0],wall[1]).distance_squared_to(p)<r*r:
+			return solve_contacts(p,r)
+	for o in tile.rocks:
+		if Vector2(o.x,o.y).distance_squared_to(p)<(r+o.z)*(r+o.z): return solve_contacts(p,r)
+	return p
 
 func solve_contacts(p:Vector2,r:float)->Vector2:
 	# Displacement bounded by 0.125 m per fixed tick, always smaller than radius.
@@ -209,9 +251,18 @@ func solve_contacts(p:Vector2,r:float)->Vector2:
 	return p
 
 func unobstructed(a:Vector2,b:Vector2) -> bool:
-	for w in walls:
+	# Frequent short sight lines across the pen mouth cannot touch shapes
+	# farther than CELL from their start tile. Keep the exact segment tests.
+	var rails:=walls
+	var rocks:=stones
+	if a.distance_squared_to(b)<=CELL*CELL and indexed_counts==Vector2i(walls.size(),stones.size()):
+		var tile:Tile=sight_tiles.get(Vector2i((a/TILE).floor()))
+		if tile==null: return true
+		rails=tile.rails
+		rocks=tile.rocks
+	for w in rails:
 		if Geometry2D.segment_intersects_segment(a,b,w[0],w[1])!=null: return false
-	for o in stones:
+	for o in rocks:
 		var c:=Vector2(o.x,o.y)
 		if Geometry2D.get_closest_point_to_segment(c,a,b).distance_squared_to(c)<o.z*o.z: return false
 	return true
@@ -288,17 +339,32 @@ func actions(bark:bool,nip:bool):
 		last_action=ticks
 
 func grid():
+	var rebuild:=bins.is_empty()
+	changed.clear()
+	refresh.clear()
+	for s in sheep:
+		var k:=Vector2i((s.p/CELL).floor())
+		var penned:=occupancy.has(s.id)
+		if k!=s.cell:
+			# Both the cell left behind and the new group must resample.
+			rebuild=true
+			changed[s.cell]=true
+			s.cell=k
+		if cache_groups and (s.sampled_p!=s.p or s.sampled_v!=s.v or s.in_pen!=penned):
+			changed[k]=true
+			s.sampled_p=s.p
+			s.sampled_v=s.v
+		s.in_pen=penned
+	# Membership and ordering stay identical until a cell boundary is crossed.
+	if not rebuild: return
 	bins.clear()
 	neighbourhoods.clear()
 	for s in sheep:
-		var k:=Vector2i((s.p/CELL).floor())
-		if not bins.has(k): bins[k]=[]
-		bins[k].append(s)
-		s.in_pen=occupancy.has(s.id)
+		if not bins.has(s.cell): bins[s.cell]=[]
+		bins[s.cell].append(s)
 
-# Camera-independent candidates for this immutable steering pass. Only
-# occupied cells expand. Keep x,y traversal and stable IDs in exactly
-# the order used by the solver to avoid changing floating-point sums.
+# Camera-independent candidates. Keep x,y traversal and stable IDs in
+# exactly the order used by the solver to preserve floating-point sums.
 func local_group(cell:Vector2i)->Array:
 	var group=neighbourhoods.get(cell)
 	if group!=null: return group
@@ -309,6 +375,17 @@ func local_group(cell:Vector2i)->Array:
 			if bin!=null: result.append_array(bin)
 	neighbourhoods[cell]=result
 	return result
+
+func needs_sample(cell:Vector2i)->bool:
+	if not cache_groups or changed.has(cell): return true
+	if refresh.has(cell): return refresh[cell]
+	for x in range(cell.x-1,cell.x+2):
+		for y in range(cell.y-1,cell.y+2):
+			if changed.has(Vector2i(x,y)):
+				refresh[cell]=true
+				return true
+	refresh[cell]=false
+	return false
 
 # A stationary ewe driven into two meeting rails cannot go farther
 # from Tess on the direct line. Choose a clear flank once, then travel
@@ -340,8 +417,8 @@ func flank(s:Animal,away:Vector2)->Vector2:
 		return lane
 	return Vector2.ZERO
 
-func steer(s:Animal,focus:bool):
-	var cell:=Vector2i((s.p/CELL).floor())
+func sample_group(s:Animal,group:Array):
+	s.close.clear()
 	var avoid:=Vector2.ZERO
 	var align:=Vector2.ZERO
 	var centre:=Vector2.ZERO
@@ -349,20 +426,36 @@ func steer(s:Animal,focus:bool):
 	# Most bodies in the nine cells fall outside the five-metre circle.
 	# Reject those before allocating the directional difference.
 	var start:=s.p
-	for other:Animal in local_group(cell):
+	for other:Animal in group:
 		var pos:=other.p
 		var d2:=start.distance_squared_to(pos)
 		if d2>25.0 or other==s: continue
 		var diff:=start-pos
 		# Wool still occupies space on both sides of the rail. Keep
 		# the contact floor, but never seek a flockmate through it.
-		if d2<CONTACT_RANGE*CONTACT_RANGE: s.close.append(other)
+		if d2<CONTACT_RANGE*CONTACT_RANGE: s.close.append(other.slot)
 		if s.in_pen!=other.in_pen and not unobstructed(s.p,other.p): continue
 		if d2<1.65*1.65:
 			avoid+=diff.normalized()*(1.65-sqrt(d2))*2.2
 		centre-=diff
 		align+=other.v
 		neighbours+=1
+	s.avoid=avoid
+	s.centre=centre
+	s.align=align
+	s.neighbours=neighbours
+
+func steer(s:Animal,focus:bool):
+	if needs_sample(s.cell):
+		sample_group(s,local_group(s.cell))
+	elif s.resting and s.hurry==0 and s.impulse==Vector2.ZERO and s.p.distance_squared_to(dog.p)>max_pressure_sq:
+		# Still the same zero target. Bark and nip wake the animal above,
+		# and move_ewe still resolves any contact in the original order.
+		return
+	s.resting=false
+	var centre:=s.centre
+	var align:=s.align
+	var neighbours:=s.neighbours
 	var away:=s.p-dog.p
 	var distance:=away.length()
 	var direction:=away.normalized()
@@ -426,7 +519,7 @@ func steer(s:Animal,focus:bool):
 	if s.hurry>0.0 and s.alert>.05:
 		var pace:=v.length()
 		if pace>.3: v*=maxf(1.0,FLOCK_PACE*s.hurry/pace)
-	v+=avoid
+	v+=s.avoid
 	if s.alert>0.73: s.state="flight"
 	elif s.alert>0.14: s.state="drive"
 	elif v.length()>0.24: s.state="group"
@@ -434,6 +527,7 @@ func steer(s:Animal,focus:bool):
 	else: s.state="graze"
 	if pressure<0.001 and s.alert<0.03 and v.length()<0.22: v=Vector2.ZERO
 	s.target=v.limit_length(lerpf(4.6,FLOCK_TOP,s.hurry)*s.trait_scale)
+	s.resting=s.v==Vector2.ZERO and s.target==Vector2.ZERO and s.alert==0 and s.hurry==0 and s.impulse==Vector2.ZERO and s.escape_ticks==0
 
 # This is route guidance only. A drive around an open divider tip is
 # legitimate. A disconnected paddock beyond the same infinite line is not.
@@ -466,7 +560,8 @@ func move_ewe(s:Animal):
 		p=constrained(dog.p+(p-dog.p).normalized()*(DOG+EWE),EWE)
 	# Do not crowd a neighbour stuck at a fence. Reject the inward component
 	# at the wool core while preserving tangential travel and wall clearance.
-	for neighbour in s.close:
+	for index in s.close:
+		var neighbour:=sheep[index]
 		var sep:=p-neighbour.p
 		if sep.length_squared()<WOOL_CORE*WOOL_CORE:
 			var q:=constrained(neighbour.p+sep.normalized()*WOOL_CORE,EWE)
@@ -475,12 +570,11 @@ func move_ewe(s:Animal):
 	# A later neighbour or a wall can undo a contact correction. If
 	# blocked, do not accept an inward step. Allow separation from an
 	# already tight spawn, without ejecting the animal on the first tick.
-	for neighbour in s.close:
+	for index in s.close:
+		var neighbour:=sheep[index]
 		if p.distance_squared_to(neighbour.p)+.000001<minf(WOOL_CORE*WOOL_CORE,prev.distance_squared_to(neighbour.p)):
 			p=prev
 			break
-	# The neighbour links are borrowed only for this tick.
-	s.close.clear()
 	if gaps.size()>1 and p!=prev: track_passage(s.id,prev,p)
 	s.p=p
 	s.v=(p-prev)/DT
@@ -519,6 +613,10 @@ func step(axis:Vector2,sprint:=false,focus:=false,bark:=false,nip:=false) -> boo
 	if clock>0 or axis.length_squared()>.0001 or bark or nip: clock+=1
 	advance_dog(axis.limit_length(),sprint,focus)
 	actions(bark,nip)
+	# The largest trait draw is 1.05. Pad the bound for rounding and use
+	# actual dog speed, including displacement from contact corrections.
+	var reach:float=1.06*7.2*traits.gentle+dog.speed*.33
+	max_pressure_sq=reach*reach
 	grid()
 	for s in sheep: steer(s,focus)
 	for s in sheep: move_ewe(s)
