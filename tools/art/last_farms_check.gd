@@ -47,7 +47,7 @@ func run():
 	game=load("res://game/core/field.tscn").instantiate()
 	root.add_child(game)
 	game.set_physics_process(false)
-	check(game.levels.size()==21,"twenty-one jobs")
+	check(game.jobs.size()==21,"twenty-one jobs")
 	for id in JOBS+["three_gate_trial"]:
 		for j in game.jobs.size():
 			if game.jobs[j].id==id:

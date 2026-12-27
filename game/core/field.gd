@@ -21,6 +21,11 @@ var index:=0
 var levels:=[]
 var manifest:={}
 var jobs:=[]
+# Crazy Fields levels follow the 21 jobs in `levels`, but never in `jobs`.
+var extras:=[]
+const KEY_JOB:="orchard_rows"
+const HOLES:=["The Humps","Mud Slide","Windmill","Hay Bale Bounce","The Seesaw","The Tunnel"]
+var thumps:=0
 var keys:={}
 var sprint:=false
 var focus:=false
@@ -77,7 +82,7 @@ func _ready():
 	profile=Profile.new(save)
 	for item in JSON.parse_string(FileAccess.get_file_as_string("res://assets/manifest.json")).assets:
 		manifest[item.id]=item.clips if item.has("clips") else {}
-	levels=Profile.campaign()
+	levels=Profile.campaign()+Profile.crazy()
 	# Godot dispatches input in reverse tree order. The stick must guard
 	# duplicate owned presses before HUD hit testing, regardless of draw layer.
 	add_child(hud)
@@ -108,17 +113,36 @@ func _ready():
 func refresh_jobs():
 	jobs.clear()
 	var available:=true
-	for i in levels.size():
+	for i in Profile.campaign().size():
 		var l=levels[i]
 		jobs.append({"id":l.id,"title":l.title,"farm":l.farm,"order":l.order,"unlocked":available or OS.has_feature("preview"),"stars":profile.best.get(l.id,0),"completed":profile.best.has(l.id)})
 		available=available and profile.best.has(l.id)
+
+	# Three stars on Orchard Rows opens the first hole, in the preview too.
+	extras.clear()
+	var open:bool=profile.best.get(KEY_JOB,0)>=3
+	for l in Profile.crazy():
+		extras.append({"id":l.id,"title":l.title,"farm":"Crazy Fields","order":l.order,"unlocked":open,"stars":profile.best.get(l.id,0),"completed":profile.best.has(l.id),"line":l.get("line","")})
+		open=open and profile.best.has(l.id)
+
+func entry(i:int)->Dictionary:
+	return jobs[i] if i<jobs.size() else extras[i-jobs.size()]
+
+# All six holes for the menu, with the ones still being built.
+func holes()->Array:
+	var list:=[]
+	for n in HOLES.size():
+		var job:Dictionary=extras[n].duplicate() if n<extras.size() else {"id":"","title":HOLES[n],"order":n+1,"unlocked":false,"stars":0,"completed":false,"line":""}
+		job.built=n<extras.size()
+		list.append(job)
+	return list
 
 func height(p:Vector2)->float:
 	return world.ground_height(p) if world.has_method("ground_height") else 0.0
 
 func begin(i:int,title:=false,practice:=false):
-	if i<0 or i>=jobs.size() or not jobs[i].unlocked: return
-	if practice and (title or not jobs[i].get("completed",false)): return
+	if i<0 or i>=jobs.size()+extras.size() or not entry(i).unlocked: return
+	if practice and (title or not entry(i).get("completed",false)): return
 	var fresh=Flock.new()
 	fresh.practice=practice
 	fresh.traits=Dogs.find(profile.selected_dog).traits
@@ -137,7 +161,12 @@ func begin(i:int,title:=false,practice:=false):
 	add_child(field)
 	world=preload("res://game/core/lighting.gd").new()
 	field.add_child(world)
-	world.build(levels[i])
+	# A crazy hole can borrow the finished scenery of an ordinary field.
+	var scene:Dictionary=levels[i]
+	if scene.has("look"):
+		scene=scene.duplicate()
+		scene.id=scene.look
+	world.build(scene)
 	world.golden_hour()
 	feel=null
 	grounding=null
@@ -163,6 +192,7 @@ func begin(i:int,title:=false,practice:=false):
 	stars=0
 	countdown=0
 	practice_hold=0
+	thumps=0
 	hint_closed=false
 	tutorial.clear()
 	peak_pressure=0
@@ -307,6 +337,9 @@ func command(name_:String,value:Variant=true):
 		"select_job":
 			for j in jobs.size():
 				if jobs[j].id==value: begin(j)
+		"select_crazy":
+			for j in extras.size():
+				if extras[j].id==value: begin(jobs.size()+j)
 		"pause":
 			if screen=="active" and not sim.won:
 				sound.cue("pause",{})
@@ -319,7 +352,7 @@ func command(name_:String,value:Variant=true):
 		"next":
 			if screen=="results": begin(index+1)
 		"practice":
-			if screen in ["results","summary","paused"] and not sim.practice and jobs[index].get("completed",false):
+			if screen in ["results","summary","paused"] and not sim.practice and entry(index).get("completed",false):
 				begin(index,false,true)
 		"retry": begin(index,false,sim.practice)
 		"title": begin(0,true)
@@ -465,6 +498,8 @@ func observe_tutorial():
 	# Observe real events even when the player has turned the text off.
 	if sim.won: tutorial.win=true
 	if sim.occupancy.size()>0: tutorial.gate=true
+	if sim.dog.air>.15: tutorial.leap=true
+	if sim.landed>0: tutorial.thump=true
 	if sim.action in ["nip","bark"]: tutorial[sim.action]=true
 	if focus or keys.has(KEY_CTRL) or keys.has(KEY_SPACE): tutorial.focus=true
 	if sim.ticks%4!=0: return
@@ -554,7 +589,7 @@ func update_hud():
 	if not sim: return
 	notice.text=profile.warning
 	stick.teach_walk=teaching_walk()
-	hud.present({"screen":screen,"job_id":sim.level.id,"title":sim.level.title,"jobs":jobs,"dogs":Dogs.ALL,"selected_dog":profile.selected_dog,"practice":sim.practice,"can_practice":jobs[index].get("completed",false),"objective":field_goal(),"count":sim.occupancy.size(),"total":sim.sheep.size(),"seconds":sim.clock/60.0,"pace":Pace.read(sim.level.id,sim.clock),"stars":stars,"settings":profile.settings,"hint":hint(true),"can_bark":not sim.bark_wait,"can_nip":not sim.nip_wait and sim.nip_target()!=null})
+	hud.present({"screen":screen,"job_id":sim.level.id,"title":sim.level.title,"jobs":jobs,"crazy":holes(),"dogs":Dogs.ALL,"selected_dog":profile.selected_dog,"practice":sim.practice,"can_practice":entry(index).get("completed",false),"objective":field_goal(),"count":sim.occupancy.size(),"total":sim.sheep.size(),"seconds":sim.clock/60.0,"pace":Pace.read(sim.level.id,sim.clock),"stars":stars,"settings":profile.settings,"hint":hint(true),"can_bark":not sim.bark_wait,"can_nip":not sim.nip_wait and sim.nip_target()!=null})
 
 # Keep the live result playable during a storage outage. Retry from the
 # latest profile, never a cached snapshot, and stop on a revision conflict.
@@ -577,10 +612,16 @@ func persist():
 
 func paint(straight_release:=false):
 	if grounding!=null and grounding.visible: grounding.follow(sim,world,false)
-	hero.update_pose(sim.dog,height(sim.dog.p),sim.action,sim.action_id,straight_release)
+	hero.update_pose(sim.dog,height(sim.dog.p)+sim.dog.air,sim.action,sim.action_id,straight_release,pitch_of(sim.dog),sim.dog.air>.08)
 	for i in flock.size():
 		var s=sim.sheep[i]
-		flock[i].update_pose(s,height(s.p))
+		flock[i].update_pose(s,height(s.p)+s.air,"",0,false,pitch_of(s),s.air>.08)
+
+# Nose up on the way up a hump, and down again as she lands.
+func pitch_of(a)->float:
+	if sim.mounds.is_empty(): return 0.0
+	if a.air>0.0: return atan2(a.rise,maxf(a.speed,3.0))*.75
+	return atan(sim.slope_at(a.p).dot(a.forward()))
 
 func settle_view():
 	orbit_remaining=0.0
@@ -673,20 +714,24 @@ func _physics_process(_dt):
 			print("Fields practice held ",sim.level.id," count ",sim.occupancy.size()," ticks ",sim.ticks," dwell ",sim.dwell_ticks," screen ",screen," won ",sim.won)
 	observe_tutorial()
 	if sim.action!="": sound.cue(sim.action,{"event_id":sim.action_id})
-	if not victory and (sim.ticks>=calls.next_tick or sim.action!=""):
-		var call_data:Dictionary=calls.advance(sim.ticks,sim.dog.p,sim.sheep,sim.action!="")
+	var bumped:bool=sim.landed!=thumps
+	if bumped:
+		thumps=sim.landed
+		sound.cue("footstep",{"gain":.95,"pitch":.55})
+	if not victory and (sim.ticks>=calls.next_tick or sim.action!="" or bumped):
+		var call_data:Dictionary=calls.advance(sim.ticks,sim.dog.p,sim.sheep,sim.action!="" or bumped)
 		if not call_data.is_empty(): sound.cue("bleat",call_data)
-	step_distance+=sim.dog.speed/60.0
+	if sim.dog.air<=0.0: step_distance+=sim.dog.speed/60.0
 	if step_distance>clampf(sim.dog.speed*0.22,0.40,1.7):
 		step_distance=0.0
 		sound.cue("footstep",{"gain":0.20,"pitch":1.0+sin(sim.ticks)*0.08})
 	if victory:
 		stars=Pace.stars(sim.level.id,sim.clock)
 		retries=0
-		var first_clear:bool=not jobs[index].completed
+		var first_clear:bool=not entry(index).completed
 		after_write(profile.record(sim.level.id,stars))
 		refresh_jobs()
-		finish_story=(first_clear or index==jobs.size()-1) and jobs.all(func(job): return job.completed)
+		finish_story=index<jobs.size() and (first_clear or index==jobs.size()-1) and jobs.all(func(job): return job.completed)
 		clear_inputs()
 		sim.action="celebrate"
 		sim.action_id+=1

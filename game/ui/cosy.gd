@@ -118,6 +118,11 @@ func _rebuild()->void:
 		_clear()
 		front()
 		return
+	if local_page=="crazy":
+		_clear()
+		if ResourceLoader.exists("res://game/ui/crazy.gd"): load("res://game/ui/crazy.gd").new().build(self)
+		else: crazy()
+		return
 	if local_page=="dogs":
 		_clear()
 		kennel()
@@ -208,15 +213,54 @@ func front():
 	play.expand_icon=true
 	play.add_theme_constant_override("icon_max_width",46)
 	var row:=0
-	var rows:=[["Choose a job","jobs"],["Dogs","dogs"],["Settings","settings"]]
+	var rows:=[["Choose a job","jobs"],["Crazy Fields","crazy"],["Dogs","dogs"],["Settings","settings"]]
+	var small:HBoxContainer
 	for item in rows:
-		var b:=_button(item[0],v,func(): _go(item[1]))
-		b.custom_minimum_size=Vector2(300,88)
+		# The last two share a line, so the menu is no taller than before.
+		if item[1]=="dogs": small=pair(v)
+		var b:=_button(item[0],small if small else v,func(): _go(item[1]))
+		b.custom_minimum_size=Vector2(140 if small else 300,88)
+		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		if item[1]=="crazy":
+			b.icon=lock() if not crazy_open() else picture(FLAG)
+			b.expand_icon=true
+			b.add_theme_constant_override("icon_max_width",40)
 		b.add_theme_font_size_override("font_size",24)
 		pop_in(b,.08+.06*row)
 		row+=1
 	pop_in(play,0)
 	trail()
+
+const FLAG:="<path d='M20 58V8' stroke='#6a3a1c' stroke-width='7' stroke-linecap='round'/><path d='M22 8L54 20 22 33Z' fill='#ffdf8a' stroke='#6a3a1c' stroke-width='4' stroke-linejoin='round'/><ellipse cx='26' cy='58' rx='18' ry='5' fill='#6a3a1c'/>"
+static func lock()->ImageTexture:
+	return picture("<path d='M18 34V22A14 14 0 0 1 46 22V34' fill='none' stroke='#ffe6b7' stroke-width='8'/><rect x='9' y='26' width='46' height='31' rx='6' fill='#ffe6b7'/>")
+
+func crazy_open()->bool:
+	var list:Array=snapshot.get("crazy",[])
+	return not list.is_empty() and list[0].unlocked
+
+# The plain Crazy Fields page. game/ui/crazy.gd replaces it once painted.
+func crazy():
+	var p:=_panel(root,Vector4(.04,.05,.52,.95),Vector4.ZERO)
+	var v:=_column(p)
+	v.add_theme_constant_override("separation",8)
+	caption(v,"Crazy Fields",44)
+	var open:=crazy_open()
+	caption(v,"Silly shapes, daft jumps, same sheep." if open else "Get 3 stars on Orchard Rows to open the gate.",20)
+	var row:HBoxContainer
+	for job in snapshot.get("crazy",[]):
+		if (int(job.order)-1)%2==0: row=pair(v)
+		var status:=("Coming soon" if not job.built else "Locked" if not job.unlocked else "%d/3 stars"%job.stars if job.completed else "Play")
+		var b:=_button("%d  %s\n%s" % [job.order,job.title,status],row,func(): _send("select_crazy",job.id),job.unlocked and not job.completed)
+		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size.y=112
+		b.add_theme_font_size_override("font_size",20)
+		b.disabled=not job.unlocked or not job.built
+	var gap:=Control.new()
+	gap.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	gap.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	v.add_child(gap)
+	_button("Back",v,func(): _go(""))
 
 # Paw prints cross the grass, one step at a time.
 func trail():
@@ -369,13 +413,20 @@ func intermission():
 	for j in jobs:
 		if j.get("completed",false): done+=1
 		if j.id==snapshot.get("job_id",""): best=maxi(best,j.stars)
+	var silly:=false
+	var following:=false
+	for j in snapshot.get("crazy",[]):
+		if j.id!="" and j.id==snapshot.get("job_id",""):
+			silly=true
+			best=maxi(best,j.stars)
+		elif silly and j.built: following=true
 	v.add_theme_constant_override("separation",6)
 	caption(v,"Job complete",52)
 	awards(v,earned)
 	var line:="%s   •   %d sheep" % [snapshot.get("title",""),snapshot.get("total",0)]
 	caption(v,line,26)
 	var score:="Best: %d / 3 stars" % best
-	if done>0: score+="   •   %d / %d jobs" % [done,jobs.size()]
+	if done>0 and not silly: score+="   •   %d / %d jobs" % [done,jobs.size()]
 	var timed:=bool(snapshot.get("settings",{}).get("timer",false))
 	if timed:
 		var elapsed:=int(snapshot.get("seconds",0))
@@ -385,14 +436,16 @@ func intermission():
 	stats.add_theme_stylebox_override("normal",wood)
 	var praise:String="Well done, "+preload("res://game/core/dogs.gd").find(snapshot.get("selected_dog","tess")).name+"!"
 	praise=praise+" "+pace_note(earned) if earned>=3 else pace_note(earned)
+	if earned>=3 and snapshot.get("job_id","")=="orchard_rows": praise="Crazy Fields is open! Find it on the main menu."
 	caption(v,praise,26)
-	if jobs.is_empty() or snapshot.get("job_id","")!=jobs.back().id:
+	if following or (not silly and (jobs.is_empty() or snapshot.get("job_id","")!=jobs.back().id)):
 		choice(v,"Next job",func(): _send("next"),true)
 	var row:=pair(v)
 	choice(row,"Retry",func(): _send("retry"))
 	if practice: choice(row,"Practice this job",func(): _send("practice"))
 	row=pair(v)
-	choice(row,"Job map",func(): _go("jobs"))
+	if silly: choice(row,"Crazy Fields",func(): _go("crazy"))
+	else: choice(row,"Job map",func(): _go("jobs"))
 	choice(row,"Main menu",func(): _send("title"))
 
 func homecoming():

@@ -48,9 +48,10 @@ func bind(model:PackedScene,clips:Dictionary,start_phase:float):
 		speeds[clip]=cfg.get("speed",0)
 		player.get_animation(clip).loop_mode=Animation.LOOP_LINEAR if cfg.get("loop",clip not in ["bark","nip","celebrate"]) else Animation.LOOP_NONE
 
-func update_pose(a,ground:float,action:="",event:=0,straight_release:=false):
+func update_pose(a,ground:float,action:="",event:=0,straight_release:=false,tilt:=0.0,flying:=false):
 	position=Vector3(a.p.x,ground,a.p.y)
 	rotation.y=a.yaw
+	if tilt!=0.0 or rotation.x!=0.0: rotation.x=lerpf(rotation.x,tilt,.28) if absf(tilt-rotation.x)>.0005 else tilt
 	if gesture:
 		gesture.tick()
 		# Only acquire support from a loaded stride. A transition that
@@ -77,3 +78,5 @@ func update_pose(a,ground:float,action:="",event:=0,straight_release:=false):
 		pose=clip
 	var nominal:float=speeds.get(clip,0)
 	player.speed_scale=clampf(a.speed/nominal,0,1.65 if gesture else 2.2) if nominal>0 else 1.0
+	# Legs hang and paddle slowly while she is off the ground.
+	if flying: player.speed_scale=.3

@@ -47,6 +47,11 @@ class Animal:
 	var neighbours:=0
 	var state := "graze"
 	var speed := 0.0
+	# Only used where a level has mounds. Height above the grass, vertical
+	# speed, and ticks since leaving the ground.
+	var air := 0.0
+	var rise := 0.0
+	var flown := 0
 	var gait := "idle"
 	func _init(data:Dictionary):
 		id = str(data.get("id","tess"))
@@ -88,6 +93,66 @@ var action := ""
 var action_id := 0
 var last_action := -1000
 var path_length := 0.0
+# Crazy Fields. Round grassy humps as x, y, radius, height. The ordinary jobs
+# have none, and then nothing below changes a single movement.
+var mounds:Array[Vector4]=[]
+var landing:=0.0
+var landed:=0
+const FALL:=7.0
+const CLEARS:=.55
+
+static func rise_at(hills:Array[Vector4],p:Vector2)->float:
+	var h:=0.0
+	for m in hills:
+		var d:=Vector2(m.x,m.y).distance_to(p)
+		if d<m.z: h+=m.w*(.5+.5*cos(PI*d/m.z))
+	return h
+
+func slope_at(p:Vector2)->Vector2:
+	var g:=Vector2.ZERO
+	for m in mounds:
+		var to:=p-Vector2(m.x,m.y)
+		var d:=to.length()
+		if d<m.z and d>.001: g-=to/d*(m.w*.5*PI/m.z*sin(PI*d/m.z))
+	return g
+
+# Fast over a crest and the ground falls away faster than she does. Returns
+# true on the tick a real jump comes down.
+func fly(a:Animal,prev:Vector2)->bool:
+	var g0:=rise_at(mounds,prev)
+	var g1:=rise_at(mounds,a.p)
+	var ground:=(g1-g0)/DT
+	if a.air<=0.0:
+		var next:=a.rise-FALL*DT
+		var above:=g0+next*DT-g1
+		if above>.0005 and a.speed>5.3:
+			a.air=above
+			a.rise=next*1.32+.55
+			a.flown=1
+		else: a.rise=ground
+		return false
+	a.rise-=FALL*DT
+	a.air+=a.rise*DT-(g1-g0)
+	a.flown+=1
+	if a.air>0.0: return false
+	a.air=0.0
+	a.rise=ground
+	return a.flown>14
+
+# She lands like a sack of spuds. Every sheep nearby jumps and bolts.
+func thump():
+	landed+=1
+	landing=5.5
+	for s in sheep:
+		var to:=s.p-dog.p
+		var d:=to.length()
+		if d>=landing or not unobstructed(dog.p,s.p): continue
+		s.impulse+=to.normalized()*(1.0-d/landing)*3.4
+		s.hurry=1.0
+		if s.air<=0.0:
+			s.air=.001
+			s.rise=lerpf(2.6,1.3,d/landing)
+			s.flown=1
 
 static func point(a:Array) -> Vector2:
 	return Vector2(a[0],a[1])
@@ -121,6 +186,7 @@ func setup(data:Dictionary) -> bool:
 		else: walls.append(ends)
 	for def in data.obstacles:
 		stones.append(Vector3(def.p[0],def.p[1],def.r))
+	for def in data.get("mounds",[]): mounds.append(Vector4(def.p[0],def.p[1],def.r,def.h))
 	for pt in data.pen: pen.append(point(pt))
 	if absf(signed_area())<=1 or gaps.is_empty(): return false
 	index_field()
@@ -268,6 +334,15 @@ func unobstructed(a:Vector2,b:Vector2) -> bool:
 	return true
 
 func advance_dog(axis:Vector2,sprint:bool,focus:bool):
+	if dog.air>0.0:
+		# No steering in mid air. She sails on, over any sheep in the way.
+		var from:=dog.p
+		dog.p=constrained(from+dog.v*DT,DOG)
+		dog.v=(dog.p-from)/DT
+		dog.speed=dog.v.length()
+		path_length+=dog.p.distance_to(from)
+		if fly(dog,from): thump()
+		return
 	var strength:=minf(axis.length(),1.0)
 	var prev:=dog.p
 	var speed:=strength*(1.05 if focus else SPEEDS.run)
@@ -277,6 +352,7 @@ func advance_dog(axis:Vector2,sprint:bool,focus:bool):
 		var slack:=1.0-strength
 		speed=SPEEDS.sprint*(1.0-slack*slack*slack)
 	speed*=traits.speed
+	if not mounds.is_empty() and axis!=Vector2.ZERO: speed*=clampf(1.0-slope_at(dog.p).dot(axis.normalized())*.35,.8,1.0)
 	if strength>0.001:
 		var desired:=atan2(-axis.x,-axis.y)
 		var turn:=lerpf(10.5,3.6,clampf(dog.speed/7.5,0,1))
@@ -290,10 +366,13 @@ func advance_dog(axis:Vector2,sprint:bool,focus:bool):
 	for s in sheep:
 		if s.p.distance_squared_to(p)<(DOG+EWE)*(DOG+EWE):
 			p=constrained(s.p+(p-s.p).normalized()*(DOG+EWE),DOG)
+	# Landing on top of a sheep nudges them apart instead of firing them off.
+	if not mounds.is_empty(): p=prev+(p-prev).limit_length(.125)
 	dog.p=p
 	dog.v=(p-prev)/DT
 	dog.speed=dog.v.length()
 	path_length+=p.distance_to(prev)
+	if not mounds.is_empty(): fly(dog,prev)
 	dog.gait="crouch" if focus and dog.speed<=SPEEDS.crouch*1.65 else ("idle" if dog.speed<0.055 else ("walk" if dog.speed<TROT_AT else ("trot" if dog.speed<RUN_AT else ("run" if dog.speed<SPRINT_AT else "sprint"))))
 	dog.state="brake" if strength<0.01 and dog.speed>0.1 else dog.gait
 
@@ -520,6 +599,8 @@ func steer(s:Animal,focus:bool):
 		var pace:=v.length()
 		if pace>.3: v*=maxf(1.0,FLOCK_PACE*s.hurry/pace)
 	v+=s.avoid
+	# Sheep would rather go down a hump than up it.
+	if not mounds.is_empty() and v.length()>.3: v-=slope_at(s.p)*3.2
 	if s.alert>0.73: s.state="flight"
 	elif s.alert>0.14: s.state="drive"
 	elif v.length()>0.24: s.state="group"
@@ -556,7 +637,7 @@ func passage_crossed(index:int,prev:Vector2,p:Vector2,forward:bool)->bool:
 func move_ewe(s:Animal):
 	var prev:=s.p
 	var p:=constrained(prev+s.v.move_toward(s.target,lerpf(7.5,13.0,s.hurry)*DT)*DT,EWE)
-	if p.distance_squared_to(dog.p)<(DOG+EWE)*(DOG+EWE):
+	if dog.air<CLEARS and p.distance_squared_to(dog.p)<(DOG+EWE)*(DOG+EWE):
 		p=constrained(dog.p+(p-dog.p).normalized()*(DOG+EWE),EWE)
 	# Do not crowd a neighbour stuck at a fence. Reject the inward component
 	# at the wool core while preserving tangential travel and wall clearance.
@@ -575,10 +656,12 @@ func move_ewe(s:Animal):
 		if p.distance_squared_to(neighbour.p)+.000001<minf(WOOL_CORE*WOOL_CORE,prev.distance_squared_to(neighbour.p)):
 			p=prev
 			break
+	if not mounds.is_empty(): p=prev+(p-prev).limit_length(.123)
 	if gaps.size()>1 and p!=prev: track_passage(s.id,prev,p)
 	s.p=p
 	s.v=(p-prev)/DT
 	s.speed=s.v.length()
+	if not mounds.is_empty(): fly(s,prev)
 	if s.speed>0.09: s.yaw=rotate_toward(s.yaw,atan2(-s.v.x,-s.v.y),DT*5.2)
 	s.gait=("run" if s.speed>2.0 else "walk") if s.speed>0.09 else ("alert" if s.alert>0.04 else "graze")
 

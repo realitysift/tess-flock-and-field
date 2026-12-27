@@ -11,7 +11,7 @@ func run():
 		game.levels.append(null)
 		game.levels[-1]=JSON.parse_string(FileAccess.get_file_as_string(path))
 		game.jobs.append({"unlocked":true,"title":name_,"id":name_})
-		game.begin(game.levels.size()-1)
+		game.begin(game.jobs.size()-1)
 		game.profile.settings.hints=true
 		var sim=game.sim
 		var g=game.guide

@@ -28,8 +28,11 @@ var sun: DirectionalLight3D
 
 var noise := FastNoiseLite.new()
 
-func ground_height(_p:Vector2) -> float:
-    return 0.0
+# Round humps, from the level. The simulation uses the same curve.
+var mounds:Array[Vector4]=[]
+const Hills=preload("res://game/sim/flock.gd")
+func ground_height(p:Vector2) -> float:
+    return Hills.rise_at(mounds,p) if not mounds.is_empty() else 0.0
 
 func _point(a) -> Vector3:
     return Vector3(a[0],0,a[1])
@@ -46,6 +49,7 @@ func _paint() -> StandardMaterial3D:
 
 func _put(kind:String, p:Vector3, size:Vector3, tint:Color, basis:=Basis.IDENTITY):
     if not batches.has(kind): batches[kind]=[]
+    if not mounds.is_empty(): p.y+=ground_height(Vector2(p.x,p.z))
     batches[kind].append([Transform3D(basis.scaled_local(size),p),tint])
 
 func _timber(a:Vector3,b:Vector3,width:float,depth:float,color:Color,kind:="timber"):
@@ -203,7 +207,7 @@ func _flush():
 func _height(p:Vector2) -> float:
     var v:Vector2=(p-bounds.get_center()).abs()-bounds.size*.5
     var margin:float=max(v.x,v.y)
-    if margin<12: return 0
+    if margin<12: return ground_height(p)
     if offham: return village.hills(p,margin)
     if chalk:
         # A long scarp and a second, gentler fold. Keep a flat apron at
@@ -225,6 +229,10 @@ func _height(p:Vector2) -> float:
     if mere:
         return smoothstep(12,76,margin)*10.0*(.8+noise.get_noise_2dv(p*Vector2(.17,.42)))
     return smoothstep(12,76,margin)*amplitude*(.58+noise.get_noise_2dv(p*.47))
+
+func margin_of(p:Vector2)->float:
+    var v:Vector2=(p-bounds.get_center()).abs()-bounds.size*.5
+    return maxf(v.x,v.y)
 
 func _pasture(level:Dictionary):
     var st:=SurfaceTool.new()
@@ -289,6 +297,10 @@ func _pasture(level:Dictionary):
                 color=village.pasture(p,mottling)
             elif offham:
                 color=village.distant_colour(p,color)
+            if not mounds.is_empty() and margin_of(p)<0.0:
+                # Sun-bleached crests and deep green dips, so a hump reads as
+                # a hump from any side.
+                color=color.lerp(Color("6f8f3e"),.30*(1.0-smoothstep(.0,.55,h))).lerp(Color("dfe09a"),.42*smoothstep(.7,1.6,h))
             if first_paddock:
                 const Shade=preload("res://game/art/paddock/shade.gd")
                 st.set_uv2((p*(Shade.SCALE/Shade.SIZE)+Vector2(.5,.5)).clamp(Vector2(.001,.001),Vector2(.999,.999)))
@@ -812,6 +824,8 @@ func build(level:Dictionary):
     for child in get_children():
         remove_child(child)
         child.queue_free()
+    mounds.clear()
+    for m in level.get("mounds",[]): mounds.append(Vector4(m.p[0],m.p[1],m.r,m.h))
     rng.seed=int(level.get("seed",731))
     noise.seed=rng.seed
     noise.frequency=.043

@@ -15,6 +15,7 @@ var heading:=0.0
 var lean:=0.0
 var look:=0.0
 var last_action:=-1
+var last_landing:=0
 var penned:=0
 var bells:Array[AudioStreamPlayer]=[]
 var won:=false
@@ -206,11 +207,19 @@ func tick():
 			lean+=.012
 			buzz(28)
 		elif sim.action=="nip": buzz(16)
+	if sim.landed!=last_landing:
+		last_landing=sim.landed
+		ring.position=hero+Vector3.UP*.3
+		ring.scale=Vector3(sim.landing,1,sim.landing)
+		ring_age=0.0
+		kick(hero,travel*.3,18)
+		buzz(40)
 	# Turf flies when momentum and facing disagree, or she digs in to stop.
 	var facing:=Vector3(-sin(dog.yaw),0,-cos(dog.yaw))
 	var slip:=travel.cross(facing).length()
 	var digging:bool=dog.state=="brake" and dog.speed>3.0
-	if sim.ticks%2==0 and (slip>1.5 and dog.speed>3.2 or digging): kick(hero,travel*.55,3)
+	if dog.air>0.0: pass
+	elif sim.ticks%2==0 and (slip>1.5 and dog.speed>3.2 or digging): kick(hero,travel*.55,3)
 	elif sim.ticks%9==0 and dog.gait=="sprint": kick(hero-facing*.3,-travel*.12,1)
 	for i in bits.size():
 		var b:Dictionary=bits[i]

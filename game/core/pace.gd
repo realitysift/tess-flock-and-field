@@ -6,6 +6,8 @@ extends RefCounted
 ## computer wins each job flat out: about 2.2 times its time plus 20 seconds,
 ## and 4 times plus 40. Change a pair here to make one job easier or harder.
 const GOALS={
+	# Crazy Fields
+	"the_humps":[110,200],
 	"first_paddock":[35,70],
 	"market_garden":[115,210],
 	"meadow_gate":[140,260],

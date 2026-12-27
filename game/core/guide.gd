@@ -152,6 +152,7 @@ func pin(p:Vector2,h:float,tint:Color,what:String,in_view:bool):
 # on the shortest display. The first tip and the drive use the same
 # triggers as the longer lesson stored alongside the level.
 const LESSONS:={
+	"the_humps":["Climb a hump.","Chase them to the gate."],
 	"first_paddock":["Walk to the gold ring.","Get behind them. Run to the gate."],
 	"market_garden":["Circle behind the stray.","Aim for the garden gate."],
 	"meadow_gate":["Find both strays.","Line up with the meadow gate."],
@@ -183,6 +184,8 @@ func short_tip(job:String,lesson:Dictionary)->String:
 		"approach":
 			if lesson.id=="approach": return "Run at the sheep!"
 		"bark": return "Bark! They all run."
+		"leap": return "Sprint over a hump!"
+		"thump": return "Land next to the sheep!"
 		"nip": return "Nip a slow one to make it bolt."
 	if LESSONS.has(job): return LESSONS[job][int(lesson.trigger in ["gate","approach"])]
 	return lesson.text

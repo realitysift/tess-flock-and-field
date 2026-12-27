@@ -56,6 +56,40 @@ func dogs():
 	game.hud.show()
 	game.set_process(true)
 	game.feel.set_process(true)
+# Crazy Fields: the menu, the lie of the land, and Tess in mid air.
+func silly():
+	game.set_screen("title")
+	await page("crazy-0-locked","crazy")
+	game.profile.best.orchard_rows=3
+	game.refresh_jobs()
+	await page("crazy-1-menu","crazy")
+	game.hud._go("")
+	game.begin(game.jobs.size())
+	await process_frame
+	await view("crazy-2-start",game.sim.dog.p,0.0,.355)
+	await view("crazy-3-map",game.sim.dog.p,0.0,1.08)
+	game.sim.dog.p=Vector2(-7,17)
+	game.sim.dog.yaw=0
+	game.yaw=0
+	game.pitch=.30
+	var top:=0.0
+	for i in 200:
+		game.sim.step(Vector2.UP,true)
+		game.paint()
+		if game.sim.dog.air>.5 and game.sim.dog.rise<.4: break
+	print("LEAP air ",snappedf(game.sim.dog.air,.01)," landed ",game.sim.landed," gait ",game.sim.dog.gait)
+	game.camera(true)
+	game.field.reset_physics_interpolation()
+	game.get_node("View").reset_physics_interpolation()
+	await save("crazy-4-leap",3)
+	var cam:Camera3D=game.get_node("View")
+	var at:Vector3=game.hero.position
+	cam.position=at+Vector3(3.6,.35,-1.6)
+	cam.look_at(at+Vector3(0,-.1,0))
+	cam.reset_physics_interpolation()
+	game.hud.hide()
+	await save("crazy-5-leap-side",3)
+	game.hud.show()
 func run():
 	dest=OS.get_environment("FIELDS_CAPTURE")
 	if dest=="" or "--test-profile" not in OS.get_cmdline_user_args(): quit(2);return
@@ -104,6 +138,7 @@ func run():
 		await view("close-2-hedge-beside",Vector2(-3.66,-18),0.0,.355)
 		await view("close-3-bush-behind",Vector2(3,14.26),0.0,.355)
 		await view("close-4-bush-corner",Vector2(.26,17),PI*.4,.355)
+	if size_=="": await silly()
 	if size_=="": FileAccess.open(dest+"/cost.json",FileAccess.WRITE).store_string(JSON.stringify(cost))
 	game.sound.cue("pause",{})
 	game.sound.cue("ambience",{"enabled":false})
