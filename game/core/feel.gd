@@ -3,6 +3,8 @@ extends Node3D
 var game
 var fur
 var meadow
+const Mud=preload("res://game/core/mud.gd")
+var mud:Mud
 var ring:MeshInstance3D
 var ring_mat:ShaderMaterial
 var ring_age:=9.0
@@ -34,6 +36,10 @@ func setup(owner_game):
 	fur=preload("res://game/art/fur.gd").new()
 	meadow=preload("res://game/art/meadow.gd").new()
 	add_child(meadow)
+	if not game.sim.mud.is_empty():
+		mud=Mud.new()
+		add_child(mud)
+		mud.lay(game)
 	meadow.plant(game.world,game.world.quality)
 	heading=game.sim.dog.yaw
 	last_action=game.sim.action_id
@@ -230,7 +236,8 @@ func tick():
 	var facing:=Vector3(-sin(dog.yaw),0,-cos(dog.yaw))
 	var slip:=travel.cross(facing).length()
 	var digging:bool=dog.state=="brake" and dog.speed>3.0
-	if dog.air>0.0: pass
+	if mud: mud.tick()
+	if dog.air>0.0 or (mud and sim.wet(dog.p)): pass
 	elif sim.ticks%2==0 and (slip>1.5 and dog.speed>3.2 or digging): kick(hero,travel*.55,3)
 	elif sim.ticks%9==0 and dog.gait=="sprint": kick(hero-facing*.3,-travel*.12,1)
 	for i in bits.size():

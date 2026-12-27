@@ -8,6 +8,7 @@ extends RefCounted
 const GOALS={
 	# Crazy Fields
 	"the_humps":[120,230],
+	"mud_slide":[108,200],
 	"first_paddock":[35,70],
 	"market_garden":[115,210],
 	"meadow_gate":[140,260],

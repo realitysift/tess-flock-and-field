@@ -96,6 +96,16 @@ var path_length := 0.0
 # Crazy Fields. Round grassy humps as x, y, radius, height. The ordinary jobs
 # have none, and then nothing below changes a single movement.
 var mounds:Array[Vector4]=[]
+# Shallow ellipses packed as centre and inverse radii. Only the grip
+# changes. Gates, collisions and the flock's chosen direction still apply.
+var mud:Array[Vector4]=[]
+
+func wet(p:Vector2)->bool:
+	for patch in mud:
+		var offset:=Vector2((p.x-patch.x)*patch.z,(p.y-patch.y)*patch.w)
+		if offset.length_squared()<1.: return true
+	return false
+
 var landing:=0.0
 var landed:=0
 const FALL:=7.0
@@ -186,6 +196,8 @@ func setup(data:Dictionary) -> bool:
 		else: walls.append(ends)
 	for def in data.obstacles:
 		stones.append(Vector3(def.p[0],def.p[1],def.r))
+	for pool in data.get("mud",[]):
+		mud.append(Vector4(pool.p[0],pool.p[1],1./pool.r[0],1./pool.r[1]))
 	for def in data.get("mounds",[]): mounds.append(Vector4(def.p[0],def.p[1],def.r,def.h))
 	for pt in data.pen: pen.append(point(pt))
 	if absf(signed_area())<=1 or gaps.is_empty(): return false
@@ -361,13 +373,18 @@ func advance_dog(axis:Vector2,sprint:bool,focus:bool):
 	# Paws grip at a walk. Near a gallop her weight carries on, about 1 g
 	# on grass, so she skids out of a stop and swings wide in a sharp turn.
 	var grip:=lerpf(23.0,10.5,smoothstep(3.0,6.0,dog.speed))
-	dog.v=dog.v.move_toward(dog.forward()*speed,(grip if speed<dog.speed else 14.5)*DT)
+	var traction:=grip if speed<dog.speed else 14.5
+	if not mud.is_empty() and wet(prev):
+		# Keep a little bite when setting off. At speed the paws can
+		# turn well before momentum carries her round the bend.
+		traction=lerpf(9.,2.85,smoothstep(.6,4.,dog.speed))
+	dog.v=dog.v.move_toward(dog.forward()*speed,traction*DT)
 	var p:=constrained(prev+dog.v*DT,DOG)
 	for s in sheep:
 		if s.p.distance_squared_to(p)<(DOG+EWE)*(DOG+EWE):
 			p=constrained(s.p+(p-s.p).normalized()*(DOG+EWE),DOG)
 	# Landing on top of a sheep nudges them apart instead of firing them off.
-	if not mounds.is_empty(): p=prev+(p-prev).limit_length(.125)
+	if not mounds.is_empty() or not mud.is_empty(): p=prev+(p-prev).limit_length(.125)
 	dog.p=p
 	dog.v=(p-prev)/DT
 	dog.speed=dog.v.length()
@@ -636,7 +653,10 @@ func passage_crossed(index:int,prev:Vector2,p:Vector2,forward:bool)->bool:
 
 func move_ewe(s:Animal):
 	var prev:=s.p
-	var p:=constrained(prev+s.v.move_toward(s.target,lerpf(7.5,13.0,s.hurry)*DT)*DT,EWE)
+	var traction:=lerpf(7.5,13.0,s.hurry)
+	if not mud.is_empty() and wet(prev):
+		traction=lerpf(6.,2.25,smoothstep(.5,3.8,s.speed))
+	var p:=constrained(prev+s.v.move_toward(s.target,traction*DT)*DT,EWE)
 	if dog.air<CLEARS and p.distance_squared_to(dog.p)<(DOG+EWE)*(DOG+EWE):
 		p=constrained(dog.p+(p-dog.p).normalized()*(DOG+EWE),EWE)
 	# Do not crowd a neighbour stuck at a fence. Reject the inward component
@@ -656,7 +676,7 @@ func move_ewe(s:Animal):
 		if p.distance_squared_to(neighbour.p)+.000001<minf(WOOL_CORE*WOOL_CORE,prev.distance_squared_to(neighbour.p)):
 			p=prev
 			break
-	if not mounds.is_empty(): p=prev+(p-prev).limit_length(.123)
+	if not mounds.is_empty() or not mud.is_empty(): p=prev+(p-prev).limit_length(.123)
 	if gaps.size()>1 and p!=prev: track_passage(s.id,prev,p)
 	s.p=p
 	s.v=(p-prev)/DT

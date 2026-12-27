@@ -72,6 +72,8 @@ func build(ui):
 		for event in [b.button_down,b.button_up,b.focus_entered,b.focus_exited]:
 			event.connect(queue_redraw)
 		var status:String="Coming soon" if not h.built else "Locked" if not h.unlocked else "Play" if not h.completed else "%d stars"%h.stars
+		if h.built and not h.unlocked and ui.crazy_open() and h.order==2:
+			status="Finish The Humps"
 		b.accessibility_name="%d. %s. %s"%[h.order,h.title,status]
 		words(b,h.title,22,.5,.734)
 		if not h.completed:

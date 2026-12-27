@@ -93,6 +93,19 @@ func silly():
 	game.hud.hide()
 	await save("crazy-5-leap-side",3)
 	game.hud.show()
+	# Like the farm views, open the hole in the tour only. No saved stars.
+	game.extras[1].unlocked=true
+	game.begin(game.jobs.size()+1)
+	await process_frame
+	await view("crazy-6-mud-map",game.sim.dog.p,0.0,1.08)
+	await view("crazy-7-mud-start",game.sim.dog.p,0.0,.355)
+	game.keys[KEY_UP]=true
+	game.keys[KEY_SHIFT]=true
+	for i in 57: game._physics_process(1./60.)
+	game.keys.clear()
+	game.field.reset_physics_interpolation()
+	cam.reset_physics_interpolation()
+	await save("crazy-8-mud-splat",3)
 func run():
 	dest=OS.get_environment("FIELDS_CAPTURE")
 	if dest=="" or "--test-profile" not in OS.get_cmdline_user_args(): quit(2);return
@@ -106,6 +119,7 @@ func run():
 	await page("screen-2-jobs","jobs")
 	await page("screen-3-dogs","dogs")
 	await page("screen-4-settings","settings")
+	if size_!="": await page("screen-8-crazy","crazy")
 	game.hud._go("")
 	if size_=="": await dogs()
 	for n in (1 if size_!="" else FARMS.size()):
