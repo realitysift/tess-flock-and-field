@@ -285,15 +285,15 @@ func track(z:float)->float:
 
 # Two wheel ruts with grass left standing between them.
 func worn(p:Vector2)->float:
-    var d:=absf(p.x-track(p.y))+.30*world.noise.get_noise_2dv(p*15.)
-    var crown:=.62*(1.-smoothstep(.22,.62,d))*smoothstep(-.35,.25,world.noise.get_noise_2dv(p*6.))
+    var d:float=absf(p.x-track(p.y))+.30*world.noise.get_noise_2dv(p*15.)
+    var crown:float=.62*(1.-smoothstep(.22,.62,d))*smoothstep(-.35,.25,world.noise.get_noise_2dv(p*6.))
     return (1.-smoothstep(1.45,2.15,d))*(1.-crown)
 
 # Strips of bare plough between the winter wheat.
 func plough(p:Vector2)->float:
-    var z:=p.y+.05*p.x+.9*world.noise.get_noise_2dv(p*3.)
+    var z:float=p.y+.05*p.x+.9*world.noise.get_noise_2dv(p*3.)
     if z>-29.: return smoothstep(-21.6,-20.4,z)*(1.-smoothstep(-6.6,-5.4,z))
-    var far:=-z-29.
+    var far:float=-z-29.
     return smoothstep(-.12,.12,sin(far*.155-.9))
 
 func december(p:Vector2,grain:float)->Color:
