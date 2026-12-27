@@ -33,15 +33,25 @@ func plant(world,border):
                 dab(p,Vector2(1.55,1.48),.36)
                 dab(p+away*1.54,Vector2(2.52,1.71),.19)
             elif o.y<1.: dab(p,Vector2(1.25,1.43),.47)
+    # Contact shade stays on the terrain even with sun shadows disabled.
+    for key in ["quickset","bramble","outcrop"]:
+        for piece in world.batches.get(key,[]):
+            var t:Transform3D=piece[0]
+            var r:=t.basis.get_scale()
+            if key=="quickset" and t.origin.y>.68: continue
+            var point:=Vector2(t.origin.x,t.origin.z)
+            dab(point,Vector2(r.x,r.z)*.61+Vector2(.42,.42),.46)
+            dab(point+away*r.y*.57,Vector2(r.x,r.z)*.75+Vector2(.65,.65),.23)
     for rail in world.batches.get("rail",[]):
         var beam:Transform3D=rail[0]
         if beam.origin.y>.4: continue
         var d:=Vector2(beam.basis.z.x,beam.basis.z.z).abs()
         dab(Vector2(beam.origin.x,beam.origin.z),d*.61+Vector2(.37,.37),.19)
+    var length:=5.3 if world.mere else 10.
     for t in border.trees:
         var p:=Vector2(t.x,t.z)
         dab(p,Vector2(1.7,1.55)*t.w,.46)
-        dab(p+away*10.*t.w,Vector2(7.,5.6)*t.w,.19)
+        dab(p+away*length*t.w,Vector2(7.,5.6)*t.w,.19)
     dab(Vector2(border.apple_site.x,border.apple_site.z),Vector2(2.,2.),.46)
     var layout=world.layout
     for site:Vector3 in layout.cottages+[layout.barn,layout.landmark]:

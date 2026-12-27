@@ -151,7 +151,7 @@ func plant(world,quality:int):
 	var mm:=MultiMesh.new()
 	mm.transform_format=MultiMesh.TRANSFORM_3D
 	paddock_focus=world.painted
-	mm.mesh=tuft(world.offham,paddock_focus)
+	mm.mesh=tuft(world.offham or paddock_focus,paddock_focus)
 	mm.instance_count=COUNT[2]
 	for i in mm.instance_count:
 		var turn:=Basis(Vector3.UP,rng.randf_range(0,TAU)).scaled(Vector3.ONE*rng.randf_range(.75,1.25))
@@ -164,7 +164,7 @@ func plant(world,quality:int):
 	ground=ShaderMaterial.new()
 	ground.shader=s
 	ground.set_shader_parameter("tile",TILE)
-	if world.offham:
+	if world.offham or paddock_focus:
 		ground.set_shader_parameter("offham",true)
 		var mask:Rect2=world.village.area
 		ground.set_shader_parameter("mask_area",Vector4(mask.position.x,mask.position.y,mask.size.x,mask.size.y))
@@ -175,8 +175,8 @@ func plant(world,quality:int):
 	ground.set_shader_parameter("tip_tint",Color("98bf3c").lerp(world.meadow,.18))
 	if world.painted:
 		ground.set_shader_parameter("paddock",true)
-		ground.set_shader_parameter("root_tint",Color("466934"))
-		ground.set_shader_parameter("tip_tint",Color("cebf60"))
+		ground.set_shader_parameter("root_tint",Color("39694d") if world.mere else Color("466934"))
+		ground.set_shader_parameter("tip_tint",Color("acc968") if world.mere else Color("cebf60"))
 	ground.set_shader_parameter("relief",world.relief.texture())
 	ground.set_shader_parameter("relief_area",Vector4(world.relief.origin.x,world.relief.origin.y,world.relief.size.x,world.relief.size.y))
 	material_override=ground

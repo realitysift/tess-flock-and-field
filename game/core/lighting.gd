@@ -115,7 +115,7 @@ void fragment(){
 	leaf_material.set_shader_parameter("grain",detail())
 	var tier:=leaf_material
 	leaf_material.set_shader_parameter("breeze",offham)
-	for i in (0 if offham else 3):
+	for i in (0 if offham or painted else 3):
 		var loose:=ShaderMaterial.new()
 		loose.shader=leaves
 		loose.set_shader_parameter("grain",detail())
@@ -225,6 +225,7 @@ void fragment(){
 	if painted:
 		mat.shader=load("res://game/art/paddock/downs.gdshader")
 		mat.set_shader_parameter("downs",load("res://game/art/paddock/downs.webp"))
+		mat.set_shader_parameter("morning",mere)
 	else:
 		mat.shader=shader
 		mat.set_shader_parameter("grain",detail())
@@ -248,6 +249,17 @@ func golden_hour():
 	air.background_color=Color("f3c993")
 	if painted:
 		sun.rotation_degrees=layout.sun_angles
+		if mere:
+			sun.light_color=Color("fff1d2")
+			sun.light_energy=.82
+			sun.shadow_opacity=.63
+			sun.shadow_blur=1.48
+			air.ambient_light_color=Color("d4e5ff")
+			air.ambient_light_energy=.51
+			air.fog_light_color=Color("cbe4e4")
+			air.fog_density=.0022
+			dome.set_shader_parameter("to_sun",sun.global_basis.z)
+			return
 		sun.light_color=Color("ffdbab")
 		sun.light_energy=.88
 		sun.shadow_opacity=.68
@@ -279,7 +291,7 @@ func set_quality(value:int):
 	var field:=get_node_or_null("Pasture") as MeshInstance3D
 	if field and field.material_override is BaseMaterial3D:
 		var turf:=field.material_override as BaseMaterial3D
-		turf.albedo_color=Color("e5edc7") if offham else Color("cfe39a")
+		turf.albedo_color=Color("fff0b8") if painted and mere else Color("e5edc7") if offham else Color("cfe39a")
 		turf.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC if quality==2 else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	shadow_budget(quality)
 	if not is_instance_valid(sun): return

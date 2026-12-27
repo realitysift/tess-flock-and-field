@@ -275,7 +275,9 @@ func sample(p:Vector2)->Color:
 func pasture(p:Vector2,grain:float)->Color:
     var mask:=sample(p)
     var grass:=Color("487840").lerp(Color("a6b958"),.2+.58*mask.r)
-    if world.painted:
+    if world.mere:
+        grass=Color("2d6454").lerp(Color("8ebd80"),.09+.79*mask.r)
+    elif world.painted:
         grass=Color("365f38").lerp(Color("a2b553"),.14+.68*mask.r)
     var grit:float=world.noise.get_noise_2dv(p*32) if mask.g>0 else 0.0
     var soil:=Color("67483a").lerp(Color("ad8966"),clampf(.55+grain+.48*grit,0,1))
@@ -396,6 +398,7 @@ func distant_colour(p:Vector2,base:Color)->Color:
     # Subtle field boundaries at the larger grid spacing beyond the rails.
     var strip:=sin(x*.109)*cos(z*.083)+.16*sin(z*.25)
     var crop:=Color("729457").lerp(Color("c5af52"),smoothstep(-.4,.4,strip))
+    if world.mere: crop=crop.lerp(Color("527744"),.43)
     crop=crop.lerp(Color("648c77"),smoothstep(34,66,d)*.78)
     crop=crop.lerp(Color("859da5"),smoothstep(62,94,d)*.89)
     crop=crop.lerp(Color("abc1c7"),smoothstep(88,121,d)*.77)

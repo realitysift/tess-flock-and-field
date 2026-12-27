@@ -21,17 +21,20 @@ func plant(world)->ShaderMaterial:
     sprays.begin(Mesh.PRIMITIVE_TRIANGLES)
     apple(apple_site)
     bank(world)
+    if world.mere:
+        hops(world)
+        blossom_edges(world)
     for tree in trees:
-        oak(Vector3(tree.x,tree.y,tree.z),tree.w)
+        oak(Vector3(tree.x,tree.y,tree.z),tree.w,world.layout.job=="orchard_edge" and tree.x<world.bounds.position.x and tree.z<0.)
     for clump in world.batches.get("hedge",[]):
-        hawthorn(clump)
+        hawthorn(clump,world.mere)
     # Distant field divisions need only silhouettes against the painting.
     for clump in world.batches.get("belt",[]):
         var at:Transform3D=clump[0]
         var size:=at.basis.get_scale()
         for j in 3:
             var out:=Vector3.RIGHT.rotated(Vector3.UP,j*2.12+at.origin.x)
-            var root:=at.origin-Vector3.UP*size.y*.55+out*.5
+            var root:=at.origin-Vector3.UP*size.y*(.69 if world.mere else .55)+out*.5
             card(root,out*size.x,Vector3.UP*size.y*.99,LEAF,Color(.34,.42,.33),at.origin-Vector3.UP)
     world.batches.erase("belt")
     var wood:=StandardMaterial3D.new()
@@ -145,7 +148,7 @@ func bank(world):
 
 # Nine forks in a spiral, higher and shorter towards the leader.
 # A few sprays cross into the next fork to break up the silhouette.
-func oak(foot:Vector3,h:float):
+func oak(foot:Vector3,h:float,fruit:=false):
     var angle:=rng.randf_range(-PI,PI)
     var lean:=Vector3.RIGHT.rotated(Vector3.UP,angle)*rng.randf_range(.18,.54)*h
     var knee:=foot+Vector3.UP*1.48*h+lean*.64
@@ -170,9 +173,12 @@ func oak(foot:Vector3,h:float):
             var wide:=spray.cross(Vector3.UP).rotated(rise,rng.randf_range(-1.42,1.42))
             var size:=h*rng.randf_range(1.75,2.49)
             var light:=rng.randf_range(.71,1.)*(.80+.024*i)
-            card(root-rise*.14*h,wide*size,rise*size,LEAF,tint*light,centre)
+            var flowering:=fruit and N.spread(i*8+j)>.35
+            var tile:=BLOSSOM if flowering else LEAF
+            var hue:=Color(1.,.86,.94) if flowering else tint
+            card(root-rise*.14*h,wide*size,rise*size,tile,hue*light,centre)
 
-func hawthorn(clump:Array):
+func hawthorn(clump:Array,morning:bool):
     # Keep a smaller dark heart in the existing MultiMesh. It continues
     # to fold under the lens while the cutout shoots part independently.
     var transform:Transform3D=clump[0]
@@ -187,4 +193,52 @@ func hawthorn(clump:Array):
         var rise:=(Vector3.UP+dir*rng.randf_range(.22,1.2)).normalized()
         var wide:=dir.cross(Vector3.UP)
         var height:=size.y*rng.randf_range(.74,1.03)
-        card(base,wide*size.x*.78,rise*height,LEAF,colour*rng.randf_range(.66,.94),p)
+        var bloom:=morning and k<2 and sin(p.x*1.7+p.z*.73)>.08
+        var tint:=Color(1.,.84,.92) if bloom else colour
+        card(base,wide*size.x*.78,rise*height,BLOSSOM if bloom else LEAF,tint*rng.randf_range(.66,.94),p)
+
+# Hop strings pick up the morning light in front of the poles. Leave gaps
+# between bines and taper the leaves into the wires above the orchard.
+func hops(world):
+    var b:Rect2=world.bounds
+    var end:Vector3=world.layout.cottages[1]
+    var side_garden:bool=world.layout.job=="hedge_bend"
+    for row in 3:
+        var previous:=Vector3.ZERO
+        for k in 9:
+            var foot:=Vector3(end.x+11.+k*3.2+row*.71,0,b.position.y-7.3-row*3.6)
+            if side_garden:
+                foot=Vector3(b.position.x-3.1-row*3.1,0,b.position.y+4.+k*3.4)
+            var top:=foot+Vector3(.3*N.meander(k,5.),4.45+.73*N.spread(k+row),.22)
+            limb(foot,top,.105,.068)
+            if k>0: limb(previous,top,.034,.028)
+            previous=top
+            for j in 5:
+                var q:=foot.lerp(top,j*.17)
+                var axis:=Vector3.RIGHT.rotated(Vector3.UP,j*N.GOLDEN_ANGLE)
+                var wide:=(1.68-.1*j)*(.78+.46*N.spread(k,j*.67))
+                card(q,axis*wide,Vector3.UP*1.35,IVY,Color(.66,.84,.27),foot)
+                card(q,axis.cross(Vector3.UP)*wide,Vector3.UP*1.42,LEAF,Color(.58,.78,.28),q-Vector3.UP)
+
+func blossom_edges(world):
+    for key in ["quickset","bramble"]:
+        var line:Array=world.batches.get(key,[])
+        for i in line.size():
+            line[i][1]=Color("32492d").lightened(.04*N.spread(i))
+            var t:Transform3D=line[i][0]
+            var size:=t.basis.get_scale()
+            var at:=t.origin
+            var hedge:bool=key=="quickset"
+            var dir:=t.basis.z.normalized()
+            for k in (5 if hedge else 9):
+                var axis:=dir.rotated(Vector3.UP,(N.spread(k,i*.32)-.5)*(.74 if hedge else PI))
+                var offset:=N.sunflower(k,.135,i)
+                var q:=at+Vector3(offset.x,-.29,offset.y)*size
+                if hedge: q=at+t.basis*Vector3(offset.x,-.29,offset.y)
+                var h:=size.y*(.75+.29*N.spread(i+k))
+                var tile:=BLOSSOM if k==1 and N.spread(i*i+5*i,.13)>.72 else LEAF
+                var hue:=Color(1.,.94,.97) if tile==BLOSSOM else Color(.45,.69,.34)
+                var tip:=Vector3(offset.x*.15,h,offset.y*.15)
+                # The central bramble spans a whole obstacle. Individual
+                # shoots must still part by their own roots near the lens.
+                card(q,axis*minf(1.13,size.z*.95),tip,tile,hue,at-Vector3.UP*.1)

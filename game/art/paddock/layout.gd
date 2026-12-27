@@ -31,6 +31,21 @@ func _init(world,level:Dictionary):
         barn.x+=4.
         cottages[0].x+=2.
         cottages[1].x+=2.6
+    if level.get("environment","")=="mereworth":
+        sun_angles=Vector3(-42,72,0)
+        landmark.z=north-19.8
+        # Outside the full sprint and survey camera sweep, including the bales.
+        barn=Vector3(left+2.,0,north-21.7)
+        cottages[0]=Vector3(left+N.golden(right-left),0,north-19.3)
+        cottages[1]=landmark+Vector3(14.3,0,-1.)
+        if job=="orchard_edge":
+            cottages[0].z-=4.
+        if job=="long_meadow":
+            barn.x-=4.2
+            cottages[0].x-=3.5
+        if job=="hedge_bend":
+            cottages[0].x+=2.6
+            barn.z-=4.1
     gap=clampf(right+25.,b.position.x+9.,b.end.x-6.)
     walls.append(Vector3(cottages[0].x+3.6,north-1.72,10.))
     walls.append(Vector3(spawn.x-6.,b.end.y+1.85,13.))
@@ -48,10 +63,16 @@ func plant(world):
     var north:=b.position.y
     # One sheltering group behind each roof, then two uneven wings around
     # the open view. Leave room behind the rail for the returning camera.
-    grove(world,Vector2(barn.x-4.,north-20.),5,.4,1.37)
-    grove(world,Vector2(landmark.x+9.,north-22.),3,2.4,1.24)
+    grove(world,Vector2(barn.x-4.,barn.z-10.7),5,.4,1.37)
+    grove(world,Vector2(landmark.x+11.,north-30. if world.mere else north-22.),3,2.4,1.24)
     grove(world,Vector2(landmark.x-6.,north-30.),3,1.2,1.18)
-    grove(world,Vector2(cottages[1].x-10.,north-6.1),3,.87,.82,true)
+    if world.mere:
+        grove(world,Vector2(cottages[0].x+6.,north-6.6),3,.91,.77,true)
+        grove(world,Vector2(cottages[0].x,cottages[0].z-10.),5,1.26,.91)
+        if job=="orchard_edge":
+            grove(world,Vector2(b.end.x+6.,0),5,.8,.93)
+    else:
+        grove(world,Vector2(cottages[1].x-10.,north-6.1),3,.87,.82,true)
     grove(world,Vector2(spawn.x+2.,b.end.y+9.),5,1.85,1.45)
     for s:float in [-1.,1.]:
         var x:=b.get_center().x+s*(b.size.x*.5+9.)

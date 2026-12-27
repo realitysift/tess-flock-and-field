@@ -231,16 +231,14 @@ func build(v):
     face(-2.1,3.62,4.2,.58,4.03,STONE,MORTAR)
     trim(Vector3(0,3.7,4.09),Vector3(4.75,.25,.32),Color("64402c"))
     site=barn*Transform3D(Basis(Vector3.UP,PI*.5),Vector3.ZERO)
-    roof(4.,5.,4.2,2.92,SLATE)
+    roof(4.,5.,4.2,2.92,Color("bc643c") if v.world.mere else SLATE)
     site=barn
     face(-.73,4.52,1.46,1.17,4.04,BOARD,Color("775449"))
     var plan=v.world.layout
-    lane(plan.barn,v.BARN_YAW,4.,4.6)
+    lane(plan.barn,v.BARN_YAW,4.,10.8 if v.world.mere else 4.6)
     cottage(plan.cottages[0],.25,Color("f8d6b3"))
-    lane(plan.cottages[0],.25,3.,8.1)
-    cottage(plan.cottages[1],-.19,SLATE)
-    lane(plan.cottages[1],-.19,3.,6.7)
-    tower(plan.landmark)
+    lane(plan.cottages[0],.25,3.,12.8 if v.world.mere else 8.1)
+    skyline(plan)
     for w:Vector3 in plan.walls: hedgebank(Vector3(w.x,0,w.y),w.z)
     for st in [shell,vines]:
         st.index()
@@ -257,3 +255,8 @@ func build(v):
         if st==vines: part.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         part.material_override=mat
         v.world.add_child(part)
+
+func skyline(plan):
+    cottage(plan.cottages[1],-.19,SLATE)
+    lane(plan.cottages[1],-.19,3.,6.7)
+    tower(plan.landmark)

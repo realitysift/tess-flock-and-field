@@ -209,7 +209,7 @@ func _height(p:Vector2) -> float:
     var v:Vector2=(p-bounds.get_center()).abs()-bounds.size*.5
     var margin:float=max(v.x,v.y)
     if margin<12: return ground_height(p)
-    if offham: return village.hills(p,margin)
+    if offham or painted: return village.hills(p,margin)
     if chalk:
         # A long scarp and a second, gentler fold. Keep a flat apron at
         # the fence and a level seat under the mill, away from the boom.
@@ -248,7 +248,7 @@ func _pasture(level:Dictionary):
     # SurfaceTool can reorder vertices when baking normals. Preserve the
     # row-major heights for the exterior placement pass only.
     var grid_points:=PackedVector3Array()
-    if weald or chalk or offham: grid_points.resize(width*width)
+    if weald or chalk or (offham and not painted): grid_points.resize(width*width)
     var tracks:Array[Vector2]=[]
     for gate in level.get("gates",[]):
         var p:=(_point(gate.a)+_point(gate.b))*.5
@@ -294,9 +294,9 @@ func _pasture(level:Dictionary):
                 color=color.lerp(Color("658970") if mere else Color("759263"),.25 if mere else .4+.2*sin(p.x*.2))
             for t in tracks:
                 color=color.lerp(Color("c2ae74"),.78*(1-smoothstep(1.0,3.6,p.distance_to(t))))
-            if offham and village.area.has_point(p):
+            if (offham or painted) and village.area.has_point(p):
                 color=village.pasture(p,mottling)
-            elif offham:
+            elif offham or painted:
                 color=village.distant_colour(p,color)
             if not mounds.is_empty() and margin_of(p)<0.0:
                 # Sun-bleached crests and deep green dips, so a hump reads as
@@ -311,7 +311,7 @@ func _pasture(level:Dictionary):
             st.set_uv(p*.25)
             st.set_color(color)
             st.add_vertex(Vector3(p.x,h,p.y))
-            if weald or chalk or offham: grid_points[z*width+x]=Vector3(p.x,h,p.y)
+            if weald or chalk or (offham and not painted): grid_points[z*width+x]=Vector3(p.x,h,p.y)
             if x>0 and z>0:
                 var k:=z*width+x
                 for index in [k-width-1,k-width,k,k-width-1,k,k-1]:
@@ -424,6 +424,13 @@ func _copse(p:Vector3,r:float):
         _put("bramble",pos,Vector3(.68,.69+.18*sin(i*4.0),.68)*r,canopy.lightened(.05+.05*cos(a*3)))
 
 func _oast(p:Vector3):
+    if painted:
+        # White hoods and projecting tails turn together into the westerly.
+        for i in 2:
+            var cap:Vector3=p+Vector3(i*5.7,13.16-i*.88,-i*1.6)
+            _put("spire",cap+Vector3.UP*.38,Vector3(1.86,.94,1.86),Color("fff9e6"))
+            _timber(cap+Vector3(.34,.32,0),cap+Vector3(2.23,.99,-.42),.19,.24,Color("faf3d5"))
+        return
     # Paired brick kilns with slate spires and white wind cowls beyond the field.
     for i in 2:
         var base:=p+Vector3.RIGHT*i*5.3
@@ -439,6 +446,11 @@ func _oast(p:Vector3):
 
 # Exterior landmarks share the existing wall, timber, roof and foliage batches.
 func _kiln_house(p:Vector3):
+    if painted:
+        village.site(layout.barn,Village.BARN_YAW)
+        village.stacks()
+        preload("res://game/art/paddock/oast.gd").new().build(village)
+        return
     _put("walls",p+Vector3(0,2.3,0),Vector3(14,4.6,6),Color("935035"))
     _put("walls",p+Vector3(0,4,0),Vector3(14.1,1.26,6.1),Color("e7d5ad"))
     for side in [-1,1]:
@@ -839,7 +851,7 @@ func build(level:Dictionary):
     var rect=level.bounds
     bounds=Rect2(rect[0],rect[1],rect[2]-rect[0],rect[3]-rect[1])
     offham="Offham" in farm
-    painted=level.get("id","") in ["first_paddock","market_garden","meadow_gate"]
+    painted=level.get("id","") in ["first_paddock","market_garden","meadow_gate","hedge_bend","orchard_edge","long_meadow"]
     layout=Layout.new(self,level) if painted else null
     painted_leaves=null
     border=load("res://game/art/paddock/border.gd").new() if painted else null
@@ -885,7 +897,7 @@ func build(level:Dictionary):
     if marsh: sun.light_color=sun.light_color.lerp(Color("dcecff"),.36)
     village=null
     var barn_anchor:=Vector3(bounds.get_center().x-9,0,bounds.position.y-6)
-    if offham:
+    if offham or painted:
         village=Village.new(self)
         if painted: barn_anchor=layout.barn-Village.BARN_OFFSET
         village.paint(level,barn_anchor)
@@ -939,7 +951,10 @@ func build(level:Dictionary):
     if marsh:
         _marshland()
         if level.get("id","")=="tess_grand_trial": _showground()
-    if mere:
+    if mere and painted:
+        _oast(layout.landmark)
+        _kiln_house(layout.cottages[1])
+    elif mere:
         _oast(Vector3(bounds.get_center().x-21,0,bounds.position.y-19))
         _kiln_house(Vector3(bounds.get_center().x-5,0,bounds.position.y-19))
         for i in 11:
@@ -1008,7 +1023,7 @@ func build(level:Dictionary):
                 for y in [-.35,0,.35]:
                     _put("timber",p+Vector3(0,y,.66),Vector3(1.44,.093,.082),Color("ddb379"))
                 _put("hedge",p+Vector3.UP*.45,Vector3(1.25,.37,1.05),Color("b44624") if i%2 else Color("e5bc47"))
-    if mere:
+    if mere and not painted:
         for i in 7:
             for j in 3:
                 _tree(Vector3(bounds.end.x+4+j*3.6,0,bounds.get_center().y-12+i*4),.91)
@@ -1017,7 +1032,7 @@ func build(level:Dictionary):
         var z:=_r(bounds.position.y,bounds.end.y)
         var pos:=Vector3(x,0,z)
         if (orchard or weald or chalk or estate or marsh) and _in_planting_bed(pos): continue
-        if offham and village.sample(Vector2(x,z)).g>.35: continue
+        if (offham or painted) and village.sample(Vector2(x,z)).g>.35: continue
         var k:=_r(.35,.91)
         _put("tuft",pos,Vector3.ONE*k,meadow.lerp(canopy,_r(.05,.48)),Basis(Vector3.UP,_r(0,TAU)))
         if i%17==0 and not painted:
