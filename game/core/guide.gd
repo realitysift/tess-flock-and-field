@@ -74,7 +74,7 @@ func guide_to_gap(world)->bool:
 	return next_opening(world)<world.gaps.size()-1
 
 func show_plan()->bool:
-	return game.screen=="active" and game.profile.settings.hints and game.camera_pitch>.7 and game.sim.sheep.size()>=18
+	return game.screen=="active" and game.profile.settings.hints and game.camera_pitch>.7 and game.spread_out()
 
 func _draw():
 	if not game or game.screen!="active" or not game.profile.settings.hints: return
