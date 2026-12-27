@@ -495,7 +495,10 @@ func praise(words:String,size_:float):
 		praise_label.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		praise_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		praise_label.autowrap_mode=TextServer.AUTOWRAP_OFF
-		praise_label.add_theme_constant_override("outline_size",12)
+		praise_label.add_theme_font_override("font",face)
+		praise_label.add_theme_color_override("font_color",GOLD)
+		praise_label.add_theme_color_override("font_outline_color",BARK_BROWN)
+		praise_label.add_theme_constant_override("outline_size",14)
 		root.add_child(praise_label)
 	if praise_move: praise_move.kill()
 	praise_label.text=words

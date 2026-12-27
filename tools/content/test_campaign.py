@@ -32,7 +32,7 @@ class CampaignTests(unittest.TestCase):
                     self.assertIn("pen", j["tutorial"][-1]["text"])
     def test_orchard_progression(self):
         jobs={j["id"]:j for j in load(ACTIVE)+load(CANDIDATES)}
-        for key, order, count, gates in [("orchard_rows",7,32,1),("the_turning_gate",8,38,2),("orchard_sweep",9,46,2)]:
+        for key, order, count, gates in [("orchard_rows",7,13,1),("the_turning_gate",8,13,2),("orchard_sweep",9,13,2)]:
             if key not in jobs: continue
             j=jobs[key]
             with self.subTest(job=key):
@@ -41,7 +41,7 @@ class CampaignTests(unittest.TestCase):
                 self.assertEqual([s["trigger"] for s in j["tutorial"]],["gather","gate","win"])
     def test_weald_progression(self):
         jobs={j["id"]:j for j in load(ACTIVE)+load(CANDIDATES)}
-        expected=[("valley_gathering",10,54,1),("streamside_drive",11,62,2),("hill_and_hollow",12,70,3)]
+        expected=[("valley_gathering",10,21,1),("streamside_drive",11,21,2),("hill_and_hollow",12,21,3)]
         for key,order,count,gates in expected:
             self.assertIn(key,jobs)
             j=jobs[key]
@@ -52,7 +52,7 @@ class CampaignTests(unittest.TestCase):
                 self.assertEqual([s["trigger"] for s in j["tutorial"]],["move","gate","win"])
     def test_north_downs_progression(self):
         jobs={j["id"]:j for j in load(ACTIVE)+load(CANDIDATES)}
-        expected=[("downland_drive",13,80,1),("chalk_ridge",14,90,2),("three_gate_trial",15,100,3)]
+        expected=[("downland_drive",13,34,1),("chalk_ridge",14,34,2),("three_gate_trial",15,34,3)]
         for key,order,count,gates in expected:
             self.assertIn(key,jobs)
             j=jobs[key]
@@ -66,9 +66,9 @@ class CampaignTests(unittest.TestCase):
     def test_last_farms_progression(self):
         jobs={j["id"]:j for j in load(ACTIVE)}
         self.assertEqual(sorted(j["order"] for j in jobs.values()),list(range(1,22)))
-        expected=[("woodland_margin",16,110,1,"estate"),("estate_roundup",17,120,2,"estate"),
-                  ("golden_hill",18,130,3,"estate"),("marsh_patrol",19,140,2,"romney_marsh"),
-                  ("ditchside_gathering",20,150,3,"romney_marsh"),("tess_grand_trial",21,160,4,"romney_marsh")]
+        expected=[("woodland_margin",16,21,1,"estate"),("estate_roundup",17,21,2,"estate"),
+                  ("golden_hill",18,34,3,"estate"),("marsh_patrol",19,34,2,"romney_marsh"),
+                  ("ditchside_gathering",20,34,3,"romney_marsh"),("tess_grand_trial",21,55,4,"romney_marsh")]
         for key,order,count,gates,farm in expected:
             j=jobs[key]
             with self.subTest(job=key):

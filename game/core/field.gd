@@ -520,7 +520,7 @@ func observe_tutorial():
 	if spread<6.2: tutorial.gather=true
 	# A dispersed drive can have a useful working group without every
 	# animal crowding around the same centroid. Never award gather here.
-	if sim.sheep.size()>=18 and not tutorial.has("drive_group"):
+	if spread_out() and not tutorial.has("drive_group"):
 		var working:=0
 		var gap=sim.gaps[0]
 		var centre_gap:Vector2=(gap[0]+gap[1])*.5
@@ -528,6 +528,9 @@ func observe_tutorial():
 			if ewe.alert>.04 and ewe.v.dot((centre_gap-ewe.p).normalized())>.45: working+=1
 		group_driving_ticks=clampi(group_driving_ticks+(4 if working>=3 else -4),0,48)
 		if group_driving_ticks==48: tutorial.drive_group=true
+
+# From the fourth job on, the groups start too far apart to see at once.
+func spread_out()->bool: return index>=3 and index<jobs.size()
 
 func teaching_walk()->bool:
 	return index==0 and profile.settings.hints and not hint_closed and not tutorial.has("move")
@@ -554,7 +557,7 @@ func hint(brief:=false)->String:
 		for step in sim.level.tutorial:
 			if step.trigger=="win" and step.id=="rescue": return "Circle behind the strays." if brief else step.text
 		return "Circle behind the strays." if brief else "Circle wide behind the sheep still outside."
-	if sim.sheep.size()>=18 and sim.passed.is_empty() and not tutorial.has("survey") and sim.ticks>=300 and sim.ticks<630 and not tutorial.has("approach"):
+	if spread_out() and sim.passed.is_empty() and not tutorial.has("survey") and sim.ticks>=300 and sim.ticks<630 and not tutorial.has("approach"):
 		return "Swipe down on the right for the map." if brief else "Pull down on the right to see the field map. Tap Recenter to come back."
 	var nearby:=0.0
 	for s in sim.sheep: nearby=maxf(nearby,s.alert)

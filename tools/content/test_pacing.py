@@ -13,9 +13,13 @@ class PacingTests(unittest.TestCase):
                 original = json.loads((ROOT / "long_course" / (name + ".json")).read_text())
                 variant = json.loads((pathlib.Path("content/levels") / (name + ".json")).read_text())
                 self.assertEqual(check(variant)[0], [])
-                self.assertEqual({k:v for k,v in original.items() if k not in ("dog","sheep")}, {k:v for k,v in variant.items() if k not in ("dog","sheep")})
-                self.assertEqual([s["id"] for s in original["sheep"]], [s["id"] for s in variant["sheep"]])
-                self.assertEqual([s["yaw"] for s in original["sheep"]], [s["yaw"] for s in variant["sheep"]])
+                # Same field, fence for fence. Only the cast and the words are shorter.
+                free=("dog","sheep","objective","tutorial")
+                self.assertEqual({k:v for k,v in original.items() if k not in free}, {k:v for k,v in variant.items() if k not in free})
+                self.assertEqual([t["trigger"] for t in original["tutorial"]], [t["trigger"] for t in variant["tutorial"]])
+                yaw={s["id"]:s["yaw"] for s in original["sheep"]}
+                self.assertLess(len(variant["sheep"]), len(yaw))
+                for s in variant["sheep"]: self.assertEqual(s["yaw"], yaw[s["id"]])
                 p = [s["p"] for s in variant["sheep"]]
                 self.assertGreaterEqual(min(math.dist(a,b) for i,a in enumerate(p) for b in p[:i]), 1.49)
                 self.assertGreaterEqual(min(math.dist(a,variant["dog"]["p"]) for a in p), 6)
