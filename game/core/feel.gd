@@ -5,6 +5,7 @@ var fur
 var meadow
 const Mud=preload("res://game/core/mud.gd")
 var mud:Mud
+var mood
 var ring:MeshInstance3D
 var ring_mat:ShaderMaterial
 var ring_age:=9.0
@@ -41,6 +42,10 @@ func setup(owner_game):
 		add_child(mud)
 		mud.lay(game)
 	meadow.plant(game.world,game.world.quality)
+	if game.sim.level.get("mood","")=="evening" and game.world.air:
+		mood=preload("res://game/art/mood.gd").new()
+		add_child(mood)
+		mood.setup(game.world)
 	heading=game.sim.dog.yaw
 	last_action=game.sim.action_id
 	dress()
@@ -53,6 +58,7 @@ func setup(owner_game):
 		p.stream=chime()
 		add_child(p)
 		bells.append(p)
+	if mud: mud.reflect(game)
 
 func dress():
 	var dog:Dictionary=preload("res://game/core/dogs.gd").find(game.profile.selected_dog)
@@ -62,6 +68,7 @@ func dress():
 
 func tier():
 	meadow.tier(game.world.quality,relief)
+	if mood: mood.tier(game.world.quality,relief)
 	birds.visible=game.world.quality>0
 	game.world.leafy(game.world.quality>0 and relief==0)
 	fur.woolly(game.flock,game.world.quality,relief)

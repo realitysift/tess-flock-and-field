@@ -99,6 +99,9 @@ func silly():
 	await process_frame
 	await view("crazy-6-mud-map",game.sim.dog.p,0.0,1.08)
 	await view("crazy-7-mud-start",game.sim.dog.p,0.0,.355)
+	var start:Vector2=game.sim.dog.p
+	await view("crazy-9-mud-sun",Vector2(6,6),.85,.24)
+	await view("crazy-7-mud-start",start,0.0,.355)
 	game.keys[KEY_UP]=true
 	game.keys[KEY_SHIFT]=true
 	for i in 57: game._physics_process(1./60.)
