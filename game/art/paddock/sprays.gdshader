@@ -28,7 +28,7 @@ void vertex() {
 void fragment() {
 	vec4 paint = texture(sprays, UV);
 	// Winter keeps the leaf shapes and turns the pigment brown.
-	paint.rgb = mix(paint.rgb, dot(paint.rgb, vec3(.35, .5, .15)) * vec3(1.75, 1.08, .70), rust);
+	paint.rgb = mix(paint.rgb, dot(paint.rgb, vec3(.35, .5, .15)) * vec3(1.02, .74, .55), rust);
 	ALPHA = paint.a;
 	ALPHA_SCISSOR_THRESHOLD = .45;
 	// Both faces take their light from the crown, even on reversed cards.
@@ -37,6 +37,6 @@ void fragment() {
 	vec3 scattered = UV.y < .43 ? vec3(.52, .45, .47) : vec3(.32, .23, .25);
 	// Let light through the new green shoots without bleaching the crown.
 	if (UV.y < .43 && UV.x > .5) scattered = vec3(.31, .37, .25);
-	EMISSION = ALBEDO * scattered;
+	EMISSION = ALBEDO * mix(scattered, vec3(.10, .08, .09), rust);
 	ROUGHNESS = 1.;
 }

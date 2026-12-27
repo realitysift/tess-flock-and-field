@@ -198,15 +198,15 @@ func bare(foot:Vector3,h:float):
         var joint:=fork-Vector3.UP*h*(.5-.06*i)
         var tip:=fork+out*span*(2.3-.22*i)+Vector3.UP*h*(.9+.42*i)
         limb(joint,tip,.12*h,.03*h)
-        for j in 3:
-            var root:=joint.lerp(tip,.45+.19*j)
+        for j in 4:
+            var root:=joint.lerp(tip,.36+.19*j)
             var way:=(out.rotated(Vector3.UP,(j-1)*1.1)+Vector3.UP*rng.randf_range(.7,1.5)).normalized()
             limb(root,root+way*h*rng.randf_range(.8,1.3),.045*h,.012*h)
-        for j in 4:
+        for j in 2:
             var spray:=Vector3.RIGHT.rotated(Vector3.UP,j*2.4+a)
             var root:=joint.lerp(tip,rng.randf_range(.55,1.05))+spray*span*.3
             var rise:=(Vector3.UP+spray*rng.randf_range(.2,1.1)).normalized()
-            var size:=h*rng.randf_range(1.2,1.75)
+            var size:=h*rng.randf_range(1.0,1.5)
             card(root-rise*.2*h,spray.cross(Vector3.UP)*size,rise*size*1.1,LEAF,tint*rng.randf_range(.7,1.),centre)
 
 func hawthorn(clump:Array,morning:bool):

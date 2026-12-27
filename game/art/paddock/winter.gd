@@ -11,7 +11,7 @@ float wash(vec2 q){vec2 i=floor(q),f=smoothstep(vec2(0.),vec2(1.),fract(q));retu
 void vertex(){spot=VERTEX;}
 void fragment(){
 	float edge=length(UV)+.62*(wash(spot.xz*2.3)-.5)+.20*(wash(spot.xz*8.)-.5);
-	if(edge>.86) discard;
+	if(edge>1.02+.10*(wash(spot.xz*19.)-.5)) discard;
 	vec3 v=normalize(CAMERA_POSITION_WORLD-spot);
 	vec2 tip=vec2(wash(spot.xz*3.+TIME*.22)-.5,wash(spot.xz*3.-TIME*.19+7.)-.5)*.035;
 	vec3 r=reflect(-v,normalize(vec3(tip.x,1.,tip.y)));
@@ -19,7 +19,9 @@ void fragment(){
 	vec3 sky=textureLod(downs,vec2(atan(r.x,-r.z)/TAU+.5,clamp((51.-el)/60.,.002,.998)),0.).rgb;
 	float f=.42+.58*pow(1.-max(v.y,0.),3.);
 	vec3 mud=vec3(.27,.21,.17);
-	ALBEDO=mix(mix(mud,sky*.97,f),mud*.9,smoothstep(.72,.86,edge));
+	// Wet earth fades into the track, so the water has no drawn outline.
+	vec3 bank=mix(vec3(.31,.24,.195),vec3(.46,.37,.30),smoothstep(.80,1.02,edge));
+	ALBEDO=mix(mix(mud,sky*.98,f),bank,smoothstep(.70,.78,edge));
 }
 """
 
@@ -34,7 +36,7 @@ func build(v):
     var yard:=Transform3D(Basis(Vector3.UP,.06),plan.barn)
     site=yard
     stone_shell(8.5,3.2,2.9)
-    roof(8.5,3.2,2.9,2.3,Color("66707f"))
+    roof(8.5,3.2,2.9,2.3,Color("545d6b"))
     site=Transform3D(Basis.IDENTITY,plan.landmark+Vector3(2.8,0,4.6))
     stone_shell(4.6,2.6,3.4)
     roof(4.6,2.6,3.4,2.1,Color("8a6a5c"))
@@ -78,8 +80,8 @@ func puddles(v):
             for x in CUT:
                 for q:Vector2 in [Vector2(x,y),Vector2(x+1,y),Vector2(x+1,y+1),Vector2(x,y),Vector2(x+1,y+1),Vector2(x,y+1)]:
                     var uv:=q/CUT*2.-Vector2.ONE
-                    var p:=c+uv*r*1.15
-                    st.set_uv(uv*1.15)
+                    var p:=c+uv*r*1.35
+                    st.set_uv(uv*1.35)
                     st.add_vertex(Vector3(p.x,v.world.ground_height(p)+.026,p.y))
     var node:=MeshInstance3D.new()
     node.name="Puddles"

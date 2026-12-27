@@ -942,6 +942,19 @@ func build(level:Dictionary):
             var scale_y:=minf(1.0,scale_xz)*_r(.91,1.0)
             var tint:=Color.WHITE.lerp(Color("ffe4ad"),_r(0,.35))
             _put("apple",pos,Vector3(scale_xz,scale_y,scale_xz),tint,Basis(Vector3.UP,_r(0,TAU)))
+        elif winter:
+            # A stack of round straw bales, seven touching and three on top.
+            # It fills the same circle as the stones it stands in for.
+            var w:=r/3.0
+            for k in 10:
+                var up:=k>6
+                var seat:=pos
+                if up: seat+=Vector3.RIGHT.rotated(Vector3.UP,(k-7)*TAU/3.0+pos.x)*w*1.16
+                elif k>0: seat+=Vector3.RIGHT.rotated(Vector3.UP,k*TAU/6.0+pos.x)*w*2.0
+                var tall:=1.22 if r>2.2 else 1.08
+                var straw:=Color("cda968").lerp(Color("e6cb8f"),fposmod(k*.618,1.0))
+                _put("bale",seat+Vector3.UP*tall*(1.5 if up else .5),Vector3(w*2.0,tall,w*2.0),straw.darkened(0.0 if up else .10),Basis(Vector3.UP,k*1.3))
+                _put("bale",seat+Vector3.UP*tall*(2.005 if up else 1.005),Vector3(w*1.35,.02,w*1.35),straw.darkened(.20),Basis(Vector3.UP,k*2.1))
         elif offham:
             var turn:=Basis(Vector3.UP,pos.x*.23+pos.z*.46)
             _put("outcrop",pos+Vector3.UP*.25*r,Vector3(1.94,1.4,1.89)*r,Color.WHITE,turn)
