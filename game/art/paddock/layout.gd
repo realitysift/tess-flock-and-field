@@ -46,7 +46,14 @@ func _init(world,level:Dictionary):
         if job=="hedge_bend":
             cottages[0].x+=2.6
             barn.z-=4.1
+    if job=="market_garden":
+        # Low sun over the left shoulder. The farm is a long walk away.
+        sun_angles=Vector3(-15,-38,0)
+        landmark=Vector3(3.,0,north-60.)
+        barn=landmark+Vector3(-14.,0,5.)
+        cottages.clear()
     gap=clampf(right+25.,b.position.x+9.,b.end.x-6.)
+    if cottages.is_empty(): return
     walls.append(Vector3(cottages[0].x+3.6,north-1.72,10.))
     walls.append(Vector3(spawn.x-6.,b.end.y+1.85,13.))
 
@@ -59,7 +66,22 @@ func grove(world,centre:Vector2,n:int,turn:float,h:float,blossom:=false):
         else:
             world._tree(foot,h*(1. if k==0 else .54+.29*N.spread(k,turn)))
 
+# Bare trees round the farm and scattered along the far headlands.
+func december(world):
+    world.border.apple_site=landmark
+    grove(world,Vector2(landmark.x+15.,landmark.z-6.),8,.4,1.12)
+    grove(world,Vector2(landmark.x-27.,landmark.z-2.),7,1.9,1.0)
+    grove(world,Vector2(landmark.x-3.,landmark.z-19.),5,.9,1.25)
+    grove(world,Vector2(landmark.x+42.,landmark.z-12.),7,2.6,1.1)
+    grove(world,Vector2(b.position.x-34.,b.position.y-30.),5,1.2,1.05)
+    grove(world,Vector2(b.end.x+22.,4.),3,.7,1.2)
+    grove(world,Vector2(b.position.x-20.,14.),3,2.2,1.15)
+    grove(world,Vector2(-2.,b.end.y+24.),5,1.4,1.2)
+
 func plant(world):
+    if world.winter:
+        december(world)
+        return
     var north:=b.position.y
     # One sheltering group behind each roof, then two uneven wings around
     # the open view. Leave room behind the rail for the returning camera.

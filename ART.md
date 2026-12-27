@@ -72,7 +72,7 @@ After each round, look at the four Offham pictures and the title screen, then tu
 ## The seven farms
 | Farm | Leading idea | Light |
 |---|---|---|
-| 1. Offham Village Farm | Stone barn, cottages, church tower, foxgloves, daisies | Late-afternoon gold, blue sky |
+| 1. Village Farm | Stone barn, cottages, church tower, foxgloves, daisies | Late-afternoon gold, blue sky |
 | 2. Mereworth Meadows | Oast houses, hop poles in rows, blossom hedges, terracotta | Bright late morning |
 | 3. Faversham Orchard | Fruit trees, apples, crates, ladders, poplars | Dappled, warm |
 | 4. Weald Valley | Winding brook, stone bridge, woodland, bluebells | Early morning, cool with mist |

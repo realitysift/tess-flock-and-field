@@ -2,7 +2,7 @@
   "version": 1.0,
   "id": "mud_slide",
   "title": "Mud Slide",
-  "farm": "Offham Village Farm",
+  "farm": "Village Farm",
   "order": 2,
   "seed": 770102,
   "bounds": [

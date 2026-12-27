@@ -52,6 +52,9 @@ const BARN_YAW:=-.14
 
 func barn(p:Vector3):
     site(p+BARN_OFFSET,BARN_YAW)
+    if world.winter:
+        load("res://game/art/paddock/winter.gd").new().build(self)
+        return
     if world.painted:
         load("res://game/art/paddock/village.gd").new().build(self)
         stacks()
@@ -266,13 +269,46 @@ func paint(level:Dictionary,barn_anchor:Vector3):
                 var across:=absf(d.dot(axis)-bend)
                 var scuff:=1.0-smoothstep(width*.43,width+.61,across+.52*edge+.23*patch)
                 wear=maxf(wear,fade*scuff)
+            if world.winter:
+                wear=maxf(wear,maxf(.86*plough(p),worn(p)))
             stain.set_pixel(x,y,Color(sun,wear,0))
 
 func sample(p:Vector2)->Color:
     var uv:=(p-area.position)/area.size*128
     return stain.get_pixel(clampi(int(uv.x),0,127),clampi(int(uv.y),0,127))
 
+# The track Jay walks: up past the crossing, then away left to the oasts.
+func track(z:float)->float:
+    var x:=lerpf(-12.4,-9.4,1.-smoothstep(-12.,3.,z))
+    x=lerpf(x,-4.6,1.-smoothstep(-29.,-13.,z))
+    return lerpf(x,world.layout.landmark.x-3.,1.-smoothstep(-84.,-34.,z))
+
+# Two wheel ruts with grass left standing between them.
+func worn(p:Vector2)->float:
+    var d:=absf(p.x-track(p.y))+.30*world.noise.get_noise_2dv(p*15.)
+    var crown:=.62*(1.-smoothstep(.22,.62,d))*smoothstep(-.35,.25,world.noise.get_noise_2dv(p*6.))
+    return (1.-smoothstep(1.45,2.15,d))*(1.-crown)
+
+# Strips of bare plough between the winter wheat.
+func plough(p:Vector2)->float:
+    var z:=p.y+.05*p.x+.9*world.noise.get_noise_2dv(p*3.)
+    if z>-29.: return smoothstep(-21.6,-20.4,z)*(1.-smoothstep(-6.6,-5.4,z))
+    var far:=-z-29.
+    return smoothstep(-.12,.12,sin(far*.155-.9))
+
+func december(p:Vector2,grain:float)->Color:
+    var mask:=sample(p) if area.has_point(p) else Color(.5,0,0)
+    var wheat:=Color("37622f").lerp(Color("76a048"),.12+.62*mask.r)
+    var clod:float=world.noise.get_noise_2dv(p*24.)
+    var soil:=Color("63463a").lerp(Color("a07a60"),clampf(.46+grain+.5*clod,0,1))
+    var path:=Color("6a5648").lerp(Color("9c8570"),clampf(.45+grain+.45*clod,0,1))
+    var c:=wheat.lerp(soil,plough(p)).lerp(path,worn(p))
+    if mask.g>.1 and worn(p)<.1 and plough(p)<.1: c=c.lerp(path,mask.g)
+    var away:=maxf(0.,world.margin_of(p))
+    return c.lerp(Color("a39a86"),.55*smoothstep(25.,130.,away)).lightened(clampf(grain*.16,0,.12))
+
 func pasture(p:Vector2,grain:float)->Color:
+    if world.winter: return december(p,grain)
     var mask:=sample(p)
     var grass:=Color("487840").lerp(Color("a6b958"),.2+.58*mask.r)
     if world.mere:
@@ -376,6 +412,7 @@ void fragment(){
 # Three overlapping folds beyond the flat apron. Off-centre ridges keep
 # a gap over the church and vary the skyline through a full camera turn.
 func hills(p:Vector2,margin:float)->float:
+    if world.winter: return 0.
     # Lift the far turf into the painted valley, keeping a level apron
     # under the buildings and a lower saddle opposite the view gap.
     if world.painted:
@@ -391,6 +428,7 @@ func hills(p:Vector2,margin:float)->float:
     return (near_hill+middle+far_hill)*smoothstep(12,21,margin)*(1-village_floor*(1-smoothstep(28,44,margin)))
 
 func distant_colour(p:Vector2,base:Color)->Color:
+    if world.winter: return december(p,.4*world.noise.get_noise_2dv(p*2.5))
     var v:Vector2=(p-world.bounds.get_center()).abs()-world.bounds.size*.5
     var d:=maxf(v.x,v.y)
     var x:=p.x+.24*p.y+sin(p.y*.09)*2.8

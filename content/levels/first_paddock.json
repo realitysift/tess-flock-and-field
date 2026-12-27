@@ -2,7 +2,7 @@
   "version": 1,
   "id": "first_paddock",
   "title": "First Paddock",
-  "farm": "Offham Village Farm",
+  "farm": "Village Farm",
   "order": 1,
   "seed": 210301,
   "bounds": [

@@ -2,7 +2,7 @@
   "version": 1,
   "id": "meadow_gate",
   "title": "Meadow Gate",
-  "farm": "Offham Village Farm",
+  "farm": "Village Farm",
   "order": 3,
   "seed": 210303,
   "bounds": [

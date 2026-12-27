@@ -22,6 +22,7 @@ var village:Village
 var chalk:=false
 var weald:=false
 var mere:=false
+var winter:=false # Market Garden: the real field, on a December evening
 var orchard:=false
 var estate:=false
 var marsh:=false
@@ -302,7 +303,7 @@ func _pasture(level:Dictionary):
                 # Sun-bleached crests and deep green dips, so a hump reads as
                 # a hump from any side.
                 color=color.lerp(Color("6f8f3e"),.30*(1.0-smoothstep(.0,.55,h))).lerp(Color("dfe09a"),.42*smoothstep(.7,1.6,h))
-            elif margin_of(p)<0.0:
+            elif margin_of(p)<0.0 and not winter:
                 # Damp green in the dips, drier straw on the rises.
                 color=color.lerp(Color("577f3a"),.22*(1.0-smoothstep(.03,.50,h))).lerp(Color("d9d28a"),.24*smoothstep(.62,1.15,h))
             if painted:
@@ -847,10 +848,11 @@ func build(level:Dictionary):
     rng.seed=int(level.get("seed",731))
     noise.seed=rng.seed
     noise.frequency=.043
-    farm=str(level.get("farm","Offham"))
+    farm=str(level.get("farm","Village Farm"))
     var rect=level.bounds
     bounds=Rect2(rect[0],rect[1],rect[2]-rect[0],rect[3]-rect[1])
-    offham="Offham" in farm
+    offham="Village" in farm
+    winter=level.get("id","")=="market_garden"
     painted=level.get("id","") in ["first_paddock","market_garden","meadow_gate","hedge_bend","orchard_edge","long_meadow"]
     layout=Layout.new(self,level) if painted else null
     painted_leaves=null
@@ -951,6 +953,7 @@ func build(level:Dictionary):
     if marsh:
         _marshland()
         if level.get("id","")=="tess_grand_trial": _showground()
+    if winter: _oast(layout.landmark)
     if mere and painted:
         _oast(layout.landmark)
         _kiln_house(layout.cottages[1])

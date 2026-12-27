@@ -19,12 +19,16 @@ func plant(world)->ShaderMaterial:
     rng.seed=81346
     stems.begin(Mesh.PRIMITIVE_TRIANGLES)
     sprays.begin(Mesh.PRIMITIVE_TRIANGLES)
-    apple(apple_site)
-    bank(world)
+    if not world.winter:
+        apple(apple_site)
+        bank(world)
     if world.mere:
         hops(world)
         blossom_edges(world)
     for tree in trees:
+        if world.winter:
+            bare(Vector3(tree.x,tree.y,tree.z),tree.w)
+            continue
         oak(Vector3(tree.x,tree.y,tree.z),tree.w,world.layout.job=="orchard_edge" and tree.x<world.bounds.position.x and tree.z<0.)
     for clump in world.batches.get("hedge",[]):
         hawthorn(clump,world.mere)
@@ -45,6 +49,7 @@ func plant(world)->ShaderMaterial:
     var flowers:=ShaderMaterial.new()
     flowers.shader=load("res://game/art/paddock/sprays.gdshader")
     flowers.set_shader_parameter("sprays",load("res://game/art/paddock/sprays.webp"))
+    flowers.set_shader_parameter("rust",1. if world.winter else 0.)
     for surface in [stems,sprays]:
         var part:=MeshInstance3D.new()
         part.name="AppleWood" if surface==stems else "BlossomBank"
@@ -177,6 +182,32 @@ func oak(foot:Vector3,h:float,fruit:=false):
             var tile:=BLOSSOM if flowering else LEAF
             var hue:=Color(1.,.86,.94) if flowering else tint
             card(root-rise*.14*h,wide*size,rise*size,tile,hue*light,centre)
+
+# December. The same nine forks, thin twigs and a few brown leaves left on.
+func bare(foot:Vector3,h:float):
+    var angle:=rng.randf_range(-PI,PI)
+    var lean:=Vector3.RIGHT.rotated(Vector3.UP,angle)*rng.randf_range(.12,.4)*h
+    var fork:=foot+Vector3.UP*2.2*h+lean
+    var centre:=fork+Vector3.UP*1.7*h+lean
+    var span:=rng.randf_range(.72,1.05)*h
+    var tint:=Color(1.,.93,.80).lerp(Color(.78,.62,.58),rng.randf())
+    limb(foot-Vector3.UP*.15,fork,.34*h,.22*h)
+    for i in 9:
+        var a:=angle+i*N.GOLDEN_ANGLE
+        var out:=Vector3(cos(a),0,sin(a))
+        var joint:=fork-Vector3.UP*h*(.5-.06*i)
+        var tip:=fork+out*span*(2.3-.22*i)+Vector3.UP*h*(.9+.42*i)
+        limb(joint,tip,.12*h,.03*h)
+        for j in 3:
+            var root:=joint.lerp(tip,.45+.19*j)
+            var way:=(out.rotated(Vector3.UP,(j-1)*1.1)+Vector3.UP*rng.randf_range(.7,1.5)).normalized()
+            limb(root,root+way*h*rng.randf_range(.8,1.3),.045*h,.012*h)
+        for j in 4:
+            var spray:=Vector3.RIGHT.rotated(Vector3.UP,j*2.4+a)
+            var root:=joint.lerp(tip,rng.randf_range(.55,1.05))+spray*span*.3
+            var rise:=(Vector3.UP+spray*rng.randf_range(.2,1.1)).normalized()
+            var size:=h*rng.randf_range(1.2,1.75)
+            card(root-rise*.2*h,spray.cross(Vector3.UP)*size,rise*size*1.1,LEAF,tint*rng.randf_range(.7,1.),centre)
 
 func hawthorn(clump:Array,morning:bool):
     # Keep a smaller dark heart in the existing MultiMesh. It continues

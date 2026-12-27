@@ -223,8 +223,8 @@ void fragment(){
 """
 	var mat:=ShaderMaterial.new()
 	if painted:
-		mat.shader=load("res://game/art/paddock/downs.gdshader")
-		mat.set_shader_parameter("downs",load("res://game/art/paddock/downs.webp"))
+		mat.shader=load("res://game/art/paddock/winter.gdshader" if winter else "res://game/art/paddock/downs.gdshader")
+		mat.set_shader_parameter("downs",load("res://game/art/paddock/winter.webp" if winter else "res://game/art/paddock/downs.webp"))
 		mat.set_shader_parameter("morning",mere)
 	else:
 		mat.shader=shader
@@ -249,6 +249,18 @@ func golden_hour():
 	air.background_color=Color("f3c993")
 	if painted:
 		sun.rotation_degrees=layout.sun_angles
+		if winter:
+			# The last warm light on a cold evening, under a wide pale sky.
+			sun.light_color=Color("ffcfa0")
+			sun.light_energy=.74
+			sun.shadow_opacity=.55
+			sun.shadow_blur=1.7
+			air.ambient_light_color=Color("cbdaf2")
+			air.ambient_light_energy=.60
+			air.fog_light_color=Color("dcd3d2")
+			air.fog_density=.0026
+			dome.set_shader_parameter("to_sun",sun.global_basis.z)
+			return
 		if mere:
 			sun.light_color=Color("fff1d2")
 			sun.light_energy=.82

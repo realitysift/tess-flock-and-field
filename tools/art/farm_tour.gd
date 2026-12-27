@@ -150,6 +150,15 @@ func run():
 			await save("screen-7-ending")
 			game.set_screen("active")
 	if size_=="":
+		# Market Garden is a real field Jay walks, on a December evening.
+		for j in game.jobs.size():
+			if game.jobs[j].id=="market_garden": game.begin(j)
+		await process_frame
+		var gate:Vector2=game.sim.dog.p
+		await view("farm-1-e-garden",gate,0.0,.355)
+		await view("farm-1-f-garden-track",Vector2(-14.6,21),-.10,.22)
+		await view("farm-1-g-garden-back",Vector2(-4,2),PI*.8,.28)
+		await view("farm-1-h-garden-map",gate,0.0,1.08)
 		# Tess pressed against a hedge and a bush with the lens behind them.
 		for j in game.jobs.size():
 			if game.jobs[j].id=="orchard_edge": game.begin(j)

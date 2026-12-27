@@ -175,8 +175,8 @@ func plant(world,quality:int):
 	ground.set_shader_parameter("tip_tint",Color("98bf3c").lerp(world.meadow,.18))
 	if world.painted:
 		ground.set_shader_parameter("paddock",true)
-		ground.set_shader_parameter("root_tint",Color("39694d") if world.mere else Color("466934"))
-		ground.set_shader_parameter("tip_tint",Color("acc968") if world.mere else Color("cebf60"))
+		ground.set_shader_parameter("root_tint",Color("39694d") if world.mere else Color("2f5f2c") if world.winter else Color("466934"))
+		ground.set_shader_parameter("tip_tint",Color("acc968") if world.mere else Color("8fb851") if world.winter else Color("cebf60"))
 	ground.set_shader_parameter("relief",world.relief.texture())
 	ground.set_shader_parameter("relief_area",Vector4(world.relief.origin.x,world.relief.origin.y,world.relief.size.x,world.relief.size.y))
 	material_override=ground

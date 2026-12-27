@@ -4,6 +4,7 @@ uniform sampler2D sprays : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec3 lens;
 uniform vec3 seat;
 uniform bool parting;
+uniform float rust = 0.;
 varying vec3 crown_normal;
 
 void vertex() {
@@ -26,6 +27,8 @@ void vertex() {
 
 void fragment() {
 	vec4 paint = texture(sprays, UV);
+	// Winter keeps the leaf shapes and turns the pigment brown.
+	paint.rgb = mix(paint.rgb, dot(paint.rgb, vec3(.35, .5, .15)) * vec3(1.75, 1.08, .70), rust);
 	ALPHA = paint.a;
 	ALPHA_SCISSOR_THRESHOLD = .45;
 	// Both faces take their light from the crown, even on reversed cards.

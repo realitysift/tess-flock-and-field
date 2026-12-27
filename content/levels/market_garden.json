@@ -2,7 +2,7 @@
   "version": 1,
   "id": "market_garden",
   "title": "Market Garden",
-  "farm": "Offham Village Farm",
+  "farm": "Village Farm",
   "order": 2,
   "seed": 210302,
   "bounds": [
