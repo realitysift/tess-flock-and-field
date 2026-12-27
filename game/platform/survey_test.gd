@@ -19,7 +19,7 @@ func run():
 		game.begin(job)
 		for i in 4: await process_frame
 		var sim=game.sim
-		var large:bool=sim.sheep.size()>=18
+		var large:bool=job>=3 # the fourth job on, whatever the flock
 		verify(not guide.show_plan(),"chase clear "+sim.level.id)
 		if sim.level.id=="hedge_bend":
 			for i in 310: game._physics_process(1.0/60)
