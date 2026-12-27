@@ -22,9 +22,11 @@ func orbit(p:Vector2):
 		if i>0: worst=maxf(worst,last.distance_to(pos))
 		last=pos
 		check(pos.y>.7 and pos.is_finite(),"eye height")
+		# Fields roll now, so measure from the land and not from zero.
+		check(pos.y-game.height(Vector2(pos.x,pos.z))>.2,"eye inside a hill")
 		check(tilt(cam)<37.0,"looks at the ground "+str(tilt(cam)))
 		for y in [0.0,.8]:
-			var projected:=cam.unproject_position(Vector3(p.x,y,p.y))
+			var projected:=cam.unproject_position(Vector3(p.x,game.height(p)+y,p.y))
 			check(root.get_visible_rect().has_point(projected),"Tess leaves frame "+str(projected))
 		probes+=1
 
