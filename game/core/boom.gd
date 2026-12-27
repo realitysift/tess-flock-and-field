@@ -4,6 +4,7 @@ extends RefCounted
 ## view towards the ground: hedges in the way duck instead (see lighting.gd).
 const CEILING:=.60
 var lift:=0.0
+var pace:=0.0
 
 static func clearance(offset:Vector2,back:Vector2,radius:float,reach:float)->float:
 	var distance:=offset.length()
@@ -21,5 +22,11 @@ func solve(sim,back:Vector2,requested:float,reach:float,snap:bool)->float:
 		limit=maxf(limit,clearance(q-p,back,0.0,reach))
 	for stone in sim.stones:
 		limit=maxf(limit,clearance(Vector2(stone.x,stone.y)-p,back,stone.z,reach))
-	lift=limit if snap else lerpf(lift,limit,.07)
+	# On springs, like the rest of the camera, so it never starts with a jerk.
+	if snap:
+		lift=limit
+		pace=0.0
+	else:
+		pace+=(25.0*(limit-lift)-10.0*pace)/60.0
+		lift+=pace/60.0
 	return maxf(requested,lift)

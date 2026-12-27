@@ -82,6 +82,9 @@ func ride_test():
 		var p:Vector2=game.sim.dog.p
 		var way:=Vector2(.78,-.63)
 		var seen:=[]
+		# Only the land. This path would run straight through the fences.
+		game.sim.walls.clear()
+		game.sim.stones.clear()
 		for i in 600:
 			p+=way*7.2/60.0
 			if p.x<b.position.x or p.x>b.end.x: way.x=-way.x
