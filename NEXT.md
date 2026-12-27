@@ -57,6 +57,7 @@ Godot 4.8 headless on a shared runner. Each full chase used identical inputs, al
 
 </details>
 
+- **How the dogs run.** Jay said Tess ran like she was squatting: her hips sank and her thighs folded up level with her belly. `tools/art/gallop.py` rewrites only the run and sprint in `assets/tess.glb` (hips up, push off behind, rocking body, streaming tail). Change the numbers in `NEW` from a clean copy, then update the hash in `assets/manifest.json`.
 - **All four dogs are rebuilt.** `tools/art/collie.py` (shape, coat) and `tools/art/dogs.py` (each dog's build and markings) write `assets/dogs.bank`: run `python3 tools/art/dogs.py assets/dogs.bank`. `fur.gd` draws it as a skin plus hair locks that face the lens. `tess.glb` now only gives bones and clips, and its own body and `repaint_tess.py` are no longer used. Coat colours are stored as they appear on screen. Pictures: "The dogs" in the tour. Judge heads side by side with a real border collie, never on their own.
 - **New rule from Jay: running wins.** Stars are for pace, not calm (`pace.gd`). A chase, bark or nip makes sheep gallop. The Calm bar is now the stars still on offer (`pace_bar`, `pace_label` in `hud.gd`). Do not add hints that tell players to slow down. Target times are a first guess and need Jay's thumbs.
 - Balanced now smooths its edges (2x MSAA), and draws the title and win screens finer. iPhones keep the old way until someone checks `?smooth` on one. Tess's eyes, nose and ears are redrawn in `fur.gd`.
