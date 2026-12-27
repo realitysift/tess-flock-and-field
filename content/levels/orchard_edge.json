@@ -20,14 +20,6 @@
   },
   "sheep": [
     {
-      "id": "orchard_edge-001",
-      "p": [
-        -32,
-        9
-      ],
-      "yaw": 0
-    },
-    {
       "id": "orchard_edge-002",
       "p": [
         -30,
@@ -40,30 +32,6 @@
       "p": [
         -28,
         9
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_edge-004",
-      "p": [
-        -26,
-        9
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_edge-005",
-      "p": [
-        -24,
-        9
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_edge-006",
-      "p": [
-        -32,
-        11
       ],
       "yaw": 0
     },
@@ -84,30 +52,6 @@
       "yaw": 0
     },
     {
-      "id": "orchard_edge-009",
-      "p": [
-        -26,
-        11
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_edge-010",
-      "p": [
-        -24,
-        11
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_edge-011",
-      "p": [
-        -17,
-        -8
-      ],
-      "yaw": 0
-    },
-    {
       "id": "orchard_edge-012",
       "p": [
         -15,
@@ -124,22 +68,6 @@
       "yaw": 0
     },
     {
-      "id": "orchard_edge-014",
-      "p": [
-        -11,
-        -8
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_edge-015",
-      "p": [
-        -17,
-        -6
-      ],
-      "yaw": 0
-    },
-    {
       "id": "orchard_edge-016",
       "p": [
         -15,
@@ -152,46 +80,6 @@
       "p": [
         -13,
         -6
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_edge-018",
-      "p": [
-        -11,
-        -6
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_edge-019",
-      "p": [
-        -33,
-        -18
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_edge-020",
-      "p": [
-        -31,
-        -18
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_edge-021",
-      "p": [
-        -33,
-        -16
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_edge-022",
-      "p": [
-        -31,
-        -16
       ],
       "yaw": 0
     }
@@ -393,7 +281,7 @@
     ]
   ],
   "dwell": 1,
-  "objective": "Keep 22 sheep clear of the protected margin and guide them into the far holding pen.",
+  "objective": "Keep 8 sheep clear of the protected margin and guide them into the far holding pen.",
   "tutorial": [
     {
       "id": "gather",

@@ -3,33 +3,33 @@ extends RefCounted
 ## is lost by barking, nipping, running or taking your time.
 ##
 ## Seconds for three stars, then for two. Set from game/sim/chase.gd, where a
-## computer wins each job flat out: about 2.2 times its time plus 20 seconds,
-## and 4 times plus 40. Change a pair here to make one job easier or harder.
+## computer wins each job flat out: about 1.8 times its time plus 15 seconds,
+## and 3 times plus 30. Change a pair here to make one job easier or harder.
 const GOALS={
 	# Crazy Fields
 	"the_humps":[120,230],
 	"mud_slide":[108,200],
 	"first_paddock":[35,70],
-	"market_garden":[115,210],
-	"meadow_gate":[140,260],
-	"hedge_bend":[130,240],
-	"orchard_edge":[250,460],
-	"long_meadow":[190,350],
-	"orchard_rows":[250,460],
-	"the_turning_gate":[270,490],
-	"orchard_sweep":[410,750],
-	"valley_gathering":[145,270],
-	"streamside_drive":[150,280],
-	"hill_and_hollow":[215,400],
-	"downland_drive":[130,240],
-	"chalk_ridge":[190,350],
-	"three_gate_trial":[305,560],
-	"woodland_margin":[305,560],
-	"estate_roundup":[365,670],
-	"golden_hill":[455,830],
-	"marsh_patrol":[380,700],
-	"ditchside_gathering":[530,960],
-	"tess_grand_trial":[495,910],
+	"market_garden":[50,85],
+	"meadow_gate":[65,110],
+	"hedge_bend":[65,115],
+	"orchard_edge":[60,105],
+	"long_meadow":[110,190],
+	"orchard_rows":[100,170],
+	"the_turning_gate":[105,175],
+	"orchard_sweep":[110,190],
+	"valley_gathering":[80,140],
+	"streamside_drive":[80,140],
+	"hill_and_hollow":[110,190],
+	"downland_drive":[80,135],
+	"chalk_ridge":[105,180],
+	"three_gate_trial":[80,140],
+	"woodland_margin":[95,160],
+	"estate_roundup":[125,215],
+	"golden_hill":[70,120],
+	"marsh_patrol":[110,185],
+	"ditchside_gathering":[85,150],
+	"tess_grand_trial":[90,160],
 }
 
 static func stars(id:String,ticks:int)->int:

@@ -20,14 +20,6 @@
   },
   "sheep": [
     {
-      "id": "long_meadow-001",
-      "p": [
-        -34,
-        13
-      ],
-      "yaw": 0
-    },
-    {
       "id": "long_meadow-002",
       "p": [
         -32,
@@ -40,22 +32,6 @@
       "p": [
         -30,
         13
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "long_meadow-004",
-      "p": [
-        -28,
-        13
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "long_meadow-005",
-      "p": [
-        -34,
-        15
       ],
       "yaw": 0
     },
@@ -76,22 +52,6 @@
       "yaw": 0
     },
     {
-      "id": "long_meadow-008",
-      "p": [
-        -28,
-        15
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "long_meadow-009",
-      "p": [
-        -34,
-        17
-      ],
-      "yaw": 0
-    },
-    {
       "id": "long_meadow-010",
       "p": [
         -32,
@@ -104,22 +64,6 @@
       "p": [
         -30,
         17
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "long_meadow-012",
-      "p": [
-        -28,
-        17
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "long_meadow-013",
-      "p": [
-        -16,
-        -13
       ],
       "yaw": 0
     },
@@ -148,22 +92,6 @@
       "yaw": 0
     },
     {
-      "id": "long_meadow-017",
-      "p": [
-        -8,
-        -13
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "long_meadow-018",
-      "p": [
-        -16,
-        -11
-      ],
-      "yaw": 0
-    },
-    {
       "id": "long_meadow-019",
       "p": [
         -14,
@@ -175,22 +103,6 @@
       "id": "long_meadow-020",
       "p": [
         -12,
-        -11
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "long_meadow-021",
-      "p": [
-        -10,
-        -11
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "long_meadow-022",
-      "p": [
-        -8,
         -11
       ],
       "yaw": 0
@@ -208,22 +120,6 @@
       "p": [
         -37,
         -21
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "long_meadow-025",
-      "p": [
-        -39,
-        -19
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "long_meadow-026",
-      "p": [
-        -37,
-        -19
       ],
       "yaw": 0
     }
@@ -408,7 +304,7 @@
     ]
   ],
   "dwell": 1,
-  "objective": "Gather 26 sheep from three groups; check each group before the final drive.",
+  "objective": "Gather 13 sheep from three groups; check each group before the final drive.",
   "tutorial": [
     {
       "id": "gather",

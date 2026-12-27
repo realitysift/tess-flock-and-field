@@ -36,14 +36,6 @@
       "yaw": -0.532
     },
     {
-      "id": "market_garden-003",
-      "p": [
-        -13.878,
-        3.846
-      ],
-      "yaw": -0.065
-    },
-    {
       "id": "market_garden-004",
       "p": [
         -17.1,
@@ -58,14 +50,6 @@
         1.82
       ],
       "yaw": 0.388
-    },
-    {
-      "id": "market_garden-006",
-      "p": [
-        -7.934,
-        -3.952
-      ],
-      "yaw": -0.393
     },
     {
       "id": "market_garden-007",
@@ -248,7 +232,7 @@
     ]
   ],
   "dwell": 1,
-  "objective": "Gather the scattered 10 sheep, then guide them into the garden-side pen.",
+  "objective": "Gather the scattered 8 sheep, then guide them into the garden-side pen.",
   "tutorial": [
     {
       "id": "gather",

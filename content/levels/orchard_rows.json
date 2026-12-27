@@ -20,14 +20,6 @@
   },
   "sheep": [
     {
-      "id": "orchard_rows-001",
-      "p": [
-        -35,
-        16
-      ],
-      "yaw": 0
-    },
-    {
       "id": "orchard_rows-002",
       "p": [
         -33,
@@ -40,22 +32,6 @@
       "p": [
         -31,
         16
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_rows-004",
-      "p": [
-        -29,
-        16
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_rows-005",
-      "p": [
-        -35,
-        18
       ],
       "yaw": 0
     },
@@ -76,50 +52,10 @@
       "yaw": 0
     },
     {
-      "id": "orchard_rows-008",
-      "p": [
-        -29,
-        18
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_rows-009",
-      "p": [
-        -35,
-        20
-      ],
-      "yaw": 0
-    },
-    {
       "id": "orchard_rows-010",
       "p": [
         -33,
         20
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_rows-011",
-      "p": [
-        -31,
-        20
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_rows-012",
-      "p": [
-        -29,
-        20
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_rows-013",
-      "p": [
-        -33,
-        -3
       ],
       "yaw": 0
     },
@@ -140,30 +76,6 @@
       "yaw": 0
     },
     {
-      "id": "orchard_rows-016",
-      "p": [
-        -27,
-        -3
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_rows-017",
-      "p": [
-        -25,
-        -3
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_rows-018",
-      "p": [
-        -33,
-        -1
-      ],
-      "yaw": 0
-    },
-    {
       "id": "orchard_rows-019",
       "p": [
         -31,
@@ -176,30 +88,6 @@
       "p": [
         -29,
         -1
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_rows-021",
-      "p": [
-        -27,
-        -1
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_rows-022",
-      "p": [
-        -25,
-        -1
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_rows-023",
-      "p": [
-        -11,
-        13
       ],
       "yaw": 0
     },
@@ -220,22 +108,6 @@
       "yaw": 0
     },
     {
-      "id": "orchard_rows-026",
-      "p": [
-        -5,
-        13
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_rows-027",
-      "p": [
-        -11,
-        15
-      ],
-      "yaw": 0
-    },
-    {
       "id": "orchard_rows-028",
       "p": [
         -9,
@@ -248,30 +120,6 @@
       "p": [
         -7,
         15
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_rows-030",
-      "p": [
-        -5,
-        15
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_rows-031",
-      "p": [
-        -37,
-        -17
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_rows-032",
-      "p": [
-        -35,
-        -17
       ],
       "yaw": 0
     }
@@ -508,7 +356,7 @@
     ]
   ],
   "dwell": 1,
-  "objective": "Gather all 32 sheep from the orchard lanes into the open holding pen.",
+  "objective": "Gather all 13 sheep from the orchard lanes into the open holding pen.",
   "tutorial": [
     {
       "id": "gather",

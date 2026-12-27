@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: drives, script: game/sim/routes.gd, want: 'PASS tess_grand_trial sheep 160'}
+          - {name: drives, script: game/sim/routes.gd, want: 'PASS tess_grand_trial sheep 55'}
           - {name: touch, script: game/core/campaign_test.gd, want: 'CAMPAIGN 21 reloaded 21'}
           - {name: no-hints, script: game/platform/hedge_test.gd, want: 'CAMPAIGN 21 reloaded 21'}
     name: ${{ matrix.name }}

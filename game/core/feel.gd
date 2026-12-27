@@ -20,6 +20,8 @@ var look:=0.0
 var last_action:=-1
 var last_landing:=0
 var penned:=0
+var streak:=0
+var streak_tick:=-999
 var bells:Array[AudioStreamPlayer]=[]
 var won:=false
 # A menu or the win screen is showing the dog up close.
@@ -280,6 +282,15 @@ func tick():
 	if count>penned and not sim.won:
 		ring_bell(float(count)/sim.sheep.size(),.8)
 		if game.hud.has_method("cheer"): game.hud.cheer()
+		# Sheep that go in close together make a run. Praise only, no score.
+		if sim.ticks-streak_tick>110: streak=0
+		streak+=count-penned
+		streak_tick=sim.ticks
+		if game.hud.has_method("praise"):
+			var all:int=sim.sheep.size()
+			if streak>=all: game.hud.praise("The whole flock!",1.0)
+			elif all-count==1: game.hud.praise("One to go!",.6)
+			elif streak>=3: game.hud.praise(str(streak)+" in a row!",clampf(streak/float(all),0,1))
 	penned=count
 	if sim.won and not won:
 		won=true

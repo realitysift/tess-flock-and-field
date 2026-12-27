@@ -20,14 +20,6 @@
   },
   "sheep": [
     {
-      "id": "meadow_gate-001",
-      "p": [
-        -22.01,
-        8.136
-      ],
-      "yaw": 0.202
-    },
-    {
       "id": "meadow_gate-002",
       "p": [
         -19.88,
@@ -42,22 +34,6 @@
         7.955
       ],
       "yaw": -0.204
-    },
-    {
-      "id": "meadow_gate-004",
-      "p": [
-        -15.867,
-        7.872
-      ],
-      "yaw": 0.262
-    },
-    {
-      "id": "meadow_gate-005",
-      "p": [
-        -22.064,
-        5.919
-      ],
-      "yaw": 0.423
     },
     {
       "id": "meadow_gate-006",
@@ -76,22 +52,6 @@
       "yaw": 0.18
     },
     {
-      "id": "meadow_gate-008",
-      "p": [
-        -16.128,
-        5.809
-      ],
-      "yaw": -0.039
-    },
-    {
-      "id": "meadow_gate-009",
-      "p": [
-        -21.922,
-        3.679
-      ],
-      "yaw": -0.394
-    },
-    {
       "id": "meadow_gate-010",
       "p": [
         -20.007,
@@ -106,14 +66,6 @@
         3.581
       ],
       "yaw": -0.289
-    },
-    {
-      "id": "meadow_gate-012",
-      "p": [
-        -15.942,
-        3.646
-      ],
-      "yaw": -0.273
     },
     {
       "id": "meadow_gate-013",
@@ -312,7 +264,7 @@
     ]
   ],
   "dwell": 1,
-  "objective": "Gather all 14 sheep, cross the meadow gate and settle them in the far pen.",
+  "objective": "Gather all 8 sheep, cross the meadow gate and settle them in the far pen.",
   "tutorial": [
     {
       "id": "gather",
@@ -336,7 +288,7 @@
     },
     {
       "id": "finish",
-      "text": "Turn towards the far pen and settle all fourteen sheep inside.",
+      "text": "Turn towards the far pen and settle all eight sheep inside.",
       "trigger": "win"
     }
   ],

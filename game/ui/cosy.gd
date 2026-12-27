@@ -483,3 +483,31 @@ func cheer():
 	var t:=count_label.create_tween()
 	t.tween_property(count_label,"scale",Vector2.ONE*1.22,.08)
 	t.tween_property(count_label,"scale",Vector2.ONE,.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+# A cheer across the middle of the field when a run of sheep goes in.
+var praise_label:Label
+var praise_move:Tween
+func praise(words:String,size_:float):
+	if str(snapshot.get("screen",""))!="active": return
+	if not is_instance_valid(root): return
+	if not is_instance_valid(praise_label) or not praise_label.is_inside_tree():
+		praise_label=_label("",40)
+		praise_label.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		praise_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		praise_label.autowrap_mode=TextServer.AUTOWRAP_OFF
+		praise_label.add_theme_constant_override("outline_size",12)
+		root.add_child(praise_label)
+	if praise_move: praise_move.kill()
+	praise_label.text=words
+	praise_label.add_theme_font_size_override("font_size",int(lerpf(34,54,size_)))
+	praise_label.reset_size()
+	var spot:=Vector2((root.size.x-praise_label.size.x)*.5,root.size.y*.21)
+	praise_label.position=spot
+	praise_label.pivot_offset=praise_label.size*.5
+	praise_label.scale=Vector2.ONE*.6
+	praise_label.modulate.a=1
+	praise_move=praise_label.create_tween()
+	praise_move.tween_property(praise_label,"scale",Vector2.ONE,.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	praise_move.tween_interval(.75)
+	praise_move.tween_property(praise_label,"modulate:a",0.0,.35)
+	praise_move.parallel().tween_property(praise_label,"position:y",spot.y-26,.35)
