@@ -302,7 +302,7 @@ func _pasture(level:Dictionary):
                 color=color.lerp(Color("6f8f3e"),.30*(1.0-smoothstep(.0,.55,h))).lerp(Color("dfe09a"),.42*smoothstep(.7,1.6,h))
             elif margin_of(p)<0.0:
                 # Damp green in the dips, drier straw on the rises.
-                color=color.lerp(Color("577f3a"),.22*(1.0-smoothstep(.02,.34,h))).lerp(Color("d9d28a"),.24*smoothstep(.42,.78,h))
+                color=color.lerp(Color("577f3a"),.22*(1.0-smoothstep(.03,.50,h))).lerp(Color("d9d28a"),.24*smoothstep(.62,1.15,h))
             if first_paddock:
                 const Shade=preload("res://game/art/paddock/shade.gd")
                 st.set_uv2((p*(Shade.SCALE/Shade.SIZE)+Vector2(.5,.5)).clamp(Vector2(.001,.001),Vector2(.999,.999)))

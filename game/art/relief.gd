@@ -24,7 +24,7 @@ func shape(level:Dictionary,mounds:Array[Vector4]):
 	heights.resize(size.x*size.y)
 	heights.fill(0.0)
 	top=0.0
-	var amount:float=level.get("roll",.9)
+	var amount:float=level.get("roll",1.35)
 	var turn:=fposmod(float(level.get("seed",1))*.618034,1.0)*TAU
 	var lines:=[]
 	for seg in level.get("fences",[]): lines.append([Vector2(seg.a[0],seg.a[1]),Vector2(seg.b[0],seg.b[1])])
