@@ -1,4 +1,5 @@
 extends RefCounted
+const N=preload("res://game/art/nature.gd")
 ## Painted scenery outside the rails. Shared opaque batches for each surface.
 var world
 var origin:Vector3
@@ -51,9 +52,9 @@ const BARN_YAW:=-.14
 
 func barn(p:Vector3):
     site(p+BARN_OFFSET,BARN_YAW)
-    if world.first_paddock:
-        load("res://game/art/paddock/village.gd").new().build(self,Vector3(0,0,world.bounds.position.y))
-        hay()
+    if world.painted:
+        load("res://game/art/paddock/village.gd").new().build(self)
+        stacks()
         return
     # A real recess with a back wall and hay just inside the doors.
     block(Vector3(0,2.1,-3.65),Vector3(10,4.2,.7),Color("392735"))
@@ -91,6 +92,19 @@ func barn(p:Vector3):
     for y in [4.42,5.74]:
         block(Vector3(0,y,4.12),Vector3(1.74,.13,.12),LIME)
     hay()
+
+func stacks():
+    # Tight group in the open barn and five rolls drying outside.
+    for n in [3,5]:
+        for k in n:
+            var offset:=N.sunflower(k,1.43,.68)
+            var seat:=Vector3(.0,0,1.21) if n==3 else Vector3(7.85,0,1.62)
+            var r:=.88 if k==0 else .60+.13*N.spread(k)
+            var p:=origin+axes*(seat+Vector3(offset.x,r,offset.y*1.35))
+            var turn:=axes*Basis(Vector3.UP,.23*N.meander(k,4.7))*Basis(Vector3.RIGHT,PI*.5)
+            var hue:=Color("eab354") if n==5 else Color("be8645")
+            world._put("bale",p,Vector3(r*2,1.62,r*2),hue,turn)
+            world._put("bale",p+turn.y*.819,Vector3(r,.024,r),hue.darkened(.21),turn)
 
 func hay():
     for i in 8:
@@ -199,7 +213,7 @@ func wall(p:Vector3,yaw:float,length:float):
 
 func village(bounds:Rect2):
     var north:=Vector3(bounds.get_center().x,0,bounds.position.y)
-    if world.first_paddock: return
+    if world.painted: return
     cottage(north+Vector3(3,0,-15),.53,Color("9f4935"))
     cottage(north+Vector3(23,0,-12),-.09,SLATE)
     church(north+Vector3(13,-.45,-28))
@@ -261,7 +275,7 @@ func sample(p:Vector2)->Color:
 func pasture(p:Vector2,grain:float)->Color:
     var mask:=sample(p)
     var grass:=Color("487840").lerp(Color("a6b958"),.2+.58*mask.r)
-    if world.first_paddock:
+    if world.painted:
         grass=Color("365f38").lerp(Color("a2b553"),.14+.68*mask.r)
     var grit:float=world.noise.get_noise_2dv(p*32) if mask.g>0 else 0.0
     var soil:=Color("67483a").lerp(Color("ad8966"),clampf(.55+grain+.48*grit,0,1))
@@ -360,8 +374,12 @@ void fragment(){
 # Three overlapping folds beyond the flat apron. Off-centre ridges keep
 # a gap over the church and vary the skyline through a full camera turn.
 func hills(p:Vector2,margin:float)->float:
-    # The painted Downs take over beyond the village in First Paddock.
-    if world.first_paddock: return .9*smoothstep(16,35,margin)
+    # Lift the far turf into the painted valley, keeping a level apron
+    # under the buildings and a lower saddle opposite the view gap.
+    if world.painted:
+        var fold:=2.46+1.34*sin(p.x*.081+p.y*.055)+.72*cos(p.x*.14-p.y*.09)
+        var notch:=smoothstep(4.,17.,absf(p.x-world.layout.gap)) if p.y<0 else 1.
+        return smoothstep(25.,57.,margin)*fold*(.35+.65*notch)
     var bend:=sin(.051*p.x+.033*p.y)*4+cos(.082*p.y-.029*p.x)*3
     var d:=margin+bend
     var near_hill:=smoothstep(14,32,d)*(1-smoothstep(33,50,d))*(4.4+2.2*sin(p.x*.095+p.y*.055))
@@ -411,11 +429,6 @@ func boundary(grid:PackedVector3Array,width:int):
                 if side==Vector2.UP and layer==0 and q.x>-6 and q.x<31: continue
                 var y:float=world._surface_y(q,grid,width)
                 var h:=rng.randf_range(1.28,2.46)
-                if world.first_paddock and layer>0:
-                    # Preserve the verge and tree seed sequence.
-                    rng.randf()
-                    rng.randf()
-                    continue
                 if (i+layer*5)%17==3:
                     copse(q,grid,width,layer)
                     if layer<2:
@@ -436,17 +449,6 @@ func boundary(grid:PackedVector3Array,width:int):
             if j%3==0:
                 rock(foot+out*1.16,rng.randf_range(.59,1.24))
             drift(foot-out*.69,dir,6)
-    if world.first_paddock:
-        # Keep meadow scatter independent of tree positions and the level seed.
-        var scatter:=RandomNumberGenerator.new()
-        scatter.seed=9031
-        for i in 39:
-            var patch:=Vector2(scatter.randf_range(-23,23),scatter.randf_range(-20,20))
-            for j in 6:
-                var q:=patch+Vector2.from_angle(j*2.4)*scatter.randf_range(.1,1.42)
-                if sample(q).g>.12: continue
-                var hue:=Color("ffd855") if i%3==1 else Color("fff4cb")
-                world._put("daisy",Vector3(q.x,0,q.y),Vector3.ONE*scatter.randf_range(.54,.98),hue,Basis(Vector3.UP,j))
     # Low flowers around the near side of the pasture and beside each
     # entrance. Taller stems and rocks stay behind the outer rails.
     for i in 12:
@@ -471,7 +473,6 @@ func verge(p:Vector3,dir:Vector3,count:int):
     for i in count:
         var q:=p+dir*rng.randf_range(-1.06,1.06)
         var size:=rng.randf_range(.61,1.3)
-        if world.first_paddock and q.x>world.bounds.end.x and q.z<-4: continue
         world._put("parsley" if i%3==0 else "foxglove",q,Vector3.ONE*size,Color.WHITE,Basis(Vector3.UP,i*2.4))
 
 func drift(p:Vector3,dir:Vector3,count:int):

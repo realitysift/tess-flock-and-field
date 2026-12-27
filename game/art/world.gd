@@ -12,7 +12,9 @@ var meadow := Color("a2b757")
 var canopy := Color("54783a")
 var farm := ""
 var offham:=false
-var first_paddock:=false
+var painted:=false
+const Layout=preload("res://game/art/paddock/layout.gd")
+var layout:Layout
 var painted_leaves:ShaderMaterial
 var border
 const Village=preload("res://game/art/offham.gd")
@@ -155,7 +157,7 @@ func _flush():
         elif kind in ["crown","hedge","quickset","bramble"]:
             mesh=_leaves(kind=="crown",kind in ["quickset","bramble"])
         elif kind in ["foxglove","parsley","daisy"]:
-            mesh=preload("res://game/art/wildflowers.gd").new().mesh("clover" if first_paddock and kind=="daisy" else kind)
+            mesh=preload("res://game/art/wildflowers.gd").new().mesh("clover" if painted and kind=="daisy" else kind)
             mat.cull_mode=BaseMaterial3D.CULL_DISABLED
         elif kind=="belt":
             mesh=_leaves(false,true)
@@ -303,7 +305,7 @@ func _pasture(level:Dictionary):
             elif margin_of(p)<0.0:
                 # Damp green in the dips, drier straw on the rises.
                 color=color.lerp(Color("577f3a"),.22*(1.0-smoothstep(.03,.50,h))).lerp(Color("d9d28a"),.24*smoothstep(.62,1.15,h))
-            if first_paddock:
+            if painted:
                 const Shade=preload("res://game/art/paddock/shade.gd")
                 st.set_uv2((p*(Shade.SCALE/Shade.SIZE)+Vector2(.5,.5)).clamp(Vector2(.001,.001),Vector2(.999,.999)))
             st.set_uv(p*.25)
@@ -320,14 +322,15 @@ func _pasture(level:Dictionary):
     ground.mesh=st.commit()
     var turf:=_paint()
     turf.albedo_texture=preload("res://assets/sward.png")
-    if first_paddock:
+    if painted:
         turf.albedo_texture=load("res://game/art/paddock/grazing.webp")
         turf.uv1_scale=Vector3(.82,.82,1)
     turf.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
     ground.material_override=turf
     ground.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     add_child(ground)
-    if offham: village.boundary(grid_points,width)
+    if painted: layout.plant(self)
+    elif offham: village.boundary(grid_points,width)
     if weald: _valley(grid_points,width)
     if chalk: _downs(grid_points,width)
 
@@ -348,7 +351,7 @@ func _in_planting_bed(pos:Vector3) -> bool:
     return false
 
 func _tree(p:Vector3,scale_factor:float):
-    if first_paddock:
+    if painted:
         border.trees.append(Vector4(p.x,p.y,p.z,scale_factor))
         return
     var wood:=Color("655039")
@@ -588,11 +591,11 @@ func _fence(a:Vector3,b:Vector3):
     if count==0:return
     for i in count+1:
         var base:=a.lerp(b,float(i)/count)
-        _put("post" if first_paddock else "timber",base+Vector3.UP*.57,Vector3(.127,1.15,.127),Color("89633d"))
+        _put("post" if painted else "timber",base+Vector3.UP*.57,Vector3(.127,1.15,.127),Color("89633d"))
         if i==count:continue
         var end:=a.lerp(b,float(i+1)/count)
         for y in [.34,.65,.96]:
-            _timber(base+Vector3.UP*y,end+Vector3.UP*y,.073,.106,Color("b38b5e"),"rail" if first_paddock else "timber")
+            _timber(base+Vector3.UP*y,end+Vector3.UP*y,.073,.106,Color("b38b5e"),"rail" if painted else "timber")
 
 # Clipped yew. A drum and a dome stay under the camera boom's allowance
 # for a round obstacle (1.45 r - 0.30 m) and match its footprint.
@@ -836,9 +839,10 @@ func build(level:Dictionary):
     var rect=level.bounds
     bounds=Rect2(rect[0],rect[1],rect[2]-rect[0],rect[3]-rect[1])
     offham="Offham" in farm
-    first_paddock=offham and level.get("id","")=="first_paddock"
+    painted=level.get("id","") in ["first_paddock","market_garden","meadow_gate"]
+    layout=Layout.new(self,level) if painted else null
     painted_leaves=null
-    border=load("res://game/art/paddock/border.gd").new() if first_paddock else null
+    border=load("res://game/art/paddock/border.gd").new() if painted else null
     mere="Mereworth" in farm or level.get("environment","")=="mereworth"
     orchard=not mere and ("Faversham" in farm or "Orchard" in farm or level.get("environment","")=="faversham")
     weald="Weald" in farm or level.get("environment","")=="weald"
@@ -883,6 +887,7 @@ func build(level:Dictionary):
     var barn_anchor:=Vector3(bounds.get_center().x-9,0,bounds.position.y-6)
     if offham:
         village=Village.new(self)
+        if painted: barn_anchor=layout.barn-Village.BARN_OFFSET
         village.paint(level,barn_anchor)
     _pasture(level)
     for seg in level.get("fences",[]):
@@ -967,7 +972,7 @@ func build(level:Dictionary):
                 var x:=_r(bounds.position.x,bounds.end.x)
                 _put("tuft",Vector3(x,0,z-1),Vector3(2.0,_r(2,5),2.0),Color("9c924b"))
     for edge in 4:
-        if chalk or (weald and edge in [0,1]): continue
+        if painted or chalk or (weald and edge in [0,1]): continue
         var start:=bounds.get_center()
         var dir:=Vector2.RIGHT if edge%2==0 else Vector2.DOWN
         var side:=dir.orthogonal()*(1 if edge<2 else -1)
@@ -992,11 +997,7 @@ func build(level:Dictionary):
                     if edge==0 and dx<21: continue
                     loc+=dir*village.rng.randf_range(-2.8,2.8)
                 var scale_factor:=_r(.78,1.42)
-                # The lone tree on the north rail stands in front of the village.
-                if first_paddock and edge==0:
-                    border.apple_site=Vector3(bounds.end.x-11.0,0,loc.y)
-                else:
-                    _tree(Vector3(loc.x,0,loc.y),scale_factor)
+                _tree(Vector3(loc.x,0,loc.y),scale_factor)
     if orchard:
         # Packing area beyond the north boundary. Keep stacked bins out of play.
         for i in 8:
@@ -1019,9 +1020,9 @@ func build(level:Dictionary):
         if offham and village.sample(Vector2(x,z)).g>.35: continue
         var k:=_r(.35,.91)
         _put("tuft",pos,Vector3.ONE*k,meadow.lerp(canopy,_r(.05,.48)),Basis(Vector3.UP,_r(0,TAU)))
-        if i%17==0 and not first_paddock:
+        if i%17==0 and not painted:
             _put("bloom",pos+Vector3.UP*.086*k,Vector3(.052,.035,.05),Color("f9dd64") if i%3 else Color("fff8eb"))
-    if first_paddock:
+    if painted:
         painted_leaves=border.plant(self)
         preload("res://game/art/paddock/shade.gd").new().plant(self,border)
         border=null

@@ -1,6 +1,8 @@
 extends RefCounted
-## Two static surfaces for First Paddock's buildings. Use metre coordinates
+## Two static surfaces for farm buildings. Use metre coordinates
 ## across adjoining faces so the stone courses survive the window cutouts.
+const N=preload("res://game/art/nature.gd")
+const Cells=preload("res://game/art/paddock/cells.gd")
 const STONE:=0
 const TILE:=1
 const BOARD:=2
@@ -152,24 +154,62 @@ func tower(p:Vector3):
             trim(Vector3(j*1.08,12.29,2.27),Vector3(.57,.69,.47),MORTAR)
         for x in [-.65,.65]:
             face(x-.38,8.3,.76,2.1,2.515,GLASS,Color("26303b"))
-            panel(Vector3(x-.38,10.4,2.515),Vector3(x+.38,10.4,2.515),Vector3(x+.02,11.,2.515),Vector3(x-.02,11.,2.515),GLASS,Color("26303b"))
+            for step in 6:
+                var t:=step/6.
+                var lo:=N.arch(t,.76)
+                var hi:=N.arch(t+1./6.,.76)
+                var a:=Vector3(x,10.4+.658*t,2.516)
+                var b:=a+Vector3.UP*.1097
+                panel(a-Vector3.RIGHT*lo,a+Vector3.RIGHT*lo,b+Vector3.RIGHT*hi,b-Vector3.RIGHT*hi,GLASS,Color("26303b"))
             trim(Vector3(x,9.38,2.55),Vector3(.08,2.16,.1),MORTAR)
         trim(Vector3(2.39,5.6,2.39),Vector3(.62,13.8,.62),Color("bea98a"))
     site.origin=p+Vector3(4,0,-2)
     stone_shell(4.5,3.,5.)
     roof(4.5,3.,5.,2.34,SLATE)
 
+# Stone coordinates run along a wall, or out from a doorstep.
+func paving(length:float,wall:=false):
+    var cols:=ceili(length/(.52 if wall else .4))
+    var rows:=3 if wall else 4
+    for i in cols:
+        for j in rows:
+            var pts:=Cells.stone(i,j,cols,rows)
+            var tone:=N.spread(i+j*7)
+            var tint:=Color("ad9f82").lerp(Color("f7e9c9"),tone)
+            if wall and j==2: tint=tint.lerp(Color("81834d"),.37)
+            var positions:=PackedVector3Array()
+            for v in pts:
+                var t:=v.x/cols
+                var d:=length*t
+                if wall:
+                    positions.append(Vector3(d,v.y/rows*(.86+.062*sin(d*1.32)),.29+.03*tone))
+                else:
+                    var bend:=-1.52*(1.-cos(PI*t))+.73*N.meander(t,1.24)
+                    positions.append(Vector3((v.y-2.)*.38+bend,.024+.012*tone,d))
+            for k in range(1,pts.size()-1):
+                for idx in [0,k+1,k]:
+                    shell.set_normal(site.basis*(Vector3.BACK if wall else Vector3.UP))
+                    shell.set_uv(pts[idx]*.28)
+                    shell.set_uv2(Vector2(STONE,0))
+                    shell.set_color(tint)
+                    shell.add_vertex(site*positions[idx])
+
+func lane(p:Vector3,yaw:float,depth:float,length:float):
+    site=Transform3D(Basis(Vector3.UP,yaw),p+Vector3.BACK.rotated(Vector3.UP,yaw)*depth)
+    paving(length)
+
 func hedgebank(p:Vector3,length:float):
     site=Transform3D(Basis.IDENTITY,p)
+    paving(length,true)
     for i in int(length):
         var h:=.86+.062*sin(i*1.32)
         var next:=.86+.062*sin((i+1)*1.32)
         for z in [-.275,.275]:
-            panel(Vector3(i,0,z),Vector3(i+1,0,z),Vector3(i+1,next,z),Vector3(i,h,z),STONE,MORTAR)
+            panel(Vector3(i,0,z),Vector3(i+1,0,z),Vector3(i+1,next,z),Vector3(i,h,z),STONE,MORTAR.darkened(.5))
         panel(Vector3(i,h,-.275),Vector3(i,h,.275),Vector3(i+1,next,.275),Vector3(i+1,next,-.275),STONE,Color("939457"))
         if i%3==0: ivy(i+.4,h+.05,.29,1.47,.64)
 
-func build(v,p:Vector3):
+func build(v):
     village=v
     shell.begin(Mesh.PRIMITIVE_TRIANGLES)
     vines.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -194,11 +234,14 @@ func build(v,p:Vector3):
     roof(4.,5.,4.2,2.92,SLATE)
     site=barn
     face(-.73,4.52,1.46,1.17,4.04,BOARD,Color("775449"))
-    cottage(p+Vector3(3,0,-15),.35,Color("f8d6b3"))
-    cottage(p+Vector3(23,0,-12),-.09,SLATE)
-    tower(p+Vector3(13,-.45,-28))
-    hedgebank(Vector3(-3,0,p.z-1.7),17)
-    hedgebank(Vector3(-12,0,v.world.bounds.end.y+1.57),18)
+    var plan=v.world.layout
+    lane(plan.barn,v.BARN_YAW,4.,4.6)
+    cottage(plan.cottages[0],.25,Color("f8d6b3"))
+    lane(plan.cottages[0],.25,3.,8.1)
+    cottage(plan.cottages[1],-.19,SLATE)
+    lane(plan.cottages[1],-.19,3.,6.7)
+    tower(plan.landmark)
+    for w:Vector3 in plan.walls: hedgebank(Vector3(w.x,0,w.y),w.z)
     for st in [shell,vines]:
         st.index()
         var part:=MeshInstance3D.new()
@@ -211,5 +254,6 @@ func build(v,p:Vector3):
         else:
             mat.shader=load("res://game/art/paddock/sprays.gdshader")
             mat.set_shader_parameter("sprays",load("res://game/art/paddock/sprays.webp"))
+        if st==vines: part.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         part.material_override=mat
         v.world.add_child(part)

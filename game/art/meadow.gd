@@ -150,7 +150,7 @@ func plant(world,quality:int):
 	rng.seed=5
 	var mm:=MultiMesh.new()
 	mm.transform_format=MultiMesh.TRANSFORM_3D
-	paddock_focus=world.first_paddock
+	paddock_focus=world.painted
 	mm.mesh=tuft(world.offham,paddock_focus)
 	mm.instance_count=COUNT[2]
 	for i in mm.instance_count:
@@ -173,7 +173,7 @@ func plant(world,quality:int):
 	ground.set_shader_parameter("area",Vector4(b.position.x,b.position.y,b.end.x,b.end.y))
 	ground.set_shader_parameter("root_tint",Color("3f7422").lerp(world.meadow,.10))
 	ground.set_shader_parameter("tip_tint",Color("98bf3c").lerp(world.meadow,.18))
-	if world.first_paddock:
+	if world.painted:
 		ground.set_shader_parameter("paddock",true)
 		ground.set_shader_parameter("root_tint",Color("466934"))
 		ground.set_shader_parameter("tip_tint",Color("cebf60"))

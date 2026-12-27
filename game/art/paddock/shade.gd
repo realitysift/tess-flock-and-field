@@ -2,8 +2,7 @@ extends RefCounted
 ## One static ground wash, in the second UV channel. All three graphics
 ## tiers keep this layer, including Low where sun shadows are switched off.
 const SIZE:=512
-const SCALE:=5.0
-const LIGHT:=Vector2(.848,.53)
+const SCALE:=4.0
 var wash:=Image.create(SIZE,SIZE,false,Image.FORMAT_RGB8)
 
 # Stamp a soft-edged ellipse in metres. Take the deepest tone rather
@@ -20,6 +19,8 @@ func dab(p:Vector2,radii:Vector2,amount:float):
                 wash.set_pixel(x,y,Color(1.-density,1.-density*.86,1.-density*.61))
 
 func plant(world,border):
+    var angle:=deg_to_rad(float(world.layout.sun_angles.y))
+    var away:=-Vector2(sin(angle),cos(angle))
     wash.fill(Color.WHITE)
     for key in ["post","hedge","bale"]:
         for piece in world.batches.get(key,[]):
@@ -27,10 +28,10 @@ func plant(world,border):
             var p:=Vector2(o.x,o.z)
             if key=="post":
                 dab(p,Vector2(.51,.49),.49)
-                dab(p+LIGHT*.62,Vector2(.84,.68),.19)
+                dab(p+away*.62,Vector2(.84,.68),.19)
             elif key=="hedge":
                 dab(p,Vector2(1.55,1.48),.36)
-                dab(p+LIGHT*1.54,Vector2(2.52,1.71),.19)
+                dab(p+away*1.54,Vector2(2.52,1.71),.19)
             elif o.y<1.: dab(p,Vector2(1.25,1.43),.47)
     for rail in world.batches.get("rail",[]):
         var beam:Transform3D=rail[0]
@@ -40,13 +41,16 @@ func plant(world,border):
     for t in border.trees:
         var p:=Vector2(t.x,t.z)
         dab(p,Vector2(1.7,1.55)*t.w,.46)
-        dab(p+LIGHT*10.*t.w,Vector2(7.,5.6)*t.w,.19)
+        dab(p+away*10.*t.w,Vector2(7.,5.6)*t.w,.19)
     dab(Vector2(border.apple_site.x,border.apple_site.z),Vector2(2.,2.),.46)
-    # Barn, cottage and tower footprints, then the east flower bank.
-    for p:Vector2 in [Vector2(-12.1,-31.8),Vector2(3,-37.5),Vector2(23,-34.5),Vector2(13,-50.5)]:
-        dab(p,Vector2(8.,6.9),.5)
-        dab(p+LIGHT*6.,Vector2(8.6,7.4),.24)
-    for i in 17: dab(Vector2(24.81,-21+i),Vector2(1.25,1.46),.43)
+    var layout=world.layout
+    for site:Vector3 in layout.cottages+[layout.barn,layout.landmark]:
+        var p:=Vector2(site.x,site.z)
+        dab(p,Vector2(7.5,6.6),.5)
+        dab(p+away*6.,Vector2(8.6,7.4),.24)
+    for f:Vector3 in layout.flowers: dab(Vector2(f.x,f.z),Vector2(.94,.88),.39)
+    for w:Vector3 in layout.walls:
+        for i in int(w.z): dab(Vector2(w.x+i+.5,w.y),Vector2(1.,.84),.41)
     wash.generate_mipmaps()
     var turf:StandardMaterial3D=world.get_node("Pasture").material_override
     turf.detail_enabled=true

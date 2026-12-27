@@ -1,6 +1,7 @@
 extends RefCounted
 ## The orchard tree, east bank and leafy field margins.
 ## Separate seed and two static meshes. Only the tips move in the shader.
+const N=preload("res://game/art/nature.gd")
 const BLOSSOM:=Rect2(.004,.003,.490,.422)
 const LEAF:=Rect2(.506,.003,.49,.422)
 const FLOWERS:=Rect2(.005,.435,.489,.503)
@@ -19,7 +20,7 @@ func plant(world)->ShaderMaterial:
     stems.begin(Mesh.PRIMITIVE_TRIANGLES)
     sprays.begin(Mesh.PRIMITIVE_TRIANGLES)
     apple(apple_site)
-    bank(world.bounds.end.x,world.bounds.position.y)
+    bank(world)
     for tree in trees:
         oak(Vector3(tree.x,tree.y,tree.z),tree.w)
     for clump in world.batches.get("hedge",[]):
@@ -30,7 +31,7 @@ func plant(world)->ShaderMaterial:
         var size:=at.basis.get_scale()
         for j in 3:
             var out:=Vector3.RIGHT.rotated(Vector3.UP,j*2.12+at.origin.x)
-            var root:=at.origin-Vector3.UP*size.y*.54+out*.5
+            var root:=at.origin-Vector3.UP*size.y*.55+out*.5
             card(root,out*size.x,Vector3.UP*size.y*.99,LEAF,Color(.34,.42,.33),at.origin-Vector3.UP)
     world.batches.erase("belt")
     var wood:=StandardMaterial3D.new()
@@ -120,19 +121,27 @@ func apple(foot:Vector3):
         var dir:=Vector3.RIGHT.rotated(Vector3.UP,i*TAU/5.)
         card(knee+dir*.42-Vector3.UP*.71,dir.cross(Vector3.UP)*.71,Vector3(.18,1.08+.42*cos(i*2.4),0),IVY,Color(.42,.52,.52),centre)
 
-func bank(east:float,north:float):
-    # Break up the rail with staggered drifts, taller and denser at the bend.
-    for i in 96:
-        var t:=i*.174
-        var reach:=.63+.29*cos(t*1.23)+.12*sin(t*3.1)
-        var h:float=(.74+reach*.60)*rng.randf_range(.70,1.24)
-        var foot:=Vector3(east+rng.randf_range(-.79,.31)*reach,-.089,north+1.3+t)
-        var across:=Vector3.BACK.rotated(Vector3.UP,rng.randf_range(-1.16,1.16))
-        var tint:=Color(.79,.84,1.).lerp(Color(1.,.89,.84),rng.randf())
-        card(foot,across*h*rng.randf_range(.81,1.25),Vector3(rng.randf_range(-.23,.12),h,.06*sin(t)),FLOWERS,tint,foot)
-    for i in 6:
-        var base:=Vector3(east+.34,-.08,north+2.8+2.4*i)
-        limb(base,base+Vector3(-.09,.45+.16*cos(i),.04),.56,.36,STONE)
+func bank(world):
+    var east:float=world.bounds.end.x
+    var north:float=world.bounds.position.y
+    for i in 15:
+        var p:=Vector3(east-.14,0,north+1.4+i*1.08)
+        world.layout.flowers.append(p)
+    var i:=0
+    for c:Vector3 in world.layout.flowers:
+        var deep:=c.x<east and c.z<north+18. and c.x>east-1.
+        for j in (5 if deep or i%2 else 3):
+            var delta:=N.sunflower(j,.35,i*.81)
+            var q:=Vector2(c.x,c.z)+delta
+            var foot:=Vector3(q.x,world.ground_height(q)-.063,q.y)
+            var h:=(1.44 if deep else 1.15)*(1. if j==0 else .50+.37*N.spread(j,i*.39))
+            var across:=Vector3.BACK.rotated(Vector3.UP,i*.73+j*N.GOLDEN_ANGLE)
+            var tint:=Color(.79,.84,1.).lerp(Color(1.,.89,.84),N.spread(i+j))
+            card(foot,across*h,Vector3(delta.x*.26,h,delta.y*.2),FLOWERS,tint,foot)
+        i+=1
+    for j in 5:
+        var base:=Vector3(east+.34,-.08,north+2.8+2.4*j)
+        limb(base,base+Vector3(-.09,.45+.16*cos(j),.04),.56,.36,STONE)
 
 # Nine forks in a spiral, higher and shorter towards the leader.
 # A few sprays cross into the next fork to break up the silhouette.
@@ -147,7 +156,7 @@ func oak(foot:Vector3,h:float):
     limb(foot-Vector3.UP*.15,knee,.46*h,.31*h)
     limb(knee-Vector3.UP*.12,fork,.328*h,.24*h)
     for i in 9:
-        var a:=angle+i*2.4
+        var a:=angle+i*N.GOLDEN_ANGLE
         var out:=Vector3(cos(a),0,sin(a))
         var joint:=fork-Vector3.UP*h*(.63-.07*i)
         var bend:=joint+out.rotated(Vector3.UP,.39*sin(a))*span*(1.46-.13*i)+Vector3.UP*h*(.49+i*.11)

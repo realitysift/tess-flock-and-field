@@ -36,7 +36,7 @@ func detail()->ImageTexture:
 # Keep the existing batches, geometry, shadow costs and draw count.
 func _flush():
 	super._flush()
-	if first_paddock:
+	if painted:
 		var rails:=ShaderMaterial.new()
 		rails.shader=load("res://game/art/paddock/rails.gdshader")
 		rails.set_shader_parameter("sheet",load("res://game/art/paddock/surfaces.webp"))
@@ -222,7 +222,7 @@ void fragment(){
 }
 """
 	var mat:=ShaderMaterial.new()
-	if first_paddock:
+	if painted:
 		mat.shader=load("res://game/art/paddock/downs.gdshader")
 		mat.set_shader_parameter("downs",load("res://game/art/paddock/downs.webp"))
 	else:
@@ -246,8 +246,8 @@ func golden_hour():
 	air.fog_light_color=Color("dcd3b8")
 	air.fog_density=.0028
 	air.background_color=Color("f3c993")
-	if first_paddock:
-		sun.rotation_degrees=Vector3(-20,-122,0)
+	if painted:
+		sun.rotation_degrees=layout.sun_angles
 		sun.light_color=Color("ffdbab")
 		sun.light_energy=.88
 		sun.shadow_opacity=.68
