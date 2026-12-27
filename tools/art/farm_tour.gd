@@ -58,10 +58,13 @@ func dogs():
 	game.feel.set_process(true)
 # Crazy Fields: the menu, the lie of the land, and Tess in mid air.
 func silly():
-	game.set_screen("title")
+	game.begin(0,true)
+	await create_timer(1.2).timeout
 	await page("crazy-0-locked","crazy")
 	game.profile.best.orchard_rows=3
 	game.refresh_jobs()
+	game.hud._go("")
+	game.update_hud()
 	await page("crazy-1-menu","crazy")
 	game.hud._go("")
 	game.begin(game.jobs.size())

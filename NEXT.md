@@ -12,6 +12,9 @@ One game, built together on `work/fields`. Read "Read this first" in `AGENTS.md`
 | 3 | [Seven farms you can tell apart](https://github.com/realitysift/tess-flock-and-field/issues/121) | Astra Medium | waiting | After Jay likes the new Offham | Mereworth | as job 1 |
 | 4 | [Never stutters, always fluffy](https://github.com/realitysift/tess-flock-and-field/issues/123) | Astra High | Astra High | CPU and menus checked | Reviewed title, dog picker, job map, win and ending on wide phone, small phone and tablet at `d5af380`. Time Three-Gate Trial and Tess’s Grand Trial on phones next. | `game/sim/flock.gd`, `game/core/`, `game/ui/` |
 | 5 | [The Android app](https://github.com/realitysift/tess-flock-and-field/issues/124) | Astra High | waiting | Last | New package id and one lasting key. The old key is gone | `game/platform/`, `export_presets.cfg` |
+| 6 | [Nature's shapes: finish Offham, then Mereworth](https://github.com/realitysift/tess-flock-and-field/issues/126) | Astra Medium | waiting | Ready to start | Market Garden and Meadow Gate first | `game/art/` |
+| 7 | [Crazy Fields: paint the page, then Mud Slide](https://github.com/realitysift/tess-flock-and-field/issues/127) | Astra High | waiting | Ready to start | `game/ui/crazy.gd` | `game/ui/`, `game/sim/`, `content/crazy/` |
+| 8 | Sheep to match the new dogs, softer mouths on the dogs | Claude | next | | | `game/art/fur.gd`, `assets/`, `tools/art/` |
 | – | Sheep sounds | Claude | waiting | Needs a longer recording | Jay to send or choose one | `assets/sheep.bank` |
 | – | Testing, and full jobs with Moss, Bracken and Fern | Claude | ongoing | 62 of 63 dog and job pairs won in the solver at `3e97d39`. Reviews of jobs 1 and 2 are on their issues | | |
 
