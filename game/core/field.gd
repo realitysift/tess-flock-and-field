@@ -619,9 +619,8 @@ func paint(straight_release:=false):
 
 # Nose up on the way up a hump, and down again as she lands.
 func pitch_of(a)->float:
-	if sim.mounds.is_empty(): return 0.0
 	if a.air>0.0: return atan2(a.rise,maxf(a.speed,3.0))*.75
-	return atan(sim.slope_at(a.p).dot(a.forward()))
+	return atan(world.relief.climb(a.p,a.forward()))
 
 func settle_view():
 	orbit_remaining=0.0

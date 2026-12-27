@@ -28,11 +28,10 @@ var sun: DirectionalLight3D
 
 var noise := FastNoiseLite.new()
 
-# Round humps, from the level. The simulation uses the same curve.
 var mounds:Array[Vector4]=[]
-const Hills=preload("res://game/sim/flock.gd")
+var relief=preload("res://game/art/relief.gd").new()
 func ground_height(p:Vector2) -> float:
-    return Hills.rise_at(mounds,p) if not mounds.is_empty() else 0.0
+    return relief.at(p)
 
 func _point(a) -> Vector3:
     return Vector3(a[0],0,a[1])
@@ -49,7 +48,7 @@ func _paint() -> StandardMaterial3D:
 
 func _put(kind:String, p:Vector3, size:Vector3, tint:Color, basis:=Basis.IDENTITY):
     if not batches.has(kind): batches[kind]=[]
-    if not mounds.is_empty(): p.y+=ground_height(Vector2(p.x,p.z))
+    p.y+=ground_height(Vector2(p.x,p.z))
     batches[kind].append([Transform3D(basis.scaled_local(size),p),tint])
 
 func _timber(a:Vector3,b:Vector3,width:float,depth:float,color:Color,kind:="timber"):
@@ -301,6 +300,9 @@ func _pasture(level:Dictionary):
                 # Sun-bleached crests and deep green dips, so a hump reads as
                 # a hump from any side.
                 color=color.lerp(Color("6f8f3e"),.30*(1.0-smoothstep(.0,.55,h))).lerp(Color("dfe09a"),.42*smoothstep(.7,1.6,h))
+            elif margin_of(p)<0.0:
+                # Damp green in the dips, drier straw on the rises.
+                color=color.lerp(Color("577f3a"),.22*(1.0-smoothstep(.02,.34,h))).lerp(Color("d9d28a"),.24*smoothstep(.42,.78,h))
             if first_paddock:
                 const Shade=preload("res://game/art/paddock/shade.gd")
                 st.set_uv2((p*(Shade.SCALE/Shade.SIZE)+Vector2(.5,.5)).clamp(Vector2(.001,.001),Vector2(.999,.999)))
@@ -826,6 +828,7 @@ func build(level:Dictionary):
         child.queue_free()
     mounds.clear()
     for m in level.get("mounds",[]): mounds.append(Vector4(m.p[0],m.p[1],m.r,m.h))
+    relief.shape(level,mounds)
     rng.seed=int(level.get("seed",731))
     noise.seed=rng.seed
     noise.frequency=.043

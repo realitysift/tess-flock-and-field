@@ -68,7 +68,7 @@ func silly():
 	await process_frame
 	await view("crazy-2-start",game.sim.dog.p,0.0,.355)
 	await view("crazy-3-map",game.sim.dog.p,0.0,1.08)
-	game.sim.dog.p=Vector2(-7,17)
+	game.sim.dog.p=Vector2(-8.73,19.5)
 	game.sim.dog.yaw=0
 	game.yaw=0
 	game.pitch=.30

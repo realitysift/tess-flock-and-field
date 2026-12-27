@@ -65,6 +65,8 @@ func ripple():
 	ring=MeshInstance3D.new()
 	var plane:=PlaneMesh.new()
 	plane.size=Vector2(2,2)
+	plane.subdivide_width=23
+	plane.subdivide_depth=23
 	ring.mesh=plane
 	var s:=Shader.new()
 	s.code="""
@@ -72,6 +74,13 @@ shader_type spatial;
 render_mode unshaded,cull_disabled,shadows_disabled,depth_draw_never,fog_disabled;
 uniform float age=0.;
 uniform vec3 tint:source_color;
+uniform sampler2D relief:filter_linear,repeat_disable;
+uniform vec4 area;
+void vertex(){
+	// Drape the ring over the rise and fall of the ground.
+	vec2 at=(MODEL_MATRIX*vec4(VERTEX,1.)).xz;
+	VERTEX.y=textureLod(relief,(at-area.xy+.5)/area.zw,0.).r+.14-MODEL_MATRIX[3].y;
+}
 void fragment(){
 	float r=length(UV-.5)*2.;
 	float a=0.;
@@ -83,6 +92,9 @@ void fragment(){
 	ring_mat=ShaderMaterial.new()
 	ring_mat.shader=s
 	ring_mat.set_shader_parameter("tint",Color("fff0c2"))
+	var land=game.world.relief
+	ring_mat.set_shader_parameter("relief",land.texture())
+	ring_mat.set_shader_parameter("area",Vector4(land.origin.x,land.origin.y,land.size.x,land.size.y))
 	ring.material_override=ring_mat
 	ring.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ring.visible=false

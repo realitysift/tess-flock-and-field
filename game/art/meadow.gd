@@ -18,19 +18,14 @@ uniform float tile=26.;
 uniform sampler2D pasture_mask : filter_linear, repeat_disable;
 uniform bool offham=false;
 uniform bool paddock=false;
-uniform vec4 humps[12];
-uniform int hump_count=0;
+uniform sampler2D relief : filter_linear, repeat_disable;
+uniform vec4 relief_area;
 varying float sun_patch;
 varying float up;
 varying float shade;
 varying float flower;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
-float lift(vec2 p){
-	float h=0.;
-	for(int i=0;i<hump_count;i++){float d=distance(humps[i].xy,p);if(d<humps[i].z)h+=humps[i].w*(.5+.5*cos(3.14159265*d/humps[i].z));}
-	return h;
-}
 void vertex(){
 	vec2 seat=MODEL_MATRIX[3].xz;
 	vec2 at=seat+tile*floor((focus.xz-seat)/tile+.5);
@@ -61,7 +56,7 @@ void vertex(){
 	bend+=normalize(press+vec2(.001))*near*.24;
 	VERTEX.xz+=bend*up*up*grow;
 	VERTEX.y-=near*.11*up;
-	VERTEX.y+=lift(at);
+	VERTEX.y+=textureLod(relief,(at-relief_area.xy+.5)/relief_area.zw,0.).r*inside;
 	VERTEX.xz+=at-seat;
 	NORMAL=normalize(vec3(bend.x*.8,1.,bend.y*.8));
 }
@@ -182,11 +177,8 @@ func plant(world,quality:int):
 		ground.set_shader_parameter("paddock",true)
 		ground.set_shader_parameter("root_tint",Color("466934"))
 		ground.set_shader_parameter("tip_tint",Color("cebf60"))
-	if not world.mounds.is_empty():
-		var list:=PackedVector4Array(world.mounds)
-		ground.set_shader_parameter("hump_count",list.size())
-		list.resize(12)
-		ground.set_shader_parameter("humps",list)
+	ground.set_shader_parameter("relief",world.relief.texture())
+	ground.set_shader_parameter("relief_area",Vector4(world.relief.origin.x,world.relief.origin.y,world.relief.size.x,world.relief.size.y))
 	material_override=ground
 	tier(quality)
 

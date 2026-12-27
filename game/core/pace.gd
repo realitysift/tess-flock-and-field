@@ -7,7 +7,7 @@ extends RefCounted
 ## and 4 times plus 40. Change a pair here to make one job easier or harder.
 const GOALS={
 	# Crazy Fields
-	"the_humps":[110,200],
+	"the_humps":[120,230],
 	"first_paddock":[35,70],
 	"market_garden":[115,210],
 	"meadow_gate":[140,260],

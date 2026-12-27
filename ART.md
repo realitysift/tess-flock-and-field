@@ -90,3 +90,33 @@ Each farm keeps one time of day. Nothing changes while you play.
 - Prettier screenshots that make the game stutter
 - Changes to how it plays, Tess's looks, her skidding, or the finished jobs
 - Reference photos, mockups or concept video in this public repo
+
+## Nature's geometry
+From Jay: build the world on the shapes nature and old builders used. **Feel it, do not spot it.** If a farm looks like a diagram, soften it. `game/art/nature.gd` has each recipe ready to call.
+
+| Shape | Use it for |
+|---|---|
+| Sunflower spiral (`sunflower`) | Trees, flower drifts, bales, Crazy Fields humps. Replaces scattering at random |
+| Golden spread (`spread`) | Sizes, lean, turns and tints. Neighbours always differ |
+| Golden ratio (`golden`) | Where church, barn and cottages sit in the first view. Heights of roof to wall, spacing of windows |
+| Flower of Life (`flower_of_life`) | Village greens, orchard planting outside the fields, stacked barrels |
+| Two crossing circles (`arch`) | Pointed church windows and doors, the way masons drew them |
+| Snail spiral (`spiral`) | Paths curling up a hill, a future Crazy Fields hole |
+| River bend (`meander`) | Streams, tracks, hedge lines beyond the fence |
+| Branching | Each split keeps the same total thickness of wood, and turns by the golden angle |
+| Cracked mud (Voronoi cells) | Drystone walls, cobbles, dried puddles |
+
+- The land inside every field now rolls: four waves of 34, 21, 13 and 8 m, each turned by the golden angle (`relief.gd`). It is only for looks. It flattens within a few metres of anything standing on it. Put loose things on it with `world.ground_height(p)`.
+- **Never** move a fence, gate, pen or obstacle in the 21 jobs to fit a pattern. The recorded wins depend on them. Buildings outside the fence are free to move.
+
+## How a place should feel
+Also from Jay. Use these when deciding where things go. The shapes above say how.
+
+- **Feng Shui.** High ground or trees at a building's back, open grass or water in front. Paths curve to a door. Nothing long and straight points at one.
+- **Look out, tuck in.** Tess starts every job with something behind her and the whole field open ahead.
+- **One landmark.** Each farm has a single tall thing you can see from almost anywhere: church, mill, oak. Nothing else competes with it.
+- **Borrowed scenery.** Break a hedge or tree line where it can frame the far hills.
+- **Desire lines.** Worn earth where sheep and people would really walk: through gates, round corners, along the shady wall.
+- **Wabi-sabi.** One leaning post, one patched roof, moss on the north side. Never the same flaw twice.
+- **Empty space.** Leave quiet grass between busy places so the busy places count.
+- **Odd numbers.** Trees, bales and flower clumps in 3s and 5s, one bigger than the rest.
