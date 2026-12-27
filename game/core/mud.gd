@@ -113,7 +113,7 @@ vec4 clay(vec2 p,vec2 oval,vec3 v,float clock){
 	float hx=wash((p+vec2(e,0.))*2.6)*.72+wash((p+vec2(e,0.))*8.5)*.24*fine;
 	float hz=wash((p+vec2(0.,e))*2.6)*.72+wash((p+vec2(0.,e))*8.5)*.24*fine;
 	vec3 n=normalize(vec3((h-hx)*.055/e,1.,(h-hz)*.055/e));
-	vec3 earth=mix(vec3(.345,.232,.138),vec3(.215,.128,.080),wet);
+	vec3 earth=mix(vec3(.318,.238,.158),vec3(.185,.126,.088),wet);
 	earth*=.72+.46*h+.22*(stain-.5);
 	float sun=max(dot(n,to_sun),0.);
 	vec3 col=earth*(vec3(.62,.66,.78)+vec3(1.12,.86,.58)*sun*1.55);
@@ -190,7 +190,7 @@ void light(){DIFFUSE_LIGHT+=vec3(ATTENUATION*.40);}
 		drops.append(Vector3.DOWN)
 		velocity.append(Vector3.ZERO)
 		spray.set_instance_transform(i,Transform3D(Basis.IDENTITY,Vector3.DOWN))
-		spray.set_instance_color(i,[Color("854221"),Color("c27a42"),Color("60341f"),Color("a75b2e")][i%4])
+		spray.set_instance_color(i,[Color("5c3d29"),Color("77553a"),Color("453022"),Color("6a4a33")][i%4])
 
 # Real reflections do not run in a browser, and drawing the village twice
 # would cost a phone half its speed. So photograph it once, from beside the

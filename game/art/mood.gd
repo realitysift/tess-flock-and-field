@@ -96,7 +96,7 @@ func setup(world):
 	# Cool shade, warm light, a touch more bite. One small curve per channel.
 	var curve:=Gradient.new()
 	curve.offsets=PackedFloat32Array([0.,.25,.55,1.])
-	curve.colors=PackedColorArray([Color(.012,.016,.045),Color(.235,.238,.262),Color(.575,.548,.525),Color(1.,.985,.925)])
+	curve.colors=PackedColorArray([Color(.012,.016,.045),Color(.235,.238,.262),Color(.565,.548,.530),Color(.985,.975,.930)])
 	var tone:=GradientTexture1D.new()
 	tone.gradient=curve
 	tone.width=256
