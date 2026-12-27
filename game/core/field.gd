@@ -44,6 +44,10 @@ var look_step:=0.0
 var look_ticks:=0
 var look_flow:=Vector2.ZERO
 var lead:=0.0
+# The camera's suspension. x is where it rides, y is how fast it is moving.
+var ride:=Vector2.ZERO
+var rise:=Vector2.ZERO
+var reach:=Vector2(4.2,0)
 var hint_closed:=false
 var has_looked:=false
 var calls=preload("res://game/core/flock_calls.gd").new()
@@ -427,6 +431,13 @@ func _unhandled_input(e):
 	if e is InputEventMouseButton and e.pressed and e.device!=InputEvent.DEVICE_ID_EMULATION:
 		if e.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]: stick.down(1000,e.position)
 
+# Critically damped: it settles without bouncing, and never starts or stops
+# with a jerk. The bare ground has a crease every metre and used to come
+# straight through to the view.
+static func ease_to(now:Vector2,want:float,stiff:float)->Vector2:
+	var pace:=now.y+(stiff*stiff*(want-now.x)-2.0*stiff*now.y)/60.0
+	return Vector2(now.x+pace/60.0,pace)
+
 func camera(snap:=false):
 	var p:Vector3=hero.position
 	if screen=="title":
@@ -441,18 +452,25 @@ func camera(snap:=false):
 		backdrop.focus_at($View.position.distance_to(centre))
 		return
 	var back:=Vector3(sin(yaw),0,cos(yaw))
+	ride=Vector2(p.y,0) if snap else ease_to(ride,p.y,6.0)
+	p.y=ride.x
 	var pivot:=p+Vector3.UP*0.63
 	# A continuous right drag changes the chase view into a raised survey.
 	camera_pitch=pitch if snap else lerpf(camera_pitch,pitch,.15)
 	var survey:=smoothstep(.48,1.15,camera_pitch)
 	var desired:float=3.28+sim.dog.speed*0.13+survey*16.0
-	camera_distance=desired if snap else lerpf(camera_distance,desired,.1)
+	reach=Vector2(desired,0) if snap else ease_to(reach,desired,8.0 if survey>.01 else 4.5)
+	camera_distance=reach.x
 	var elevation:float=boom.solve(sim,Vector2(back.x,back.z),camera_pitch,camera_distance,snap)
 	var dir:=back*cos(elevation)+Vector3.UP*sin(elevation)
 	var eye:=pivot+dir*camera_distance
-	for i in range(1,9):
+	# Clear any rise between the lens and the dog, through the same springs.
+	var need:=0.0
+	for i in range(2,9):
 		var at:=pivot.lerp(eye,i/8.0)
-		eye.y+=maxf(0.0,height(Vector2(at.x,at.z))+.24-at.y)*8.0/i
+		need=maxf(need,(height(Vector2(at.x,at.z))+.24-at.y)*8.0/i)
+	rise=Vector2(need,0) if snap else ease_to(rise,need,7.0)
+	eye.y=maxf(eye.y+rise.x,height(Vector2(eye.x,eye.z))+.21)
 	var forward_speed:float=-sim.dog.v.dot(Vector2(back.x,back.z))
 	lead=0.0 if snap else lerpf(lead,clampf(forward_speed*.11,-.42,.78),.075)
 	var aim:=minf(2.2+lead+survey*2.9,camera_distance*.50)
@@ -491,6 +509,7 @@ func apply_view_quality():
 	vp.msaa_3d=Viewport.MSAA_4X if smooth and tier==2 else Viewport.MSAA_2X if smooth else Viewport.MSAA_DISABLED
 	var scale_:=clampf(cap/pixels,.5,[.65,1.0,1.0][tier])
 	# Nothing races on these screens, so draw Tess's close-up finer.
+	if feel!=null and feel.strain and screen=="active": scale_*=.78
 	if smooth and screen in ["title","results","summary"]: scale_=clampf(1350.0/pixels,scale_,1.6)
 	vp.scaling_3d_scale=scale_
 

@@ -70,6 +70,32 @@ func pressed():
 	print("CAMERA pressed spots ",spots," steepest degrees ",steepest)
 	check(steepest<37.0,"steep near a hedge")
 
+# Jay, 27 December: "the camera is very not smooth". Sprint over the rolls in
+# every ordinary field and feel for jolts in the height of the lens, in g.
+func ride_test():
+	var cam:Camera3D=game.get_node("View")
+	var hardest:=0.0
+	var lowest:=9.0
+	for j in game.jobs.size():
+		game.begin(j)
+		var b:Rect2=game.world.bounds.grow(-3)
+		var p:Vector2=game.sim.dog.p
+		var way:=Vector2(.78,-.63)
+		var seen:=[]
+		for i in 600:
+			p+=way*7.2/60.0
+			if p.x<b.position.x or p.x>b.end.x: way.x=-way.x
+			if p.y<b.position.y or p.y>b.end.y: way.y=-way.y
+			game.sim.dog.p=p.clamp(b.position,b.end)
+			game.hero.position=Vector3(p.x,game.height(p),p.y)
+			game.camera(i==0)
+			seen.append(cam.position.y)
+			lowest=minf(lowest,cam.position.y-game.height(Vector2(cam.position.x,cam.position.z)))
+			if i>90: hardest=maxf(hardest,absf(seen[i]-2.0*seen[i-1]+seen[i-2])*3600.0/9.8)
+	print("CAMERA ride hardest jolt g ",hardest," lowest lens ",lowest)
+	check(hardest<1.6,"jolt over rolling land "+str(hardest))
+	check(lowest>.2,"lens in the ground "+str(lowest))
+
 func run():
 	if "--test-profile" not in OS.get_cmdline_user_args(): quit(2);return
 	game=load("res://game/core/field.tscn").instantiate()
@@ -97,6 +123,7 @@ func run():
 	print("CAMERA probes ",probes," peak 2-degree step metres ",worst," pin pairs 297 failures ",failures)
 	check(worst<.48,"abrupt orbit")
 	pressed()
+	ride_test()
 	if failures: print("CAMERA failures ",failures)
 	game.sound.cue("pause",{})
 	game.sound.cue("ambience",{"enabled":false})

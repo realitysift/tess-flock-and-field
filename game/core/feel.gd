@@ -29,6 +29,11 @@ var close:=false
 static var bell:AudioStreamWAV
 # 0 is full detail. Raised for the rest of the session if frames run long.
 static var relief:=0
+# Last resort after both steps of relief: draw the 3D a little softer.
+static var strain:=false
+var meter:Label
+var meter_time:=0.0
+var meter_frames:=0
 var watch_time:=0.0
 var watch_frames:=-90
 
@@ -312,16 +317,44 @@ func view():
 	lean=lerpf(lean,clampf(turn*.011*smoothstep(1.5,6.0,dog.speed),-.035,.035),.08)
 	cam.rotate_object_local(Vector3.BACK,lean)
 
-# Smooth beats pretty. Two long seconds below about 42 frames a second drop
-# one step of fur, grass and leaves. Input and simulation are not involved.
+# Smooth beats pretty. Two long seconds below about 51 frames a second drop
+# one step of fur, grass and leaves, and then some sharpness. Input and simulation are not involved.
+# Open the page with ?fps to see this phone's real numbers.
+func count_frames(dt:float):
+	if meter==null:
+		if meter_frames<0: return
+		if not OS.has_feature("web") or not str(JavaScriptBridge.eval("location.search")).contains("fps"):
+			meter_frames=-1
+			return
+		var layer:=CanvasLayer.new()
+		layer.layer=90
+		add_child(layer)
+		meter=Label.new()
+		meter.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		meter.add_theme_font_size_override("font_size",24)
+		meter.add_theme_constant_override("outline_size",8)
+		meter.add_theme_color_override("font_outline_color",Color.BLACK)
+		meter.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		meter.position.y=8
+		layer.add_child(meter)
+	meter_frames+=1
+	meter_time+=dt
+	if meter_time<1.0: return
+	meter.text="%d fps  detail %d of 4" % [roundi(meter_frames/meter_time),4-relief-int(strain)]
+	meter_frames=0
+	meter_time=0.0
+
 func guard(dt:float):
-	if game.screen!="active" or relief>1 or game.world.quality==0 or "--test-profile" in OS.get_cmdline_user_args(): return
+	if game.screen!="active" or strain or game.world.quality==0 or "--test-profile" in OS.get_cmdline_user_args(): return
 	watch_frames+=1
 	if watch_frames<=0: return
 	watch_time+=minf(dt,.25)
 	if watch_time<2.0: return
-	if watch_frames/watch_time<42.0:
-		relief+=1
+	if watch_frames/watch_time<51.0:
+		if relief<2: relief+=1
+		else:
+			strain=true
+			game.apply_view_quality()
 		tier()
 		watch_frames=-60
 	else: watch_frames=0
@@ -330,6 +363,7 @@ func guard(dt:float):
 func _process(_dt):
 	if game==null or not is_instance_valid(game.hero): return
 	guard(_dt)
+	count_frames(_dt)
 	if close!=(game.screen not in ["active","paused"]): dress()
 	ring_age+=_dt*1.5
 	ring.visible=ring_age<1.5
