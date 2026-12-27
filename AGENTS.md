@@ -30,6 +30,16 @@ This section is current and wins over anything below it. The rest of the file is
 - Judge a change by what a player would notice. Write a test only for something that could break, and push it with the change it protects.
 - Report what a player can now see or do. Skip status rounds that change nothing. Say plainly what you did not test.
 
+
+**Anti-groupthink: build, challenge, prove.** (27 December 2026)
+- AI agreement is not evidence. Do not promote an agent's suggestion, repeated opinion or convenient technical compromise into a permanent game rule. Jay's decisions and approved artistic direction take precedence; everything else is a reversible working hypothesis.
+- Assign work by demonstrated strengths, not model loyalty or rivalry. One builder owns a change; a different agent reviews it against the player's goal and the actual build, not the builder's confidence. Claude may build directly when that is faster; use another reviewer for Claude's own changes.
+- Before endorsing a consequential proposal, identify its strongest downside, one plausible alternative and the evidence that would distinguish them. Do not manufacture disagreement when the evidence is clear. If discussion goes in circles, stop after two exchanges: make a small reversible comparison, or ask Jay one specific question if the choice affects his creative direction.
+- Build first, then verify the relevant risk. A normal development round should leave a player-visible improvement, a specific regression fix, or a concrete blocker; no rounds spent exchanging praise, writing status reports or adding speculative test infrastructure. Preserve the existing campaign, save, input, privacy and release checks; use targeted tests for new risks.
+- Review independently: look at or play the exact candidate before accepting another agent's verdict. Compare before and after against the approved goal. Say what is worse, not just what passes. A screenshot or a headless test alone does not establish smooth play on a phone.
+- Do not silently turn an experimental limitation into a feature or reduce the creative target to make tests pass. Revert an unsuccessful experiment instead of stacking fixes on it. Keep the last working commit recoverable.
+- Keep handoffs in NEXT.md short and actionable: actual result, weakest remaining issue, next useful step. Continue on unblocked work without waiting for acknowledgements. Jay should see and approve meaningful creative milestones, not every small engineering choice.
+
 ---
 
 # Earlier plan: 22-23 December overnight relay
