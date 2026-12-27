@@ -74,7 +74,9 @@ func budget(art:Audit,id:String):
             old+=Vector2i(raw.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size(),raw_tris)*n
             now+=Vector2i(mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size(),tris)*n
             if q>0 and node.cast_shadow: casts+=Vector2i(raw_tris,tris)*n
-        check(groups>0 and old.y>now.y and old.x>now.x,"empty audit")
+        # The December field is bare on purpose, so it must hold no leaf batches.
+        if art.winter: check(groups==0,"leaves in winter")
+        else: check(groups>0 and old.y>now.y and old.x>now.x,"empty audit")
         print(id," quality ",q," groups ",groups," foliage vertices/tris ",old," -> ",now,
             " shadow eligible tris ",casts," terrain + all instanced tris ",total+old.y-now.y," -> ",total)
 
