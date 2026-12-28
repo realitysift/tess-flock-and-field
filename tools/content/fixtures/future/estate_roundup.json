@@ -1,0 +1,1189 @@
+{
+  "version": 1,
+  "id": "estate_roundup",
+  "title": "Estate Roundup",
+  "farm": "Kent Downs Estate",
+  "order": 17,
+  "seed": 210417,
+  "bounds": [
+    -82,
+    -77,
+    82,
+    77
+  ],
+  "dog": {
+    "p": [
+      0,
+      41.4
+    ],
+    "yaw": 0
+  },
+  "sheep": [
+    {
+      "id": "estate_roundup-001",
+      "p": [
+        -37.4,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-002",
+      "p": [
+        -35.8,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-003",
+      "p": [
+        -34.2,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-004",
+      "p": [
+        -32.6,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-005",
+      "p": [
+        -31,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-006",
+      "p": [
+        -29.4,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-007",
+      "p": [
+        -27.8,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-008",
+      "p": [
+        -26.2,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-009",
+      "p": [
+        -24.6,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-010",
+      "p": [
+        -37.4,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-011",
+      "p": [
+        -35.8,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-012",
+      "p": [
+        -34.2,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-013",
+      "p": [
+        -32.6,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-014",
+      "p": [
+        -31,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-015",
+      "p": [
+        -29.4,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-016",
+      "p": [
+        -27.8,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-017",
+      "p": [
+        -26.2,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-018",
+      "p": [
+        -24.6,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-019",
+      "p": [
+        -37.4,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-020",
+      "p": [
+        -35.8,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-021",
+      "p": [
+        -34.2,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-022",
+      "p": [
+        -32.6,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-023",
+      "p": [
+        -31,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-024",
+      "p": [
+        -29.4,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-025",
+      "p": [
+        -27.8,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-026",
+      "p": [
+        -26.2,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-027",
+      "p": [
+        -24.6,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-028",
+      "p": [
+        -37.4,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-029",
+      "p": [
+        -35.8,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-030",
+      "p": [
+        -34.2,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-031",
+      "p": [
+        -32.6,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-032",
+      "p": [
+        -31,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-033",
+      "p": [
+        -29.4,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-034",
+      "p": [
+        -27.8,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-035",
+      "p": [
+        -26.2,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-036",
+      "p": [
+        -24.6,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-037",
+      "p": [
+        -37.4,
+        31.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-038",
+      "p": [
+        -35.8,
+        31.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-039",
+      "p": [
+        -34.2,
+        31.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-040",
+      "p": [
+        -32.6,
+        31.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-041",
+      "p": [
+        -12.4,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-042",
+      "p": [
+        -10.8,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-043",
+      "p": [
+        -9.2,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-044",
+      "p": [
+        -7.6,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-045",
+      "p": [
+        -6,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-046",
+      "p": [
+        -4.4,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-047",
+      "p": [
+        -2.8,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-048",
+      "p": [
+        -1.1999999999999993,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-049",
+      "p": [
+        0.40000000000000036,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-050",
+      "p": [
+        -12.4,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-051",
+      "p": [
+        -10.8,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-052",
+      "p": [
+        -9.2,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-053",
+      "p": [
+        -7.6,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-054",
+      "p": [
+        -6,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-055",
+      "p": [
+        -4.4,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-056",
+      "p": [
+        -2.8,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-057",
+      "p": [
+        -1.1999999999999993,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-058",
+      "p": [
+        0.40000000000000036,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-059",
+      "p": [
+        -12.4,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-060",
+      "p": [
+        -10.8,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-061",
+      "p": [
+        -9.2,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-062",
+      "p": [
+        -7.6,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-063",
+      "p": [
+        -6,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-064",
+      "p": [
+        -4.4,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-065",
+      "p": [
+        -2.8,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-066",
+      "p": [
+        -1.1999999999999993,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-067",
+      "p": [
+        0.40000000000000036,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-068",
+      "p": [
+        -12.4,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-069",
+      "p": [
+        -10.8,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-070",
+      "p": [
+        -9.2,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-071",
+      "p": [
+        -7.6,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-072",
+      "p": [
+        -6,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-073",
+      "p": [
+        -4.4,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-074",
+      "p": [
+        -2.8,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-075",
+      "p": [
+        -1.1999999999999993,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-076",
+      "p": [
+        0.40000000000000036,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-077",
+      "p": [
+        -12.4,
+        31.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-078",
+      "p": [
+        -10.8,
+        31.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-079",
+      "p": [
+        -9.2,
+        31.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-080",
+      "p": [
+        -7.6,
+        31.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-081",
+      "p": [
+        12.6,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-082",
+      "p": [
+        14.2,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-083",
+      "p": [
+        15.8,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-084",
+      "p": [
+        17.4,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-085",
+      "p": [
+        19,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-086",
+      "p": [
+        20.6,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-087",
+      "p": [
+        22.2,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-088",
+      "p": [
+        23.8,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-089",
+      "p": [
+        25.4,
+        25
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-090",
+      "p": [
+        12.6,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-091",
+      "p": [
+        14.2,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-092",
+      "p": [
+        15.8,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-093",
+      "p": [
+        17.4,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-094",
+      "p": [
+        19,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-095",
+      "p": [
+        20.6,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-096",
+      "p": [
+        22.2,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-097",
+      "p": [
+        23.8,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-098",
+      "p": [
+        25.4,
+        26.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-099",
+      "p": [
+        12.6,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-100",
+      "p": [
+        14.2,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-101",
+      "p": [
+        15.8,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-102",
+      "p": [
+        17.4,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-103",
+      "p": [
+        19,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-104",
+      "p": [
+        20.6,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-105",
+      "p": [
+        22.2,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-106",
+      "p": [
+        23.8,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-107",
+      "p": [
+        25.4,
+        28.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-108",
+      "p": [
+        12.6,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-109",
+      "p": [
+        14.2,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-110",
+      "p": [
+        15.8,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-111",
+      "p": [
+        17.4,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-112",
+      "p": [
+        19,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-113",
+      "p": [
+        20.6,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-114",
+      "p": [
+        22.2,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-115",
+      "p": [
+        23.8,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-116",
+      "p": [
+        25.4,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-117",
+      "p": [
+        12.6,
+        31.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-118",
+      "p": [
+        14.2,
+        31.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-119",
+      "p": [
+        15.8,
+        31.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "estate_roundup-120",
+      "p": [
+        17.4,
+        31.4
+      ],
+      "yaw": 0
+    }
+  ],
+  "fences": [
+    {
+      "a": [
+        -82,
+        -77
+      ],
+      "b": [
+        82,
+        -77
+      ]
+    },
+    {
+      "a": [
+        82,
+        -77
+      ],
+      "b": [
+        82,
+        77
+      ]
+    },
+    {
+      "a": [
+        82,
+        77
+      ],
+      "b": [
+        -82,
+        77
+      ]
+    },
+    {
+      "a": [
+        -82,
+        77
+      ],
+      "b": [
+        -82,
+        -77
+      ]
+    },
+    {
+      "a": [
+        -82,
+        3
+      ],
+      "b": [
+        -17,
+        3
+      ]
+    },
+    {
+      "a": [
+        17,
+        3
+      ],
+      "b": [
+        82,
+        3
+      ]
+    },
+    {
+      "a": [
+        -39,
+        -47
+      ],
+      "b": [
+        15,
+        -47
+      ]
+    },
+    {
+      "a": [
+        15,
+        -47
+      ],
+      "b": [
+        15,
+        -24
+      ]
+    },
+    {
+      "a": [
+        15,
+        -24
+      ],
+      "b": [
+        5,
+        -24
+      ]
+    },
+    {
+      "a": [
+        -29,
+        -24
+      ],
+      "b": [
+        -39,
+        -24
+      ]
+    },
+    {
+      "a": [
+        -39,
+        -24
+      ],
+      "b": [
+        -39,
+        -47
+      ]
+    }
+  ],
+  "obstacles": [
+    {
+      "p": [
+        -65,
+        48
+      ],
+      "r": 5
+    },
+    {
+      "p": [
+        65,
+        45
+      ],
+      "r": 5
+    },
+    {
+      "p": [
+        -68,
+        -12
+      ],
+      "r": 4
+    },
+    {
+      "p": [
+        65,
+        -49
+      ],
+      "r": 4
+    }
+  ],
+  "gates": [
+    {
+      "id": "field_passage_1",
+      "a": [
+        -17,
+        3
+      ],
+      "b": [
+        17,
+        3
+      ],
+      "open": true
+    },
+    {
+      "id": "pen_entry",
+      "a": [
+        -29,
+        -24
+      ],
+      "b": [
+        5,
+        -24
+      ],
+      "open": true
+    }
+  ],
+  "pen": [
+    [
+      -39,
+      -47
+    ],
+    [
+      15,
+      -47
+    ],
+    [
+      15,
+      -24
+    ],
+    [
+      -39,
+      -24
+    ]
+  ],
+  "dwell": 1,
+  "objective": "Gather 120 sheep from three groups and guide them through the open field passage and into the final pen.",
+  "tutorial": [
+    {
+      "id": "orient",
+      "trigger": "move",
+      "text": "Cast wide behind the three groups. Gather at walking pace before driving the flock."
+    },
+    {
+      "id": "lane",
+      "trigger": "gate",
+      "text": "Leave room to turn at each opening. Use the far side to regroup before moving on."
+    },
+    {
+      "id": "rescue",
+      "trigger": "win",
+      "text": "Check every field for strays; circle behind them and guide them into the pen."
+    }
+  ],
+  "environment": "estate"
+}

@@ -1,0 +1,1559 @@
+{
+  "version": 1,
+  "id": "tess_grand_trial",
+  "title": "Tess's Grand Trial",
+  "farm": "Romney Marsh Sheep Farm",
+  "order": 21,
+  "seed": 210421,
+  "bounds": [
+    -82,
+    -77,
+    82,
+    77
+  ],
+  "dog": {
+    "p": [
+      0,
+      60.6
+    ],
+    "yaw": 0
+  },
+  "sheep": [
+    {
+      "id": "tess_grand_trial-001",
+      "p": [
+        -40.4,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-002",
+      "p": [
+        -38.8,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-003",
+      "p": [
+        -37.2,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-004",
+      "p": [
+        -35.6,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-005",
+      "p": [
+        -34,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-006",
+      "p": [
+        -32.4,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-007",
+      "p": [
+        -30.8,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-008",
+      "p": [
+        -29.2,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-009",
+      "p": [
+        -27.6,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-010",
+      "p": [
+        -40.4,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-011",
+      "p": [
+        -38.8,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-012",
+      "p": [
+        -37.2,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-013",
+      "p": [
+        -35.6,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-014",
+      "p": [
+        -34,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-015",
+      "p": [
+        -32.4,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-016",
+      "p": [
+        -30.8,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-017",
+      "p": [
+        -29.2,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-018",
+      "p": [
+        -27.6,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-019",
+      "p": [
+        -40.4,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-020",
+      "p": [
+        -38.8,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-021",
+      "p": [
+        -37.2,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-022",
+      "p": [
+        -35.6,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-023",
+      "p": [
+        -34,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-024",
+      "p": [
+        -32.4,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-025",
+      "p": [
+        -30.8,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-026",
+      "p": [
+        -29.2,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-027",
+      "p": [
+        -27.6,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-028",
+      "p": [
+        -40.4,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-029",
+      "p": [
+        -38.8,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-030",
+      "p": [
+        -37.2,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-031",
+      "p": [
+        -35.6,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-032",
+      "p": [
+        -34,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-033",
+      "p": [
+        -32.4,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-034",
+      "p": [
+        -30.8,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-035",
+      "p": [
+        -29.2,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-036",
+      "p": [
+        -27.6,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-037",
+      "p": [
+        -40.4,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-038",
+      "p": [
+        -38.8,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-039",
+      "p": [
+        -37.2,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-040",
+      "p": [
+        -35.6,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-041",
+      "p": [
+        -34,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-042",
+      "p": [
+        -32.4,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-043",
+      "p": [
+        -30.8,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-044",
+      "p": [
+        -29.2,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-045",
+      "p": [
+        -27.6,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-046",
+      "p": [
+        -40.4,
+        49
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-047",
+      "p": [
+        -38.8,
+        49
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-048",
+      "p": [
+        -37.2,
+        49
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-049",
+      "p": [
+        -35.6,
+        49
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-050",
+      "p": [
+        -34,
+        49
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-051",
+      "p": [
+        -32.4,
+        49
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-052",
+      "p": [
+        -30.8,
+        49
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-053",
+      "p": [
+        -29.2,
+        49
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-054",
+      "p": [
+        -27.6,
+        49
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-055",
+      "p": [
+        -40.4,
+        50.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-056",
+      "p": [
+        -12.4,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-057",
+      "p": [
+        -10.8,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-058",
+      "p": [
+        -9.2,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-059",
+      "p": [
+        -7.6,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-060",
+      "p": [
+        -6,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-061",
+      "p": [
+        -4.4,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-062",
+      "p": [
+        -2.8,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-063",
+      "p": [
+        -1.1999999999999993,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-064",
+      "p": [
+        0.40000000000000036,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-065",
+      "p": [
+        -12.4,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-066",
+      "p": [
+        -10.8,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-067",
+      "p": [
+        -9.2,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-068",
+      "p": [
+        -7.6,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-069",
+      "p": [
+        -6,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-070",
+      "p": [
+        -4.4,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-071",
+      "p": [
+        -2.8,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-072",
+      "p": [
+        -1.1999999999999993,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-073",
+      "p": [
+        0.40000000000000036,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-074",
+      "p": [
+        -12.4,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-075",
+      "p": [
+        -10.8,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-076",
+      "p": [
+        -9.2,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-077",
+      "p": [
+        -7.6,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-078",
+      "p": [
+        -6,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-079",
+      "p": [
+        -4.4,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-080",
+      "p": [
+        -2.8,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-081",
+      "p": [
+        -1.1999999999999993,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-082",
+      "p": [
+        0.40000000000000036,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-083",
+      "p": [
+        -12.4,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-084",
+      "p": [
+        -10.8,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-085",
+      "p": [
+        -9.2,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-086",
+      "p": [
+        -7.6,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-087",
+      "p": [
+        -6,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-088",
+      "p": [
+        -4.4,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-089",
+      "p": [
+        -2.8,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-090",
+      "p": [
+        -1.1999999999999993,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-091",
+      "p": [
+        0.40000000000000036,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-092",
+      "p": [
+        -12.4,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-093",
+      "p": [
+        -10.8,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-094",
+      "p": [
+        -9.2,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-095",
+      "p": [
+        -7.6,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-096",
+      "p": [
+        -6,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-097",
+      "p": [
+        -4.4,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-098",
+      "p": [
+        -2.8,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-099",
+      "p": [
+        -1.1999999999999993,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-100",
+      "p": [
+        0.40000000000000036,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-101",
+      "p": [
+        -12.4,
+        49
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-102",
+      "p": [
+        -10.8,
+        49
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-103",
+      "p": [
+        -9.2,
+        49
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-104",
+      "p": [
+        -7.6,
+        49
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-105",
+      "p": [
+        -6,
+        49
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-106",
+      "p": [
+        -4.4,
+        49
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-107",
+      "p": [
+        -2.8,
+        49
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-108",
+      "p": [
+        -1.1999999999999993,
+        49
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-109",
+      "p": [
+        0.40000000000000036,
+        49
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-110",
+      "p": [
+        -12.4,
+        50.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-111",
+      "p": [
+        16.6,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-112",
+      "p": [
+        18.2,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-113",
+      "p": [
+        19.8,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-114",
+      "p": [
+        21.4,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-115",
+      "p": [
+        23,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-116",
+      "p": [
+        24.6,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-117",
+      "p": [
+        26.2,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-118",
+      "p": [
+        27.8,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-119",
+      "p": [
+        29.4,
+        41
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-120",
+      "p": [
+        16.6,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-121",
+      "p": [
+        18.2,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-122",
+      "p": [
+        19.8,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-123",
+      "p": [
+        21.4,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-124",
+      "p": [
+        23,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-125",
+      "p": [
+        24.6,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-126",
+      "p": [
+        26.2,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-127",
+      "p": [
+        27.8,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-128",
+      "p": [
+        29.4,
+        42.6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-129",
+      "p": [
+        16.6,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-130",
+      "p": [
+        18.2,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-131",
+      "p": [
+        19.8,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-132",
+      "p": [
+        21.4,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-133",
+      "p": [
+        23,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-134",
+      "p": [
+        24.6,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-135",
+      "p": [
+        26.2,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-136",
+      "p": [
+        27.8,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-137",
+      "p": [
+        29.4,
+        44.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-138",
+      "p": [
+        16.6,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-139",
+      "p": [
+        18.2,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-140",
+      "p": [
+        19.8,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-141",
+      "p": [
+        21.4,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-142",
+      "p": [
+        23,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-143",
+      "p": [
+        24.6,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-144",
+      "p": [
+        26.2,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-145",
+      "p": [
+        27.8,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-146",
+      "p": [
+        29.4,
+        45.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-147",
+      "p": [
+        16.6,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-148",
+      "p": [
+        18.2,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-149",
+      "p": [
+        19.8,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-150",
+      "p": [
+        21.4,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-151",
+      "p": [
+        23,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-152",
+      "p": [
+        24.6,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-153",
+      "p": [
+        26.2,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-154",
+      "p": [
+        27.8,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-155",
+      "p": [
+        29.4,
+        47.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-156",
+      "p": [
+        16.6,
+        49
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-157",
+      "p": [
+        18.2,
+        49
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-158",
+      "p": [
+        19.8,
+        49
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-159",
+      "p": [
+        21.4,
+        49
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tess_grand_trial-160",
+      "p": [
+        23,
+        49
+      ],
+      "yaw": 0
+    }
+  ],
+  "fences": [
+    {
+      "a": [
+        -82,
+        -77
+      ],
+      "b": [
+        82,
+        -77
+      ]
+    },
+    {
+      "a": [
+        82,
+        -77
+      ],
+      "b": [
+        82,
+        77
+      ]
+    },
+    {
+      "a": [
+        82,
+        77
+      ],
+      "b": [
+        -82,
+        77
+      ]
+    },
+    {
+      "a": [
+        -82,
+        77
+      ],
+      "b": [
+        -82,
+        -77
+      ]
+    },
+    {
+      "a": [
+        -82,
+        20
+      ],
+      "b": [
+        -16,
+        20
+      ]
+    },
+    {
+      "a": [
+        20,
+        20
+      ],
+      "b": [
+        82,
+        20
+      ]
+    },
+    {
+      "a": [
+        -82,
+        0
+      ],
+      "b": [
+        -32,
+        0
+      ]
+    },
+    {
+      "a": [
+        2,
+        0
+      ],
+      "b": [
+        82,
+        0
+      ]
+    },
+    {
+      "a": [
+        -82,
+        -25
+      ],
+      "b": [
+        -2,
+        -25
+      ]
+    },
+    {
+      "a": [
+        32,
+        -25
+      ],
+      "b": [
+        82,
+        -25
+      ]
+    },
+    {
+      "a": [
+        -22,
+        -63
+      ],
+      "b": [
+        32,
+        -63
+      ]
+    },
+    {
+      "a": [
+        32,
+        -63
+      ],
+      "b": [
+        32,
+        -40
+      ]
+    },
+    {
+      "a": [
+        32,
+        -40
+      ],
+      "b": [
+        22,
+        -40
+      ]
+    },
+    {
+      "a": [
+        -12,
+        -40
+      ],
+      "b": [
+        -22,
+        -40
+      ]
+    },
+    {
+      "a": [
+        -22,
+        -40
+      ],
+      "b": [
+        -22,
+        -63
+      ]
+    }
+  ],
+  "obstacles": [
+    {
+      "p": [
+        -69,
+        53
+      ],
+      "r": 3
+    },
+    {
+      "p": [
+        69,
+        48
+      ],
+      "r": 3
+    }
+  ],
+  "gates": [
+    {
+      "id": "field_passage_1",
+      "a": [
+        -16,
+        20
+      ],
+      "b": [
+        20,
+        20
+      ],
+      "open": true
+    },
+    {
+      "id": "field_passage_2",
+      "a": [
+        -32,
+        0
+      ],
+      "b": [
+        2,
+        0
+      ],
+      "open": true
+    },
+    {
+      "id": "field_passage_3",
+      "a": [
+        -2,
+        -25
+      ],
+      "b": [
+        32,
+        -25
+      ],
+      "open": true
+    },
+    {
+      "id": "pen_entry",
+      "a": [
+        -12,
+        -40
+      ],
+      "b": [
+        22,
+        -40
+      ],
+      "open": true
+    }
+  ],
+  "pen": [
+    [
+      -22,
+      -63
+    ],
+    [
+      32,
+      -63
+    ],
+    [
+      32,
+      -40
+    ],
+    [
+      -22,
+      -40
+    ]
+  ],
+  "dwell": 1,
+  "objective": "Gather 160 sheep from three groups and guide them through the open field passages and into the final pen.",
+  "tutorial": [
+    {
+      "id": "orient",
+      "trigger": "move",
+      "text": "Cast wide behind the three groups. Gather at walking pace before driving the flock."
+    },
+    {
+      "id": "lane",
+      "trigger": "gate",
+      "text": "Leave room to turn at each opening. Use the far side to regroup before moving on."
+    },
+    {
+      "id": "rescue",
+      "trigger": "win",
+      "text": "Check every field for strays; circle behind them and guide them into the pen."
+    }
+  ],
+  "environment": "romney_marsh"
+}
