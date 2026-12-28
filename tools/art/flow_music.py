@@ -1,5 +1,5 @@
 """Three original loops that play together in Breakaway: hooves, strings, lift.
-16 beats at 128, 22,050 Hz mono, written back to back to assets/flow.bank."""
+16 beats at 128, 22,050 Hz mono, written back to back to assets/flow.pcm."""
 import numpy as np
 R=22050;BEAT=60/128;N=int(R*BEAT*16);TAIL=256
 rng=np.random.default_rng(4)
@@ -41,4 +41,4 @@ for x,peak in((hoof,.8),(strings,.62),(lift,.62)):
     x=np.tanh(x/np.abs(x).max()*1.5);x=x/np.abs(x).max()*peak
     out+=(np.r_[x,x[:TAIL]]*32767).astype('<i2').tobytes()
     print(N,round(float(np.sqrt((x**2).mean())),3),'seam',round(float(abs(x[0]-x[-1])),3))
-open('assets/flow.bank','wb').write(out);print(len(out))
+open('assets/flow.pcm','wb').write(out);print(len(out))

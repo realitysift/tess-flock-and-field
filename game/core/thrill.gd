@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## What a breakaway and the flow feel like: music that builds, a heartbeat,
 ## a warning over the ewe, speed lines and a bar. It never moves an animal.
-const BANK:="res://assets/flow.bank"
+const BANK:="res://assets/flow.pcm"
 const FRAMES:=165375
 const TAIL:=256
 const FACE:=preload("res://assets/fonts/Poppins-Bold.ttf")
