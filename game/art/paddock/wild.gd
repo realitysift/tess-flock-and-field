@@ -1,0 +1,234 @@
+extends MultiMeshInstance3D
+## Deep, soft, late-summer grass for First Paddock, tall enough to hide a
+## collie's legs. Same interface as meadow.gd. Thick clumps wrap round the dog,
+## a second thin layer of broad tussocks carries the field into the distance,
+## and drifts of foxglove and cow parsley stand along the edges.
+const N=preload("res://game/art/nature.gd")
+const TILE:=21.0
+const FAR:=58.0
+const COUNT=[0,6200,9600]
+const TUSSOCKS=[0,2600,4200]
+var ground:ShaderMaterial
+var distance_:MultiMeshInstance3D
+var drifts:Array[MultiMeshInstance3D]=[]
+const CODE="""
+shader_type spatial;
+render_mode skip_vertex_transform,cull_disabled,specular_disabled;
+uniform vec3 focus;
+uniform vec3 dog;
+uniform vec4 area;
+uniform vec4 mask_area;
+uniform vec3 to_sun;
+uniform float tile=21.;
+uniform bool far_=false;
+uniform sampler2D pasture_mask : filter_linear, repeat_disable;
+uniform sampler2D relief : filter_linear, repeat_disable;
+uniform vec4 relief_area;
+varying float sunny;
+varying float up;
+varying float shade;
+varying float gleam;
+varying float seed;
+varying vec3 spot;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+void vertex(){
+	vec2 seat=MODEL_MATRIX[3].xz;
+	vec2 at=seat+tile*floor((focus.xz-seat)/tile+.5);
+	float away=distance(at,focus.xz);
+	float drift=noise(at*.19+3.);
+	float fleck=hash(floor(at*3.));
+	float inside=step(area.x,at.x)*step(area.y,at.y)*step(at.x,area.z)*step(at.y,area.w);
+	vec2 mask=textureLod(pasture_mask,(at-mask_area.xy)/mask_area.zw,0.).rg;
+	sunny=mask.r;
+	float reach=far_?smoothstep(5.6,9.4,away+2.*(drift-.5))*(1.-smoothstep(tile*.36,tile*.49,away)):1.-smoothstep(6.4,10.2,away+2.*(drift-.5));
+	float grow=inside*reach*mix(.62,1.16,drift)*(1.-smoothstep(.10,.62,mask.g+.4*(fleck-.5)));
+	// Never let a blade stand right against the lens.
+	grow*=smoothstep(.7,1.7,distance(at,CAMERA_POSITION_WORLD.xz));
+	up=UV.y;
+	seed=UV.x;
+	shade=noise(at*.7)*.55+fleck*.45;
+	// Slow waves cross the whole field together, small flutter on top.
+	float gust=noise(at*.09+vec2(TIME*.42,TIME*.17));
+	gleam=smoothstep(.45,.85,gust);
+	vec2 bend=vec2(.66,.27)*(gust-.22)*.30+vec2(sin(TIME*2.1+at.x*1.7),cos(TIME*1.8+at.y*1.5))*.016;
+	vec2 press=at-dog.xz;
+	float near=1.-smoothstep(.10,.62,length(press));
+	bend+=normalize(press+vec2(.001))*near*.26;
+	vec3 v=(MODEL_MATRIX*vec4(VERTEX*grow,0.)).xyz;
+	v.xz+=bend*up*up*grow;
+	v.y*=1.-.38*near;
+	v.y-=dot(bend,bend)*.55*up*grow;
+	v+=vec3(at.x,textureLod(relief,(at-relief_area.xy+.5)/relief_area.zw,0.).r*inside,at.y);
+	spot=v;
+	VERTEX=(VIEW_MATRIX*vec4(v,1.)).xyz;
+}
+void fragment(){
+	vec3 turf=mix(vec3(.285,.345,.215),vec3(.555,.575,.355),sunny);
+	vec3 tip=mix(vec3(.50,.565,.345),vec3(.775,.750,.525),clamp(sunny*.65+shade*.45,0.,1.));
+	vec3 c=mix(turf*.62,tip,smoothstep(0.,1.,up)*.92+.03);
+	// Pale dry seed heads on a few blades.
+	c=mix(c,vec3(.86,.79,.60),seed*smoothstep(.55,.85,up)*.7);
+	c*=1.+.13*gleam*up;
+	// Far tussocks melt into the painted ground.
+	if(far_) c=mix(turf*.94,c,.30+.42*up);
+	ALBEDO=c;
+	ROUGHNESS=1.;
+	vec3 look=normalize(spot-CAMERA_POSITION_WORLD);
+	float through=pow(max(dot(look,to_sun),0.),3.);
+	EMISSION=vec3(.95,.86,.55)*up*up*(.045+.20*through)*(far_?.5:1.);
+	NORMAL=normalize((VIEW_MATRIX*vec4(0.,1.,0.,0.)).xyz);
+}
+"""
+const STEMS="""
+shader_type spatial;
+render_mode skip_vertex_transform,cull_disabled,specular_disabled;
+uniform vec3 petal=vec3(1.);
+void vertex(){
+	vec3 foot=MODEL_MATRIX[3].xyz;
+	float gust=sin(TIME*.9+foot.x*.35+foot.z*.21)*.6+sin(TIME*2.3+foot.x*1.7)*.25;
+	vec3 v=(MODEL_MATRIX*vec4(VERTEX,0.)).xyz;
+	v.xz+=vec2(.9,.38)*(gust+.3)*.055*v.y*v.y;
+	v*=smoothstep(.8,1.9,distance(foot.xz,CAMERA_POSITION_WORLD.xz));
+	VERTEX=(VIEW_MATRIX*vec4(foot+v,1.)).xyz;
+}
+void fragment(){
+	vec3 c=COLOR.rgb;
+	float bloom=smoothstep(-.02,.10,max(c.r,c.b)-c.g+.0)+step(.8,c.g);
+	ALBEDO=mix(c*vec3(.80,.86,.78),c*petal,clamp(bloom,0.,1.));
+	ROUGHNESS=1.;
+	EMISSION=ALBEDO*.12;
+	NORMAL=normalize((VIEW_MATRIX*vec4(0.,1.,0.,0.)).xyz);
+}
+"""
+
+static func clump(broad:bool)->ArrayMesh:
+	var v:=PackedVector3Array()
+	var uv:=PackedVector2Array()
+	for i in (6 if broad else 7):
+		var a:=i*2.39996
+		var d:=Vector3(cos(a),0,sin(a))
+		var side:=d.cross(Vector3.UP).rotated(Vector3.UP,.7*(i%3-1))*(.030 if broad else .0082+.0016*(i%3))
+		var foot:=d*((.05+.050*i) if broad else (.018+.021*i))-Vector3.UP*.01
+		var tall:float=(.29+.035*((i*5)%4)) if broad else (.255+.052*((i*5)%4))
+		var arch:float=.05+.028*((i*3)%5)
+		var seed_:=1. if i==3 else 0.
+		var knee:=foot+d*arch*.32+Vector3.UP*tall*.58
+		var tip:=foot+d*arch+Vector3.UP*tall
+		if broad:
+			for p in [[foot-side,0.],[foot+side,0.],[tip,1.]]:
+				v.append(p[0]);uv.append(Vector2(seed_*.4,p[1]))
+			continue
+		for p in [[foot-side,0.],[foot+side,0.],[knee+side*.85,.58],[foot-side,0.],[knee+side*.85,.58],[knee-side*.85,.58],[knee-side*.85,.58],[knee+side*.85,.58],[tip,1.]]:
+			v.append(p[0]);uv.append(Vector2(seed_,p[1]))
+	var arrays:=[]
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX]=v
+	arrays[Mesh.ARRAY_TEX_UV]=uv
+	var n:=PackedVector3Array()
+	n.resize(v.size())
+	n.fill(Vector3.UP)
+	arrays[Mesh.ARRAY_NORMAL]=n
+	var mesh:=ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	return mesh
+
+func scatter(count:int,tile:float,broad:bool,seed_:int)->MultiMesh:
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=seed_
+	var mm:=MultiMesh.new()
+	mm.transform_format=MultiMesh.TRANSFORM_3D
+	mm.mesh=clump(broad)
+	mm.instance_count=count
+	for i in count:
+		var turn:=Basis(Vector3.UP,rng.randf_range(0,TAU)).scaled(Vector3.ONE*rng.randf_range(.78,1.24))
+		mm.set_instance_transform(i,Transform3D(turn,Vector3(rng.randf_range(-tile,tile)*.5,0,rng.randf_range(-tile,tile)*.5)))
+	mm.custom_aabb=AABB(Vector3(-300,-1,-300),Vector3(600,6,600))
+	return mm
+
+func plant(world,quality:int):
+	name="Meadow"
+	physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
+	cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	multimesh=scatter(COUNT[2],TILE,false,5)
+	var s:=Shader.new()
+	s.code=CODE
+	ground=ShaderMaterial.new()
+	ground.shader=s
+	var mask:Rect2=world.village.area
+	var b:Rect2=world.bounds
+	ground.set_shader_parameter("tile",TILE)
+	ground.set_shader_parameter("to_sun",world.sun.global_basis.z)
+	ground.set_shader_parameter("mask_area",Vector4(mask.position.x,mask.position.y,mask.size.x,mask.size.y))
+	ground.set_shader_parameter("pasture_mask",ImageTexture.create_from_image(world.village.stain))
+	ground.set_shader_parameter("area",Vector4(b.position.x,b.position.y,b.end.x,b.end.y))
+	ground.set_shader_parameter("relief",world.relief.texture())
+	ground.set_shader_parameter("relief_area",Vector4(world.relief.origin.x,world.relief.origin.y,world.relief.size.x,world.relief.size.y))
+	material_override=ground
+	distance_=MultiMeshInstance3D.new()
+	distance_.name="Tussocks"
+	distance_.physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
+	distance_.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	distance_.multimesh=scatter(TUSSOCKS[2],FAR,true,9)
+	var thin:=ground.duplicate() as ShaderMaterial
+	thin.set_shader_parameter("far_",true)
+	thin.set_shader_parameter("tile",FAR)
+	distance_.material_override=thin
+	add_child(distance_)
+	flowers(world)
+	tier(quality)
+
+# Threes and fives along the verges, a few loose drifts out in the open, and
+# none between the start, the flock and the gate.
+func flowers(world):
+	var b:Rect2=world.bounds
+	var sites:=[]
+	for k in 26:
+		var t:=N.spread(k)
+		var inset:=1.0+1.9*N.spread(k,.31)
+		var p:Vector2=[Vector2(b.position.x+inset,lerpf(b.position.y,b.end.y,t)),Vector2(b.end.x-inset,lerpf(b.position.y,b.end.y,t)),Vector2(lerpf(b.position.x,b.end.x,t),b.end.y-inset)][k%3]
+		sites.append([p,5+k%4])
+	for p in [Vector2(-5.4,10.6),Vector2(5.9,11.7),Vector2(-9.5,3.2),Vector2(10.8,4.6),Vector2(-13.,-7.),Vector2(14.,-6.)]: sites.append([p,7])
+	var beds:={"foxglove":[],"parsley":[]}
+	for k in sites.size():
+		var kind:String="parsley" if k%3==1 else "foxglove"
+		for i in sites[k][1]:
+			var p:Vector2=sites[k][0]+N.sunflower(i,.40,k*1.3)
+			if not b.grow(-.35).has_point(p) or world.village.sample(p).g>.2: continue
+			var size:float=.62+.42*N.spread(i,k*.23)
+			beds[kind].append(Transform3D(Basis(Vector3.UP,i*2.4+k).scaled(Vector3.ONE*size),Vector3(p.x,world.ground_height(p),p.y)))
+	for kind in beds:
+		var mm:=MultiMesh.new()
+		mm.transform_format=MultiMesh.TRANSFORM_3D
+		mm.mesh=preload("res://game/art/wildflowers.gd").new().mesh(kind)
+		mm.instance_count=beds[kind].size()
+		for i in mm.instance_count: mm.set_instance_transform(i,beds[kind][i])
+		var node:=MultiMeshInstance3D.new()
+		node.name=kind.capitalize()
+		node.multimesh=mm
+		node.physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
+		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var m:=ShaderMaterial.new()
+		m.shader=Shader.new()
+		m.shader.code=STEMS
+		m.set_shader_parameter("petal",Vector3(.80,1.0,1.42) if kind=="foxglove" else Vector3.ONE)
+		node.material_override=m
+		add_child(node)
+		drifts.append(node)
+
+func tier(quality:int,relief:=0):
+	visible=quality>0
+	var sparse=get_parent().game.world.get_node_or_null("tuft") if get_parent() else null
+	if sparse and quality>0: sparse.multimesh.visible_instance_count=0
+	var cut:float=[1.0,.6,.36][relief]
+	multimesh.visible_instance_count=int(COUNT[quality]*cut)
+	distance_.multimesh.visible_instance_count=int(TUSSOCKS[quality]*cut)
+	for node in drifts: node.visible=relief<2
+
+func follow(eye:Vector3,dog:Vector3):
+	if not visible: return
+	ground.set_shader_parameter("focus",dog.lerp(eye,.57))
+	ground.set_shader_parameter("dog",dog)
+	var out:=eye-dog
+	distance_.material_override.set_shader_parameter("focus",dog+out*3.2)
+	distance_.material_override.set_shader_parameter("dog",dog)

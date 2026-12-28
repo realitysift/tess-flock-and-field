@@ -39,14 +39,17 @@ func _box_color(color:Color,radius:int=12)->StyleBoxFlat:
 		color=Color(.42*depth+.06,.24*depth+.03,.125*depth+.02,color.a)
 	var b:=super._box_color(color,radius)
 	b.border_color=Color("e0a75c8c")
+	if screen=="active":
+		b.bg_color.a*=.68
+		b.border_color.a*=.6
 	b.set_corner_radius_all(maxi(radius,16))
 	return b
 
 func _action_style(active:bool,glyph:=false)->StyleBoxFlat:
 	var b:=super._action_style(active,glyph)
-	b.bg_color=Color("e07a22") if active else Color("5a341cec")
-	b.border_color=BUTTER if active else Color("e6b46ecc")
-	b.shadow_color=Color("2a140a88")
+	b.bg_color=Color("e07a22") if active else Color("4a2c1aa8")
+	b.border_color=BUTTER if active else Color("f0d2a088")
+	b.shadow_color=Color("2a140a40")
 	return b
 
 func plank(color:Color,edge:Color,pressed:=false)->StyleBoxFlat:

@@ -13,6 +13,7 @@ const BEAM="""
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 uniform vec3 to_sun;
+uniform float glow_=.36;
 varying vec3 spot;
 void vertex(){
 	vec3 lens=CAMERA_POSITION_WORLD-VERTEX;
@@ -29,7 +30,7 @@ void fragment(){
 	// Air glows most when you look toward the sun.
 	float toward=.30+.70*pow(max(dot(look/far,to_sun),0.),2.);
 	float glow=edge*edge*streak*along*toward*smoothstep(2.5,9.,far)*(.86+.14*sin(TIME*.23+s));
-	ALBEDO=vec3(1.,.77,.46)*glow*.36;
+	ALBEDO=vec3(1.,.77,.46)*glow*glow_;
 	ALPHA=1.;
 }
 """
@@ -104,6 +105,12 @@ func setup(world):
 	air.adjustment_contrast=1.05
 	air.adjustment_saturation=1.10
 	air.adjustment_brightness=1.0
+	if world.wild:
+		# Pale and gentle: lifted shadows, cream whites, quieter colour.
+		beams.material_override.set_shader_parameter("glow_",.15)
+		curve.colors=PackedColorArray([Color(.050,.056,.066),Color(.285,.288,.286),Color(.590,.582,.556),Color(.985,.972,.935)])
+		air.adjustment_contrast=1.0
+		air.adjustment_saturation=.90
 
 func _sheet(mesh:ArrayMesh,code:String,sun:Vector3)->MeshInstance3D:
 	var node:=MeshInstance3D.new()

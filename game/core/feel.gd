@@ -42,14 +42,14 @@ func setup(owner_game):
 	name="Feel"
 	physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
 	fur=preload("res://game/art/fur.gd").new()
-	meadow=preload("res://game/art/meadow.gd").new()
+	meadow=preload("res://game/art/paddock/wild.gd").new() if game.world.wild else preload("res://game/art/meadow.gd").new()
 	add_child(meadow)
 	if not game.sim.mud.is_empty():
 		mud=Mud.new()
 		add_child(mud)
 		mud.lay(game)
 	meadow.plant(game.world,game.world.quality)
-	if game.sim.level.get("mood","")=="evening" and game.world.air:
+	if (game.world.wild or game.sim.level.get("mood","")=="evening") and game.world.air:
 		mood=preload("res://game/art/mood.gd").new()
 		add_child(mood)
 		mood.setup(game.world)

@@ -132,12 +132,12 @@ func run():
 		var tag:="farm-%d-"%(n+1)
 		var spawn:Vector2=game.sim.dog.p
 		var pen=game.sim.gaps[-1]
-		await view(tag+"a-start",spawn,0.0,.355)
+		await view(tag+"a-start",spawn,0.0,game.home_pitch)
 		if size_=="": await view(tag+"b-gate",(pen[0]+pen[1])*.5+Vector2(0,7),.2,.32)
 		if size_=="": await view(tag+"c-behind",spawn,PI*.75,.30)
 		await view(tag+"d-map",spawn,0.0,1.08)
 		if n==0:
-			await view(tag+"a-start",spawn,0.0,.355)
+			await view(tag+"a-start",spawn,0.0,game.home_pitch)
 			if size_=="":
 				game.hud.praise("5 in a row!",.8)
 				await create_timer(.35).timeout

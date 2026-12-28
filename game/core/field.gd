@@ -34,6 +34,7 @@ var nip:=false
 var yaw:=0.0
 var recentering:=false
 var target_yaw:=0.0
+var home_pitch:=0.355
 var pitch:=0.355
 var camera_pitch:=0.355
 var camera_distance:=4.2
@@ -191,7 +192,8 @@ func begin(i:int,title:=false,practice:=false):
 	feel.setup(self)
 	yaw=sim.dog.yaw
 	recentering=false
-	pitch=0.355
+	home_pitch=.29 if world.wild else .355
+	pitch=home_pitch
 	camera_distance=4.2
 	stars=0
 	countdown=0
@@ -384,7 +386,7 @@ func command(name_:String,value:Variant=true):
 					settle_view()
 					target_yaw=sim.dog.yaw
 					recentering=true
-					pitch=0.355
+					pitch=home_pitch
 				"skip": hint_closed=true;update_hud()
 
 func _notification(what):
