@@ -108,9 +108,9 @@ func setup(world):
 	if world.wild:
 		# Pale and gentle: lifted shadows, cream whites, quieter colour.
 		beams.material_override.set_shader_parameter("glow_",.15)
-		curve.colors=PackedColorArray([Color(.050,.056,.066),Color(.285,.288,.286),Color(.590,.582,.556),Color(.985,.972,.935)])
-		air.adjustment_contrast=1.0
-		air.adjustment_saturation=.90
+		curve.colors=PackedColorArray([Color(.022,.026,.036),Color(.245,.250,.250),Color(.590,.582,.556),Color(.985,.972,.935)])
+		air.adjustment_contrast=1.06
+		air.adjustment_saturation=.98
 
 func _sheet(mesh:ArrayMesh,code:String,sun:Vector3)->MeshInstance3D:
 	var node:=MeshInstance3D.new()

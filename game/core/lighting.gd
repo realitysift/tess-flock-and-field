@@ -264,13 +264,13 @@ func golden_hour():
 		if wild:
 			# Thin early sun through haze. Nothing hard, nothing loud.
 			sun.light_color=Color("fff0d8")
-			sun.light_energy=.80
-			sun.shadow_opacity=.50
+			sun.light_energy=.90
+			sun.shadow_opacity=.58
 			sun.shadow_blur=1.9
 			air.ambient_light_color=Color("dbe4ea")
-			air.ambient_light_energy=.58
+			air.ambient_light_energy=.52
 			air.fog_light_color=Color("dfe0d6")
-			air.fog_density=.0068
+			air.fog_density=.0046
 			dome.set_shader_parameter("to_sun",sun.global_basis.z)
 			return
 		if mere:

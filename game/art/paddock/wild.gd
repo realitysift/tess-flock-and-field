@@ -6,7 +6,7 @@ extends MultiMeshInstance3D
 const N=preload("res://game/art/nature.gd")
 const TILE:=21.0
 const FAR:=58.0
-const COUNT=[0,6200,9600]
+const COUNT=[0,7600,11800]
 const TUSSOCKS=[0,2600,4200]
 var ground:ShaderMaterial
 var distance_:MultiMeshInstance3D
@@ -42,7 +42,7 @@ void vertex(){
 	vec2 mask=textureLod(pasture_mask,(at-mask_area.xy)/mask_area.zw,0.).rg;
 	sunny=mask.r;
 	float reach=far_?smoothstep(5.6,9.4,away+2.*(drift-.5))*(1.-smoothstep(tile*.36,tile*.49,away)):1.-smoothstep(6.4,10.2,away+2.*(drift-.5));
-	float grow=inside*reach*mix(.62,1.16,drift)*(1.-smoothstep(.10,.62,mask.g+.4*(fleck-.5)));
+	float grow=inside*reach*mix(.74,1.14,drift)*(1.-smoothstep(.10,.62,mask.g+.4*(fleck-.5)));
 	// Never let a blade stand right against the lens.
 	grow*=smoothstep(.7,1.7,distance(at,CAMERA_POSITION_WORLD.xz));
 	up=UV.y;
@@ -53,11 +53,11 @@ void vertex(){
 	gleam=smoothstep(.45,.85,gust);
 	vec2 bend=vec2(.66,.27)*(gust-.22)*.30+vec2(sin(TIME*2.1+at.x*1.7),cos(TIME*1.8+at.y*1.5))*.016;
 	vec2 press=at-dog.xz;
-	float near=1.-smoothstep(.10,.62,length(press));
-	bend+=normalize(press+vec2(.001))*near*.26;
+	float near=1.-smoothstep(.05,.40,length(press));
+	bend+=normalize(press+vec2(.001))*near*.12;
 	vec3 v=(MODEL_MATRIX*vec4(VERTEX*grow,0.)).xyz;
 	v.xz+=bend*up*up*grow;
-	v.y*=1.-.38*near;
+	v.y*=1.-.12*near;
 	v.y-=dot(bend,bend)*.55*up*grow;
 	v+=vec3(at.x,textureLod(relief,(at-relief_area.xy+.5)/relief_area.zw,0.).r*inside,at.y);
 	spot=v;
@@ -66,7 +66,7 @@ void vertex(){
 void fragment(){
 	vec3 turf=mix(vec3(.285,.345,.215),vec3(.555,.575,.355),sunny);
 	vec3 tip=mix(vec3(.50,.565,.345),vec3(.775,.750,.525),clamp(sunny*.65+shade*.45,0.,1.));
-	vec3 c=mix(turf*.62,tip,smoothstep(0.,1.,up)*.92+.03);
+	vec3 c=mix(turf*.55,tip,smoothstep(0.,1.,up)*.92+.03);
 	// Pale dry seed heads on a few blades.
 	c=mix(c,vec3(.86,.79,.60),seed*smoothstep(.55,.85,up)*.7);
 	c*=1.+.13*gleam*up;
@@ -110,7 +110,7 @@ static func clump(broad:bool)->ArrayMesh:
 		var d:=Vector3(cos(a),0,sin(a))
 		var side:=d.cross(Vector3.UP).rotated(Vector3.UP,.7*(i%3-1))*(.030 if broad else .0095+.0018*(i%3))
 		var foot:=d*((.05+.050*i) if broad else (.018+.021*i))-Vector3.UP*.01
-		var tall:float=(.29+.035*((i*5)%4)) if broad else (.255+.052*((i*5)%4))
+		var tall:float=(.29+.035*((i*5)%4)) if broad else (.31+.058*((i*5)%4))
 		var arch:float=.05+.028*((i*3)%5)
 		var seed_:=1. if i==3 else 0.
 		var knee:=foot+d*arch*.32+Vector3.UP*tall*.58
@@ -211,7 +211,7 @@ func flowers(world):
 		var m:=ShaderMaterial.new()
 		m.shader=Shader.new()
 		m.shader.code=STEMS
-		m.set_shader_parameter("petal",Vector3(.80,1.0,1.42) if kind=="foxglove" else Vector3.ONE)
+		m.set_shader_parameter("petal",Vector3(.78,.92,1.28) if kind=="foxglove" else Vector3.ONE)
 		node.material_override=m
 		add_child(node)
 		drifts.append(node)
