@@ -5,6 +5,8 @@ blender -b --factory-startup --python-exit-code 1 -P tools/art/export_animals.py
 Each dog has a painted mesh (Paint, Finish) and editable three-point hair
 curves (Pigment, Width). The closest surface triangle supplies the binding
 for each lock, so combing the guides does not require repainting weights.
+The ewe uses one skinned Oat surface. Its Fleece colours also tell the
+wool shader where to stop at the face, ears and ankles.
 """
 import hashlib
 import json
@@ -145,8 +147,14 @@ def export(entry):
                               export_force_sampling=False, export_yup=True)
     glb = file.read_bytes()
     g = json.loads(glb[20:20+struct.unpack_from('<I', glb, 12)[0]])
+    # Losing the vertex group names can leave a mesh with weights but no skin.
+    skin, = g['skins']
+    joints = [g['nodes'][i]['name'] for i in skin['joints']]
+    assert len(joints) == (29 if is_dog else 15)
+    assert set(joints) == set(rig.data.bones.keys())
+    assert any(n.get('skin') == 0 and n.get('mesh') == 0 for n in g['nodes'])
     part, = g['meshes'][0]['primitives']
-    assert 'COLOR_0' in part['attributes']
+    assert {'COLOR_0', 'JOINTS_0', 'WEIGHTS_0'} <= part['attributes'].keys()
     access = g['accessors']
     count = access[part['indices']]['count'] // 3
     assert count <= (25000 if is_dog else 3112), count
@@ -159,7 +167,7 @@ def export(entry):
     entry.update(triangles=count, sha256=hashlib.sha256(glb).hexdigest())
     print('MODEL', name, count, len(glb))
     if is_dog:
-        write_bank([g['nodes'][i]['name'] for i in g['skins'][0]['joints']])
+        write_bank(joints)
         entry['bank'] = dict(path='assets/dogs.bank', sha256=hashlib.sha256(BANK.read_bytes()).hexdigest())
 
 
@@ -167,6 +175,6 @@ if __name__ == '__main__':
     manifest = ASSETS / 'manifest.json'
     data = json.loads(manifest.read_bytes())
     for item in data['assets']:
-        if item['id'] in ('tess',):
+        if item['id'] in ('tess', 'sheep'):
             export(item)
     manifest.write_text(json.dumps(data, indent=2) + '\n')

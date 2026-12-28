@@ -56,7 +56,7 @@
       "path": "assets/sheep.glb",
       "source": "tools/art/source/sheep.blend",
       "license": "AJ Labs original game asset. All rights reserved.",
-      "triangles": 3112,
+      "triangles": 3070,
       "materials": [
         "Oat"
       ],
@@ -92,7 +92,7 @@
           "loop": true
         }
       },
-      "sha256": "aba6a38f76be5e6db7b039f6f2685e2e2e43bd0933c952b2b0806abd7e029326"
+      "sha256": "cbc34ffa4d7f522b32445ffa9ee7107e81ab01880f957dc54e4dc6ebc36ea508"
     },
     {
       "id": "smock_mill",

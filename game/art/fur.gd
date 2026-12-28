@@ -238,7 +238,7 @@ static func rooted(mesh:Mesh)->ArrayMesh:
 
 const WOOL="""
 shader_type spatial;
-render_mode cull_disabled,specular_disabled;
+render_mode cull_back,specular_disabled,diffuse_lambert_wrap;
 uniform float shell=0.;
 uniform vec3 tint:source_color=vec3(1.);
 varying vec3 rest;
@@ -249,20 +249,21 @@ float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 	mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 void vertex(){
 	rest=vec3(UV,UV2.x);
-	// Body only. Face, ears and legs keep their short hair.
-	wool=smoothstep(.10,.30,dot(COLOR.rgb,vec3(.33)))*smoothstep(.27,.36,rest.y)*smoothstep(-.47,-.40,rest.z);
+	// Follow the painted wool down the brisket and over the poll.
+	// Keep the ear rims, dark cheeks and lower legs clear of curls.
+	wool=smoothstep(.28,.54,COLOR.g)*smoothstep(.235,.32,rest.y)*smoothstep(-.56,-.47,rest.z);
 	float curl=n3(rest*15.);
-	VERTEX+=NORMAL*wool*shell*mix(.030,.092,curl);
+	VERTEX+=NORMAL*wool*shell*mix(.010,.047,curl);
 }
 void fragment(){
 	if(wool<.45) discard;
 	float curl=n3(rest*15.);
-	float lock=n3(rest*vec3(62.,62.,62.));
-	if(lock<shell*.60+.10) discard;
-	ALBEDO=tint*mix(.60,1.10,shell)*mix(.82,1.06,curl);
+	float lock=n3(rest*vec3(85.,88.,78.));
+	if(lock<max(0.,shell-.24)*.76) discard;
+	ALBEDO=tint*vec3(1.,.96,.88)*mix(.68,.94,shell)*mix(.86,1.03,curl);
 	ROUGHNESS=1.;
 	float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),2.);
-	EMISSION=tint*vec3(1.,.78,.50)*rim*.20*shell;
+	EMISSION=tint*vec3(1.,.71,.36)*(.048+rim*.10*shell);
 }
 """
 # Loose curls over the nearest thing to a budget: small flocks get more.
