@@ -108,7 +108,7 @@ static func clump(broad:bool)->ArrayMesh:
 	for i in (6 if broad else 7):
 		var a:=i*2.39996
 		var d:=Vector3(cos(a),0,sin(a))
-		var side:=d.cross(Vector3.UP).rotated(Vector3.UP,.7*(i%3-1))*(.030 if broad else .0082+.0016*(i%3))
+		var side:=d.cross(Vector3.UP).rotated(Vector3.UP,.7*(i%3-1))*(.030 if broad else .0095+.0018*(i%3))
 		var foot:=d*((.05+.050*i) if broad else (.018+.021*i))-Vector3.UP*.01
 		var tall:float=(.29+.035*((i*5)%4)) if broad else (.255+.052*((i*5)%4))
 		var arch:float=.05+.028*((i*3)%5)
