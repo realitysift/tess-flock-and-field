@@ -1,7 +1,7 @@
 extends RefCounted
 ## The dogs' bodies and coats, and the sheep's wool.
 ##
-## tools/art/collie.py sculpts each dog and packs it into assets/dogs.bank:
+## tools/art/export_animals.py packs Blender's sculptures into assets/dogs.bank:
 ## a skin, and a coat of tapered hair locks. Each lock is a thin ribbon that
 ## always turns to face the lens, so fur is smooth solid shape, never dots.
 ## tess.glb still supplies the bones and every movement.
@@ -11,15 +11,17 @@ shader_type spatial;
 render_mode cull_back,diffuse_lambert_wrap;
 varying vec3 turn;
 void vertex(){turn=COLOR.rgb*2.-1.;}
-// Eyes are painted by direction from the centre of the ball, so they stay
-// round at any size: pupil, amber iris lit from below, dark rim, wet light.
+// The cornea sits inside a sculpted almond opening. Keep the warm iris
+// in shade under the upper lid. One small reflection follows the camera.
 vec3 eye_paint(vec3 d,float side,vec3 n,out float shine){
-	float a=acos(clamp(dot(d,normalize(vec3(.40*side,.05,-.91))),-1.,1.));
-	vec3 iris=mix(vec3(.58,.36,.16),vec3(.27,.15,.08),smoothstep(-.45,.5,d.y));
-	iris*=.88+.12*sin(atan(d.y,d.x)*21.);
-	vec3 c=mix(vec3(.03,.025,.025),iris,smoothstep(.60,.70,a));
-	c=mix(c,vec3(.05,.04,.04),smoothstep(1.05,1.20,a));
-	shine=smoothstep(.978,.988,dot(n,normalize(vec3(-.30,.52,.80))))+.22*smoothstep(.965,.985,dot(n,normalize(vec3(.42,-.14,.90))));
+	vec3 axis=normalize(vec3(.39*side,.065,-.92));
+	float angle=1.-clamp(dot(d,axis),-1.,1.);
+	float iris=smoothstep(.054,.083,angle)*(1.-smoothstep(.17,.24,angle));
+	vec3 umber=mix(vec3(.37,.218,.115),vec3(.112,.065,.044),smoothstep(-.46,.13,d.y));
+	vec3 c=mix(vec3(.024,.019,.022),umber,iris);
+	shine=smoothstep(.985,.997,dot(n,normalize(vec3(-.25,.36,.91))));
+	shine=max(shine,.72*smoothstep(.988,.999,dot(d,normalize(axis+vec3(-.14,.20,0.)))));
+	shine+=.13*smoothstep(.98,.995,dot(n,normalize(vec3(.31,-.23,.93))));
 	return c;
 }
 void fragment(){
@@ -37,9 +39,9 @@ void fragment(){
 		ROUGHNESS=.3;
 	}else{
 		// Damp leather.
-		ALBEDO=c*.9;
+		ALBEDO=c*.91;
 		float top=max(dot(NORMAL,normalize(vec3(-.12,.80,.58))),0.);
-		EMISSION=vec3(.80,.86,.95)*(pow(top,5.)*.035+pow(top,30.)*.28);
+		EMISSION=vec3(.80,.86,.95)*(pow(top,4.)*.14+pow(top,23.)*.12);
 	}
 }
 """
@@ -67,7 +69,7 @@ void fragment(){
 	float t=UV.y;
 	// Fine painted strands inside each lock.
 	float strand=.5+.5*sin(UV.x*7.+t*3.+COLOR.a*90.);
-	float shade=mix(.68,1.12,pow(t,.8))*mix(.90,1.06,strand);
+	float shade=mix(.76,1.07,pow(t,.8))*mix(.92,1.045,strand);
 	// Short hair on the face lies flat, so it keeps one even tone.
 	ALBEDO=c*mix(.92,shade,near_*smoothstep(.09,.17,COLOR.a));
 	ROUGHNESS=.6;SPECULAR=0.;
@@ -75,7 +77,7 @@ void fragment(){
 	vec3 up=(VIEW_MATRIX*vec4(0.,1.,0.,0.)).xyz;
 	float sheen=pow(max(dot(NORMAL,normalize(up+VIEW)),0.),9.);
 	float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),2.5);
-	EMISSION=vec3(.62,.72,.90)*sheen*.10*mix(.5,1.5,t*strand)+vec3(1.,.74,.45)*rim*(.012+.10*c)*t+ALBEDO*.05;
+	EMISSION=vec3(.62,.72,.90)*sheen*.07*mix(.5,1.5,t*strand)+vec3(1.,.74,.45)*rim*(.012+.10*c)*t+ALBEDO*.05;
 }
 """
 var coat:MeshInstance3D
