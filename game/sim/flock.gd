@@ -53,6 +53,10 @@ class Animal:
 	var rise := 0.0
 	var flown := 0
 	var gait := "idle"
+	# Breakaway only. Running for it, which way, and ticks of running back.
+	var bolting:=false
+	var run:=Vector2.ZERO
+	var returning:=0
 	func _init(data:Dictionary):
 		id = str(data.get("id","tess"))
 		p = Vector2(data.p[0],data.p[1])
@@ -105,6 +109,9 @@ func wet(p:Vector2)->bool:
 		var offset:=Vector2((p.x-patch.x)*patch.z,(p.y-patch.y)*patch.w)
 		if offset.length_squared()<1.: return true
 	return false
+
+# Only a level with a "breakaway" entry has one. See breakaway.gd.
+var trouble
 
 var landing:=0.0
 var landed:=0
@@ -174,6 +181,9 @@ func setup(data:Dictionary) -> bool:
 	if data.get("version") != 1 or data.get("sheep",[]).is_empty() or data.get("pen",[]).size()<3:
 		return false
 	level=data
+	if data.has("breakaway"):
+		trouble=preload("res://game/sim/breakaway.gd").new()
+		trouble.setup(data.breakaway)
 	dog=Animal.new(data.dog)
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=int(data.seed)
@@ -364,6 +374,7 @@ func advance_dog(axis:Vector2,sprint:bool,focus:bool):
 		var slack:=1.0-strength
 		speed=SPEEDS.sprint*(1.0-slack*slack*slack)
 	speed*=traits.speed
+	if trouble!=null: speed*=trouble.boost()
 	if not mounds.is_empty() and axis!=Vector2.ZERO: speed*=clampf(1.0-slope_at(dog.p).dot(axis.normalized())*.35,.8,1.0)
 	if strength>0.001:
 		var desired:=atan2(-axis.x,-axis.y)
@@ -542,13 +553,14 @@ func sample_group(s:Animal,group:Array):
 	s.neighbours=neighbours
 
 func steer(s:Animal,focus:bool):
-	if needs_sample(s.cell):
+	if s.bolting or s.returning>0 or needs_sample(s.cell):
 		sample_group(s,local_group(s.cell))
 	elif s.resting and s.hurry==0 and s.impulse==Vector2.ZERO and s.p.distance_squared_to(dog.p)>max_pressure_sq:
 		# Still the same zero target. Bark and nip wake the animal above,
 		# and move_ewe still resolves any contact in the original order.
 		return
 	s.resting=false
+	if (s.bolting or s.returning>0) and trouble.steer(self,s): return
 	var centre:=s.centre
 	var align:=s.align
 	var neighbours:=s.neighbours
@@ -716,6 +728,7 @@ func step(axis:Vector2,sprint:=false,focus:=false,bark:=false,nip:=false) -> boo
 	if clock>0 or axis.length_squared()>.0001 or bark or nip: clock+=1
 	advance_dog(axis.limit_length(),sprint,focus)
 	actions(bark,nip)
+	if trouble!=null: trouble.advance(self)
 	# The largest trait draw is 1.05. Pad the bound for rounding and use
 	# actual dog speed, including displacement from contact corrections.
 	var reach:float=1.06*7.2*traits.gentle+dog.speed*.33

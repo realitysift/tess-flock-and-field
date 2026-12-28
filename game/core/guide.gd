@@ -152,6 +152,7 @@ func pin(p:Vector2,h:float,tint:Color,what:String,in_view:bool):
 # on the shortest display. The first tip and the drive use the same
 # triggers as the longer lesson stored alongside the level.
 const LESSONS:={
+	"the_breakaway":["One will bolt! Get in front and bark.","Get behind them. Run to the gate."],
 	"the_humps":["Climb a hump.","Chase them to the gate."],
 	"first_paddock":["Walk to the gold ring.","Get behind them. Run to the gate."],
 	"market_garden":["Circle behind the stray.","Aim for the garden gate."],

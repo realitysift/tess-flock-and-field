@@ -10,6 +10,7 @@ cost=json.loads((folder/"look/cost.json").read_text())
 def heaviest(n):
     rows=[v for k,v in cost.items() if k.startswith(f"farm-{n}-")]
     return f"Heaviest view: {max(int(r[1]) for r in rows):,} triangles, {max(int(r[0]) for r in rows):,} draw calls."
+group("Trials",[p for p in shots if p.name.startswith("trial-")])
 group("Crazy Fields",[p for p in shots if p.name.startswith("crazy-")])
 group("The dogs",[p for p in shots if p.name.startswith("dog-")])
 for n,name in enumerate(FARMS,1):
@@ -18,7 +19,7 @@ group("Screens on a wide phone",[p for p in shots if p.name.startswith("screen-"
 group("Screens on a small phone",[p for p in shots if p.name.startswith("small-")])
 group("Screens on a tablet",[p for p in shots if p.name.startswith("tablet-")])
 group("Close to hedges and bushes",[p for p in shots if p.name.startswith("close-")])
-expected=40+10+10+4+20+10
+expected=3+40+10+10+4+20+10
 if len(shots)!=expected: sys.exit(f"expected {expected} pictures, found {len(shots)}")
 for n in range(1,8): print("COST farm",n,heaviest(n))
 (folder/"look.html").write_text("".join(out),encoding="utf-8")

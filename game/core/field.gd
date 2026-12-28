@@ -87,7 +87,7 @@ func _ready():
 	profile=Profile.new(save)
 	for item in JSON.parse_string(FileAccess.get_file_as_string("res://assets/manifest.json")).assets:
 		manifest[item.id]=item.clips if item.has("clips") else {}
-	levels=Profile.campaign()+Profile.crazy()
+	levels=Profile.campaign()+Profile.crazy()+Profile.trials()
 	# Godot dispatches input in reverse tree order. The stick must guard
 	# duplicate owned presses before HUD hit testing, regardless of draw layer.
 	add_child(hud)
@@ -129,6 +129,8 @@ func refresh_jobs():
 	for l in Profile.crazy():
 		extras.append({"id":l.id,"title":l.title,"farm":"Crazy Fields","order":l.order,"unlocked":open,"stars":profile.best.get(l.id,0),"completed":profile.best.has(l.id),"line":l.get("line","")})
 		open=open and profile.best.has(l.id)
+	for l in Profile.trials():
+		extras.append({"id":l.id,"title":l.title,"farm":"Trial","order":l.order,"unlocked":true,"stars":profile.best.get(l.id,0),"completed":profile.best.has(l.id),"line":l.get("line","")})
 
 func entry(i:int)->Dictionary:
 	return jobs[i] if i<jobs.size() else extras[i-jobs.size()]
@@ -136,9 +138,10 @@ func entry(i:int)->Dictionary:
 # All six holes for the menu, with the ones still being built.
 func holes()->Array:
 	var list:=[]
+	var ready:=Profile.crazy().size()
 	for n in HOLES.size():
-		var job:Dictionary=extras[n].duplicate() if n<extras.size() else {"id":"","title":HOLES[n],"order":n+1,"unlocked":false,"stars":0,"completed":false,"line":""}
-		job.built=n<extras.size()
+		var job:Dictionary=extras[n].duplicate() if n<ready else {"id":"","title":HOLES[n],"order":n+1,"unlocked":false,"stars":0,"completed":false,"line":""}
+		job.built=n<ready
 		list.append(job)
 	return list
 
@@ -613,7 +616,7 @@ func update_hud():
 	if not sim: return
 	notice.text=profile.warning
 	stick.teach_walk=teaching_walk()
-	hud.present({"screen":screen,"job_id":sim.level.id,"title":sim.level.title,"jobs":jobs,"crazy":holes(),"dogs":Dogs.ALL,"selected_dog":profile.selected_dog,"practice":sim.practice,"can_practice":entry(index).get("completed",false),"objective":field_goal(),"count":sim.occupancy.size(),"total":sim.sheep.size(),"seconds":sim.clock/60.0,"pace":Pace.read(sim.level.id,sim.clock),"stars":stars,"settings":profile.settings,"hint":hint(true),"can_bark":not sim.bark_wait,"can_nip":not sim.nip_wait and sim.nip_target()!=null})
+	hud.present({"screen":screen,"job_id":sim.level.id,"title":sim.level.title,"jobs":jobs,"crazy":holes(),"dogs":Dogs.ALL,"selected_dog":profile.selected_dog,"practice":sim.practice,"can_practice":entry(index).get("completed",false),"objective":field_goal(),"count":sim.occupancy.size(),"total":sim.sheep.size(),"seconds":sim.clock/60.0,"trial":[] if sim.trouble==null else [sim.trouble.caught,sim.trouble.made],"pace":Pace.read(sim.level.id,sim.clock),"stars":stars,"settings":profile.settings,"hint":hint(true),"can_bark":not sim.bark_wait,"can_nip":not sim.nip_wait and sim.nip_target()!=null})
 
 # Keep the live result playable during a storage outage. Retry from the
 # latest profile, never a cached snapshot, and stop on a revision conflict.

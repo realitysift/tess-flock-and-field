@@ -109,6 +109,31 @@ func silly():
 	game.field.reset_physics_interpolation()
 	cam.reset_physics_interpolation()
 	await save("crazy-8-mud-splat",3)
+# Breakaway: one running for it, the flow at its height, and the result.
+func breakaway():
+	game.begin(game.jobs.size()+2)
+	await process_frame
+	var brain=game.sim.trouble
+	game.keys[KEY_UP]=true
+	for i in 700:
+		game._physics_process(1./60.)
+		if brain.who!=null and brain.left<brain.run-70: break
+	game.keys.clear()
+	print("BOLT made ",brain.made," loose ",brain.who!=null)
+	game.field.reset_physics_interpolation()
+	game.get_node("View").reset_physics_interpolation()
+	await save("trial-1-bolt",3)
+	brain.flow=1.0
+	game.feel.thrill.shown=1.0
+	game.sim.dog.v=Vector2(0,-7.4)
+	game.sim.dog.speed=7.4
+	await save("trial-2-flow",3)
+	brain.caught=5
+	brain.made=6
+	game.stars=3
+	game.set_screen("results")
+	await create_timer(1.6).timeout
+	await save("trial-3-result")
 func run():
 	dest=OS.get_environment("FIELDS_CAPTURE")
 	if dest=="" or "--test-profile" not in OS.get_cmdline_user_args(): quit(2);return

@@ -6,6 +6,7 @@ var meadow
 const Mud=preload("res://game/core/mud.gd")
 var mud:Mud
 var mood
+var thrill
 var ring:MeshInstance3D
 var ring_mat:ShaderMaterial
 var ring_age:=9.0
@@ -53,6 +54,10 @@ func setup(owner_game):
 		mood=preload("res://game/art/mood.gd").new()
 		add_child(mood)
 		mood.setup(game.world)
+	if game.sim.trouble!=null:
+		thrill=preload("res://game/core/thrill.gd").new()
+		add_child(thrill)
+		thrill.setup(game,self)
 	heading=game.sim.dog.yaw
 	last_action=game.sim.action_id
 	dress()
@@ -301,6 +306,7 @@ func tick():
 		won=true
 		buzz(60)
 		fanfare()
+	if thrill!=null: thrill.tick()
 	view()
 
 func fanfare():
@@ -311,7 +317,7 @@ func view():
 	var cam:Camera3D=game.get_node("View")
 	var dog=game.sim.dog
 	var pace:=smoothstep(4.8,7.4,dog.speed)
-	cam.fov=lerpf(cam.fov,55.0+8.0*pace,.07)
+	cam.fov=lerpf(cam.fov,55.0+8.0*pace+(thrill.widen() if thrill!=null else 0.0),.07)
 	var turn:=angle_difference(heading,dog.yaw)*60.0
 	heading=dog.yaw
 	lean=lerpf(lean,clampf(turn*.011*smoothstep(1.5,6.0,dog.speed),-.035,.035),.08)

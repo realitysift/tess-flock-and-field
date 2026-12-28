@@ -854,7 +854,7 @@ func build(level:Dictionary):
     bounds=Rect2(rect[0],rect[1],rect[2]-rect[0],rect[3]-rect[1])
     offham="Village" in farm
     winter=level.get("id","")=="market_garden"
-    wild=level.get("id","")=="first_paddock" and not level.has("look")
+    wild=level.get("wild",level.get("id","")=="first_paddock" and not level.has("look"))
     painted=level.get("id","") in ["first_paddock","market_garden","meadow_gate","hedge_bend","orchard_edge","long_meadow"]
     layout=Layout.new(self,level) if painted else null
     painted_leaves=null

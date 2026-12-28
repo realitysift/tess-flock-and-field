@@ -218,7 +218,13 @@ func front():
 	var row:=0
 	var rows:=[["Choose a job","jobs"],["Crazy Fields","crazy"],["Dogs","dogs"],["Settings","settings"]]
 	var small:HBoxContainer
+	# A trial sits on the shared preview only. Two buttons pair up to make room.
+	if OS.has_feature("preview"):
+		var try_:=_button("New! Breakaway",v,func(): _send("select_crazy","the_breakaway"),true)
+		try_.custom_minimum_size=Vector2(300,88)
+		try_.add_theme_font_size_override("font_size",26)
 	for item in rows:
+		if item[1]=="jobs" and OS.has_feature("preview"): small=pair(v)
 		# The last two share a line, so the menu is no taller than before.
 		if item[1]=="dogs": small=pair(v)
 		var b:=_button(item[0],small if small else v,func(): _go(item[1]))
@@ -428,9 +434,11 @@ func intermission():
 	awards(v,earned)
 	var line:="%s   •   %d sheep" % [snapshot.get("title",""),snapshot.get("total",0)]
 	caption(v,line,26)
+	var trial:Array=snapshot.get("trial",[])
 	var score:="Best: %d / 3 stars" % best
 	if done>0 and not silly: score+="   •   %d / %d jobs" % [done,jobs.size()]
-	var timed:=bool(snapshot.get("settings",{}).get("timer",false))
+	if not trial.is_empty(): score="Stopped %d of %d bolters" % trial
+	var timed:=bool(snapshot.get("settings",{}).get("timer",false)) or not trial.is_empty()
 	if timed:
 		var elapsed:=int(snapshot.get("seconds",0))
 		score+="   •   Time: %d:%02d" % [elapsed/60,elapsed%60]
@@ -441,10 +449,11 @@ func intermission():
 	praise=praise+" "+pace_note(earned) if earned>=3 else pace_note(earned)
 	if earned>=3 and snapshot.get("job_id","")=="orchard_rows": praise="Crazy Fields is open! Find it on the main menu."
 	caption(v,praise,26)
-	if following or (not silly and (jobs.is_empty() or snapshot.get("job_id","")!=jobs.back().id)):
+	if not trial.is_empty(): choice(v,"Another go!",func(): _send("retry"),true)
+	elif following or (not silly and (jobs.is_empty() or snapshot.get("job_id","")!=jobs.back().id)):
 		choice(v,"Next job",func(): _send("next"),true)
 	var row:=pair(v)
-	choice(row,"Retry",func(): _send("retry"))
+	if trial.is_empty(): choice(row,"Retry",func(): _send("retry"))
 	if practice: choice(row,"Practice this job",func(): _send("practice"))
 	row=pair(v)
 	if silly: choice(row,"Crazy Fields",func(): _go("crazy"))

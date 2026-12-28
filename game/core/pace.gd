@@ -9,6 +9,8 @@ const GOALS={
 	# Crazy Fields
 	"the_humps":[120,230],
 	"mud_slide":[108,200],
+	# Trials
+	"the_breakaway":[65,115],
 	"first_paddock":[35,70],
 	"market_garden":[50,85],
 	"meadow_gate":[65,110],

@@ -67,6 +67,7 @@ jobs:
           run -s game/platform/start_stage.gd
           run -s game/sim/chase.gd
           run -s game/sim/regression.gd
+          run -s game/platform/breakaway_test.gd
           run --fixed-fps 60 -s tools/art/last_farms_check.gd -- --test-profile
           run --fixed-fps 60 -s game/core/play_test.gd -- --test-profile
           run --fixed-fps 60 -s game/platform/save_test.gd -- --test-profile
