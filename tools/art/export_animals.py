@@ -110,21 +110,10 @@ def pack(name, joints):
 def write_bank(joints):
     rows, data = [], bytearray()
     for name in ['tess', 'moss', 'bracken', 'fern']:
-        if name.title() not in bpy.data.objects:
-            # During migration only, preserve a companion's untouched block.
-            old = BANK.read_bytes()
-            offset = 4 + struct.unpack_from('<I', old)[0]
-            info = json.loads(old[4:offset])
-            assert info['joints'] == joints
-            entry = next(r for r in info['dogs'] if r['id'] == name)
-            start = offset + entry['at']
-            chunk = old[start:start+entry['packed']]
-            entry['at'] = len(data)
-        else:
-            m, n, k, raw = pack(name, joints)
-            chunk = zlib.compress(raw, 9)
-            entry = dict(id=name, skin=m, index=n, locks=k, at=len(data),
-                         packed=len(chunk), size=len(raw))
+        m, n, k, raw = pack(name, joints)
+        chunk = zlib.compress(raw, 9)
+        entry = dict(id=name, skin=m, index=n, locks=k, at=len(data),
+                     packed=len(chunk), size=len(raw))
         print('COAT', entry)
         rows.append(entry)
         data += chunk
