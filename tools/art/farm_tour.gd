@@ -197,6 +197,7 @@ func run():
 		await view("close-3-bush-behind",Vector2(3,14.26),0.0,.355)
 		await view("close-4-bush-corner",Vector2(.26,17),PI*.4,.355)
 	if size_=="": await silly()
+	if size_=="": await breakaway()
 	if size_=="": FileAccess.open(dest+"/cost.json",FileAccess.WRITE).store_string(JSON.stringify(cost))
 	game.sound.cue("pause",{})
 	game.sound.cue("ambience",{"enabled":false})
