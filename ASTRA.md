@@ -87,3 +87,45 @@ Make the art decisions yourself. Jay does not want to be asked. The causes below
 ---
 
 **All finished?** Look at every picture on `look.html` in one go, fix the weakest one, then tell Jay to wake Claude for the last look.
+
+## Scenery handover
+
+**Start with the job table in [NEXT.md](NEXT.md#jobs).** The six painted fields from [#126](https://github.com/realitysift/tess-flock-and-field/issues/126) are already in `work/fields`. All their game art is tracked here. Keep working from the latest branch. The original [blossom, flowers and hills](https://github.com/realitysift/tess-flock-and-field/commit/ff1186725e8a63ef3251452379ca2a09923b9223), [Village Farm](https://github.com/realitysift/tess-flock-and-field/commit/0d6e92d3a22ba2ca51c61643dedc263f17ad74ed) and [Mereworth Meadows](https://github.com/realitysift/tess-flock-and-field/commit/3c47e361c1d20f93d7401d09a79cfeabad752e3e) commits are useful for comparisons. They predate the winter field, evening light and newer animals.
+
+**What Jay liked.** Keep the blossom tree's open outline, foxglove bank and layers of hazy hills. Repeated square stones, solid crowns, loose square petals and abrupt patches of bare lawn were what made the rest feel blocky. Judge the big shapes from behind Tess before adding texture. Use First Paddock's evening light and mid-height grass (`ff4b700`) for A1. Keep private references and paintovers out of Git.
+
+### Where the picture comes from
+
+[world.gd](game/art/world.gd) selects the six fields with `painted`. The internal `offham` flag means Village Farm. [field.gd](game/core/field.gd) builds the world through [lighting.gd](game/core/lighting.gd) and then calls `golden_hour()`. Check the final light there. Files below are in [game/art](game/art/) and its [paddock folder](game/art/paddock/).
+
+| Work | Files and details worth keeping |
+|---|---|
+| Opening view | `paddock/layout.gd` places landmarks relative to the dog's start and leaves a sightline to the field. `nature.gd` provides golden divisions, sunflower spacing and repeatable variation. Keep gaps between the tree, doorway and distant roofs. |
+| A7 ground | Compare `meadow.gd` blades against `offham.gd` → `pasture()`, `world.gd` → `_pasture()` and `paddock/grazing.webp`. `wildflowers.gd` supplies small flowers. Check the join while moving and on Low. `world._put()` adds `ground_height()` once. Sample it yourself for new unbatched roots on slopes. |
+| A7 buildings and rails | In `paddock/`, `village.gd`, `cells.gd` and `walls.gdshader` give ragstone, limewash, recessed windows and dipping roofs. Keep the grain and sag in `rails.gd` and `rails.gdshader` local to each span. Leave every post, gate, pen and obstacle in place. `shade.gd` paints contact shade through the ground's UV2 even on Low. |
+| A8 winter | `market_garden` takes the `winter` path. Trace the field edges in `offham.gd`, trees in `paddock/border.gd`, puddles and oasts in `paddock/winter.gd`. The skyline uses [winter_sky.py](tools/art/winter_sky.py), `winter.webp` and `winter.gdshader`. The normal painted hills use `downs.webp` and `downs.gdshader`. |
+| A9 morning | Check all three `mere` fields. Preserve the hop rows in `paddock/border.gd` and the paired white cowls in `paddock/oast.gd`. Watch for pale sheep disappearing against sunlit pasture and a hard band across the hills. |
+| A10 texture sheets | `sprays.webp` has blossom and leaf above flowers and ivy. Copy the exact rectangles at the top of `paddock/border.gd` as the split is off-centre. `surfaces.webp` has stone and bark above tiles and boards. Keep the transparent cutouts, mipmaps and matching `.import` files. |
+
+**Camera trap.** In `sprays.gdshader`, UV2 holds each stem's ground coordinates and vertex alpha controls how far the tip bends. Preserve both when rebuilding leaf cards. The cards and solid hedge underneath must part together via `part_leaves()`. Check that Tess remains visible and the flowers beyond her stay upright.
+
+### How to check all six
+
+The [preview gallery](https://realitysift.github.io/tess-flock-and-field/preview/look.html) shows First Paddock and Long Meadow as `farm-1` and `farm-2`, Market Garden in `farm-1-e` through `farm-1-h`, and Orchard Edge in `close-1` through `close-4`. For matching start, gate, reverse and map views across all six, run this from the root with Godot 4.8 and a display. It uses a temporary copy of [farm_tour.gd](tools/art/farm_tour.gd) so the shared gallery order stays intact. The [preview workflow](.github/workflows/preview.yml) shows how to run with Xvfb.
+
+```sh
+godot --headless --import
+export FIELDS_CAPTURE="$(mktemp -d)"
+echo "$FIELDS_CAPTURE"
+sed 's/^const FARMS:=.*/const FARMS:=["first_paddock","market_garden","meadow_gate","long_meadow","hedge_bend","orchard_edge"]/' tools/art/farm_tour.gd > "$FIELDS_CAPTURE/six.gd"
+godot --audio-driver Dummy --rendering-method gl_compatibility --resolution 1280x592 -s "$FIELDS_CAPTURE/six.gd" -- --test-profile
+```
+
+The gate view always offsets Tess seven metres along Z. If that puts her on a sideways rail, check the approach in play before judging the picture. Compare `cost.json` entries as **draw calls, then primitives**. Run the [campaign checks](.github/workflows/final-six.yml), including `routes.gd`, `chase.gd` and `camera_test.gd`. [skyline_check.gd](tools/art/skyline_check.gd) assumes zero height inside the field. On slopes compare against `ground_height()` before diagnosing a seam.
+
+**Historical measurements only.** At #126 six walks and six gallops passed and all 4,048 fixed transforms matched. A local skyline check using ground height passed the six fields. At `492fef3`, 1,810 camera probes passed. Peak counts across each trio at 1280 × 592 were as follows. Measure again after changes. Phone FPS is still unverified.
+
+| Farm | Triangles at `120977e` → #126 | Draw calls at `120977e` → #126 |
+|---|---:|---:|
+| Village Farm | 865,616 → 750,186 | 222 → 222 |
+| Mereworth Meadows | 1,043,926 → 741,280 | 238 → 212 |

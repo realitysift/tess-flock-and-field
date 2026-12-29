@@ -14,7 +14,7 @@ This section is current and wins over anything below it. The rest of the file is
 - Four dogs. Tess is the strongest overall. Her traits stay at exactly 1.0, because the 21 recorded drives depend on them.
 - The camera starts gentle, eases in and stays level on a sideways swipe. Only the player tilts it. Nothing in the game may swing it towards the ground. Scenery between the lens and the dog folds away instead (`part_leaves` in `lighting.gd`), so new hedges and bushes should use the leaf material.
 - It must stay smooth on iPhone Safari and Android Chrome. The shared preview is the safe place to try things. The live site is not.
-- Tess's shape and markings now match the real dog. To change them edit `tools/art/tess.py`, then run `python3 tools/art/repaint_tess.py` (no Blender). `tools/art/source/tess.blend` still has the old paint; do not export the glb from it.
+- For the four dogs and the sheep, use the [Blender sources](tools/art/source/) and [exporter](tools/art/export_animals.py) in the Animals (#128) note in [NEXT.md](NEXT.md#notes-for-whoever-is-next). The old generators and repaint scripts can overwrite the sculpts and clips.
 - Only `assets/voice.bank` and `assets/sheep.bank` are approved for the public repo. Never add Tess's photos, video, original recordings or speech.
 
 **If Jay just says "wake up" or "go"**, follow "When Jay wakes you" in `NEXT.md` on `work/fields`. Do not ask him what to do.

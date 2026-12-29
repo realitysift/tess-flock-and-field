@@ -22,7 +22,7 @@ He may only say "wake up" or "go". That is the whole instruction. Do not ask him
 Need to make a creative choice? Use the tie-breakers in `ART.md` and decide. Show Jay pictures, but do not wait for approval between jobs. **Only these wait for Jay:** hiding farms 3 to 7, merging to `main`, changing the public link, and spending money.
 
 ### Jobs
-There is one Astra. She has every graphics job, so the whole game is drawn by one hand. **What is wrong, why, and how to fix each one is in `ASTRA.md`.** Claude reviews her pictures and does the unlocks and launch work.
+There is one Astra. She has every graphics job, so the whole game is drawn by one hand. **[Astra's brief](ASTRA.md)** includes the [scenery handover](ASTRA.md#scenery-handover) for Village Farm and Mereworth Meadows. Claude reviews her pictures and does the unlocks and launch work.
 
 | Job | Who | What a player will see | State | Review |
 |---|---|---|---|---|
@@ -101,7 +101,6 @@ Godot 4.8 headless on a shared runner. Each full chase used identical inputs, al
 - Each dog uses 22,504 triangles and 12,288 locks. Keep the hips up in the gallop. The old paw braking probe also fails at `f513497` on the intentional skid. The sheep uses 3,070 triangles (previously 3,112), with the same hoof tracks and more lift between contacts. The Fleece paint controls the shell boundary in `fur.gd`. Rig rest poses and all 14 clip timings match `17005e1`.
 - **New rule from Jay: running wins.** Stars are for pace, not calm (`pace.gd`). A chase, bark or nip makes sheep gallop. The Calm bar is now the stars still on offer (`pace_bar`, `pace_label` in `hud.gd`). Do not add hints that tell players to slow down. Target times are a first guess and need Jay's thumbs.
 - Balanced now smooths its edges (2x MSAA), and draws the title and win screens finer. iPhones keep the old way until someone checks `?smooth` on one. Tess's eyes, nose and ears are redrawn in `fur.gd`.
-- **New since both of you last pushed:** Claude changed the camera and `part_leaves` in `lighting.gd`. Hedges and bushes now fold away in front of the lens. Pull before you start, and keep both.
+- Keep Claude's camera and `part_leaves` in `lighting.gd`. Hedges and bushes fold away in front of the lens.
 - Screens (#122) checked at three sizes. The gallery stages the ending on Offham without a save. Completing all 21 jobs shows campaign totals. Replay the Grand Trial to see them again. Check the first crossing says 40 sheep still to cross.
-- #126 Six walks and six gallops passed. All 4,048 fixed transforms matched. Peak 1280 × 592 views across each trio, triangles / draws, vs 120977e. Offham 865,616 / 222 → 750,186 / 222. Mereworth 1,043,926 / 238 → 741,280 / 212. 1,810 camera probes passed at 492fef3. The skyline test assumes flat ground. Local copy using ground_height passed these six. Phone FPS unmeasured. Layouts and oasts in game/art/paddock.
 - Camera, skyline and foliage checks passed locally. The stock quality test already fails four edge checks on `9220da6`. It expects no MSAA on Balanced and 2x on High. The game uses 2x and 4x on desktop.
