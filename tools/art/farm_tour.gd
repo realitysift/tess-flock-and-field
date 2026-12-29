@@ -147,7 +147,7 @@ func run():
 	# Optional quick comparison from the same camera as the full gallery.
 	if OS.get_environment("FIELDS_PORTRAIT")=="1":
 		game.hud._go("")
-		await dogs(["tess"])
+		await dogs()
 		game.begin(0)
 		await process_frame
 		await view("farm-1-a-start",game.sim.dog.p,0.0,game.home_pitch)
