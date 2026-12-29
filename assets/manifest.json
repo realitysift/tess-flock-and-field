@@ -92,7 +92,7 @@
           "loop": true
         }
       },
-      "sha256": "cbc34ffa4d7f522b32445ffa9ee7107e81ab01880f957dc54e4dc6ebc36ea508"
+      "sha256": "906e38698779bf58c95e34c3546466d9be0262e54db8ae819191500c92564dbc"
     },
     {
       "id": "smock_mill",
@@ -171,10 +171,10 @@
           "loop": true
         }
       },
-      "sha256": "442d26e30fd729d20ba01f13c95e91c4b8b2166fe68c91420c3a42930eadb910",
+      "sha256": "50fefa91a3f1b9098cfe7d6bf22506b52cb13693d3f8547927a87e18dcdd6803",
       "bank": {
         "path": "assets/dogs.bank",
-        "sha256": "c2e18bd07617c56437c7cdbbe635a045ed8dd04951e93db52c5ddb7ea45daaa4"
+        "sha256": "d384ae63eb6ce929342b70043882960c3224a25cd4b1e181ca06e0893a14bc39"
       }
     }
   ],
