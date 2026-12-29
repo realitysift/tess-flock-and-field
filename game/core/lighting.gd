@@ -292,6 +292,14 @@ func golden_hour():
 		air.ambient_light_energy=.48
 		air.fog_light_color=Color("ffdeb8")
 		air.fog_density=.0026
+		if layout.job=="first_paddock":
+			# Preserve the honey sky, cool the shadows and separate the cottages.
+			air.fog_light_color=Color("ebc6b6")
+			air.fog_density=.00175
+			air.ambient_light_color=Color("afbcea")
+			air.ambient_light_energy=.46
+			sun.light_energy=.98
+			sun.shadow_opacity=.78
 		dome.set_shader_parameter("to_sun",sun.global_basis.z)
 		return
 	if offham:

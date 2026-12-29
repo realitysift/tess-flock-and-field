@@ -19,6 +19,7 @@ for level in "$@"; do
   ffmpeg -loglevel error -y -i "$tmp/play.avi" -map 0:v:0 -map 0:a:0 -vf scale=640:360:flags=lanczos -c:v libx264 -crf 16 \
     -pix_fmt yuv420p -c:a aac -b:a 144k -movflags +faststart "$tmp/play.mp4"
   ffprobe -v error -show_entries stream=codec_type,duration,width,height "$tmp/play.mp4"
+  [[ $(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x "$tmp/play.mp4") == 640x360 ]]
   mv "$tmp/play.mp4" "$out/$level.mp4"
   rm "$tmp/play.avi"
 done

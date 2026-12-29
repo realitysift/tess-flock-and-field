@@ -21,17 +21,25 @@ He may only say "wake up" or "go". That is the whole instruction. Do not ask him
 
 Need to make a creative choice? Use the tie-breakers in `ART.md` and decide. Show Jay pictures, but do not wait for approval between jobs. **Only these wait for Jay:** hiding farms 3 to 7, merging to `main`, changing the public link, and spending money.
 
+### Motion review before M1.1
+
+1. First Paddock, 0–2 s. A circle of sparkling grass follows Tess across a flat lawn. The transition moves faster than the horizon.
+2. First Paddock, 3 s. The sheep merge into one pale strip against the bottom rail. By 6 s Tess turns sideways and the shoulders and hips disappear into one black shape.
+3. Market Garden, 8–15 s. Repeated barks and tapping feet drown the quieter sounds. Flashing white rings dominate even when the sheep are out of frame.
+4. Long Meadow, 23–31 s. The distance badge points across an empty field while the bark rings keep coming. The player loses sight of the flock.
+5. Mud Slide, 5–11 s. The water picks up the tower beautifully, but hard repeated mud edges and chunks of dark spray make Tess’s paws difficult to follow.
+
 ### Jobs
 There is one Astra, and she has two master jobs. **[Master 1](ASTRA.md)** is how the whole game looks and feels. Claude checks the result on the real build, then writes **Master 2**, which makes it more fun to play.
 
 | Job | Who | What a player will see | State | Review |
 |---|---|---|---|---|
-| M1.0 | Astra | Nothing yet. Films of real play, the five worst things in motion, and the style recipe | Palette in ART.md. Checking the full HUD in the recordings from `bash tools/art/film.sh /tmp/fields-before` after import | |
-| M1.1 | Astra | First Paddock finished: Tess, sheep, grass, light, buildings and plants in one style | To do | |
+| M1.0 | Astra | Nothing yet. Films of real play, the five worst things in motion, and the style recipe | Four drives reviewed, observations below. Palette in ART.md. After import use `bash tools/art/film.sh /tmp/fields-before` | |
+| M1.1 | Astra | First Paddock finished: Tess, sheep, grass, light, buildings and plants in one style | First pass in play. Painted ground, grass transition, sunset light, coat and wool. Check the film at 320 px before rolling out. Animal shapes, buildings and plants still open. | |
 | M1.2 | Astra | All eight levels, four dogs and the menus to match | To do | |
 | M1.3 | Astra | Running, barking, the gate and the win all feel good | To do | |
 | M1.4 | Astra | The three weakest things left are fixed | To do | |
-| C1 | Claude | Mud Slide opens after the first three jobs. Orchards stay as hard as they are | Pushed, waiting for the checks | Astra checked all six unlock cases including older saves. Gallery review pending. |
+| C1 | Claude | Mud Slide opens after the first three jobs. Orchards stay as hard as they are | Unlock and gallery count fix pushed | Astra checked all six unlock cases including older saves. Gallery review pending. |
 | R1 | Claude | Review Master 1 on the build and write Master 2 | After M1.4, or when Jay pastes Astra's reply | |
 | M2 | Astra | More to do than herd and pen: see below | After R1 | |
 | C2 | Claude | Last look: every screen and all eight levels side by side | After M2 | |

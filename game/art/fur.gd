@@ -6,9 +6,34 @@ extends RefCounted
 ## always turns to face the lens, so fur is smooth solid shape, never dots.
 ## tess.glb still supplies the bones and every movement.
 const BANK:="res://assets/dogs.bank"
+var drawn:=false
+var sunlight:=Vector3.UP
+# Use the same planes of colour on the skin and its ribbons. The lit material
+# still receives the field's cast shadows. Ink stays inside the silhouette.
+const PIGMENT="""
+uniform bool drawn=false;
+uniform vec3 sunlight=vec3(0.,1.,0.);
+vec3 pigment(vec3 coat,vec3 normal,vec3 view,vec3 sun,float depth){
+	float d=dot(normal,sun);
+	float plane=smoothstep(.15,.43,d);
+	float edge=1.-clamp(dot(normal,view),0.,1.);
+	float chalk=smoothstep(.28,.65,coat.g);
+	vec3 black=mix(vec3(.103,.105,.165),vec3(.21,.21,.29),plane);
+	vec3 white=mix(vec3(.72,.67,.73),vec3(.97,.91,.84),plane);
+	vec3 paint=mix(black,white,chalk);
+	// Leave liver, tan points and warm skin in their own pigment.
+	float neutral=1.-smoothstep(.055,.16,abs(coat.r-coat.b));
+	paint=mix(coat,paint,.86*neutral);
+	float rim=smoothstep(.60,.93,edge)*smoothstep(.32,.68,d);
+	paint=mix(paint,mix(vec3(.58,.34,.25),vec3(1.,.96,.79),chalk),rim);
+	float ink=smoothstep(.75,.99,edge)*(1.-smoothstep(5.,25.,depth));
+	return mix(paint,vec3(.17,.115,.14),.75*ink);
+}
+"""
 const SKIN="""
 shader_type spatial;
 render_mode cull_back,diffuse_lambert_wrap;
+""" + PIGMENT + """
 varying vec3 turn;
 void vertex(){turn=COLOR.rgb*2.-1.;}
 // The cornea sits inside a sculpted almond opening. Keep the warm iris
@@ -32,6 +57,10 @@ void fragment(){
 		ALBEDO=c;
 		float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
 		EMISSION=vec3(1.,.80,.55)*rim*.05*(.3+c)+c*.05;
+		if(drawn){
+			ALBEDO=pigment(c,NORMAL,VIEW,mat3(VIEW_MATRIX)*sunlight,length(VERTEX));
+			EMISSION=ALBEDO*.105;
+		}
 	}else if(kind>.5){
 		float shine;
 		ALBEDO=eye_paint(normalize(turn),kind>.6?1.:-1.,NORMAL,shine);
@@ -48,6 +77,7 @@ void fragment(){
 const LOCKS="""
 shader_type spatial;
 render_mode cull_disabled,diffuse_lambert_wrap;
+""" + PIGMENT + """
 uniform float wide=1.;
 uniform vec3 blow=vec3(0.);
 varying float near_;
@@ -59,12 +89,12 @@ void vertex(){
 	// Fade the light and dark between locks once they are finer than a pixel,
 	// so a distant coat reads as one soft surface and never sparkles.
 	near_=clamp(half_*2.2/pixel,0.,1.);
-	half_=max(half_,pixel*.42);
+	half_=max(half_,pixel*(drawn?.66:.42));
 	VERTEX+=blow/(1.+2.*length(blow))*UV.y*UV.y*COLOR.a*.25;
 	VERTEX+=normalize(cross(TANGENT,eye))*UV.x*half_;
 }
 void fragment(){
-	if(!FRONT_FACING) NORMAL=-NORMAL;
+	if(!drawn && !FRONT_FACING) NORMAL=-NORMAL;
 	vec3 c=pow(COLOR.rgb,vec3(1.10));
 	float t=UV.y;
 	// Fine painted strands inside each lock.
@@ -78,6 +108,11 @@ void fragment(){
 	float sheen=pow(max(dot(NORMAL,normalize(up+VIEW)),0.),9.);
 	float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),2.5);
 	EMISSION=vec3(.62,.72,.90)*sheen*.07*mix(.5,1.5,t*strand)+vec3(1.,.74,.45)*rim*(.012+.10*c)*t+ALBEDO*.05;
+	if(drawn){
+		vec3 mass=pigment(c,NORMAL,VIEW,mat3(VIEW_MATRIX)*sunlight,length(VERTEX));
+		ALBEDO=mass*mix(1.,shade,smoothstep(.52,1.,near_)*.55);
+		EMISSION=mass*.105;
+	}
 }
 """
 var coat:MeshInstance3D
@@ -194,6 +229,8 @@ func dress(actor:Node3D,id:String,quality:int,relief:=0,close:=false):
 	body.mesh=dog.skin
 	var m:=ShaderMaterial.new()
 	m.shader=shader("skin",SKIN)
+	m.set_shader_parameter("drawn",drawn)
+	m.set_shader_parameter("sunlight",sunlight)
 	body.material_override=m
 	if coat==null:
 		coat=MeshInstance3D.new()
@@ -209,6 +246,9 @@ func dress(actor:Node3D,id:String,quality:int,relief:=0,close:=false):
 	# The menus and win screens get every lock. Out in the field she is a few
 	# metres off, so fewer and broader locks look the same and cost less.
 	var n:int=dog.count if close and quality>0 else int(float(dog.count)*[.20,.50,1.0][quality]*[1.0,.6,.4][relief])
+	if drawn and not close: n=int(n*.78)
+	hair.set_shader_parameter("drawn",drawn)
+	hair.set_shader_parameter("sunlight",sunlight)
 	coat.mesh=locks(dog,n)
 	hair.set_shader_parameter("wide",clampf(sqrt(float(dog.count)/n),1.0,1.9))
 
@@ -239,6 +279,7 @@ static func rooted(mesh:Mesh)->ArrayMesh:
 const WOOL="""
 shader_type spatial;
 render_mode cull_back,specular_disabled,diffuse_lambert_wrap;
+uniform bool painted=false;
 uniform float shell=0.;
 uniform vec3 tint:source_color=vec3(1.);
 varying vec3 rest;
@@ -252,30 +293,41 @@ void vertex(){
 	// Follow the painted wool down the brisket and over the poll.
 	// Keep the ear rims, dark cheeks and lower legs clear of curls.
 	wool=smoothstep(.28,.54,COLOR.g)*smoothstep(.235,.32,rest.y)*smoothstep(-.56,-.47,rest.z);
-	float curl=n3(rest*15.);
+	float curl=n3(rest*(painted?6.5:15.));
 	VERTEX+=NORMAL*wool*shell*mix(.010,.047,curl);
 }
 void fragment(){
 	if(wool<.45) discard;
-	float curl=n3(rest*15.);
-	float lock=n3(rest*vec3(85.,88.,78.));
-	if(lock<max(0.,shell-.24)*.76) discard;
+	float curl=n3(rest*(painted?6.5:15.));
+	if(!painted){
+		float lock=n3(rest*vec3(85.,88.,78.));
+		if(lock<max(0.,shell-.24)*.76) discard;
+	}
 	ALBEDO=tint*vec3(1.,.96,.88)*mix(.68,.94,shell)*mix(.86,1.03,curl);
 	ROUGHNESS=1.;
 	float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),2.);
 	EMISSION=tint*vec3(1.,.71,.36)*(.048+rim*.10*shell);
+	if(painted){
+		float top=dot(NORMAL,mat3(VIEW_MATRIX)*vec3(0.,1.,0.));
+		float lift=smoothstep(-.25,.25,top+.48*(curl-.5));
+		vec3 wool_tone=mix(vec3(.68,.53,.42),vec3(1.,.935,.80),lift);
+		float edge=smoothstep(.47,.95,rim)*(1.-smoothstep(5.,25.,length(VERTEX)));
+		ALBEDO=mix(wool_tone*(.35+.81*tint),vec3(.26,.17,.17),edge*.75);
+		EMISSION=ALBEDO*.13;
+	}
 }
 """
 # Loose curls over the nearest thing to a budget: small flocks get more.
 static var fleece:={}
-static func woolly(flock:Array,quality:int,relief:=0):
+static func woolly(flock:Array,quality:int,relief:=0,painted:=false):
 	var layers:=0 if quality==0 or flock.is_empty() else clampi(int([0,64,110][quality]*[1.0,.5,0.0][relief]/flock.size()),0,5)
+	if painted: layers=mini(1,layers)
 	for actor in flock:
 		for part in actor.find_children("*","MeshInstance3D",true,false):
 			for i in part.mesh.get_surface_count():
 				var own=part.get_surface_override_material(i)
 				if own==null: continue
-				own.next_pass=stack(own.albedo_color,layers) if layers>0 else null
+				own.next_pass=stack(own.albedo_color,layers,painted) if layers>0 else null
 			if layers>0 and not part.has_meta("rooted"):
 				var kept:=[]
 				for i in part.mesh.get_surface_count(): kept.append(part.get_surface_override_material(i))
@@ -283,14 +335,15 @@ static func woolly(flock:Array,quality:int,relief:=0):
 				for i in kept.size(): part.set_surface_override_material(i,kept[i])
 				part.set_meta("rooted",true)
 
-static func stack(tint_:Color,layers:int)->ShaderMaterial:
-	var key:=tint_.to_html()+str(layers)
+static func stack(tint_:Color,layers:int,painted:=false)->ShaderMaterial:
+	var key:=tint_.to_html()+str(layers)+str(painted)
 	if fleece.has(key): return fleece[key]
 	var first:ShaderMaterial
 	var last:ShaderMaterial
 	for i in layers:
 		var m:=ShaderMaterial.new()
 		m.shader=shader("wool",WOOL)
+		m.set_shader_parameter("painted",painted)
 		m.set_shader_parameter("shell",(i+1.0)/layers)
 		m.set_shader_parameter("tint",tint_)
 		if last: last.next_pass=m

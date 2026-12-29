@@ -13,6 +13,46 @@ var evening:=false
 var ground:ShaderMaterial
 var distance_:MultiMeshInstance3D
 var drifts:Array[MultiMeshInstance3D]=[]
+# The wash and worn paths still follow the original layout. Fold the painted
+# sheet at its borders, warping the joins in metres to break up reflections.
+const PASTURE="""
+shader_type spatial;
+render_mode specular_disabled;
+uniform sampler2D strokes : filter_linear_mipmap,repeat_disable;
+uniform sampler2D pasture_mask : filter_linear,repeat_disable;
+uniform sampler2D wash : filter_linear,repeat_disable,hint_default_white;
+uniform vec4 mask_area;
+varying vec2 sheet;
+void vertex(){
+	vec2 p=UV*4.;
+	sheet=p*vec2(.127,.151)+.19*sin(.47*p.yx+.17*p);
+}
+void fragment(){
+	vec2 pos=(UV*4.-mask_area.xy)/mask_area.zw;
+	vec2 mask=texture(pasture_mask,pos).rg;
+	float paint=texture(strokes,abs(fract(sheet*.5)*2.-1.)).g;
+	float light=smoothstep(.15,.83,mask.r+.97*(paint-.56));
+	vec3 pasture=mix(vec3(.18,.36,.19),vec3(.65,.73,.24),light);
+	pasture+=vec3(.15,.075,.025)*smoothstep(.66,.83,paint);
+	float border=max(abs(pos.x-.5),abs(pos.y-.5));
+	float mix_in=(1.-smoothstep(.44,.50,border))*(1.-smoothstep(.03,.63,mask.g));
+	ALBEDO=mix(COLOR.rgb*(.73+.39*paint),pasture,mix_in)*texture(wash,UV2).rgb;
+	ROUGHNESS=1.;
+}
+"""
+
+func paint_pasture(world):
+	var pasture:MeshInstance3D=world.get_node("Pasture")
+	var old:=pasture.material_override as StandardMaterial3D
+	var mat:=ShaderMaterial.new()
+	mat.shader=Shader.new()
+	mat.shader.code=PASTURE
+	mat.set_shader_parameter("strokes",preload("res://game/art/paddock/sweeps.webp"))
+	mat.set_shader_parameter("wash",old.detail_albedo)
+	for param in ["mask_area","pasture_mask"]:
+		mat.set_shader_parameter(param,ground.get_shader_parameter(param))
+	pasture.material_override=mat
+
 const CODE="""
 shader_type spatial;
 render_mode skip_vertex_transform,cull_disabled,specular_disabled;
@@ -27,6 +67,7 @@ uniform vec3 turf_low=vec3(.285,.345,.215);
 uniform vec3 turf_high=vec3(.555,.575,.355);
 uniform vec3 tip_low=vec3(.50,.565,.345);
 uniform vec3 tip_high=vec3(.775,.750,.525);
+uniform bool painted=false;
 uniform bool far_=false;
 uniform sampler2D pasture_mask : filter_linear, repeat_disable;
 uniform sampler2D relief : filter_linear, repeat_disable;
@@ -49,6 +90,7 @@ void vertex(){
 	vec2 mask=textureLod(pasture_mask,(at-mask_area.xy)/mask_area.zw,0.).rg;
 	sunny=mask.r;
 	float reach=far_?smoothstep(5.6,9.4,away+2.*(drift-.5))*(1.-smoothstep(tile*.36,tile*.49,away)):1.-smoothstep(6.4,10.2,away+2.*(drift-.5));
+	if(painted && far_) reach=smoothstep(3.,7.8,away+drift*2.)*(1.-smoothstep(tile*.36,tile*.49,away));
 	float grow=inside*reach*mix(.74,1.14,drift)*(1.-smoothstep(.10,.62,mask.g+.4*(fleck-.5)));
 	// Never let a blade stand right against the lens.
 	grow*=smoothstep(.7,1.7,distance(at,CAMERA_POSITION_WORLD.xz));
@@ -79,6 +121,14 @@ void fragment(){
 	c*=1.+.13*gleam*up;
 	// Far tussocks melt into the painted ground.
 	if(far_) c=mix(turf*.94,c,.30+.42*up);
+	if(painted){
+		float light=smoothstep(.15,.83,sunny+.42*(shade-.5));
+		vec3 base=mix(turf_low,turf_high,light);
+		vec3 edge=mix(tip_low,tip_high,light);
+		c=mix(base,edge,smoothstep(.36,1.,up)*(.48+.25*gleam));
+		c*=mix(.84,1.,smoothstep(.0,.48,up));
+		if(far_) c=mix(base,c,.5);
+	}
 	ALBEDO=c;
 	ROUGHNESS=1.;
 	vec3 look=normalize(spot-CAMERA_POSITION_WORLD);
@@ -109,16 +159,20 @@ void fragment(){
 }
 """
 
-static func clump(broad:bool)->ArrayMesh:
+static func clump(broad:bool,painted:=false)->ArrayMesh:
 	var v:=PackedVector3Array()
 	var uv:=PackedVector2Array()
-	for i in (6 if broad else 7):
+	for i in (5 if painted else (6 if broad else 7)):
 		var a:=i*2.39996
 		var d:=Vector3(cos(a),0,sin(a))
 		var side:=d.cross(Vector3.UP).rotated(Vector3.UP,.7*(i%3-1))*(.030 if broad else .0095+.0018*(i%3))
 		var foot:=d*((.05+.050*i) if broad else (.018+.021*i))-Vector3.UP*.01
 		var tall:float=(.29+.035*((i*5)%4)) if broad else (.31+.058*((i*5)%4))
 		var arch:float=.05+.028*((i*3)%5)
+		if painted:
+			side*=2.0 if broad else 2.45
+			arch*=1.24
+			foot*=1.18
 		var seed_:=1. if i==3 else 0.
 		var knee:=foot+d*arch*.32+Vector3.UP*tall*.58
 		var tip:=foot+d*arch+Vector3.UP*tall
@@ -145,7 +199,7 @@ func scatter(count:int,tile:float,broad:bool,seed_:int)->MultiMesh:
 	rng.seed=seed_
 	var mm:=MultiMesh.new()
 	mm.transform_format=MultiMesh.TRANSFORM_3D
-	mm.mesh=clump(broad)
+	mm.mesh=clump(broad,evening)
 	mm.instance_count=count
 	for i in count:
 		var turn:=Basis(Vector3.UP,rng.randf_range(0,TAU)).scaled(Vector3.ONE*rng.randf_range(.78,1.24))
@@ -166,17 +220,19 @@ func plant(world,quality:int):
 	var b:Rect2=world.bounds
 	ground.set_shader_parameter("tile",TILE)
 	if evening:
-		ground.set_shader_parameter("tall",.60)
-		ground.set_shader_parameter("turf_low",Vector3(.27,.42,.235))
-		ground.set_shader_parameter("turf_high",Vector3(.56,.65,.31))
-		ground.set_shader_parameter("tip_low",Vector3(.44,.59,.28))
-		ground.set_shader_parameter("tip_high",Vector3(.76,.76,.39))
+		ground.set_shader_parameter("painted",true)
+		ground.set_shader_parameter("tall",.53)
+		ground.set_shader_parameter("turf_low",Vector3(.18,.36,.19))
+		ground.set_shader_parameter("turf_high",Vector3(.65,.73,.24))
+		ground.set_shader_parameter("tip_low",Vector3(.43,.56,.19))
+		ground.set_shader_parameter("tip_high",Vector3(.92,.83,.31))
 	ground.set_shader_parameter("to_sun",world.sun.global_basis.z)
 	ground.set_shader_parameter("mask_area",Vector4(mask.position.x,mask.position.y,mask.size.x,mask.size.y))
 	ground.set_shader_parameter("pasture_mask",ImageTexture.create_from_image(world.village.stain))
 	ground.set_shader_parameter("area",Vector4(b.position.x,b.position.y,b.end.x,b.end.y))
 	ground.set_shader_parameter("relief",world.relief.texture())
 	ground.set_shader_parameter("relief_area",Vector4(world.relief.origin.x,world.relief.origin.y,world.relief.size.x,world.relief.size.y))
+	if evening: paint_pasture(world)
 	material_override=ground
 	distance_=MultiMeshInstance3D.new()
 	distance_.name="Tussocks"
@@ -244,5 +300,5 @@ func follow(eye:Vector3,dog:Vector3):
 	ground.set_shader_parameter("focus",dog.lerp(eye,.57))
 	ground.set_shader_parameter("dog",dog)
 	var out:=eye-dog
-	distance_.material_override.set_shader_parameter("focus",dog+out*3.2)
+	distance_.material_override.set_shader_parameter("focus",dog.lerp(eye,.57) if evening else dog+out*3.2)
 	distance_.material_override.set_shader_parameter("dog",dog)
