@@ -15,32 +15,32 @@ One game, built together on `work/fields`. Read "Read this first" in `AGENTS.md`
 He may only say "wake up" or "go". That is the whole instruction. Do not ask him what to do next.
 1. Pull `work/fields` and read this page. If a check is red, fix that first.
 2. Look at the other builder's newest finished job on `look.html`. Write one honest line in its Review column: better, or what is still wrong. If it needs work, its owner does that before their next job.
-3. Do **your next unfinished job, one per wake**. Short jobs have come out well here and long runs have drifted. If it waits on something, take your next one that doesn't.
+3. Do **your next unfinished job** and push it on its own. If the checks are green and you have room, do one more, then stop. Short jobs have come out well here and long runs have drifted. Claude: if Astra is not finished, review her newest work and do C1.
 4. Before you push: before and after pictures from behind the dog at phone size. Push, check the preview and all 21 drives pass, then update your row.
 5. Tell Jay in a few plain lines: the pictures, what got worse, what you did not test, and who to wake next.
 
 Need to make a creative choice? Use the tie-breakers in `ART.md` and decide. Show Jay pictures, but do not wait for approval between jobs. **Only these wait for Jay:** hiding farms 3 to 7, merging to `main`, changing the public link, and spending money.
 
 ### Jobs
-Claude and Astra can work at the same time, because their files do not overlap. Astra has Blender and image tools, so the animals and painted art are hers. Claude has the engine, light and ground.
+There is one Astra. She has every graphics job, so the whole game is drawn by one hand. **What is wrong, why, and how to fix each one is in `ASTRA.md`.** Claude reviews her pictures and does the unlocks and launch work.
 
-| Job | Who | What a player will see | Files | State | Review |
-|---|---|---|---|---|---|
-| A1 | Astra | **The style recipe.** Paint over `farm-1-a-start` and `dog-tess-2-side` from `look.html` until they look like a frame from the finished cartoon. Turn that into exact values in "The drawn look": tones, shadow colours, line width. Show Jay the paintings in chat; keep them out of this repo | `ART.md` | To do | |
-| A2 | Astra | **Tess looks like a collie, not a wolf.** Shorter, softer muzzle with a clear step up to the forehead, mouth properly shut at rest, kinder eyes. Still the slight one, same markings | `tess.blend`, `tess.glb`, `dogs.bank` | To do | |
-| A3 | Astra | **Clean drawn coats.** No speckled edges on fur or wool from behind at play distance. Drawn tones and a fine line on all four dogs and the sheep | `fur.gd`, `ewe_coats.gd` | To do | |
-| A4 | Astra | **Sheep, not loaves.** A visible neck, a face you can read, rounder body, wool in clear clumps | `sheep.blend`, `sheep.glb` | To do | |
-| A5 | Astra | **Moss, Bracken and Fern** brought up to the new Tess, each with their own face | same as A2 | To do | |
-| A6 | Astra | **Painted plants and surfaces.** Foxgloves are folded paper up close. Redraw flowers, leaves, bark, stone and tiles in the drawn look | `sprays.webp`, `surfaces.webp`, `wildflowers.gd` | To do | |
-| C1 | Claude | **A sharp picture.** iPhones get no edge smoothing at all today, and a phone that struggles drops to about 700 lines for the rest of the session. Fix both without losing smoothness | `field.gd` (`apply_view_quality`), `feel.gd` (`guard`) | To do | |
-| C2 | Claude | **Drawn light on the world.** Ground, grass, trees, fences and buildings share the same few tones as the animals. First Paddock first | `lighting.gd`, `meadow.gd`, `world.gd`, `mood.gd`, `paddock/` | To do. Start from the values in `ART.md` if A1 is not in | |
-| C3 | Claude | **Market Garden** stops looking like a different game: real grass at Tess's feet, richer earth, softer far edge | `offham.gd`, `paddock/winter.gd` | To do | |
-| C4 | Claude | **Meadow Gate and Mereworth** lose the blue-green cast and get warm light and proper depth | level `mood`, `lighting.gd`, `paddock/` | To do | |
-| C5 | Claude | **Mud Slide opens after the first three jobs.** Orchards stay as hard as they are | `field.gd`, `hud.gd` | To do | |
-| C6 | Claude | **Last look.** Every screen and all eight levels side by side. Fix whatever still doesn't belong | any, once Astra is done | After A6 and C5 | |
-| J1 | Jay | Play the preview with `?fps` on Android. Someone tries an iPhone. Say "happy", or what bugs you | – | After C6 | |
-| C7 | Claude | Hide farms 3 to 7 without deleting them. Saves, totals and the ending still work. The Humps opens from Orchard Rows today, which will be hidden, so make finishing Mud Slide open it instead | `field.gd`, `hud.gd` | After Jay says happy | |
-| J2 | Jay | Say "put it live" | – | After C7 | |
+| Job | Who | What a player will see | State | Review |
+|---|---|---|---|---|
+| A1 | Astra | The style recipe everything else follows | To do | |
+| A2 | Astra | A sharp picture on iPhone and Android | To do | |
+| A3 | Astra | Clean, drawn coats with no speckle | To do | |
+| A4 | Astra | Tess looks like a collie | To do | |
+| A5 | Astra | Sheep, not loaves | To do | |
+| A6 | Astra | Moss, Bracken and Fern to match | To do | |
+| A7 | Astra | Grass, trees and buildings in the same drawn light | To do | |
+| A8 | Astra | Market Garden belongs in the same game | To do | |
+| A9 | Astra | Mereworth loses its blue-green tint | To do | |
+| A10 | Astra | Plants, bark, stone and tiles redrawn | To do | |
+| C1 | Claude | Mud Slide opens after the first three jobs. Orchards stay as hard as they are. Files: `field.gd` (unlocks only), `hud.gd` | To do | |
+| C2 | Claude | Last look: every screen and all eight levels side by side | After A10 | |
+| J1 | Jay | Play the preview with `?fps` on Android. Someone tries an iPhone. Say "happy", or what bugs you | After C2 | |
+| C3 | Claude | Hide farms 3 to 7 without deleting them. Saves, totals and the ending still work. The Humps opens from Orchard Rows today, which will be hidden, so make finishing Mud Slide open it instead | After Jay says happy | |
+| J2 | Jay | Say "put it live" | After C3 | |
 
 Already done: First Paddock has Mud Slide's evening light and mid-height grass (`ff4b700`).
 
