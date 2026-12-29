@@ -7,7 +7,7 @@ This section is current and wins over anything below it. The rest of the file is
 
 **Jay's decisions. Do not undo these.**
 - Tess has weight. Skidding at speed is wanted. Do not spend time on paw-slide or planted-foot limits.
-- The look is warm and nostalgic, with thick grass and real fur. `ART.md` leads it, including the light for each farm. The menu is a living farm scene with wooden buttons and paw prints, not web panels.
+- The look is warm and nostalgic, with thick grass and real fur. It should look like a very realistic cartoon: see "The drawn look" in `ART.md`, which leads it. The menu is a living farm scene with wooden buttons and paw prints, not web panels.
 - Children play this. Rewards are earned and shown plainly. No loot boxes, random rewards, near misses, ads or purchases.
 - Stars are for pace, never for calm or creeping (`game/core/pace.gd`). Sheep gallop when chased, barked at or nipped, and none of that ever costs a star. Slow play is always allowed and always gets one star.
 - Crazy Fields is a separate set of silly levels in `content/crazy/`. Three stars on Orchard Rows opens it. Its levels are not part of the 21 jobs, their unlocks or their totals. One daft idea per level, about a minute each, and nobody can lose.
@@ -16,6 +16,8 @@ This section is current and wins over anything below it. The rest of the file is
 - It must stay smooth on iPhone Safari and Android Chrome. The shared preview is the safe place to try things. The live site is not.
 - Tess's shape and markings now match the real dog. To change them edit `tools/art/tess.py`, then run `python3 tools/art/repaint_tess.py` (no Blender). `tools/art/source/tess.blend` still has the old paint; do not export the glb from it.
 - Only `assets/voice.bank` and `assets/sheep.bank` are approved for the public repo. Never add Tess's photos, video, original recordings or speech.
+
+**If Jay just says "wake up" or "go"**, follow "When Jay wakes you" in `NEXT.md` on `work/fields`. Do not ask him what to do.
 
 **How to work.** Everyone builds the same game together. There is one shared branch, one preview and one handover note.
 - **Start:** `git fetch`, check out `work/fields` and read `NEXT.md`. It says what is done, what is next and who is on what. Put your name on a line and begin.

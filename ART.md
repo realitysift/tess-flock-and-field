@@ -4,6 +4,28 @@ Sol and Jay's art direction, checked against the code by Claude. It leads all sc
 
 **In one line:** premium, colourful, stylised 3D. An idealised English countryside that is peaceful, nostalgic and unmistakably British. Not photorealistic, not blocky, not toy-like.
 
+## The drawn look (29 December). Where this differs from anything below, this wins.
+Jay: everything true to real life, but drawn as a cartoon, in three dimensions. "A very realistic cartoon." He named the animated Trailer Park Boys and Rick and Morty for how drawn they feel, and The Free Shepherd and Stray for quality and mood. Never copy their designs.
+
+**Real:** proportions, anatomy, movement, how light falls, how a Kent farm is laid out.
+**Drawn:** clean shapes, a few clear tones instead of noisy detail, confident edges, rich colour.
+
+Starting values. Astra replaces these with better ones in job A1.
+- **Tones:** three on each surface: light, shade and a small warm highlight. The step between them is narrow and slightly soft, not a hard stripe.
+- **Shade:** a deeper, cooler version of the surface's own colour. Never grey or black.
+- **Line:** a fine dark-brown outline on dogs, sheep, gates and near buildings, thinning with distance and gone by about 25 m. None on grass, leaves or hills.
+- **Detail:** big shapes first. Fur, wool and grass read as clumps. No speckle or crawling dots.
+- **Distance:** the painted hills and sky stay. Everything nearer moves towards them.
+
+**Tie-breakers, so nobody has to ask Jay.** In order:
+1. Smooth on a phone beats pretty.
+2. Judge from behind the dog at phone size, not close up.
+3. Sheep and gates must be easy to see.
+4. If one part looks like another game, fix that before improving the best part.
+5. Realistic in shape, cartoon in surface.
+6. Warm and nostalgic beats cool and dramatic.
+7. Still torn? Pick the simpler one, show the picture and carry on.
+
 ## The target: Jay's example, 26 December
 Jay shared a picture and said this is where the landscape should go. He can attach it in your chat. It stays out of this public repo. What it shows:
 - **Low golden light from one side.** Warm on every edge that faces it, soft blue-green in the shade. A pale turquoise sky with a few small peach clouds.
