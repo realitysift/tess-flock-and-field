@@ -19,7 +19,7 @@ vec3 pigment(vec3 coat,vec3 normal,vec3 view,vec3 sun,float depth){
 	float edge=1.-clamp(dot(normal,view),0.,1.);
 	float chalk=smoothstep(.28,.65,coat.g);
 	vec3 black=mix(vec3(.107,.114,.145),vec3(.20,.215,.26),plane);
-	vec3 white=mix(vec3(.84,.80,.78),vec3(.97,.91,.84),plane);
+	vec3 white=mix(vec3(.745,.716,.712),vec3(.907,.859,.802),plane);
 	vec3 paint=mix(black,white,chalk);
 	// Leave liver, tan points and warm skin in their own pigment.
 	float neutral=1.-smoothstep(.055,.16,abs(coat.r-coat.b));
@@ -111,7 +111,7 @@ void fragment(){
 	if(drawn){
 		vec3 mass=pigment(c,NORMAL,VIEW,mat3(VIEW_MATRIX)*sunlight,length(VERTEX));
 		ALBEDO=mass*mix(1.,shade,smoothstep(.52,1.,near_)*.55);
-		EMISSION=mass*.145;
+		EMISSION=mass*.145*(1.-.30*smoothstep(.35,.76,mass.g));
 	}
 }
 """

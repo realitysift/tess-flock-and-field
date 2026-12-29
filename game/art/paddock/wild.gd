@@ -101,6 +101,12 @@ void vertex(){
 	float gust=noise(at*.09+vec2(TIME*.42,TIME*.17));
 	gleam=smoothstep(.45,.85,gust);
 	vec2 bend=vec2(.66,.27)*(gust-.22)*.30+vec2(sin(TIME*2.1+at.x*1.7),cos(TIME*1.8+at.y*1.5))*.016;
+	// Lean whole patches in the prevailing wind. The long arc is visible
+	// at phone scale even when individual stems have merged.
+	if(painted){
+		bend+=vec2(.165+.105*drift,.036*(shade-.5));
+		gleam=smoothstep(.42,.85,gust*.45+shade*.55);
+	}
 	vec2 press=at-dog.xz;
 	float near=1.-smoothstep(.05,.40,length(press));
 	bend+=normalize(press+vec2(.001))*near*.12;
@@ -125,7 +131,8 @@ void fragment(){
 		float light=smoothstep(.01,1.04,sunny+.42*(shade-.5));
 		vec3 base=mix(turf_low,turf_high,light);
 		vec3 edge=mix(tip_low,tip_high,light);
-		c=mix(base,edge,smoothstep(.36,1.,up)*(.48+.25*gleam));
+		edge=mix(edge,vec3(.93,.80,.34),gleam*.56);
+		c=mix(base,edge,smoothstep(.28,.99,up)*(.48+.45*gleam));
 		c*=mix(.84,1.,smoothstep(.0,.48,up));
 		if(far_) c=mix(base,c,.5);
 	}
@@ -170,8 +177,8 @@ static func clump(broad:bool,painted:=false)->ArrayMesh:
 		var tall:float=(.29+.035*((i*5)%4)) if broad else (.31+.058*((i*5)%4))
 		var arch:float=.05+.028*((i*3)%5)
 		if painted:
-			side*=2.0 if broad else 2.45
-			arch*=1.24
+			side*=1.95 if broad else 2.02
+			arch*=.73
 			foot*=1.18
 		var seed_:=1. if i==3 else 0.
 		var knee:=foot+d*arch*.32+Vector3.UP*tall*.58
@@ -221,7 +228,7 @@ func plant(world,quality:int):
 	ground.set_shader_parameter("tile",TILE)
 	if evening:
 		ground.set_shader_parameter("painted",true)
-		ground.set_shader_parameter("tall",.53)
+		ground.set_shader_parameter("tall",.56)
 		ground.set_shader_parameter("turf_low",Vector3(.218,.38,.215))
 		ground.set_shader_parameter("turf_high",Vector3(.52,.63,.235))
 		ground.set_shader_parameter("tip_low",Vector3(.43,.56,.19))

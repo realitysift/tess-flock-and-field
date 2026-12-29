@@ -28,10 +28,13 @@ var won:=false
 # A menu or the win screen is showing the dog up close.
 var close:=false
 static var bell:AudioStreamWAV
-# 0 is full detail. Raised for the rest of the session if frames run long.
+# 0 is full detail. If a recovered step proves too costly, pin that limit.
 static var relief:=0
 # Last resort after both steps of relief: draw the 3D a little softer.
 static var strain:=false
+static var ceiling:=0
+static var testing_step:=false
+var spare_time:=0.
 var meter:Label
 var meter_time:=0.0
 var meter_frames:=0
@@ -356,18 +359,40 @@ func count_frames(dt:float):
 	meter_frames=0
 	meter_time=0.0
 
+# Called once per two-second sample. Spend spare time on clarity first.
+# A slow window after restoring a step rules out that step for this session.
+func sample_quality(fps:float,seconds:float)->bool:
+	var step:=relief+int(strain)
+	if fps<51.:
+		spare_time=0.
+		if step==3: return false
+		step+=1
+		if testing_step:
+			ceiling=step
+			testing_step=false
+	elif fps>=57. and step>ceiling:
+		spare_time+=seconds
+		if spare_time<20.: return false
+		spare_time=0.
+		step-=1
+		testing_step=true
+	else:
+		spare_time=0.
+		return false
+	relief=mini(step,2)
+	strain=step==3
+	return true
+
 func guard(dt:float):
-	if game.screen!="active" or strain or game.world.quality==0 or "--test-profile" in OS.get_cmdline_user_args(): return
+	if game.screen!="active" or game.world.quality==0 or "--test-profile" in OS.get_cmdline_user_args(): return
 	watch_frames+=1
 	if watch_frames<=0: return
 	watch_time+=minf(dt,.25)
 	if watch_time<2.0: return
-	if watch_frames/watch_time<51.0:
-		if relief<2: relief+=1
-		else:
-			strain=true
-			game.apply_view_quality()
-		tier()
+	var was_soft:=strain
+	if sample_quality(watch_frames/watch_time,watch_time):
+		if was_soft!=strain: game.apply_view_quality()
+		else: tier()
 		watch_frames=-60
 	else: watch_frames=0
 	watch_time=0.0
