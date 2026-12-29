@@ -1,6 +1,7 @@
 {
   "version": 1,
   "id": "first_paddock",
+  "mood": "evening",
   "title": "First Paddock",
   "farm": "Village Farm",
   "order": 1,

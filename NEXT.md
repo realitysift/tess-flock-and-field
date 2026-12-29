@@ -5,22 +5,27 @@ One game, built together on `work/fields`. Read "Read this first" in `AGENTS.md`
 **Play it:** https://realitysift.github.io/tess-flock-and-field/preview/
 **See it:** https://realitysift.github.io/tess-flock-and-field/preview/look.html
 
-| # | Job | Suggested | Who | State | Next step | Files |
-|---|---|---|---|---|---|---|
-| 1 | [Offham looks like the concept video](https://github.com/realitysift/tess-flock-and-field/issues/120) | Astra Medium | Astra Medium | First Paddock reviewed | See job 6 for the other Offham fields. | `game/art/`, `game/core/lighting.gd` |
-| 2 | [Screens and a real ending](https://github.com/realitysift/tess-flock-and-field/issues/122) | Astra High | Astra High | Done | Half-height hints fade between steps. Close icon and dimmed Nip checked on wide phone, small phone and tablet pictures at `9220da6`. All 21 jobs passed. | `game/ui/`, `survey.gd`, `guide.gd`, `portrait.gd`, `field_hud.gd`, `field.gd` |
-| 3 | [Seven farms you can tell apart](https://github.com/realitysift/tess-flock-and-field/issues/121) | Astra Medium | waiting | Offham and Mereworth under job 6 | Hold the other farms for Jay | as job 1 |
-| 4 | [Never stutters, always fluffy](https://github.com/realitysift/tess-flock-and-field/issues/123) | Astra High | Astra High | CPU and menus checked | Reviewed title, dog picker, job map, win and ending on wide phone, small phone and tablet at `d5af380`. Time Three-Gate Trial and Tess’s Grand Trial on phones next. | `game/sim/flock.gd`, `game/core/`, `game/ui/` |
-| 5 | [The Android app](https://github.com/realitysift/tess-flock-and-field/issues/124) | Astra High | waiting | Last | New package id and one lasting key. The old key is gone | `game/platform/`, `export_presets.cfg` |
-| 6 | [Nature's shapes: finish Offham, then Mereworth](https://github.com/realitysift/tess-flock-and-field/issues/126) | Astra Medium | Astra Medium | Offham and Mereworth ready for Jay | Check Orchard Edge up against a bush on a phone. Stop here. | `game/art/` |
-| 7 | [Crazy Fields: paint the page, then Mud Slide](https://github.com/realitysift/tess-flock-and-field/issues/127) | Astra High | Astra High | Map and Mud Slide ready for Jay | Play The Humps, then try barking early on the long patch before the gate. Check the slide feels steerable on a phone. | `game/ui/`, `game/sim/`, `content/crazy/` |
-| 8 | [Rebuild the dogs and sheep in Blender](https://github.com/realitysift/tess-flock-and-field/issues/128) | Astra | Astra | Four dogs and sheep rebuilt in Blender | Dog run and sprint reviewed from both angles at 60 samples/s. Sheep hoof, blend, coat and neck checks passed. Check the last trial with `?fps` on phones. | `assets/dogs.bank`, `assets/tess.glb`, `assets/sheep.glb`, `game/art/fur.gd`, `game/art/ewe_coats.gd`, dog and sheep files in `tools/art/` |
-| 9 | First Paddock cinematic overhaul: deep grass, soft light, sky, lower camera, lighter buttons | Claude | Claude | first look done | The drawn finish is next, with Astra. Dogs and sheep belong to job 8 | `game/core/`, `game/art/` except job 8's files |
-| 10 | Breakaway: a trial job for tension and flow. Jay says keep, change or bin | Claude | Claude | on the preview | Nothing builds on it until Jay has played it. Last version he liked before it: `6a907ba8e` | `game/sim/breakaway.gd`, `game/core/thrill.gd`, `content/trials/`, `assets/flow.pcm` |
-| – | Sheep sounds | Claude | waiting | Needs a longer recording | Jay to send or choose one | `assets/sheep.bank` |
-| – | Testing, and full jobs with Moss, Bracken and Fern | Claude | ongoing | 62 of 63 dog and job pairs won in the solver at `3e97d39`. Reviews of jobs 1 and 2 are on their issues | | |
+## The plan (Jay, 29 December). This replaces every earlier plan.
 
-The suggested names are only suggestions. Anyone can pick up any line.
+**Goal:** finish a smaller Fields that looks great all the way through, and get it live. No new features, modes or levels until then. One small job at a time, on `work/fields` and the preview only.
+
+| Step | Job | Who | State |
+|---|---|---|---|
+| 1 | First Paddock in Mud Slide's evening light, with short grass so the sheep are easy to see | Claude | On the preview. Waiting for Jay to approve the photos |
+| 2 | Open Mud Slide after the first three jobs. The orchards stay as hard as they are | Claude | Not started |
+| 3 | Stop. Jay tests the preview on Android and someone tests an iPhone, both with `?fps` | Jay | Not started |
+| 4 | Hide farms 3 to 7 without deleting them. Saves, totals and the ending must still work | Claude | Only after Jay is happy with step 3 |
+| 5 | Ask Jay before merging to `main` or updating the public link | Jay decides | Not started |
+| 6 | After it is live, rebuild one hidden farm at a time. Each comes back when it matches farms 1 and 2 | – | Not started |
+
+**Rules**
+- Show Jay before and after photos from the player's view for every job.
+- Do not move fences, gates or obstacles. All 21 recorded drives must still pass.
+- Say plainly what got worse and what was not tested.
+
+**On hold until it is live:** Breakaway (`content/trials/`, preview only), new music, the drawn cartoon finish, new Crazy Fields holes, farms 3 to 7, sheep sounds and [the Android app](https://github.com/realitysift/tess-flock-and-field/issues/124). Do not pick these up from old issues or notes.
+
+**The misty First Paddock** is one word away: set `"mood"` to `"dawn"` in `content/levels/first_paddock.json`. Before the change: `ed53d2e5f`.
 
 ## Notes for whoever is next
 - **Crazy Fields (#127).** Three stars on Orchard Rows open the painted map (`db20b56`). Finish The Humps to open Mud Slide. Four more holes say Coming soon. Keep these out of the 21 jobs and keep the orchards hard. Checked locks and taps at three sizes. Touch replays saved three stars on both holes (2,731 and 2,398 ticks).
@@ -63,7 +68,7 @@ Godot 4.8 headless on a shared runner. Each full chase used identical inputs, al
 - **Short and snappy (27 December).** Jay found jobs dragged at 3 to 5 minutes with too many sheep. Flocks now go 6, 8, 13, 21, 34 and 55 only in the last trial, and a computer wins every job in about a minute or less. Aim for one to two minutes for a person. Fences, gates and trees did not move. Make a job harder with its shape, not by adding sheep. Runs of sheep earn a cheer (`praise()` in `cosy.gd`, called from `feel.gd`).
 - **Village Farm, not Offham.** Jay chose the name. Players must never see "Offham"; `offham` stays only as a flag in the code. Leave real farm names, addresses and his photo out of the repo.
 - **Market Garden is a real field Jay walks, in December.** The `winter` flag in `world.gd` switches it on: painted sky (`tools/art/winter_sky.py`), track, wheat and plough (`offham.gd`), far oasts and puddles (`paddock/winter.gd`), bare trees (`border.gd`). Fences, gates, sheep and obstacle circles are unchanged; straw bales fill the circles where the stones were.
-- **Richer light, on Mud Slide only until Jay says so.** `"mood":"evening"` in a level loads `game/art/mood.gd`: eight sunbeams, low mist and a colour grade, using the level's own sun. `mud.gd` paints the wet clay and water; `reflect()` photographs the village once as the level opens and the water looks that up. Real volumetric fog and screen-space reflections do not run in a browser. Low skips all of it, and long frames switch the beams, mist and then the grade off. Checked in desktop Chrome at `afc8bae0`. Phone frame rate is unmeasured. Weakest point: animals are not in the reflections. Do not spread it to other fields before Jay has played it.
+- **Evening light: Mud Slide and First Paddock.** Jay approved using it outside Mud Slide on 29 December. `"mood":"evening"` in a level loads `game/art/mood.gd`: eight sunbeams, low mist and a colour grade, using the level's own sun. `mud.gd` paints the wet clay and water; `reflect()` photographs the village once as the level opens and the water looks that up. Real volumetric fog and screen-space reflections do not run in a browser. Low skips all of it, and long frames switch the beams, mist and then the grade off. Checked in desktop Chrome at `afc8bae0`. Phone frame rate is unmeasured. Weakest point: animals are not in the reflections. Add it to another field only as a step in the plan.
 - **Animals (#128).** Edit `tools/art/source/tess.blend` (four dogs and their grooms) or `sheep.blend` (one Oat surface). From the repo root run `blender -b --factory-startup --python-exit-code 1 -P tools/art/export_animals.py` in Blender 4.3.2. This rebuilds both GLBs, the shuffled coat bank and the manifest hashes. The older generators and repaint scripts would overwrite the sculpts or clips.
 - Each dog uses 22,504 triangles and 12,288 locks. Keep the hips up in the gallop. The old paw braking probe also fails at `f513497` on the intentional skid. The sheep uses 3,070 triangles (previously 3,112), with the same hoof tracks and more lift between contacts. The Fleece paint controls the shell boundary in `fur.gd`. Rig rest poses and all 14 clip timings match `17005e1`.
 - **New rule from Jay: running wins.** Stars are for pace, not calm (`pace.gd`). A chase, bark or nip makes sheep gallop. The Calm bar is now the stars still on offer (`pace_bar`, `pace_label` in `hud.gd`). Do not add hints that tell players to slow down. Target times are a first guess and need Jay's thumbs.

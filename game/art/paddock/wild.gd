@@ -180,7 +180,12 @@ func plant(world,quality:int):
 
 # Threes and fives along the verges, a few loose drifts out in the open, and
 # none between the start, the flock and the gate.
-func flowers(world):
+func edge(world):
+	name="Verge"
+	physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
+	flowers(world,false)
+
+func flowers(world,open:=true):
 	var b:Rect2=world.bounds
 	var sites:=[]
 	for k in 26:
@@ -188,7 +193,8 @@ func flowers(world):
 		var inset:=1.0+1.9*N.spread(k,.31)
 		var p:Vector2=[Vector2(b.position.x+inset,lerpf(b.position.y,b.end.y,t)),Vector2(b.end.x-inset,lerpf(b.position.y,b.end.y,t)),Vector2(lerpf(b.position.x,b.end.x,t),b.end.y-inset)][k%3]
 		sites.append([p,5+k%4])
-	for p in [Vector2(-5.4,10.6),Vector2(5.9,11.7),Vector2(-9.5,3.2),Vector2(10.8,4.6),Vector2(-13.,-7.),Vector2(14.,-6.)]: sites.append([p,7])
+	if open:
+		for p in [Vector2(-5.4,10.6),Vector2(5.9,11.7),Vector2(-9.5,3.2),Vector2(10.8,4.6),Vector2(-13.,-7.),Vector2(14.,-6.)]: sites.append([p,7])
 	var beds:={"foxglove":[],"parsley":[]}
 	for k in sites.size():
 		var kind:String="parsley" if k%3==1 else "foxglove"

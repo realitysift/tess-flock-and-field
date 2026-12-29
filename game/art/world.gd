@@ -22,7 +22,7 @@ var village:Village
 var chalk:=false
 var weald:=false
 var mere:=false
-var wild:=false # First Paddock: deep soft grass on a hazy morning
+var wild:=false # "mood":"dawn" in a level: deep soft grass on a hazy morning
 var winter:=false # Market Garden: the real field, on a December evening
 var orchard:=false
 var estate:=false
@@ -854,7 +854,7 @@ func build(level:Dictionary):
     bounds=Rect2(rect[0],rect[1],rect[2]-rect[0],rect[3]-rect[1])
     offham="Village" in farm
     winter=level.get("id","")=="market_garden"
-    wild=level.get("wild",level.get("id","")=="first_paddock" and not level.has("look"))
+    wild=level.get("wild",level.get("mood","")=="dawn")
     painted=level.get("id","") in ["first_paddock","market_garden","meadow_gate","hedge_bend","orchard_edge","long_meadow"]
     layout=Layout.new(self,level) if painted else null
     painted_leaves=null
