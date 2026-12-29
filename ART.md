@@ -10,7 +10,7 @@ Jay: everything true to real life, but drawn as a cartoon, in three dimensions. 
 **Real:** proportions, anatomy, movement, how light falls, how a Kent farm is laid out.
 **Drawn:** clean shapes, a few clear tones instead of noisy detail, confident edges, rich colour.
 
-Starting values. Astra replaces these with better ones in job 1 of `ASTRA.md`.
+Starting values. Astra replaces these with better ones in Stage 0 of `ASTRA.md`.
 - **Tones:** three on each surface: light, shade and a small warm highlight. The step between them is narrow and slightly soft, not a hard stripe.
 - **Shade:** a deeper, cooler version of the surface's own colour. Never grey or black.
 - **Line:** a fine dark-brown outline on dogs, sheep, gates and near buildings, thinning with distance and gone by about 25 m. None on grass, leaves or hills.

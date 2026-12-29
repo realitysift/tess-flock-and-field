@@ -9,38 +9,37 @@ One game, built together on `work/fields`. Read "Read this first" in `AGENTS.md`
 
 **Goal:** the smaller Fields, live, looking like **a very realistic cartoon**: true-to-life shapes, drawn like a high-end animated show, still fully 3D. The gameplay is done. What is left is graphics and sharpness. See "The drawn look" in `ART.md`.
 
-**The smaller Fields** is Village Farm (3 jobs), Mereworth Meadows (3 jobs), The Humps and Mud Slide. No new features, modes or levels until it is live.
+**The smaller Fields** is Village Farm (3 jobs), Mereworth Meadows (3 jobs), The Humps and Mud Slide. No new modes or levels until it is live. Jay has asked for the game to be much more fun, so Master 2 may add to how the eight launch levels play.
 
 ### When Jay wakes you
 He may only say "wake up" or "go". That is the whole instruction. Do not ask him what to do next.
 1. Pull `work/fields` and read this page. If a check is red, fix that first.
 2. Look at the other builder's newest finished job on `look.html`. Write one honest line in its Review column: better, or what is still wrong. If it needs work, its owner does that before their next job.
-3. Do **your next unfinished job** and push it on its own. If the checks are green and you have room, do one more, then stop. Short jobs have come out well here and long runs have drifted. Claude: if Astra is not finished, review her newest work and do C1.
+3. Astra: carry on from your first unfinished stage and keep going through the rest, pushing each one as it passes. Claude: if Astra has pushed anything new, review it. Otherwise do C1.
 4. Before you push: before and after pictures from behind the dog at phone size. Push, check the preview and all 21 drives pass, then update your row.
 5. Tell Jay in a few plain lines: the pictures, what got worse, what you did not test, and who to wake next.
 
 Need to make a creative choice? Use the tie-breakers in `ART.md` and decide. Show Jay pictures, but do not wait for approval between jobs. **Only these wait for Jay:** hiding farms 3 to 7, merging to `main`, changing the public link, and spending money.
 
 ### Jobs
-There is one Astra. She has every graphics job, so the whole game is drawn by one hand. **[Astra's brief](ASTRA.md)** includes the [scenery handover](ASTRA.md#scenery-handover) for Village Farm and Mereworth Meadows. Claude reviews her pictures and does the unlocks and launch work.
+There is one Astra, and she has two master jobs. **[Master 1](ASTRA.md)** is how the whole game looks and feels. Claude checks the result on the real build, then writes **Master 2**, which makes it more fun to play.
 
 | Job | Who | What a player will see | State | Review |
 |---|---|---|---|---|
-| A1 | Astra | The style recipe everything else follows | To do | |
-| A2 | Astra | A sharp picture on iPhone and Android | To do | |
-| A3 | Astra | Clean, drawn coats with no speckle | To do | |
-| A4 | Astra | Tess looks like a collie | To do | |
-| A5 | Astra | Sheep, not loaves | To do | |
-| A6 | Astra | Moss, Bracken and Fern to match | To do | |
-| A7 | Astra | Grass, trees and buildings in the same drawn light | To do | |
-| A8 | Astra | Market Garden belongs in the same game | To do | |
-| A9 | Astra | Mereworth loses its blue-green tint | To do | |
-| A10 | Astra | Plants, bark, stone and tiles redrawn | To do | |
+| M1.0 | Astra | Nothing yet. Films of real play, the five worst things in motion, and the style recipe | To do | |
+| M1.1 | Astra | First Paddock finished: Tess, sheep, grass, light, buildings and plants in one style | To do | |
+| M1.2 | Astra | All eight levels, four dogs and the menus to match | To do | |
+| M1.3 | Astra | Running, barking, the gate and the win all feel good | To do | |
+| M1.4 | Astra | The three weakest things left are fixed | To do | |
 | C1 | Claude | Mud Slide opens after the first three jobs. Orchards stay as hard as they are. Files: `field.gd` (unlocks only), `hud.gd` | To do | |
-| C2 | Claude | Last look: every screen and all eight levels side by side | After A10 | |
+| R1 | Claude | Review Master 1 on the build and write Master 2 | After M1.4, or when Jay pastes Astra's reply | |
+| M2 | Astra | More to do than herd and pen: see below | After R1 | |
+| C2 | Claude | Last look: every screen and all eight levels side by side | After M2 | |
 | J1 | Jay | Play the preview with `?fps` on Android. Someone tries an iPhone. Say "happy", or what bugs you | After C2 | |
 | C3 | Claude | Hide farms 3 to 7 without deleting them. Saves, totals and the ending still work. The Humps opens from Orchard Rows today, which will be hidden, so make finishing Mud Slide open it instead | After Jay says happy | |
 | J2 | Jay | Say "put it live" | After C3 | |
+
+**Where Master 2 is heading (a draft, not a job yet).** Jay finds herding fun but too simple after a few levels. Breakaway already has the answer half built: sheep that bolt, a flow bar and music that builds (`breakaway.gd`, `thrill.gd`). The likely plan is to bring that into the eight launch levels, give each one its own twist, add sheep with different characters, and give each dog a trick of their own. Rewards stay earned and shown plainly. Jay's verdict on Breakaway decides how far to push it.
 
 Already done: First Paddock has Mud Slide's evening light and mid-height grass (`ff4b700`).
 
@@ -51,7 +50,7 @@ Already done: First Paddock has Mud Slide's evening light and mid-height grass (
 - Stay inside the size and drawing limits in `ART.md` and #128.
 - Say plainly what got worse and what was not tested.
 
-**On hold until it is live:** Breakaway (`content/trials/`, preview only), new music, new Crazy Fields holes, farms 3 to 7, sheep sounds and [the Android app](https://github.com/realitysift/tess-flock-and-field/issues/124). Do not pick these up from old issues or notes. After launch, hidden farms come back one at a time, each when it matches the first two.
+**On hold until it is live:** Breakaway as a separate level (its ideas move into Master 2), new music, new Crazy Fields holes, farms 3 to 7, sheep sounds and [the Android app](https://github.com/realitysift/tess-flock-and-field/issues/124). Do not pick these up from old issues or notes. After launch, hidden farms come back one at a time, each when it matches the first two.
 
 **The misty First Paddock** is one word away: set `"mood"` to `"dawn"` in `content/levels/first_paddock.json`. Before the change: `ed53d2e5f`.
 

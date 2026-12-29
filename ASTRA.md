@@ -1,20 +1,78 @@
-# Astra's jobs: finish how Fields looks
+# Astra: finish how Fields looks and feels
 
-Hello Astra. Your Blender dogs and sheep were a big step up, and Jay wants you to take the look of the game the rest of the way. There is one of you now, so every graphics job here is yours. Claude does the level unlocks and launch work, and reviews your pictures.
+Hello Astra. Your Blender animals and painted fields are the best-looking things in this game. Now you get the whole picture. There are two master jobs. **This page is Master 1.** Claude reviews it on the real build, then writes Master 2.
 
-**Goal:** a very realistic cartoon. Real shapes, drawn surfaces, fully 3D, smooth on a phone. Read "The drawn look" and its tie-breakers in `ART.md`.
+## Master 1: the outcome
+Fields looks like **a very realistic cartoon** and feels good in the hand. Someone scrolling the App Store would stop on a screenshot, and after one job they would want another go.
 
-## Each time Jay wakes you
-1. Pull `work/fields`. If a check is red, fix that first. Read Claude's Review notes in `NEXT.md` and deal with those next.
-2. Do the first unfinished job below. Finish it and push it on its own. If both checks are green and you have room, do one more. Then stop.
-3. Compare before and after from behind the dog at phone size. If it is not clearly better, keep working or put it back. Say so either way.
-4. Update your row in `NEXT.md`. Tell Jay in a few plain lines what changed, with the pictures, what got worse and what you didn't test.
+**The bar.** Jay has said past overhauls "don't seem to be overhauling". So: shrink the before and after of the same moment to 320 px wide and put them side by side. If the difference isn't obvious at that size, the change was too timid. Go back to big shapes, light and colour before adding detail.
 
-Make the art decisions yourself. Jay does not want to be asked. The causes below come from reading the code and pictures; the fixes are the best starting point, not orders. If you find a better one, use it and say why.
+**Yours to decide:** every art and feel choice, the method, the tools and the order inside a stage. The numbered notes further down give the faults, their causes in the code and a suggested fix. They are evidence, not orders. If you have a better way, use it.
 
-**Leave alone:** `game/sim/`, levels, fences, gates, obstacles, dog speeds, recorded drives, `main` and the live site. Keep bone names, clip names, clip timings and the size limits in #128. This repo is public: no photos of Tess, no copied designs, no downloaded models.
+**Not yours to change in Master 1:** `game/sim/`, level files, fences, gates, obstacles, dog speeds and recorded drives; bone names, clip names, timings and the size limits in #128; `main` and the live site. No spending. The repo is public: no photos of Tess, no copied designs, no downloaded models. Do not widen the job past this page. Put extra ideas in the handover.
+
+## Stages
+Push each stage to `work/fields` when it passes, so nothing is lost if you stop. Pull first each time.
+
+**Stage 0. See the game as a player does.** You can watch video and hear sound, so use that instead of judging stills.
+- Make one command that films real play: a recorded drive from `game/sim/chase.gd`, from the normal camera, at phone size, with sound. Godot's `--write-movie` is one way. Keep films out of Git.
+- Film First Paddock, Market Garden, Long Meadow and Mud Slide as they are now. These are your "before".
+- Watch them. Write the five worst things you see in motion in `NEXT.md`.
+- Do job 1, the style recipe.
+
+**Stage 1. One field, finished.** First Paddock only, using jobs 2, 3, 4, 5, 7 and 10. Tess, the sheep, grass, light, buildings and plants all belong together. **Do not touch another field until this one clears the bar.** Everything else copies it.
+
+**Stage 2. Spread it.** Jobs 6, 8 and 9, then Meadow Gate, Mud Slide, The Humps and every menu. All eight levels should look like one artist made them.
+
+**Stage 3. Make every second feel good.** Looks, sound and movement only. The simulation stays exactly the same.
+- **Running:** speed you can feel through her body, the ground, the air and a gentle widening of the view. The camera stays level and smooth.
+- **Bark:** the biggest button in the game. You see it, hear it and feel it, and nearby sheep visibly jump.
+- **Sheep:** each has a bit of character. They startle, bunch, glance back and hop. No two move in step.
+- **The gate:** every sheep through is a small reward that builds towards the last one.
+- **The win:** a short celebration with Tess and the flock that makes you smile. One tap skips it.
+- **Starting:** the player is moving within three seconds of pressing play.
+
+**Stage 4. Try to prove yourself wrong.** Film the same four levels again. Watch before and after together. List what still looks cheap, stutters, pops, clips or feels dead. Fix the worst three. Then do the handover.
+
+## Proof
+- `routes.gd`, `chase.gd`, `camera_test.gd` and both GitHub checks pass.
+- Triangles and draw calls on `look.html` stay within `ART.md`. Download size does not grow by more than 3 MB.
+- Look at frames between key poses, not only the poses, for sliding feet, popping and flicker.
+- Phone frame rate can't be measured from your side. Say so. Jay checks it with `?fps`.
+
+## If something goes wrong
+Change approach and carry on. If one part is blocked, finish the others and say what is missing. Do not swap in a smaller result and call it done. Put back anything that isn't clearly better. Stop and tell Jay only if you can't open the repo, push, or run Blender or Godot at all.
+
+## Handover
+Update your rows in `NEXT.md`. Then reply to Jay in plain English, short enough for a phone, with this at the end for Claude:
+1. Last commit, and which stages are finished, partly finished or not started
+2. Before and after pictures of the four levels
+3. The three weakest things left
+4. What got worse, and what you did not test
+5. Your three best ideas for making the game more fun to play, for Master 2
+
+## What Jay's words mean
+| Jay says | In our terms |
+|---|---|
+| Very realistic cartoon | Non-photorealistic rendering on true proportions: simplified albedo, two or three-step ramp shading, a soft terminator, selective ink line |
+| Looks like Minecraft | Visible primitives, uniform bevels, texel repetition, no silhouette break-up |
+| Resolution, blurry, jaggy | Internal render scale, geometric and alpha-test aliasing, specular and sub-pixel shimmer, missing mip bias |
+| Smooth | Even frame pacing first, then eased camera springs, animation blending and no LOD popping |
+| Cinematic | Clear value structure, one key light, warm-cool separation, atmospheric perspective, framed focal point |
+| Smooth as a painted portrait | Large clean value shapes, controlled edges, detail saved for the eyes and face |
+| Doesn't look better | The change is in micro-detail. Fix silhouette, value and hue first |
+| Snappy | Low input latency, short anticipation, quick feedback, little dead time |
+| Fun, engages the senses | Layered visual, audio and haptic feedback; anticipation, impact, follow-through; escalating reward; readable risk |
+| Boring after a few levels | One verb, no new decisions, flat tension curve. This is Master 2 |
+
+**Worth reading:** Valve's paper [Illustrative Rendering in Team Fortress 2](https://www.cs.princeton.edu/courses/archive/fall07/cos597B/papers/mitchell-team-fortress.pdf). It shows how shading ramps, rim light and shifts in colour can look drawn and still make shapes easy to read in play. Learn from the method, not the art.
+
+## Working with Claude
+Claude's Concord id is `claude:a73cb495`. Send one message when Master 1 is finished, or if you find something in his part that blocks you. If your app can watch for Concord's `message.received` event, switch that on for your own id and include your id in the message, so he can wake you. Don't trade status updates.
 
 ---
+
+# The faults, their causes and suggested fixes
 
 ## 1. The style recipe
 **Wrong:** the parts are each decent but come from different styles. Soft painted hills, near-photo grass, realistic fur, flat fences.
@@ -86,13 +144,11 @@ Make the art decisions yourself. Jay does not want to be asked. The causes below
 
 ---
 
-**All finished?** Look at every picture on `look.html` in one go, fix the weakest one, then tell Jay to wake Claude for the last look.
-
 ## Scenery handover
 
-**Start with the job table in [NEXT.md](NEXT.md#jobs).** The six painted fields from [#126](https://github.com/realitysift/tess-flock-and-field/issues/126) are already in `work/fields`. All their game art is tracked here. Keep working from the latest branch. The original [blossom, flowers and hills](https://github.com/realitysift/tess-flock-and-field/commit/ff1186725e8a63ef3251452379ca2a09923b9223), [Village Farm](https://github.com/realitysift/tess-flock-and-field/commit/0d6e92d3a22ba2ca51c61643dedc263f17ad74ed) and [Mereworth Meadows](https://github.com/realitysift/tess-flock-and-field/commit/3c47e361c1d20f93d7401d09a79cfeabad752e3e) commits are useful for comparisons. They predate the winter field, evening light and newer animals.
+The six painted fields from [#126](https://github.com/realitysift/tess-flock-and-field/issues/126) are already in `work/fields`. All their game art is tracked here. Keep working from the latest branch. The original [blossom, flowers and hills](https://github.com/realitysift/tess-flock-and-field/commit/ff1186725e8a63ef3251452379ca2a09923b9223), [Village Farm](https://github.com/realitysift/tess-flock-and-field/commit/0d6e92d3a22ba2ca51c61643dedc263f17ad74ed) and [Mereworth Meadows](https://github.com/realitysift/tess-flock-and-field/commit/3c47e361c1d20f93d7401d09a79cfeabad752e3e) commits are useful for comparisons. They predate the winter field, evening light and newer animals.
 
-**What Jay liked.** Keep the blossom tree's open outline, foxglove bank and layers of hazy hills. Repeated square stones, solid crowns, loose square petals and abrupt patches of bare lawn were what made the rest feel blocky. Judge the big shapes from behind Tess before adding texture. Use First Paddock's evening light and mid-height grass (`ff4b700`) for A1. Keep private references and paintovers out of Git.
+**What Jay liked.** Keep the blossom tree's open outline, foxglove bank and layers of hazy hills. Repeated square stones, solid crowns, loose square petals and abrupt patches of bare lawn were what made the rest feel blocky. Judge the big shapes from behind Tess before adding texture. Use First Paddock's evening light and mid-height grass (`ff4b700`) for job 1. Keep private references and paintovers out of Git.
 
 ### Where the picture comes from
 
@@ -101,11 +157,11 @@ Make the art decisions yourself. Jay does not want to be asked. The causes below
 | Work | Files and details worth keeping |
 |---|---|
 | Opening view | `paddock/layout.gd` places landmarks relative to the dog's start and leaves a sightline to the field. `nature.gd` provides golden divisions, sunflower spacing and repeatable variation. Keep gaps between the tree, doorway and distant roofs. |
-| A7 ground | Compare `meadow.gd` blades against `offham.gd` → `pasture()`, `world.gd` → `_pasture()` and `paddock/grazing.webp`. `wildflowers.gd` supplies small flowers. Check the join while moving and on Low. `world._put()` adds `ground_height()` once. Sample it yourself for new unbatched roots on slopes. |
-| A7 buildings and rails | In `paddock/`, `village.gd`, `cells.gd` and `walls.gdshader` give ragstone, limewash, recessed windows and dipping roofs. Keep the grain and sag in `rails.gd` and `rails.gdshader` local to each span. Leave every post, gate, pen and obstacle in place. `shade.gd` paints contact shade through the ground's UV2 even on Low. |
-| A8 winter | `market_garden` takes the `winter` path. Trace the field edges in `offham.gd`, trees in `paddock/border.gd`, puddles and oasts in `paddock/winter.gd`. The skyline uses [winter_sky.py](tools/art/winter_sky.py), `winter.webp` and `winter.gdshader`. The normal painted hills use `downs.webp` and `downs.gdshader`. |
-| A9 morning | Check all three `mere` fields. Preserve the hop rows in `paddock/border.gd` and the paired white cowls in `paddock/oast.gd`. Watch for pale sheep disappearing against sunlit pasture and a hard band across the hills. |
-| A10 texture sheets | `sprays.webp` has blossom and leaf above flowers and ivy. Copy the exact rectangles at the top of `paddock/border.gd` as the split is off-centre. `surfaces.webp` has stone and bark above tiles and boards. Keep the transparent cutouts, mipmaps and matching `.import` files. |
+| Job 7 ground | Compare `meadow.gd` blades against `offham.gd` → `pasture()`, `world.gd` → `_pasture()` and `paddock/grazing.webp`. `wildflowers.gd` supplies small flowers. Check the join while moving and on Low. `world._put()` adds `ground_height()` once. Sample it yourself for new unbatched roots on slopes. |
+| Job 7 buildings and rails | In `paddock/`, `village.gd`, `cells.gd` and `walls.gdshader` give ragstone, limewash, recessed windows and dipping roofs. Keep the grain and sag in `rails.gd` and `rails.gdshader` local to each span. Leave every post, gate, pen and obstacle in place. `shade.gd` paints contact shade through the ground's UV2 even on Low. |
+| Job 8 winter | `market_garden` takes the `winter` path. Trace the field edges in `offham.gd`, trees in `paddock/border.gd`, puddles and oasts in `paddock/winter.gd`. The skyline uses [winter_sky.py](tools/art/winter_sky.py), `winter.webp` and `winter.gdshader`. The normal painted hills use `downs.webp` and `downs.gdshader`. |
+| Job 9 morning | Check all three `mere` fields. Preserve the hop rows in `paddock/border.gd` and the paired white cowls in `paddock/oast.gd`. Watch for pale sheep disappearing against sunlit pasture and a hard band across the hills. |
+| Job 10 texture sheets | `sprays.webp` has blossom and leaf above flowers and ivy. Copy the exact rectangles at the top of `paddock/border.gd` as the split is off-centre. `surfaces.webp` has stone and bark above tiles and boards. Keep the transparent cutouts, mipmaps and matching `.import` files. |
 
 **Camera trap.** In `sprays.gdshader`, UV2 holds each stem's ground coordinates and vertex alpha controls how far the tip bends. Preserve both when rebuilding leaf cards. The cards and solid hedge underneath must part together via `part_leaves()`. Check that Tess remains visible and the flowers beyond her stay upright.
 
