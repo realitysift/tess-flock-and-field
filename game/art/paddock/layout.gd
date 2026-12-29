@@ -12,12 +12,12 @@ var flowers:=PackedVector3Array()
 var walls:Array[Vector3]=[] # x, z, length
 var b:Rect2
 
-# Keep the new sheets local to First Paddock during the art review.
+# One atlas per material across the painted fields.
 func materials()->Texture2D:
-    return load("res://game/art/paddock/ragstone.webp" if job=="first_paddock" else "res://game/art/paddock/surfaces.webp")
+    return load("res://game/art/paddock/ragstone.webp")
 
 func foliage()->Texture2D:
-    return load("res://game/art/paddock/hawthorn.webp" if job=="first_paddock" else "res://game/art/paddock/sprays.webp")
+    return load("res://game/art/paddock/hawthorn.webp")
 
 func _init(world,level:Dictionary):
     b=world.bounds

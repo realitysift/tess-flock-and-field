@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Play a recorded drive with the phone camera and sound
+      - name: Prepare the player and compare opening views
         run: |
           set -euo pipefail
           if ! command -v ffmpeg; then
@@ -36,6 +36,25 @@ jobs:
           )
           export GODOT="$RUNNER_TEMP/$editor" LIBGL_ALWAYS_SOFTWARE=1
           "$GODOT" --headless --import
+          echo "GODOT=$GODOT" >> "$GITHUB_ENV"
+          if [[ "${{ matrix.level }}" == first_paddock ]]; then
+            export FIELDS_CAPTURE="$RUNNER_TEMP/starts" FIELDS_PORTRAIT=starts XDG_DATA_HOME="$RUNNER_TEMP/tour"
+            mkdir -p "$FIELDS_CAPTURE"
+            xvfb-run -a "$GODOT" --audio-driver Dummy --resolution 1280x592 -s tools/art/farm_tour.gd -- --test-profile 2>&1 | tee starts.log
+            ! grep -E 'SHADER ERROR|SCRIPT ERROR|^FAIL ' starts.log || exit 1
+            test -s "$FIELDS_CAPTURE/mud_slide.jpg"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: matrix.level == 'first_paddock'
+        with:
+          name: opening-views
+          path: ${{ runner.temp }}/starts/
+          if-no-files-found: error
+          retention-days: 1
+      - name: Play a recorded drive with the phone camera and sound
+        run: |
+          set -euo pipefail
+          export LIBGL_ALWAYS_SOFTWARE=1
           xvfb-run -a bash tools/art/film.sh "$RUNNER_TEMP/films" "${{ matrix.level }}"
           if [[ "${{ matrix.level }}" == first_paddock ]]; then
             export FIELDS_CAPTURE="$RUNNER_TEMP/films" FIELDS_PORTRAIT=1 XDG_DATA_HOME="$RUNNER_TEMP/portraits"

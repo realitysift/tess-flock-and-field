@@ -144,6 +144,21 @@ func run():
 	for job in game.jobs: job.unlocked=true
 	game.begin(0,true)
 	await create_timer(1.6).timeout
+	# Inspect the eight launch fields long before the longest film finishes.
+	if OS.get_environment("FIELDS_PORTRAIT")=="starts":
+		for hole in game.extras: hole.unlocked=true
+		var launch:=["first_paddock","market_garden","meadow_gate","long_meadow","hedge_bend","orchard_edge","the_humps","mud_slide"]
+		for id in launch:
+			var index:int=game.levels.find_custom(func(level):return level.id==id)
+			if index<0: quit(2);return
+			game.begin(index)
+			await process_frame
+			if game.sim.level.id!=id: quit(2);return
+			await view(id,game.sim.dog.p,0.0,game.home_pitch)
+			if id=="market_garden": await view("track",Vector2(-14.6,21),-.10,.22)
+		print("START COST ",cost)
+		quit()
+		return
 	# Optional quick comparison from the same camera as the full gallery.
 	if OS.get_environment("FIELDS_PORTRAIT")=="1":
 		game.hud._go("")

@@ -27,6 +27,7 @@ func start():
 		return
 	for job in game.jobs.slice(0, index):
 		game.profile.best[job.id] = 1
+	if id == "the_humps": game.profile.best["orchard_rows"] = 3
 	game.refresh_jobs()
 	game.begin(index)
 	if game.screen != "active" or game.sim.level.id != id:

@@ -10,6 +10,7 @@ const COUNT=[0,7600,11800]
 const TUSSOCKS=[0,2600,4200]
 # Set before plant(). Mid-height grass in evening greens, flowers at the edges.
 var evening:=false
+var sparse_field:=false
 var ground:ShaderMaterial
 var distance_:MultiMeshInstance3D
 var drifts:Array[MultiMeshInstance3D]=[]
@@ -22,6 +23,10 @@ uniform sampler2D strokes : filter_linear_mipmap,repeat_disable;
 uniform sampler2D pasture_mask : filter_linear,repeat_disable;
 uniform sampler2D wash : filter_linear,repeat_disable,hint_default_white;
 uniform vec4 mask_area;
+uniform vec3 turf_low;
+uniform vec3 turf_high;
+uniform bool winter=false;
+uniform bool humps=false;
 varying vec2 sheet;
 void vertex(){
 	vec2 p=UV*4.;
@@ -32,11 +37,23 @@ void fragment(){
 	vec2 mask=texture(pasture_mask,pos).rg;
 	float paint=texture(strokes,abs(fract(sheet*.5)*2.-1.)).g;
 	float light=smoothstep(.01,1.04,mask.r+.97*(paint-.56));
-	vec3 pasture=mix(vec3(.218,.38,.215),vec3(.52,.63,.235),light);
+	vec3 pasture=mix(turf_low,turf_high,light);
+	if(humps) pasture=mix(pasture,COLOR.rgb,.52);
 	pasture+=vec3(.14,.082,.032)*smoothstep(.66,.83,paint);
 	float border=max(abs(pos.x-.5),abs(pos.y-.5));
 	float mix_in=(1.-smoothstep(.44,.50,border))*(1.-smoothstep(.03,.63,mask.g));
-	ALBEDO=mix(COLOR.rgb*(.73+.39*paint),pasture,mix_in)*texture(wash,UV2).rgb;
+	vec3 soil=COLOR.rgb*(.73+.39*paint);
+	if(winter){
+		// Follow the plough across the rows, leaving the footpath and puddles clear.
+		vec2 p=UV*4.;
+		float row=(p.y+.05*p.x+.13*sin(.37*p.x)) * 11.;
+		float ridge=sin(row+paint*.8)+.32*sin(2.*row);
+		float blade=1.-smoothstep(.34,2.4,fwidth(row));
+		float earth=smoothstep(.018,.09,COLOR.r-COLOR.g)*smoothstep(.6,.81,mask.g);
+		soil*=1.+earth*blade*(ridge*.185+.38*(paint-.55));
+		mix_in*=1.-smoothstep(.09,.56,mask.g+.40*(paint-.52));
+	}
+	ALBEDO=mix(soil,pasture,mix_in)*texture(wash,UV2).rgb;
 	ROUGHNESS=1.;
 }
 """
@@ -49,7 +66,9 @@ func paint_pasture(world):
 	mat.shader.code=PASTURE
 	mat.set_shader_parameter("strokes",preload("res://game/art/paddock/sweeps.webp"))
 	mat.set_shader_parameter("wash",old.detail_albedo)
-	for param in ["mask_area","pasture_mask"]:
+	mat.set_shader_parameter("winter",world.winter)
+	mat.set_shader_parameter("humps",not world.mounds.is_empty())
+	for param in ["mask_area","pasture_mask","turf_low","turf_high"]:
 		mat.set_shader_parameter(param,ground.get_shader_parameter(param))
 	pasture.material_override=mat
 
@@ -228,11 +247,20 @@ func plant(world,quality:int):
 	ground.set_shader_parameter("tile",TILE)
 	if evening:
 		ground.set_shader_parameter("painted",true)
-		ground.set_shader_parameter("tall",.56)
+		sparse_field=get_parent().game.sim.level.id!="first_paddock"
+		ground.set_shader_parameter("tall",.35 if world.winter else .48 if sparse_field else .56)
 		ground.set_shader_parameter("turf_low",Vector3(.218,.38,.215))
 		ground.set_shader_parameter("turf_high",Vector3(.52,.63,.235))
 		ground.set_shader_parameter("tip_low",Vector3(.43,.56,.19))
 		ground.set_shader_parameter("tip_high",Vector3(.86,.77,.34))
+		if world.winter:
+			ground.set_shader_parameter("turf_low",Vector3(.245,.342,.21))
+			ground.set_shader_parameter("turf_high",Vector3(.50,.60,.25))
+			ground.set_shader_parameter("tip_high",Vector3(.84,.72,.35))
+		elif world.mere:
+			ground.set_shader_parameter("turf_low",Vector3(.235,.378,.202))
+			ground.set_shader_parameter("turf_high",Vector3(.575,.688,.296))
+			ground.set_shader_parameter("tip_high",Vector3(.88,.81,.39))
 	ground.set_shader_parameter("to_sun",world.sun.global_basis.z)
 	ground.set_shader_parameter("mask_area",Vector4(mask.position.x,mask.position.y,mask.size.x,mask.size.y))
 	ground.set_shader_parameter("pasture_mask",ImageTexture.create_from_image(world.village.stain))
@@ -251,7 +279,7 @@ func plant(world,quality:int):
 	thin.set_shader_parameter("tile",FAR)
 	distance_.material_override=thin
 	add_child(distance_)
-	flowers(world,not evening)
+	if not world.winter and not sparse_field: flowers(world,not evening)
 	tier(quality)
 
 # Threes and fives along the verges, a few loose drifts out in the open, and
@@ -298,8 +326,9 @@ func tier(quality:int,relief:=0):
 	var sparse=get_parent().game.world.get_node_or_null("tuft") if get_parent() else null
 	if sparse and quality>0: sparse.multimesh.visible_instance_count=0
 	var cut:float=[1.0,.6,.36][relief]
-	multimesh.visible_instance_count=int(COUNT[quality]*cut)
-	distance_.multimesh.visible_instance_count=int(TUSSOCKS[quality]*cut)
+	# Match the former 82k grass triangles on Balanced outside the opening.
+	multimesh.visible_instance_count=int(([0,4700,7450] if sparse_field else COUNT)[quality]*cut)
+	distance_.multimesh.visible_instance_count=int(([0,2100,3400] if sparse_field else TUSSOCKS)[quality]*cut)
 	for node in drifts: node.visible=relief<2
 
 func follow(eye:Vector3,dog:Vector3):

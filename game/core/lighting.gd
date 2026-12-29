@@ -40,7 +40,7 @@ func _flush():
 		var rails:=ShaderMaterial.new()
 		rails.shader=load("res://game/art/paddock/rails.gdshader")
 		rails.set_shader_parameter("sheet",layout.materials())
-		rails.set_shader_parameter("painted",layout.job=="first_paddock")
+		rails.set_shader_parameter("painted",true)
 		for key in ["post","rail"]:
 			var wood:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
 			if wood: wood.material_override=rails
@@ -252,14 +252,14 @@ func golden_hour():
 		sun.rotation_degrees=layout.sun_angles
 		if winter:
 			# The last warm light on a cold evening, under a wide pale sky.
-			sun.light_color=Color("ffcfa0")
-			sun.light_energy=.74
+			sun.light_color=Color("ffcc92")
+			sun.light_energy=.93
 			sun.shadow_opacity=.55
 			sun.shadow_blur=1.7
-			air.ambient_light_color=Color("cbdaf2")
-			air.ambient_light_energy=.60
-			air.fog_light_color=Color("dcd3d2")
-			air.fog_density=.0026
+			air.ambient_light_color=Color("c6c7ec")
+			air.ambient_light_energy=.51
+			air.fog_light_color=Color("efceb3")
+			air.fog_density=.00365
 			dome.set_shader_parameter("to_sun",sun.global_basis.z)
 			return
 		if wild:
@@ -275,13 +275,13 @@ func golden_hour():
 			dome.set_shader_parameter("to_sun",sun.global_basis.z)
 			return
 		if mere:
-			sun.light_color=Color("fff1d2")
-			sun.light_energy=.82
-			sun.shadow_opacity=.63
+			sun.light_color=Color("ffe0ac")
+			sun.light_energy=.96
+			sun.shadow_opacity=.77
 			sun.shadow_blur=1.48
-			air.ambient_light_color=Color("d4e5ff")
-			air.ambient_light_energy=.51
-			air.fog_light_color=Color("cbe4e4")
+			air.ambient_light_color=Color("d6d5f1")
+			air.ambient_light_energy=.44
+			air.fog_light_color=Color("ffe4bd")
 			air.fog_density=.0022
 			dome.set_shader_parameter("to_sun",sun.global_basis.z)
 			return
@@ -293,7 +293,7 @@ func golden_hour():
 		air.ambient_light_energy=.48
 		air.fog_light_color=Color("ffdeb8")
 		air.fog_density=.0026
-		if layout.job=="first_paddock":
+		if layout.job in ["first_paddock","meadow_gate"]:
 			# Preserve the honey sky, cool the shadows and separate the cottages.
 			air.fog_light_color=Color("ebc6b6")
 			air.fog_density=.00175

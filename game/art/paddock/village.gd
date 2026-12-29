@@ -249,7 +249,7 @@ func build(v):
         if st==shell:
             mat.shader=load("res://game/art/paddock/walls.gdshader")
             mat.set_shader_parameter("sheet",plan.materials())
-            mat.set_shader_parameter("painted",plan.job=="first_paddock")
+            mat.set_shader_parameter("painted",true)
         else:
             mat.shader=load("res://game/art/paddock/sprays.gdshader")
             mat.set_shader_parameter("sprays",plan.foliage())

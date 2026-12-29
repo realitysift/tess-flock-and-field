@@ -298,7 +298,7 @@ func plough(p:Vector2)->float:
 
 func december(p:Vector2,grain:float)->Color:
     var mask:=sample(p) if area.has_point(p) else Color(.5,0,0)
-    var wheat:=Color("37622f").lerp(Color("76a048"),.12+.62*mask.r)
+    var wheat:=Color("435f38").lerp(Color("90a54b"),.12+.62*mask.r)
     var clod:float=world.noise.get_noise_2dv(p*24.)
     var soil:=Color("63463a").lerp(Color("a07a60"),clampf(.46+grain+.5*clod,0,1))
     var path:=Color("6a5648").lerp(Color("9c8570"),clampf(.45+grain+.45*clod,0,1))
@@ -312,7 +312,7 @@ func pasture(p:Vector2,grain:float)->Color:
     var mask:=sample(p)
     var grass:=Color("487840").lerp(Color("a6b958"),.2+.58*mask.r)
     if world.mere:
-        grass=Color("2d6454").lerp(Color("8ebd80"),.09+.79*mask.r)
+        grass=Color("436237").lerp(Color("a7bb56"),.09+.79*mask.r)
     elif world.wild:
         grass=Color("49583a").lerp(Color("8f945c"),.10+.80*mask.r)
     elif world.painted:

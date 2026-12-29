@@ -46,8 +46,8 @@ func setup(owner_game):
 	name="Feel"
 	physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
 	fur=preload("res://game/art/fur.gd").new()
-	# First Paddock: mid-height grass, between the misty look and Mud Slide's.
-	var middling:bool=game.sim.level.id=="first_paddock" and not game.world.wild
+	# Use the scenery choice, including the two holes that borrow Village Farm.
+	var middling:bool=game.world.painted and not game.world.wild
 	meadow=preload("res://game/art/paddock/wild.gd").new() if game.world.wild or middling else preload("res://game/art/meadow.gd").new()
 	if middling:
 		meadow.evening=true
