@@ -8,6 +8,8 @@ const TILE:=21.0
 const FAR:=58.0
 const COUNT=[0,7600,11800]
 const TUSSOCKS=[0,2600,4200]
+# Set before plant(). Mid-height grass in evening greens, flowers at the edges.
+var evening:=false
 var ground:ShaderMaterial
 var distance_:MultiMeshInstance3D
 var drifts:Array[MultiMeshInstance3D]=[]
@@ -20,6 +22,11 @@ uniform vec4 area;
 uniform vec4 mask_area;
 uniform vec3 to_sun;
 uniform float tile=21.;
+uniform float tall=1.;
+uniform vec3 turf_low=vec3(.285,.345,.215);
+uniform vec3 turf_high=vec3(.555,.575,.355);
+uniform vec3 tip_low=vec3(.50,.565,.345);
+uniform vec3 tip_high=vec3(.775,.750,.525);
 uniform bool far_=false;
 uniform sampler2D pasture_mask : filter_linear, repeat_disable;
 uniform sampler2D relief : filter_linear, repeat_disable;
@@ -55,17 +62,17 @@ void vertex(){
 	vec2 press=at-dog.xz;
 	float near=1.-smoothstep(.05,.40,length(press));
 	bend+=normalize(press+vec2(.001))*near*.12;
-	vec3 v=(MODEL_MATRIX*vec4(VERTEX*grow,0.)).xyz;
-	v.xz+=bend*up*up*grow;
+	vec3 v=(MODEL_MATRIX*vec4(VERTEX*vec3(1.,tall,1.)*grow,0.)).xyz;
+	v.xz+=bend*up*up*grow*tall;
 	v.y*=1.-.12*near;
-	v.y-=dot(bend,bend)*.55*up*grow;
+	v.y-=dot(bend,bend)*.55*up*grow*tall;
 	v+=vec3(at.x,textureLod(relief,(at-relief_area.xy+.5)/relief_area.zw,0.).r*inside,at.y);
 	spot=v;
 	VERTEX=(VIEW_MATRIX*vec4(v,1.)).xyz;
 }
 void fragment(){
-	vec3 turf=mix(vec3(.285,.345,.215),vec3(.555,.575,.355),sunny);
-	vec3 tip=mix(vec3(.50,.565,.345),vec3(.775,.750,.525),clamp(sunny*.65+shade*.45,0.,1.));
+	vec3 turf=mix(turf_low,turf_high,sunny);
+	vec3 tip=mix(tip_low,tip_high,clamp(sunny*.65+shade*.45,0.,1.));
 	vec3 c=mix(turf*.55,tip,smoothstep(0.,1.,up)*.92+.03);
 	// Pale dry seed heads on a few blades.
 	c=mix(c,vec3(.86,.79,.60),seed*smoothstep(.55,.85,up)*.7);
@@ -158,6 +165,12 @@ func plant(world,quality:int):
 	var mask:Rect2=world.village.area
 	var b:Rect2=world.bounds
 	ground.set_shader_parameter("tile",TILE)
+	if evening:
+		ground.set_shader_parameter("tall",.60)
+		ground.set_shader_parameter("turf_low",Vector3(.27,.42,.235))
+		ground.set_shader_parameter("turf_high",Vector3(.56,.65,.31))
+		ground.set_shader_parameter("tip_low",Vector3(.44,.59,.28))
+		ground.set_shader_parameter("tip_high",Vector3(.76,.76,.39))
 	ground.set_shader_parameter("to_sun",world.sun.global_basis.z)
 	ground.set_shader_parameter("mask_area",Vector4(mask.position.x,mask.position.y,mask.size.x,mask.size.y))
 	ground.set_shader_parameter("pasture_mask",ImageTexture.create_from_image(world.village.stain))
@@ -175,16 +188,11 @@ func plant(world,quality:int):
 	thin.set_shader_parameter("tile",FAR)
 	distance_.material_override=thin
 	add_child(distance_)
-	flowers(world)
+	flowers(world,not evening)
 	tier(quality)
 
 # Threes and fives along the verges, a few loose drifts out in the open, and
 # none between the start, the flock and the gate.
-func edge(world):
-	name="Verge"
-	physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
-	flowers(world,false)
-
 func flowers(world,open:=true):
 	var b:Rect2=world.bounds
 	var sites:=[]

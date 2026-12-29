@@ -6,7 +6,6 @@ var meadow
 const Mud=preload("res://game/core/mud.gd")
 var mud:Mud
 var mood
-var verge
 var thrill
 var ring:MeshInstance3D
 var ring_mat:ShaderMaterial
@@ -44,18 +43,16 @@ func setup(owner_game):
 	name="Feel"
 	physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
 	fur=preload("res://game/art/fur.gd").new()
-	meadow=preload("res://game/art/paddock/wild.gd").new() if game.world.wild else preload("res://game/art/meadow.gd").new()
+	# First Paddock: mid-height grass, between the misty look and Mud Slide's.
+	var middling:bool=game.sim.level.id=="first_paddock" and not game.world.wild
+	meadow=preload("res://game/art/paddock/wild.gd").new() if game.world.wild or middling else preload("res://game/art/meadow.gd").new()
+	if middling: meadow.evening=true
 	add_child(meadow)
 	if not game.sim.mud.is_empty():
 		mud=Mud.new()
 		add_child(mud)
 		mud.lay(game)
 	meadow.plant(game.world,game.world.quality)
-	# First Paddock keeps its flowers along the fences. The grass stays short.
-	if game.sim.level.id=="first_paddock" and not game.world.wild:
-		verge=preload("res://game/art/paddock/wild.gd").new()
-		add_child(verge)
-		verge.edge(game.world)
 	if (game.world.wild or game.sim.level.get("mood","")=="evening") and game.world.air:
 		mood=preload("res://game/art/mood.gd").new()
 		add_child(mood)
@@ -87,7 +84,6 @@ func dress():
 func tier():
 	meadow.tier(game.world.quality,relief)
 	if mood: mood.tier(game.world.quality,relief)
-	if verge: verge.visible=game.world.quality>0 and relief<2
 	birds.visible=game.world.quality>0
 	game.world.leafy(game.world.quality>0 and relief==0)
 	fur.woolly(game.flock,game.world.quality,relief)

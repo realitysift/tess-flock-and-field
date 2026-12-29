@@ -11,7 +11,7 @@ One game, built together on `work/fields`. Read "Read this first" in `AGENTS.md`
 
 | Step | Job | Who | State |
 |---|---|---|---|
-| 1 | First Paddock in Mud Slide's evening light, with short grass so the sheep are easy to see | Claude | On the preview. Waiting for Jay to approve the photos |
+| 1 | First Paddock in Mud Slide's evening light, with mid-height grass (Jay's choice) so the sheep are easy to see | Claude | On the preview. Waiting for Jay to approve the photos |
 | 2 | Open Mud Slide after the first three jobs. The orchards stay as hard as they are | Claude | Not started |
 | 3 | Stop. Jay tests the preview on Android and someone tests an iPhone, both with `?fps` | Jay | Not started |
 | 4 | Hide farms 3 to 7 without deleting them. Saves, totals and the ending must still work | Claude | Only after Jay is happy with step 3 |
