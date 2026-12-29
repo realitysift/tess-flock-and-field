@@ -1,0 +1,45 @@
+name: Film recorded drives
+on:
+  push:
+    branches: [work/fields]
+    paths: ['tools/art/film.sh', 'tools/art/film.gd', '.github/workflows/film.yml']
+permissions:
+  contents: read
+jobs:
+  film:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        level: [first_paddock, market_garden, long_meadow, mud_slide]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Play a recorded drive with the phone camera and sound
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          editor=Godot_v4.8-stable_linux.x86_64
+          (
+            cd "$RUNNER_TEMP"
+            for file in SHA512-SUMS.txt "$editor.zip"; do
+              curl -fsSL --retry 3 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$file" -o "$file"
+            done
+            sha512sum -c --ignore-missing SHA512-SUMS.txt | grep -F "$editor.zip: OK"
+            unzip -q "$editor.zip"
+          )
+          export GODOT="$RUNNER_TEMP/$editor" LIBGL_ALWAYS_SOFTWARE=1
+          "$GODOT" --headless --import
+          xvfb-run -a bash tools/art/film.sh "$RUNNER_TEMP/films" "${{ matrix.level }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: drive-${{ matrix.level }}
+          path: ${{ runner.temp }}/films/*.mp4
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0

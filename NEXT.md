@@ -26,12 +26,12 @@ There is one Astra, and she has two master jobs. **[Master 1](ASTRA.md)** is how
 
 | Job | Who | What a player will see | State | Review |
 |---|---|---|---|---|
-| M1.0 | Astra | Nothing yet. Films of real play, the five worst things in motion, and the style recipe | To do | |
+| M1.0 | Astra | Nothing yet. Films of real play, the five worst things in motion, and the style recipe | Astra filming with `bash tools/art/film.sh /tmp/fields-before` after import | |
 | M1.1 | Astra | First Paddock finished: Tess, sheep, grass, light, buildings and plants in one style | To do | |
 | M1.2 | Astra | All eight levels, four dogs and the menus to match | To do | |
 | M1.3 | Astra | Running, barking, the gate and the win all feel good | To do | |
 | M1.4 | Astra | The three weakest things left are fixed | To do | |
-| C1 | Claude | Mud Slide opens after the first three jobs. Orchards stay as hard as they are | Pushed, waiting for the checks | |
+| C1 | Claude | Mud Slide opens after the first three jobs. Orchards stay as hard as they are | Pushed, waiting for the checks | Astra checked all six unlock cases including older saves. Gallery review pending. |
 | R1 | Claude | Review Master 1 on the build and write Master 2 | After M1.4, or when Jay pastes Astra's reply | |
 | M2 | Astra | More to do than herd and pen: see below | After R1 | |
 | C2 | Claude | Last look: every screen and all eight levels side by side | After M2 | |
