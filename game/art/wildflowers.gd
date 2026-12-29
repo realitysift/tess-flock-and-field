@@ -33,9 +33,40 @@ func flower(p:Vector3,r:float,tint:Color):
         triangle(p,p+Vector3(cos(a),.28,sin(a))*r,p+Vector3(cos(a+.96),.55,sin(a+.96))*r,tint)
     triangle(p+Vector3(-.34,.23,-.27)*r,p+Vector3(.34,.23,-.27)*r,p+Vector3(0,.35,.4)*r,Color("ffa919"))
 
+# A turned throat and flared lower lip, with progressively shorter buds.
+# Five facets per bell leave room for a deeper lip on the lower flowers.
+func bells():
+    leaves(.26)
+    var knee:=Vector3(.048,.64,0)
+    var tip:=Vector3(.19,1.22,0)
+    stalk(Vector3.ZERO,knee,.016)
+    stalk(knee,tip,.012)
+    for i in 9:
+        var t:=i/8.
+        var bud:=knee.lerp(tip,t)
+        var size:=1.-.52*t*t
+        var outward:=Vector3(cos(i*2.35),0,sin(i*2.35))
+        var shoulder:=bud+(outward*.075-Vector3.UP*.012)*size
+        var lip:=shoulder+(outward*.056-Vector3.UP*.123)*size
+        var axis:=(lip-shoulder).normalized()
+        var rim:=axis.cross(Vector3.UP).normalized()*.057*size
+        var petal:=Color("ad355e").lerp(Color("ffd1df"),t*.83)
+        for k in 5:
+            var a:=rim.rotated(axis,k*TAU/5.)
+            var b:=rim.rotated(axis,(k+1)*TAU/5.)
+            var lo:=lip+a-axis*minf(0.,a.y)
+            var hi:=lip+b-axis*minf(0.,b.y)
+            var side:=petal.lightened(.07+.16*cos(k*TAU/5.))
+            triangle(bud,shoulder+a*.72,shoulder+b*.72,petal.lightened(.21))
+            triangle(shoulder+a*.72,lo,hi,side)
+            triangle(shoulder+a*.72,hi,shoulder+b*.72,side)
+            triangle(lip-axis*.056*size,hi,lo,petal.darkened(.42))
+
 func mesh(kind:String)->ArrayMesh:
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    if kind=="foxglove":
+    if kind=="bells":
+        bells()
+    elif kind=="foxglove":
         leaves(.28)
         stalk(Vector3.ZERO,Vector3(.14,1.26,0),.023)
         for i in 14:

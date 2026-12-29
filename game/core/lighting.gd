@@ -39,7 +39,8 @@ func _flush():
 	if painted:
 		var rails:=ShaderMaterial.new()
 		rails.shader=load("res://game/art/paddock/rails.gdshader")
-		rails.set_shader_parameter("sheet",load("res://game/art/paddock/surfaces.webp"))
+		rails.set_shader_parameter("sheet",layout.materials())
+		rails.set_shader_parameter("painted",layout.job=="first_paddock")
 		for key in ["post","rail"]:
 			var wood:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
 			if wood: wood.material_override=rails

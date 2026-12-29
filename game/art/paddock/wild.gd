@@ -31,9 +31,9 @@ void fragment(){
 	vec2 pos=(UV*4.-mask_area.xy)/mask_area.zw;
 	vec2 mask=texture(pasture_mask,pos).rg;
 	float paint=texture(strokes,abs(fract(sheet*.5)*2.-1.)).g;
-	float light=smoothstep(.15,.83,mask.r+.97*(paint-.56));
-	vec3 pasture=mix(vec3(.18,.36,.19),vec3(.65,.73,.24),light);
-	pasture+=vec3(.15,.075,.025)*smoothstep(.66,.83,paint);
+	float light=smoothstep(.01,1.04,mask.r+.97*(paint-.56));
+	vec3 pasture=mix(vec3(.218,.38,.215),vec3(.52,.63,.235),light);
+	pasture+=vec3(.14,.082,.032)*smoothstep(.66,.83,paint);
 	float border=max(abs(pos.x-.5),abs(pos.y-.5));
 	float mix_in=(1.-smoothstep(.44,.50,border))*(1.-smoothstep(.03,.63,mask.g));
 	ALBEDO=mix(COLOR.rgb*(.73+.39*paint),pasture,mix_in)*texture(wash,UV2).rgb;
@@ -122,7 +122,7 @@ void fragment(){
 	// Far tussocks melt into the painted ground.
 	if(far_) c=mix(turf*.94,c,.30+.42*up);
 	if(painted){
-		float light=smoothstep(.15,.83,sunny+.42*(shade-.5));
+		float light=smoothstep(.01,1.04,sunny+.42*(shade-.5));
 		vec3 base=mix(turf_low,turf_high,light);
 		vec3 edge=mix(tip_low,tip_high,light);
 		c=mix(base,edge,smoothstep(.36,1.,up)*(.48+.25*gleam));
@@ -222,10 +222,10 @@ func plant(world,quality:int):
 	if evening:
 		ground.set_shader_parameter("painted",true)
 		ground.set_shader_parameter("tall",.53)
-		ground.set_shader_parameter("turf_low",Vector3(.18,.36,.19))
-		ground.set_shader_parameter("turf_high",Vector3(.65,.73,.24))
+		ground.set_shader_parameter("turf_low",Vector3(.218,.38,.215))
+		ground.set_shader_parameter("turf_high",Vector3(.52,.63,.235))
 		ground.set_shader_parameter("tip_low",Vector3(.43,.56,.19))
-		ground.set_shader_parameter("tip_high",Vector3(.92,.83,.31))
+		ground.set_shader_parameter("tip_high",Vector3(.86,.77,.34))
 	ground.set_shader_parameter("to_sun",world.sun.global_basis.z)
 	ground.set_shader_parameter("mask_area",Vector4(mask.position.x,mask.position.y,mask.size.x,mask.size.y))
 	ground.set_shader_parameter("pasture_mask",ImageTexture.create_from_image(world.village.stain))
@@ -270,7 +270,7 @@ func flowers(world,open:=true):
 	for kind in beds:
 		var mm:=MultiMesh.new()
 		mm.transform_format=MultiMesh.TRANSFORM_3D
-		mm.mesh=preload("res://game/art/wildflowers.gd").new().mesh(kind)
+		mm.mesh=preload("res://game/art/wildflowers.gd").new().mesh("bells" if evening and kind=="foxglove" else kind)
 		mm.instance_count=beds[kind].size()
 		for i in mm.instance_count: mm.set_instance_transform(i,beds[kind][i])
 		var node:=MultiMeshInstance3D.new()
@@ -281,7 +281,7 @@ func flowers(world,open:=true):
 		var m:=ShaderMaterial.new()
 		m.shader=Shader.new()
 		m.shader.code=STEMS
-		m.set_shader_parameter("petal",Vector3(.78,.92,1.28) if kind=="foxglove" else Vector3.ONE)
+		m.set_shader_parameter("petal",Vector3(.78,.92,1.28) if kind=="foxglove" and not evening else Vector3.ONE)
 		node.material_override=m
 		add_child(node)
 		drifts.append(node)

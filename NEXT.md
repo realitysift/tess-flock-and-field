@@ -35,7 +35,7 @@ There is one Astra, and she has two master jobs. **[Master 1](ASTRA.md)** is how
 | Job | Who | What a player will see | State | Review |
 |---|---|---|---|---|
 | M1.0 | Astra | Nothing yet. Films of real play, the five worst things in motion, and the style recipe | Four drives reviewed, observations below. Palette in ART.md. After import use `bash tools/art/film.sh /tmp/fields-before` | |
-| M1.1 | Astra | First Paddock finished: Tess, sheep, grass, light, buildings and plants in one style | First pass in play. Painted ground, grass transition, sunset light, coat and wool. Check the film at 320 px before rolling out. Animal shapes, buildings and plants still open. | |
+| M1.1 | Astra | First Paddock finished: Tess, sheep, grass, light, buildings and plants in one style | First film at 320 px showed overbright grass and streaks on the ruff. Adjusted both, added softer stone, oak, blossom, ivy and turned bells. Check the drive and five portraits in the Film recorded drives artifact. Animal shapes and phone quality recovery still open. | |
 | M1.2 | Astra | All eight levels, four dogs and the menus to match | To do | |
 | M1.3 | Astra | Running, barking, the gate and the win all feel good | To do | |
 | M1.4 | Astra | The three weakest things left are fixed | To do | |

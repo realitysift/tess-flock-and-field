@@ -42,13 +42,13 @@ func plant(world)->ShaderMaterial:
             card(root,out*size.x,Vector3.UP*size.y*.99,LEAF,Color(.34,.42,.33),at.origin-Vector3.UP)
     world.batches.erase("belt")
     var wood:=StandardMaterial3D.new()
-    wood.albedo_texture=load("res://game/art/paddock/surfaces.webp")
+    wood.albedo_texture=world.layout.materials()
     wood.roughness=1.
     wood.vertex_color_use_as_albedo=true
     wood.cull_mode=BaseMaterial3D.CULL_DISABLED
     var flowers:=ShaderMaterial.new()
     flowers.shader=load("res://game/art/paddock/sprays.gdshader")
-    flowers.set_shader_parameter("sprays",load("res://game/art/paddock/sprays.webp"))
+    flowers.set_shader_parameter("sprays",world.layout.foliage())
     flowers.set_shader_parameter("rust",1. if world.winter else 0.)
     for surface in [stems,sprays]:
         var part:=MeshInstance3D.new()

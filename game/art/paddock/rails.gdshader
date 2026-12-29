@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode specular_disabled;
+uniform bool painted=false;
 uniform sampler2D sheet : source_color, repeat_disable, filter_linear_mipmap;
 varying vec2 board;
 varying float age;
@@ -25,5 +26,10 @@ void fragment(){
 	vec3 oak=texture(sheet,board).rgb;
 	float silver=dot(oak,vec3(.37,.49,.14));
 	ALBEDO=mix(oak,vec3(silver),.28+age*.39)*mix(vec3(.53,.64,.46),vec3(1.19,1.12,1.),foot);
+	if(painted){
+		float edge=smoothstep(.73,.95,1.-abs(dot(NORMAL,VIEW)))*(1.-smoothstep(5.,25.,length(VERTEX)));
+		vec3 grain=mix(vec3(.31,.18,.145),vec3(.82,.55,.31),smoothstep(.15,.64,silver));
+		ALBEDO=mix(mix(ALBEDO,grain,.58),vec3(.17,.13,.14),.8*edge);
+	}
 	ROUGHNESS=1.;
 }

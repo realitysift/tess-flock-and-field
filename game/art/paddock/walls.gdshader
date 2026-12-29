@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled;
+uniform bool painted=false;
 uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
 varying float shelter;
 void vertex(){
@@ -19,6 +20,12 @@ void fragment(){
 	else if(kind>1.5) surface*=1.20;
 	else surface=mix(surface,vec3(grit),kind<.5?.52:.26)*1.26;
 	ALBEDO=surface*COLOR.rgb*mix(vec3(.90,.95,1.),vec3(1.),shelter)*shelter;
+	if(painted){
+		// Shape the light under each overhang. Distance softens the ink.
+		float outline=smoothstep(.78,.97,1.-abs(dot(NORMAL,VIEW)));
+		float edge=outline*(1.-smoothstep(8.,25.,length(VERTEX)));
+		ALBEDO=mix(ALBEDO*mix(vec3(.79,.76,.9),vec3(1.05,1.,.95),shelter),vec3(.21,.14,.17),edge*.7);
+	}
 	EMISSION=ALBEDO*.11;
 	ROUGHNESS=1.;
 }

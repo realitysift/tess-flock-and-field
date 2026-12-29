@@ -18,16 +18,16 @@ vec3 pigment(vec3 coat,vec3 normal,vec3 view,vec3 sun,float depth){
 	float plane=smoothstep(.15,.43,d);
 	float edge=1.-clamp(dot(normal,view),0.,1.);
 	float chalk=smoothstep(.28,.65,coat.g);
-	vec3 black=mix(vec3(.103,.105,.165),vec3(.21,.21,.29),plane);
-	vec3 white=mix(vec3(.72,.67,.73),vec3(.97,.91,.84),plane);
+	vec3 black=mix(vec3(.107,.114,.145),vec3(.20,.215,.26),plane);
+	vec3 white=mix(vec3(.84,.80,.78),vec3(.97,.91,.84),plane);
 	vec3 paint=mix(black,white,chalk);
 	// Leave liver, tan points and warm skin in their own pigment.
 	float neutral=1.-smoothstep(.055,.16,abs(coat.r-coat.b));
 	paint=mix(coat,paint,.86*neutral);
 	float rim=smoothstep(.60,.93,edge)*smoothstep(.32,.68,d);
 	paint=mix(paint,mix(vec3(.58,.34,.25),vec3(1.,.96,.79),chalk),rim);
-	float ink=smoothstep(.75,.99,edge)*(1.-smoothstep(5.,25.,depth));
-	return mix(paint,vec3(.17,.115,.14),.75*ink);
+	float ink=smoothstep(.87,.998,edge)*(1.-smoothstep(5.,25.,depth));
+	return mix(paint,vec3(.17,.115,.14),.50*ink);
 }
 """
 const SKIN="""
@@ -94,7 +94,7 @@ void vertex(){
 	VERTEX+=normalize(cross(TANGENT,eye))*UV.x*half_;
 }
 void fragment(){
-	if(!drawn && !FRONT_FACING) NORMAL=-NORMAL;
+	if(!FRONT_FACING) NORMAL=-NORMAL;
 	vec3 c=pow(COLOR.rgb,vec3(1.10));
 	float t=UV.y;
 	// Fine painted strands inside each lock.
@@ -111,7 +111,7 @@ void fragment(){
 	if(drawn){
 		vec3 mass=pigment(c,NORMAL,VIEW,mat3(VIEW_MATRIX)*sunlight,length(VERTEX));
 		ALBEDO=mass*mix(1.,shade,smoothstep(.52,1.,near_)*.55);
-		EMISSION=mass*.105;
+		EMISSION=mass*.145;
 	}
 }
 """

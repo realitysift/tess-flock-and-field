@@ -2,7 +2,7 @@ name: Film recorded drives
 on:
   push:
     branches: [work/fields]
-    paths: ['tools/art/film.sh', 'tools/art/film.gd', '.github/workflows/film.yml']
+    paths: ['tools/art/film.sh', 'tools/art/film.gd', '.github/workflows/film.yml', 'game/art/paddock/wild.gd', 'assets/dogs.bank']
 permissions:
   contents: read
 jobs:
@@ -12,7 +12,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        level: [first_paddock, market_garden, long_meadow, mud_slide]
+        # During art iteration only the changed field needs another recording.
+        level: ${{ fromJSON(contains(github.event.head_commit.message, '[paddock]') && '["first_paddock"]' || '["first_paddock","market_garden","long_meadow","mud_slide"]') }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -36,10 +37,16 @@ jobs:
           export GODOT="$RUNNER_TEMP/$editor" LIBGL_ALWAYS_SOFTWARE=1
           "$GODOT" --headless --import
           xvfb-run -a bash tools/art/film.sh "$RUNNER_TEMP/films" "${{ matrix.level }}"
+          if [[ "${{ matrix.level }}" == first_paddock ]]; then
+            export FIELDS_CAPTURE="$RUNNER_TEMP/films" FIELDS_PORTRAIT=1 XDG_DATA_HOME="$RUNNER_TEMP/portraits"
+            xvfb-run -a "$GODOT" --audio-driver Dummy --resolution 1280x592 -s tools/art/farm_tour.gd -- --test-profile 2>&1 | tee portrait.log
+            ! grep -E 'SHADER ERROR|SCRIPT ERROR|^FAIL ' portrait.log || exit 1
+            test -s "$FIELDS_CAPTURE/dog-tess-1-face.jpg"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: drive-${{ matrix.level }}
-          path: ${{ runner.temp }}/films/*.mp4
+          path: ${{ runner.temp }}/films/
           if-no-files-found: error
           retention-days: 1
           compression-level: 0

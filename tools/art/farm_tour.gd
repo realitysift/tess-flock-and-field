@@ -31,14 +31,14 @@ func page(label:String,name_:String):
 	await create_timer(1.2).timeout
 	await save(label)
 # Every dog, close, from the sides that matter, standing and at full stretch.
-func dogs():
+func dogs(ids:=["tess","moss","bracken","fern"]):
 	var cam:Camera3D=game.get_node("View")
 	var was:=cam.global_transform
 	var fov:=cam.fov
 	game.set_process(false)
 	game.feel.set_process(false)
 	game.hud.hide()
-	for id in ["tess","moss","bracken","fern"]:
+	for id in ids:
 		game.profile.selected_dog=id
 		game.feel.dress()
 		for shot in [["1-face",.55,1.15,.50,.50,30.0,"idle",.2],["2-side",1.5,1.75,.36,.55,34.0,"idle",.2],["3-run",1.2,1.95,.36,.55,36.0,"sprint",.3],["4-bark",.7,1.4,.42,.55,32.0,"bark",.5],["5-behind",PI,3.4,.36,1.5,50.0,"run",.6]]:
@@ -144,6 +144,16 @@ func run():
 	for job in game.jobs: job.unlocked=true
 	game.begin(0,true)
 	await create_timer(1.6).timeout
+	# Optional quick comparison from the same camera as the full gallery.
+	if OS.get_environment("FIELDS_PORTRAIT")=="1":
+		game.hud._go("")
+		await dogs(["tess"])
+		game.begin(0)
+		await process_frame
+		await view("farm-1-a-start",game.sim.dog.p,0.0,game.home_pitch)
+		print("FIRST COST ",cost)
+		quit()
+		return
 	await save("screen-1-title")
 	await page("screen-2-jobs","jobs")
 	await page("screen-3-dogs","dogs")

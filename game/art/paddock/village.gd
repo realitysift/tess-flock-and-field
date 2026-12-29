@@ -248,10 +248,11 @@ func build(v):
         var mat:=ShaderMaterial.new()
         if st==shell:
             mat.shader=load("res://game/art/paddock/walls.gdshader")
-            mat.set_shader_parameter("sheet",load("res://game/art/paddock/surfaces.webp"))
+            mat.set_shader_parameter("sheet",plan.materials())
+            mat.set_shader_parameter("painted",plan.job=="first_paddock")
         else:
             mat.shader=load("res://game/art/paddock/sprays.gdshader")
-            mat.set_shader_parameter("sprays",load("res://game/art/paddock/sprays.webp"))
+            mat.set_shader_parameter("sprays",plan.foliage())
         if st==vines: part.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         part.material_override=mat
         v.world.add_child(part)
