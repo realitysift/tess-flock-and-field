@@ -39,7 +39,7 @@ There is one Astra, and she has two master jobs. **[Master 1](ASTRA.md)** is how
 | M1.2 | Astra | All eight levels, four dogs and the menus to match | In progress. Sculpted all three adult collies in tess.blend. Keep the merle, copper and tricolour distinct. Check all 20 views in Film recorded drives. Next are Market Garden, Mereworth, remaining fields and menus. | |
 | M1.3 | Astra | Running, barking, the gate and the win all feel good | To do | |
 | M1.4 | Astra | The three weakest things left are fixed | To do | |
-| C1 | Claude | Mud Slide opens after the first three jobs. Orchards stay as hard as they are | Unlock and gallery count fix pushed | Astra checked all six unlock cases including older saves. Gallery review pending. |
+| C1 | Claude | Mud Slide opens after the first three jobs. Orchards stay as hard as they are | Done. Locks, wording and picture checked on the preview | Astra checked all six unlock cases, including older saves |
 | R1 | Claude | Review Master 1 on the build and write Master 2 | After M1.4, or when Jay pastes Astra's reply | |
 | M2 | Astra | More to do than herd and pen: see below | After R1 | |
 | C2 | Claude | Last look: every screen and all eight levels side by side | After M2 | |
