@@ -246,7 +246,7 @@ static func lock()->ImageTexture:
 
 func crazy_open()->bool:
 	var list:Array=snapshot.get("crazy",[])
-	return not list.is_empty() and list[0].unlocked
+	return list.any(func(hole): return hole.unlocked)
 
 # The plain Crazy Fields page. game/ui/crazy.gd replaces it once painted.
 func crazy():
@@ -255,7 +255,7 @@ func crazy():
 	v.add_theme_constant_override("separation",8)
 	caption(v,"Crazy Fields",44)
 	var open:=crazy_open()
-	caption(v,"Silly shapes, daft jumps, same sheep." if open else "Get 3 stars on Orchard Rows to open the gate.",20)
+	caption(v,"Silly shapes, daft jumps, same sheep." if open else "Finish the first three jobs to open Mud Slide.",20)
 	var row:HBoxContainer
 	for job in snapshot.get("crazy",[]):
 		if (int(job.order)-1)%2==0: row=pair(v)
@@ -447,7 +447,8 @@ func intermission():
 	stats.add_theme_stylebox_override("normal",wood)
 	var praise:String="Well done, "+preload("res://game/core/dogs.gd").find(snapshot.get("selected_dog","tess")).name+"!"
 	praise=praise+" "+pace_note(earned) if earned>=3 else pace_note(earned)
-	if earned>=3 and snapshot.get("job_id","")=="orchard_rows": praise="Crazy Fields is open! Find it on the main menu."
+	if earned>=3 and snapshot.get("job_id","")=="orchard_rows": praise="The Humps is open! Find it in Crazy Fields."
+	elif earned>0 and snapshot.get("job_id","")=="meadow_gate": praise="Mud Slide is open! Find it in Crazy Fields."
 	caption(v,praise,26)
 	if not trial.is_empty(): choice(v,"Another go!",func(): _send("retry"),true)
 	elif following or (not silly and (jobs.is_empty() or snapshot.get("job_id","")!=jobs.back().id)):

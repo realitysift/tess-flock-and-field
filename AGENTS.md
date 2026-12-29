@@ -10,7 +10,7 @@ Astra's job is in `ASTRA.md`. Everyone's jobs are in `NEXT.md`.
 - The look is warm and nostalgic, with thick grass and real fur. It should look like a very realistic cartoon: see "The drawn look" in `ART.md`, which leads it. The menu is a living farm scene with wooden buttons and paw prints, not web panels.
 - Children play this. Rewards are earned and shown plainly. No loot boxes, random rewards, near misses, ads or purchases.
 - Stars are for pace, never for calm or creeping (`game/core/pace.gd`). Sheep gallop when chased, barked at or nipped, and none of that ever costs a star. Slow play is always allowed and always gets one star.
-- Crazy Fields is a separate set of silly levels in `content/crazy/`. Three stars on Orchard Rows opens it. Its levels are not part of the 21 jobs, their unlocks or their totals. One daft idea per level, about a minute each, and nobody can lose.
+- Crazy Fields is a separate set of silly levels in `content/crazy/`. Finishing Meadow Gate opens Mud Slide, and three stars on Orchard Rows open The Humps. Its levels are not part of the 21 jobs, their unlocks or their totals. One daft idea per level, about a minute each, and nobody can lose.
 - Four dogs. Tess is the strongest overall. Her traits stay at exactly 1.0, because the 21 recorded drives depend on them.
 - The camera starts gentle, eases in and stays level on a sideways swipe. Only the player tilts it. Nothing in the game may swing it towards the ground. Scenery between the lens and the dog folds away instead (`part_leaves` in `lighting.gd`), so new hedges and bushes should use the leaf material.
 - It must stay smooth on iPhone Safari and Android Chrome. The shared preview is the safe place to try things. The live site is not.

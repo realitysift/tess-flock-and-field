@@ -49,9 +49,10 @@ func build(ui):
 	back.grow_horizontal=Control.GROW_DIRECTION_BEGIN
 	back.custom_minimum_size.x=168
 	words(self,"Crazy Fields",45,.5,.057)
-	var tip:="Get 3 stars on Orchard Rows to open the gate."
+	var tip:="Finish the first three jobs to open Mud Slide."
 	if ui.crazy_open():
 		tip="Pick a hole to play again."
+		if not holes[0].unlocked: tip="Get 3 stars on Orchard Rows to open The Humps."
 		for h in holes:
 			if h.unlocked and not h.completed:
 				tip=h.line
@@ -72,8 +73,6 @@ func build(ui):
 		for event in [b.button_down,b.button_up,b.focus_entered,b.focus_exited]:
 			event.connect(queue_redraw)
 		var status:String="Coming soon" if not h.built else "Locked" if not h.unlocked else "Play" if not h.completed else "%d stars"%h.stars
-		if h.built and not h.unlocked and ui.crazy_open() and h.order==2:
-			status="Finish The Humps"
 		b.accessibility_name="%d. %s. %s"%[h.order,h.title,status]
 		words(b,h.title,22,.5,.734)
 		if not h.completed:

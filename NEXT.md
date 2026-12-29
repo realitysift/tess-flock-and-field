@@ -31,12 +31,12 @@ There is one Astra, and she has two master jobs. **[Master 1](ASTRA.md)** is how
 | M1.2 | Astra | All eight levels, four dogs and the menus to match | To do | |
 | M1.3 | Astra | Running, barking, the gate and the win all feel good | To do | |
 | M1.4 | Astra | The three weakest things left are fixed | To do | |
-| C1 | Claude | Mud Slide opens after the first three jobs. Orchards stay as hard as they are. Files: `field.gd` (unlocks only), `hud.gd` | To do | |
+| C1 | Claude | Mud Slide opens after the first three jobs. Orchards stay as hard as they are | Pushed, waiting for the checks | |
 | R1 | Claude | Review Master 1 on the build and write Master 2 | After M1.4, or when Jay pastes Astra's reply | |
 | M2 | Astra | More to do than herd and pen: see below | After R1 | |
 | C2 | Claude | Last look: every screen and all eight levels side by side | After M2 | |
 | J1 | Jay | Play the preview with `?fps` on Android. Someone tries an iPhone. Say "happy", or what bugs you | After C2 | |
-| C3 | Claude | Hide farms 3 to 7 without deleting them. Saves, totals and the ending still work. The Humps opens from Orchard Rows today, which will be hidden, so make finishing Mud Slide open it instead | After Jay says happy | |
+| C3 | Claude | Hide farms 3 to 7 without deleting them. Saves, totals and the ending still work. The Humps opens from Orchard Rows today, which will be hidden, so make finishing Mud Slide open it instead (`hole_open()` in `profile.gd`) | After Jay says happy | |
 | J2 | Jay | Say "put it live" | After C3 | |
 
 **Where Master 2 is heading (a draft, not a job yet).** Jay finds herding fun but too simple after a few levels. Breakaway already has the answer half built: sheep that bolt, a flow bar and music that builds (`breakaway.gd`, `thrill.gd`). The likely plan is to bring that into the eight launch levels, give each one its own twist, add sheep with different characters, and give each dog a trick of their own. Rewards stay earned and shown plainly. Jay's verdict on Breakaway decides how far to push it.
@@ -55,7 +55,7 @@ Already done: First Paddock has Mud Slide's evening light and mid-height grass (
 **The misty First Paddock** is one word away: set `"mood"` to `"dawn"` in `content/levels/first_paddock.json`. Before the change: `ed53d2e5f`.
 
 ## Notes for whoever is next
-- **Crazy Fields (#127).** Three stars on Orchard Rows open the painted map (`db20b56`). Finish The Humps to open Mud Slide. Four more holes say Coming soon. Keep these out of the 21 jobs and keep the orchards hard. Checked locks and taps at three sizes. Touch replays saved three stars on both holes (2,731 and 2,398 ticks).
+- **Crazy Fields (#127).** Finishing Meadow Gate opens Mud Slide. Three stars on Orchard Rows open The Humps. Both rules are in `hole_open()` in `profile.gd`. Four more holes say Coming soon. Keep these out of the 21 jobs and keep the orchards hard. Checked locks and taps at three sizes. Touch replays saved three stars on both holes (2,731 and 2,398 ticks).
 - Mud Slide uses 13 sheep and five sunflower-spaced pools. The level’s `mud` ellipses set grip in `flock.gd` and splashes in `game/core/mud.gd`. Leave `roll` at zero for the flat water surface. The recorded win took 39.97 s. Three stars through 108 s, two through 200 s, one for any finish. Jay to judge the timing.
 - Gallop CPU (`1602b92` → `c54a766`). Keep ordered groups until cells change, reuse unchanged neighbour sums and resting targets, and narrow collision and sight checks to nearby rails and rocks. Paired chases matched sheep positions, velocities, targets, gait, pressure, crossings and occupancy for 135,862 ticks. [Both `routes.gd` and `chase.gd` passed 21/21](https://github.com/realitysift/tess-flock-and-field/actions/runs/52015057152) at `d5af380`. All chases earned three stars. Touch and no-hints runs both reloaded all 21 wins.
 - Median simulation time fell 16–51% with 100–160 sheep. Three-Gate Trial still has the highest 95th percentile (29.60 → 26.91 ms). Check it on phones first. The smallest four jobs changed by at most 0.002 ms at the median, with higher p95s on First Paddock and Hedge Bend.
