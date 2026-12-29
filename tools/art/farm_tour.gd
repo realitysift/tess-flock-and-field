@@ -146,6 +146,10 @@ func run():
 	await create_timer(1.6).timeout
 	# Inspect the eight launch fields long before the longest film finishes.
 	if OS.get_environment("FIELDS_PORTRAIT")=="starts":
+		await save("screen-1-title")
+		await page("screen-2-jobs","jobs")
+		await page("screen-3-dogs","dogs")
+		game.hud._go("")
 		for hole in game.extras: hole.unlocked=true
 		var launch:=["first_paddock","market_garden","meadow_gate","long_meadow","hedge_bend","orchard_edge","the_humps","mud_slide"]
 		for id in launch:
@@ -155,6 +159,13 @@ func run():
 			await process_frame
 			if game.sim.level.id!=id: quit(2);return
 			await view(id,game.sim.dog.p,0.0,game.home_pitch)
+			if id=="first_paddock":
+				game.stars=3
+				for result in ["results","summary"]:
+					game.set_screen(result)
+					await create_timer(2.).timeout
+					await save("screen-6-results" if result=="results" else "screen-7-ending")
+				game.set_screen("active")
 			if id=="market_garden": await view("track",Vector2(-14.6,21),-.10,.22)
 		print("START COST ",cost)
 		quit()

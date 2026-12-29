@@ -34,12 +34,12 @@ void vertex(){
 }
 void fragment(){
 	vec2 pos=(UV*4.-mask_area.xy)/mask_area.zw;
-	vec2 mask=texture(pasture_mask,pos).rg;
+	vec3 mask=texture(pasture_mask,pos).rgb;
 	float paint=texture(strokes,abs(fract(sheet*.5)*2.-1.)).g;
-	float light=smoothstep(.01,1.04,mask.r+.97*(paint-.56));
+	float light=smoothstep(.01,1.04,mask.r+.76*(paint-.56));
 	vec3 pasture=mix(turf_low,turf_high,light);
 	if(humps) pasture=mix(pasture,COLOR.rgb,.52);
-	pasture+=vec3(.14,.082,.032)*smoothstep(.66,.83,paint);
+	pasture+=vec3(.108,.070,.028)*smoothstep(.63,.86,paint);
 	float border=max(abs(pos.x-.5),abs(pos.y-.5));
 	float mix_in=(1.-smoothstep(.44,.50,border))*(1.-smoothstep(.03,.63,mask.g));
 	vec3 soil=COLOR.rgb*(.73+.39*paint);
@@ -49,7 +49,7 @@ void fragment(){
 		float row=(p.y+.05*p.x+.13*sin(.37*p.x)) * 11.;
 		float ridge=sin(row+paint*.8)+.32*sin(2.*row);
 		float blade=1.-smoothstep(.34,2.4,fwidth(row));
-		float earth=smoothstep(.018,.09,COLOR.r-COLOR.g)*smoothstep(.6,.81,mask.g);
+		float earth=mask.b*(1.-smoothstep(.46,.5,border));
 		soil*=1.+earth*blade*(ridge*.185+.38*(paint-.55));
 		mix_in*=1.-smoothstep(.09,.56,mask.g+.40*(paint-.52));
 	}
@@ -259,8 +259,8 @@ func plant(world,quality:int):
 			ground.set_shader_parameter("tip_high",Vector3(.84,.72,.35))
 		elif world.mere:
 			ground.set_shader_parameter("turf_low",Vector3(.235,.378,.202))
-			ground.set_shader_parameter("turf_high",Vector3(.575,.688,.296))
-			ground.set_shader_parameter("tip_high",Vector3(.88,.81,.39))
+			ground.set_shader_parameter("turf_high",Vector3(.525,.634,.29))
+			ground.set_shader_parameter("tip_high",Vector3(.824,.788,.42))
 	ground.set_shader_parameter("to_sun",world.sun.global_basis.z)
 	ground.set_shader_parameter("mask_area",Vector4(mask.position.x,mask.position.y,mask.size.x,mask.size.y))
 	ground.set_shader_parameter("pasture_mask",ImageTexture.create_from_image(world.village.stain))

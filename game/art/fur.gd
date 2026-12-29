@@ -310,10 +310,10 @@ void fragment(){
 	if(painted){
 		float top=dot(NORMAL,mat3(VIEW_MATRIX)*vec3(0.,1.,0.));
 		float lift=smoothstep(-.25,.25,top+.48*(curl-.5));
-		vec3 wool_tone=mix(vec3(.68,.53,.42),vec3(1.,.935,.80),lift);
+		vec3 wool_tone=mix(vec3(.68,.53,.42),vec3(.932,.869,.753),lift);
 		float edge=smoothstep(.47,.95,rim)*(1.-smoothstep(5.,25.,length(VERTEX)));
-		ALBEDO=mix(wool_tone*(.35+.81*tint),vec3(.26,.17,.17),edge*.75);
-		EMISSION=ALBEDO*.13;
+		ALBEDO=mix(wool_tone*(.35+.74*tint),vec3(.26,.17,.17),edge*.75);
+		EMISSION=ALBEDO*.095;
 	}
 }
 """
