@@ -19,7 +19,7 @@ group("Screens on a wide phone",[p for p in shots if p.name.startswith("screen-"
 group("Screens on a small phone",[p for p in shots if p.name.startswith("small-")])
 group("Screens on a tablet",[p for p in shots if p.name.startswith("tablet-")])
 group("Close to hedges and bushes",[p for p in shots if p.name.startswith("close-")])
-expected=3+40+10+10+4+20+10
+expected=3+40+10+11+4+20+10
 if len(shots)!=expected: sys.exit(f"expected {expected} pictures, found {len(shots)}")
 for n in range(1,8): print("COST farm",n,heaviest(n))
 (folder/"look.html").write_text("".join(out),encoding="utf-8")
