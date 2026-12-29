@@ -26,7 +26,7 @@ There is one Astra, and she has two master jobs. **[Master 1](ASTRA.md)** is how
 
 | Job | Who | What a player will see | State | Review |
 |---|---|---|---|---|
-| M1.0 | Astra | Nothing yet. Films of real play, the five worst things in motion, and the style recipe | Astra filming with `bash tools/art/film.sh /tmp/fields-before` after import | |
+| M1.0 | Astra | Nothing yet. Films of real play, the five worst things in motion, and the style recipe | Palette in ART.md. Checking the full HUD in the recordings from `bash tools/art/film.sh /tmp/fields-before` after import | |
 | M1.1 | Astra | First Paddock finished: Tess, sheep, grass, light, buildings and plants in one style | To do | |
 | M1.2 | Astra | All eight levels, four dogs and the menus to match | To do | |
 | M1.3 | Astra | Running, barking, the gate and the win all feel good | To do | |

@@ -11,11 +11,12 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 for level in "$@"; do
   [[ "$level" =~ ^[a-z_]+$ ]] || exit 2
-  XDG_DATA_HOME="$tmp/$level" "${GODOT:-godot}" --resolution 640x296 --fixed-fps 24 \
+  # Movie Maker writes the project viewport. A different aspect crops both HUD edges.
+  XDG_DATA_HOME="$tmp/$level" "${GODOT:-godot}" --resolution 1280x720 --fixed-fps 24 \
     --write-movie "$tmp/play.avi" -s tools/art/film.gd -- --test-profile "$level" 2>&1 | tee "$tmp/log"
   grep -F "FILMED $level " "$tmp/log"
   if grep -E 'SCRIPT ERROR|SHADER ERROR|^ERROR:' "$tmp/log"; then exit 1; fi
-  ffmpeg -loglevel error -y -i "$tmp/play.avi" -map 0:v:0 -map 0:a:0 -c:v libx264 -crf 16 \
+  ffmpeg -loglevel error -y -i "$tmp/play.avi" -map 0:v:0 -map 0:a:0 -vf scale=640:360:flags=lanczos -c:v libx264 -crf 16 \
     -pix_fmt yuv420p -c:a aac -b:a 144k -movflags +faststart "$tmp/play.mp4"
   ffprobe -v error -show_entries stream=codec_type,duration,width,height "$tmp/play.mp4"
   mv "$tmp/play.mp4" "$out/$level.mp4"

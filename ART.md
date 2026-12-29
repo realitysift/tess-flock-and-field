@@ -10,12 +10,24 @@ Jay: everything true to real life, but drawn as a cartoon, in three dimensions. 
 **Real:** proportions, anatomy, movement, how light falls, how a Kent farm is laid out.
 **Drawn:** clean shapes, a few clear tones instead of noisy detail, confident edges, rich colour.
 
-Starting values. Astra replaces these with better ones in Stage 0 of `ASTRA.md`.
-- **Tones:** three on each surface: light, shade and a small warm highlight. The step between them is narrow and slightly soft, not a hard stripe.
-- **Shade:** a deeper, cooler version of the surface's own colour. Never grey or black.
-- **Line:** a fine dark-brown outline on dogs, sheep, gates and near buildings, thinning with distance and gone by about 25 m. None on grass, leaves or hills.
-- **Detail:** big shapes first. Fur, wool and grass read as clumps. No speckle or crawling dots.
-- **Distance:** the painted hills and sky stay. Everything nearer moves towards them.
+### Palette for First Paddock
+
+Targets from the two private paintovers, adjusted so cream sheep stand clear of the pasture at 320 px. These are **sRGB screen colours** in the near field before haze. Check the final pixels after lighting. Do not light the same ramp twice.
+
+| Material | Shade | Light | Sun edge |
+|---|---|---|---|
+| Pasture and blade tips | `#31542D` | `#819636` | `#D9C84C` |
+| Oak rails | `#593B30` | `#A5683C` | `#EDAF5E` |
+| Ragstone | `#766058` | `#C59D77` | `#FFDA93` |
+| Wool | `#A88D73` | `#F3D69E` | `#FFF1C6` |
+| Black coat | `#1B1926` | `#303044` | `#805244` |
+| White coat | `#AC9EA9` | `#E9D9CF` | `#FFF2D4` |
+
+- **Light.** Use the large form's normal and the direction towards the sun in the same space. Set `d = dot(normal, sun) * visibility` with visibility from 0 in cast shadow to 1 in full sun. Blend shade to light with `smoothstep(0.20, 0.36, d)`. Then blend to the sun edge with `smoothstep(0.82, 0.94, d)` on upper bevels and tips. Keep that patch under 8% of each shape. On black fur confine it to the outer 4% facing the sun.
+- **Line.** Espresso `#382832` at 80% opacity. At 720 px render height use 1.6 px on animals, 1.2 px on gates, 1 px on near buildings. Scale by height / 720 and fade opacity by `1 - smoothstep(5, 25, metres)`. Keep subpixel lines soft. No ink on grass, leaves or distant hills.
+- **Shape.** Paint the ground and blades with the same 0.25–0.5 m sweeps in world space. Gather 3–5 curved blades into one stroke, with fewer tips past 6 m. Group the ruff into overlapping 3–6 cm locks and the fleece into 8–12 large masses. Lose contrast inside a clump below 2 px. Keep the eye, ear, nose and hoof silhouettes.
+- **Distance.** Leave sky and hills intact. Ease scenery towards peach `#F5C994` by 0 to 35% over 20–80 m, counting existing fog. Halve that amount for sheep and the gate. Late morning uses `#F6DEAD` at 25% maximum. Winter keeps bare trees and the same low golden light.
+- **Check.** At 320 px wide the first read should be Tess, then cream backs and the gate. Compare at the same tick during a turn as well as at rest. The paintings guide colour and shape only. Keep the game's markings, animal count, buildings and controls.
 
 **Tie-breakers, so nobody has to ask Jay.** In order:
 1. Smooth on a phone beats pretty.
