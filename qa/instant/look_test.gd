@@ -51,41 +51,51 @@ func accurate():
 	print("LOOK glide after the thumb stops ",drift)
 	check(drift<5.0,"the view stops with the thumb")
 
-# How far the view turns by itself, in degrees, with the dog held at an angle
-# to the lens as a steady stick would hold her.
-func trail(off:float,speed:float,ticks:=120)->float:
-	game.settle_view()
-	game.yaw=0.0
-	game.pitch=.355
-	for i in ticks:
-		game.sim.dog.yaw=game.yaw+off
-		game.sim.dog.speed=speed
-		game.turn_view()
-	return rad_to_deg(game.yaw)
+func press(id:int,p:Vector2,down:bool):
+	var e:=InputEventScreenTouch.new()
+	e.index=id
+	e.position=p
+	e.pressed=down
+	root.push_input(e,true)
 
-func follows():
-	game.profile.settings.follow=true
-	var side:=trail(PI*.5,7.0)
-	print("LOOK follow sideways ",side," slight ",trail(.08,7.0)," toward the lens ",trail(PI,7.0))
-	check(side>45.0 and side<90.0,"the view comes round behind a running dog")
-	check(absf(trail(-PI*.5,7.0)+side)<.5,"the same both ways")
-	check(absf(trail(PI*.5,0.0))<.01,"turning on the spot leaves the view alone")
-	check(absf(trail(.08,7.0))<.01,"a wobbly stick leaves the view alone")
-	check(absf(trail(PI,7.0))<1.0,"running at the lens does not spin it")
-	game.focus=true
-	check(absf(trail(PI*.5,2.0))<.01,"Focus holds the view still")
-	game.focus=false
-	game.settle_view()
-	game.yaw=0.0
-	game.stick.orbit=9
-	for i in 60:
-		game.sim.dog.yaw=PI*.5
-		game.sim.dog.speed=7.0
+func pull(id:int,p:Vector2,by:Vector2,steps:int):
+	for i in steps:
+		var e:=InputEventScreenDrag.new()
+		e.index=id
+		e.position=p+by*(i+1)
+		e.relative=by
+		root.push_input(e,true)
 		game.turn_view()
-	check(absf(game.yaw)<.001,"a resting thumb holds the view")
-	game.stick.orbit=-1
-	game.profile.settings.follow=false
-	check(absf(trail(PI*.5,7.0))<.01,"the setting turns it off")
+
+# Jay, 30 December: "the speed isn't the issue, it's something else". A swipe
+# that began on an action button was thrown away.
+func buttons():
+	for key in ["sprint","crouch","bark","nip"]:
+		game.settle_view()
+		game.yaw=0.0
+		game.pitch=.355
+		var at:Vector2=game.hud.action_buttons[key].get_global_rect().get_center()
+		press(4,at,true)
+		pull(4,at,Vector2(-10,4),20)
+		if key=="sprint": check(game.sprint,"Sprint stays held while the thumb turns the view")
+		press(4,at,false)
+		for i in 60: game.turn_view()
+		print("LOOK from ",key," ",rad_to_deg(game.yaw))
+		check(rad_to_deg(game.yaw)>20.0,"a swipe from "+key+" turns the view")
+		check(absf(game.pitch-.355)<.001,"and keeps the height")
+		check(not game.sprint and not game.stick.looking(),"and lets go cleanly")
+	game.yaw=0.0
+	var spot:Vector2=game.hud.action_buttons.bark.get_global_rect().get_center()
+	press(4,spot,true)
+	pull(4,spot,Vector2(-3,2),4)
+	press(4,spot,false)
+	for i in 30: game.turn_view()
+	check(absf(game.yaw)<.0001,"an untidy tap on Bark leaves the view alone")
+	# With no thumb on the glass, a running dog must not move the view.
+	game.sim.dog.yaw=PI*.5
+	game.sim.dog.speed=7.0
+	for i in 120: game.turn_view()
+	check(absf(game.yaw)<.0001,"only the player turns the view")
 
 func run():
 	if "--test-profile" not in OS.get_cmdline_user_args(): quit(2);return
@@ -108,7 +118,8 @@ func run():
 	for i in 6: fast.append(Vector2(-90,0))
 	check(swipe(fast).peak<=8.1,"a hard flick cannot spin the view")
 	accurate()
-	follows()
+	for i in 6: await process_frame
+	buttons()
 	var down:=[]
 	for i in 40: down.append(Vector2(.4,9))
 	check(swipe(down).pitch>1.0,"pulling down still opens the field map")

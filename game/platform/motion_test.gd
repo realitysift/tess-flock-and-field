@@ -65,7 +65,7 @@ func run():
 		for tick in 90:
 			if tick<parts: game.stick.delta.x=360.0/parts
 			game._physics_process(1.0/60.0)
-		check(absf(game.yaw+2.232)<.001,"orbit yaw "+str(game.yaw)+" from "+str(parts)+" batches")
+		check(absf(game.yaw+1.44)<.001,"orbit yaw "+str(game.yaw)+" from "+str(parts)+" batches")
 	game.stick.delta.x=345
 	game._physics_process(1.0/60.0)
 	game.command("pause")

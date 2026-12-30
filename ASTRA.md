@@ -34,6 +34,25 @@ Jay: "the sheep have deffo lost the characteristics of looking like sheep." At p
 ### C. One fix on Tess
 Red-brown patches still show on her back and hips in `dog-tess-1-face`, `dog-tess-5-behind` and `farm-2-a-start`. She is black and white. Keep the warmth to a thin sunlit edge.
 
+### D. Breakaway is the standard
+Jay, after playing it: "How that looked in that mode was perfect!! If the rest of the games levels all are up to that standard of detail and everything, brilliant."
+
+So stop guessing at the finish. Play `content/trials/the_breakaway.json` on the preview and see `trial-1-bolt` on `look.html`. **Where the style recipe disagrees with Breakaway, Breakaway wins.**
+
+What it has that the other levels lack:
+- **Grass with depth.** Tall, thick and swaying, with pale tips, and it hides Tess's paws. The other levels have short angular blades on a smooth painted lawn.
+- **Natural colour.** Soft olive and straw greens. First Paddock, Mereworth and The Humps are a much louder green.
+- **Soft light and air.** Haze settles between the buildings, and shadows are gentle.
+- **Signs of use.** A worn, uneven track through the grass, and fences with rough, individual rails.
+- **Things close by.** The barn, cottages, church and blossom are near enough to enjoy.
+
+Match that **level of detail**, not its weather. First Paddock and Mud Slide keep their evening, Market Garden its winter field, and Mereworth its bright late morning.
+- The switch behind it is `"wild": true` in the level, read in `world.gd`, `offham.gd`, `lighting.gd` and `paddock/wild.gd`. Start there. You may set level look flags for this job.
+- **Sheep still have to be easy to see.** Thin the grass where they stand and along the main drives, not everywhere.
+- **Leave Breakaway's own look alone.** It is the reference. Only the new sheep and dogs change in it.
+- **Watch the cost.** Add Breakaway to the measured views, and keep every launch level inside the limits in `ART.md`.
+- Do First Paddock first and put it beside Breakaway at 320 px. Then do the other seven.
+
 **Then carry on:** Stage 3, making every second feel good, and Stage 4. Then the handover.
 
 ---

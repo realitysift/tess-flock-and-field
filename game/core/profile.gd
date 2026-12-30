@@ -2,7 +2,7 @@ extends RefCounted
 # One writer per profile. Keep last readable save if a rename or write fails.
 var file:String
 var best:={}
-var settings:={"master":0.85,"sfx":0.8,"ambience":0.55,"music":0.0,"timer":false,"hints":true,"mute":false,"sensitivity":0.6,"follow":true,"quality":"balanced"}
+var settings:={"master":0.85,"sfx":0.8,"ambience":0.55,"music":0.0,"timer":false,"hints":true,"mute":false,"sensitivity":0.6,"quality":"balanced"}
 var selected_dog:="tess"
 var warning:=""
 var revision:=""

@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Presentation only. All simulation, progression and settings persistence are lead-owned.
 signal command(name: String, value: Variant)
+signal slide(id: int, relative: Vector2, down: bool)
 
 const CREAM := Color("#fff7e5")
 const MOSS := Color("#365a40")
@@ -26,6 +27,8 @@ var nip_disabled_label := "Nip • wait"
 var held := {"sprint": false, "crouch": false}
 var action_buttons: Dictionary = {}
 var action_touches: Dictionary = {}
+# Thumbs that landed on a button that is waiting or already pressed.
+var resting: Dictionary = {}
 var glyph_textures: Dictionary = {}
 
 func _ready() -> void:
@@ -44,6 +47,7 @@ func _release_held() -> void:
 	for key in action_touches.values():
 		_set_action_visual(key,false)
 	action_touches.clear()
+	resting.clear()
 	for key in held:
 		if held[key]:
 			held[key] = false
@@ -114,6 +118,8 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		var index: int = event.index
 		if not event.pressed or event.canceled:
+			slide.emit(index, Vector2.ZERO, false)
+			resting.erase(index)
 			if action_touches.has(index):
 				var key: String = action_touches[index]
 				action_touches.erase(index)
@@ -132,6 +138,7 @@ func _input(event: InputEvent) -> void:
 			if b.get_global_rect().has_point(event.position):
 				get_viewport().set_input_as_handled()
 				if b.disabled or action_touches.values().has(key):
+					resting[index] = true
 					return
 				action_touches[index] = key
 				_set_action_visual(key,true)
@@ -139,7 +146,8 @@ func _input(event: InputEvent) -> void:
 					held[key] = true
 				_send(key,true)
 				return
-	elif event is InputEventScreenDrag and action_touches.has(event.index):
+	elif event is InputEventScreenDrag and (action_touches.has(event.index) or resting.has(event.index)):
+		slide.emit(event.index, event.relative, true)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.device == InputEvent.DEVICE_ID_EMULATION:
 		# Avoid duplicate synthetic mouse edges when a physical touch was handled.
@@ -380,7 +388,7 @@ func _rebuild() -> void:
 		v.add_child(_label("Only sound, camera, hints, timer and graphics settings change. Your jobs and best stars stay saved."))
 		_button("Restore defaults",v,func():
 			# Defaults mirror Profile v1; do not send progression or hidden keys.
-			var defaults := {"master":0.85,"ambience":0.55,"sfx":0.8,"sensitivity":0.6,"follow":true,"quality":"balanced","mute":false,"hints":true,"timer":false}
+			var defaults := {"master":0.85,"ambience":0.55,"sfx":0.8,"sensitivity":0.6,"quality":"balanced","mute":false,"hints":true,"timer":false}
 			var patch := {}
 			for key in defaults:
 				if snapshot.get("settings",{}).has(key): patch[key] = defaults[key]
@@ -413,10 +421,10 @@ func _rebuild() -> void:
 			quality.select(maxi(0,presets.find(str(settings["quality"]))))
 			v.add_child(quality)
 			quality.item_selected.connect(func(index): _send("settings",{"quality":presets[index]}))
-		for key in ["follow","mute","hints","timer"]:
+		for key in ["mute","hints","timer"]:
 			if not settings.has(key): continue
 			var toggle := CheckButton.new()
-			toggle.text = "Camera follows dog" if key == "follow" else key.capitalize()
+			toggle.text = key.capitalize()
 			toggle.button_pressed = bool(settings[key])
 			toggle.custom_minimum_size.y = 48
 			v.add_child(toggle)
