@@ -22,7 +22,7 @@ for level in "$@"; do
   [[ $(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x "$tmp/play.mp4") == 640x360 ]]
   mv "$tmp/play.mp4" "$out/$level.mp4"
   # Keep a phone-sized strip of the first six seconds alongside the full recording.
-  ffmpeg -loglevel error -y -i "$out/$level.mp4" -vf 'fps=1,scale=320:180:flags=lanczos,tile=2x3' \
+  ffmpeg -loglevel error -y -i "$out/$level.mp4" -vf 'fps=1,scale=320:180:flags=lanczos,tile=2x3:padding=2:color=0x20382e' \
     -frames:v 1 -q:v 2 "$out/$level-start.jpg"
   rm "$tmp/play.avi"
 done

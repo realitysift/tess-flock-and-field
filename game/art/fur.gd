@@ -294,7 +294,7 @@ void vertex(){
 	// Keep the ear rims, dark cheeks and lower legs clear of curls.
 	wool=smoothstep(.28,.54,COLOR.g)*smoothstep(.235,.32,rest.y)*smoothstep(-.56,-.47,rest.z);
 	float curl=n3(rest*(painted?10.5:15.));
-	float lift=painted?mix(.003,.051,smoothstep(.25,.78,curl)):mix(.010,.047,curl);
+	float lift=painted?mix(.010,.042,smoothstep(.19,.81,curl)):mix(.010,.047,curl);
 	VERTEX+=NORMAL*wool*shell*lift;
 }
 void fragment(){
@@ -314,12 +314,12 @@ void fragment(){
 		float close=1.-smoothstep(4.,12.,length(VERTEX));
 		float lock=n3(rest*vec3(32.,37.,32.)+curl);
 		float tuft=smoothstep(.24,.74,curl+.28*close*(lock-.5));
-		float lift=smoothstep(-.58,.44,top+.48*(tuft-.5));
-		vec3 fleece=mix(vec3(.48,.455,.405),vec3(.98,.95,.835),lift);
-		float shade=mix(.78,1.055,tuft)*(1.+close*.25*(lock-.5));
+		float lift=smoothstep(-.69,.51,top+.22*(tuft-.5));
+		vec3 fleece=mix(vec3(.785,.716,.607),vec3(.967,.919,.805),lift);
+		float shade=mix(.907,1.042,tuft)*(1.+close*.17*(lock-.5));
 		float edge=smoothstep(.42,.98,rim)*close;
-		ALBEDO=mix(fleece*(.49+.58*tint)*shade,vec3(.22,.205,.18),edge*.55);
-		EMISSION=ALBEDO*vec3(.10,.113,.135);
+		ALBEDO=mix(fleece*(.49+.58*tint)*shade,vec3(.31,.28,.21),edge*.44);
+		EMISSION=ALBEDO*vec3(.125,.122,.115);
 	}
 }
 """
