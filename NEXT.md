@@ -54,6 +54,8 @@ There is one Astra, and she has two master jobs. **[Master 1](ASTRA.md)** is how
 
 **Where Master 2 is heading (a draft, not a job yet).** Jay finds herding fun but too simple after a few levels. Breakaway already has the answer half built: sheep that bolt, a flow bar and music that builds (`breakaway.gd`, `thrill.gd`). The likely plan is to bring that into the eight launch levels, give each one its own twist, add sheep with different characters, and give each dog a trick of their own. Rewards stay earned and shown plainly. Jay has played Breakaway and loves it, so this is the direction.
 
+**Jay’s idea for after launch — cliff rescue.** Give the collies a Jump button. Animate the spring from the hind legs, the front paws tucking in and the soft landing back into a run. One parkour job could have Tess leap up rock ledges to get above a stranded sheep. Then the player has to slow down, circle behind it and guide it down a winding path to the flock. The sheep can walk the whole way home.
+
 Already done: First Paddock has Mud Slide's evening light and mid-height grass (`ff4b700`).
 
 **Finished means:** from behind the dog, at phone size, a stranger would call any of the eight levels a cartoon they'd watch, and no level looks like it came from another game. Edges are clean on iPhone and Android. Play stays smooth on a real phone.
