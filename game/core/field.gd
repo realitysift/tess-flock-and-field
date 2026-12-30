@@ -43,6 +43,9 @@ var tilt_remaining:=0.0
 var look_step:=0.0
 var look_ticks:=0
 var look_flow:=Vector2.ZERO
+# The view swings round behind a running dog. A thumb on it always wins.
+var follow_rate:=0.0
+var follow_wait:=0
 var lead:=0.0
 # The camera's suspension. x is where it rides, y is how fast it is moving.
 var ride:=Vector2.ZERO
@@ -84,6 +87,8 @@ func _ready():
 		if not FileAccess.file_exists("user://fields-preview.json") and FileAccess.file_exists(save): DirAccess.copy_absolute(save,"user://fields-preview.json")
 		save="user://fields-preview.json"
 	profile=Profile.new(save)
+	# Recorded drives steer by a view that only they turn.
+	if "--test-profile" in OS.get_cmdline_user_args(): profile.settings.follow=false
 	for item in JSON.parse_string(FileAccess.get_file_as_string("res://assets/manifest.json")).assets:
 		manifest[item.id]=item.clips if item.has("clips") else {}
 	levels=Profile.campaign()+Profile.crazy()+Profile.trials()
@@ -652,10 +657,13 @@ func settle_view():
 	look_step=0.0
 	look_ticks=0
 	look_flow=Vector2.ZERO
+	follow_rate=0.0
+	follow_wait=0
 
-# Phones hold back a drag until it is clearly not a tap, then report all
-# of it at once. Ease the first moments of each touch so that arrives as a
-# nudge, then follow the thumb through a critically damped step.
+# The view turns by the distance the thumb travels, so three short swipes
+# equal one long one and stopping the thumb stops the view. Phones hold back
+# a drag until it is clearly not a tap, then report all of it at once. Only
+# that first jump is trimmed.
 func turn_view():
 	var drag:Vector2=stick.delta
 	stick.delta=Vector2.ZERO
@@ -671,19 +679,20 @@ func turn_view():
 			recentering=false
 	var gain:=1.0
 	if stick.orbit==-1:
-		# Lifting the thumb ends the turn. Leave only a short glide.
-		if look_ticks>0: orbit_remaining=clampf(orbit_remaining,-.30,.30)
+		if look_ticks>0: orbit_remaining=clampf(orbit_remaining,-1.0,1.0)
 		look_ticks=0
 	elif look_ticks>0 or not drag.is_zero_approx():
 		look_ticks+=1
+		if look_ticks==1: drag=drag.limit_length(10.0)
+		# Height still starts gently, so a tap cannot tip the view.
 		gain=lerpf(.12,1.0,smoothstep(0.0,8.0,look_ticks))
 	# A sideways swipe always wanders a little. Tilt only once the drag is
 	# mostly up or down, so looking around cannot start the field map.
 	look_flow=look_flow*.82+drag.abs()
 	var tilt:=smoothstep(.42,.70,look_flow.y/maxf(look_flow.x+look_flow.y,.001))
 	if drag.x*orbit_remaining<0: orbit_remaining*=.3
-	orbit_remaining=clampf(orbit_remaining+drag.x*pace*.004*gain,-1.5,1.5)
-	look_step=lerpf(look_step,clampf(orbit_remaining*.18,-.06,.06),.7)
+	orbit_remaining=clampf(orbit_remaining+drag.x*pace*.0062,-2.6,2.6)
+	look_step=lerpf(look_step,clampf(orbit_remaining*.3,-.14,.14),.7)
 	if absf(orbit_remaining)<.0015 and absf(look_step)<.0015: look_step=orbit_remaining
 	yaw-=look_step
 	orbit_remaining-=look_step
@@ -693,6 +702,23 @@ func turn_view():
 	var before:=pitch
 	pitch=clampf(pitch+tilt_remaining*.25,0.21,1.16)
 	tilt_remaining=tilt_remaining*.75 if not is_equal_approx(before,pitch) else 0.0
+	follow_dog()
+
+# Turn on the spot and nothing moves. Run off to one side and the view comes
+# round behind her, about 40 degrees a second at most. It fades to nothing
+# when she runs at the lens, so circling back never spins the view. It waits
+# after a swipe, and rests in Focus and on the raised map.
+func follow_dog():
+	var want:=0.0
+	if not profile.settings.follow or stick.orbit!=-1 or recentering or absf(orbit_remaining)>.01:
+		follow_wait=45
+	elif follow_wait>0: follow_wait-=1
+	elif not focus and pitch<.62:
+		var off:=angle_difference(yaw,sim.dog.yaw)
+		want=sin(off)*smoothstep(.10,.45,absf(off))*.7*smoothstep(2.0,5.0,sim.dog.speed)
+	# Let go at once for a thumb. Otherwise ease in and out.
+	follow_rate=0.0 if stick.orbit!=-1 else lerpf(follow_rate,want,.06)
+	yaw+=follow_rate/60.0
 
 func _physics_process(_dt):
 	if hold_save>0:

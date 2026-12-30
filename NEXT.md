@@ -44,6 +44,7 @@ There is one Astra, and she has two master jobs. **[Master 1](ASTRA.md)** is how
 | C1 | Claude | Mud Slide opens after the first three jobs. Orchards stay as hard as they are | Done. Locks, wording and picture checked on the preview | Astra checked all six unlock cases, including older saves. In the 9ca06d6 gallery, Mud Slide has Play while The Humps still has its padlock. |
 | R1 | Claude | Review Master 1 on the build and write Master 2 | After M1.4, or when Jay pastes Astra's reply | |
 | M2 | Astra | More to do than herd and pen: see below | After R1 | |
+| C4 | Claude | The camera no longer loses the start of a swipe or slides on after it, and it follows a running dog | Pushed 30 December, waiting for the checks. Jay to feel it on his phone | |
 | C2 | Claude | Last look: every screen and all eight levels side by side | After M2 | |
 | J1 | Jay | Play the preview with `?fps` on Android. Someone tries an iPhone. Say "happy", or what bugs you | After C2 | |
 | C3 | Claude | Hide farms 3 to 7 without deleting them. Saves, totals and the ending still work. The Humps opens from Orchard Rows today, which will be hidden, so make finishing Mud Slide open it instead (`hole_open()` in `profile.gd`) | After Jay says happy | |

@@ -380,7 +380,7 @@ func _rebuild() -> void:
 		v.add_child(_label("Only sound, camera, hints, timer and graphics settings change. Your jobs and best stars stay saved."))
 		_button("Restore defaults",v,func():
 			# Defaults mirror Profile v1; do not send progression or hidden keys.
-			var defaults := {"master":0.85,"ambience":0.55,"sfx":0.8,"sensitivity":0.6,"quality":"balanced","mute":false,"hints":true,"timer":false}
+			var defaults := {"master":0.85,"ambience":0.55,"sfx":0.8,"sensitivity":0.6,"follow":true,"quality":"balanced","mute":false,"hints":true,"timer":false}
 			var patch := {}
 			for key in defaults:
 				if snapshot.get("settings",{}).has(key): patch[key] = defaults[key]
@@ -413,10 +413,10 @@ func _rebuild() -> void:
 			quality.select(maxi(0,presets.find(str(settings["quality"]))))
 			v.add_child(quality)
 			quality.item_selected.connect(func(index): _send("settings",{"quality":presets[index]}))
-		for key in ["mute","hints","timer"]:
+		for key in ["follow","mute","hints","timer"]:
 			if not settings.has(key): continue
 			var toggle := CheckButton.new()
-			toggle.text = key.capitalize()
+			toggle.text = "Camera follows dog" if key == "follow" else key.capitalize()
 			toggle.button_pressed = bool(settings[key])
 			toggle.custom_minimum_size.y = 48
 			v.add_child(toggle)
