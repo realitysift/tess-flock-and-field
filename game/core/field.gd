@@ -683,7 +683,9 @@ func turn_view():
 		look_ticks=0
 	elif look_ticks>0 or not drag.is_zero_approx():
 		look_ticks+=1
-		if look_ticks==1: drag=drag.limit_length(10.0)
+		# The held back part is under 35 pixels. Keep the rest of a quick
+		# flick, and all of a pull down to the field map.
+		if look_ticks==1 and absf(drag.x)>10.0: drag.x=signf(drag.x)*maxf(10.0,absf(drag.x)-24.0)
 		# Height still starts gently, so a tap cannot tip the view.
 		gain=lerpf(.12,1.0,smoothstep(0.0,8.0,look_ticks))
 	# A sideways swipe always wanders a little. Tilt only once the drag is
