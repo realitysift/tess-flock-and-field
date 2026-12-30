@@ -24,10 +24,10 @@ vec3 pigment(vec3 coat,vec3 normal,vec3 view,vec3 sun,float depth){
 	// Leave liver, tan points and warm skin in their own pigment.
 	float neutral=1.-smoothstep(.055,.16,abs(coat.r-coat.b));
 	paint=mix(coat,paint,.86*neutral);
-	float rim=smoothstep(.60,.93,edge)*smoothstep(.32,.68,d);
-	paint=mix(paint,mix(vec3(.58,.34,.25),vec3(1.,.96,.79),chalk),rim);
+	float rim=smoothstep(.83,.97,edge)*smoothstep(.48,.84,d);
+	paint=mix(paint,mix(vec3(.33,.345,.38),vec3(1.,.96,.79),chalk),rim);
 	float ink=smoothstep(.87,.998,edge)*(1.-smoothstep(5.,25.,depth));
-	return mix(paint,vec3(.17,.115,.14),.50*ink);
+	return mix(paint,vec3(.105,.11,.14),.50*ink);
 }
 """
 const SKIN="""
@@ -293,12 +293,13 @@ void vertex(){
 	// Follow the painted wool down the brisket and over the poll.
 	// Keep the ear rims, dark cheeks and lower legs clear of curls.
 	wool=smoothstep(.28,.54,COLOR.g)*smoothstep(.235,.32,rest.y)*smoothstep(-.56,-.47,rest.z);
-	float curl=n3(rest*(painted?6.5:15.));
-	VERTEX+=NORMAL*wool*shell*mix(.010,.047,curl);
+	float curl=n3(rest*(painted?10.5:15.));
+	float lift=painted?mix(.003,.051,smoothstep(.25,.78,curl)):mix(.010,.047,curl);
+	VERTEX+=NORMAL*wool*shell*lift;
 }
 void fragment(){
 	if(wool<.45) discard;
-	float curl=n3(rest*(painted?6.5:15.));
+	float curl=n3(rest*(painted?10.5:15.));
 	if(!painted){
 		float lock=n3(rest*vec3(85.,88.,78.));
 		if(lock<max(0.,shell-.24)*.76) discard;
@@ -309,11 +310,16 @@ void fragment(){
 	EMISSION=tint*vec3(1.,.71,.36)*(.048+rim*.10*shell);
 	if(painted){
 		float top=dot(NORMAL,mat3(VIEW_MATRIX)*vec3(0.,1.,0.));
-		float lift=smoothstep(-.25,.25,top+.48*(curl-.5));
-		vec3 wool_tone=mix(vec3(.68,.53,.42),vec3(.932,.869,.753),lift);
-		float edge=smoothstep(.47,.95,rim)*(1.-smoothstep(5.,25.,length(VERTEX)));
-		ALBEDO=mix(wool_tone*(.35+.74*tint),vec3(.26,.17,.17),edge*.75);
-		EMISSION=ALBEDO*.095;
+		// Locks follow the skinned surface. Fade fine detail before it shimmers.
+		float close=1.-smoothstep(4.,12.,length(VERTEX));
+		float lock=n3(rest*vec3(32.,37.,32.)+curl);
+		float tuft=smoothstep(.24,.74,curl+.28*close*(lock-.5));
+		float lift=smoothstep(-.58,.44,top+.48*(tuft-.5));
+		vec3 fleece=mix(vec3(.48,.455,.405),vec3(.98,.95,.835),lift);
+		float shade=mix(.78,1.055,tuft)*(1.+close*.25*(lock-.5));
+		float edge=smoothstep(.42,.98,rim)*close;
+		ALBEDO=mix(fleece*(.49+.58*tint)*shade,vec3(.22,.205,.18),edge*.55);
+		EMISSION=ALBEDO*vec3(.10,.113,.135);
 	}
 }
 """
