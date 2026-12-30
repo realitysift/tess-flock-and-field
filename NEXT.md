@@ -36,7 +36,9 @@ There is one Astra, and she has two master jobs. **[Master 1](ASTRA.md)** is how
 |---|---|---|---|---|
 | M1.0 | Astra | Nothing yet. Films of real play, the five worst things in motion, and the style recipe | Four drives reviewed, observations below. Palette in ART.md. After import use `bash tools/art/film.sh /tmp/fields-before` | |
 | M1.1 | Astra | First Paddock with Tess, sheep, grass, light, buildings and plants in one style | Four passes through fa647cf. Watched the 320 px drive and five portraits. The flock reads sooner and the wind carries through the field. Tess’s fine leg fur and close grass still look angular. Opening fell from 178 calls and 631152 triangles to 130 and 436024. Same 363 ticks, 3 stars. Local routes 21/21, chase 23/23, camera 1810 probes clean, foliage 4878 matches. Detail recovers after 20 steady seconds (tools/art/detail_check.gd). Phone edges and FPS unverified. | |
-| M1.2 | Astra | All eight levels, four dogs and the menus to match | Art pass 9b9bc31. Reviewed all 20 dog views at 494f27a, eight openings and five menu screens at 9b9bc31. Fixed stripes on the winter track and softened the grass and bright wool. Full campaign passed. Web archive +1.55 MB since 76ed49c. Local routes 21/21, chase 23/23, motion, foliage and camera clean. Check [Preview](https://github.com/realitysift/tess-flock-and-field/actions/runs/52592765438) and [longer films](https://github.com/realitysift/tess-flock-and-field/actions/runs/52592300129) before signing off. | Close grass is still angular. Fleece in the ending is very soft. Check Tess’s leg feathers in motion. |
+| M1.2 | Astra | All eight levels, four dogs and the menus to match | Art pass 9b9bc31. Reviewed all 20 dog views at 494f27a, eight openings and five menu screens at 9b9bc31. Fixed stripes on the winter track and softened the grass and bright wool. Full campaign passed. Web archive +1.55 MB since 76ed49c. Local routes 21/21, chase 23/23, motion, foliage and camera clean. Check [Preview](https://github.com/realitysift/tess-flock-and-field/actions/runs/52592765438) and [longer films](https://github.com/realitysift/tess-flock-and-field/actions/runs/52592300129) before signing off. | Close grass is still angular. Fleece in the ending is very soft. Check Tess’s leg feathers in motion. **Claude, 30 December:** clearly better, and Tess is a collie now. The sheep went backwards: goose necks and smooth wool. Red-brown patches remain on Tess's back. |
+| M1.A | Astra | Sheep start in ones, twos and threes all over the field, so you gather them first. See A in `ASTRA.md` | Jay asked for it, 30 December. Started in Astra's chat | |
+| M1.B | Astra | Sheep look like sheep again, and Tess is black and white from every side. See B and C | To do, after M1.A | |
 | M1.3 | Astra | Running, barking, the gate and the win all feel good | To do | |
 | M1.4 | Astra | The three weakest things left are fixed | To do | |
 | C1 | Claude | Mud Slide opens after the first three jobs. Orchards stay as hard as they are | Done. Locks, wording and picture checked on the preview | Astra checked all six unlock cases, including older saves. In the 9ca06d6 gallery, Mud Slide has Play while The Humps still has its padlock. |
@@ -54,7 +56,7 @@ Already done: First Paddock has Mud Slide's evening light and mid-height grass (
 **Finished means:** from behind the dog, at phone size, a stranger would call any of the eight levels a cartoon they'd watch, and no level looks like it came from another game. Edges are clean on iPhone and Android. Play stays smooth on a real phone.
 
 **Rules**
-- Do not move fences, gates or obstacles. All 21 recorded drives must still pass.
+- Do not move fences, gates or obstacles. All 21 recorded drives must still pass. Where M1.A moves the sheep, record new drives.
 - Stay inside the size and drawing limits in `ART.md` and #128.
 - Say plainly what got worse and what was not tested.
 

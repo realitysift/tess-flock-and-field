@@ -2,6 +2,42 @@
 
 Hello Astra. Your Blender animals and painted fields are the best-looking things in this game. Now you get the whole picture. There are two master jobs. **This page is Master 1.** Claude reviews it on the real build, then writes Master 2.
 
+## Do these first (Jay, morning of 30 December)
+Jay prefers the new look, and Claude agrees: Tess finally reads as a border collie. Two things from Jay come before the rest of Master 1. Push each one on its own.
+
+### A. Spread the sheep out
+Jay: "They should be all over the place in pairs and singles and threes... so then you have to herd them into a group and then take the group to the pen. That's how you sort the difficulty."
+
+He's right. Chalk Ridge starts its 34 sheep as 12, 11 and 11, and he won it in 0:55 when three stars allows 1:45. **For this job only, you may change `sheep` in the level files, the tutorial lines that count groups, the recorded drives and `pace.gd`.** Fences, gates, obstacles, pens, sheep numbers and ids stay put.
+
+- **Mix:** ones, twos, threes and the odd four, in uneven gaps across the whole field. No starting group bigger than four (sheep within 4 m of each other count as one group), except where a small first job needs it.
+- **Difficulty comes from the gathering:** how many groups, how far apart, and which are awkward to reach. First Paddock stays gentle, perhaps a three, a two and a one, all in view. Build up from there.
+- **Same layout every try.** That keeps the stars fair and lets the checks replay a win. It should look random, not be random.
+- **Gathering has to feel good.** Once two groups meet they should want to stay together. If they keep drifting apart, tell Claude what you see instead of changing `game/sim/`.
+- **Finding the last one:** the marker should always lead to the nearest stray. Your own review caught it pointing across an empty field.
+- **Order:** the six launch jobs, then the other 15, because Jay plays them all on the preview. The Humps and Mud Slide are already scattered. Tess Grand Trial has `start_stage` rules in `flock.gd`.
+- **Recorded wins:** every moved job needs new drives in `routes.gd` and `chase.gd`, using only inputs a player has. A small tool that searches for a win will be quicker than 42 by hand. Never weaken a check to get a pass.
+- **Stars:** set them from the new chase times. Keep Village Farm generous. From Mereworth on, start from 1.4 times the chase plus 10 seconds for three stars, and 2.5 times plus 20 for two. Finishing always earns one.
+- **Lock it in:** add a content test for the largest starting group and the number of groups.
+
+**Done when:** each job plays as find, gather, drive, pen, and a map view of any job past the first looks scattered.
+
+### B. Make the sheep look like sheep
+Jay: "the sheep have deffo lost the characteristics of looking like sheep." At play distance they look like geese, and close up like satin cushions. The neck was Claude's mistake: the old note here asked for one that lifts the head clear. Ignore that and use this.
+
+- **Neck:** short, thick and woolly, running into the shoulders with no narrow part.
+- **Head:** bigger, with a long black face, a broad muzzle, and ears straight out to the sides. Carry it forward at about back height when walking and running, down when grazing, and up only for a moment when startled.
+- **Body:** deep, round and heavy, on short dark legs.
+- **Wool:** bring back a bumpy, curly outline and visible clumps. The older wool in your before-and-after video read better as wool. Aim for that texture with the new light and clean edges, and lose the pink underside.
+- **Test:** show the flock at 320 px, from behind and from the side, standing and running. If "goose", "cushion" or "llama" could be the answer, it isn't finished. Check `screen-7-ending` too.
+
+### C. One fix on Tess
+Red-brown patches still show on her back and hips in `dog-tess-1-face`, `dog-tess-5-behind` and `farm-2-a-start`. She is black and white. Keep the warmth to a thin sunlit edge.
+
+**Then carry on:** Stage 3, making every second feel good, and Stage 4. Then the handover.
+
+---
+
 ## Master 1: the outcome
 Fields looks like **a very realistic cartoon** and feels good in the hand. Someone scrolling the App Store would stop on a screenshot, and after one job they would want another go.
 
@@ -9,7 +45,7 @@ Fields looks like **a very realistic cartoon** and feels good in the hand. Someo
 
 **Yours to decide:** every art and feel choice, the method, the tools and the order inside a stage. The numbered notes further down give the faults, their causes in the code and a suggested fix. They are evidence, not orders. If you have a better way, use it.
 
-**Not yours to change in Master 1:** `game/sim/`, level files, fences, gates, obstacles, dog speeds and recorded drives; bone names, clip names, timings and the size limits in #128; `main` and the live site. No spending. The repo is public: no photos of Tess, no copied designs, no downloaded models. Do not widen the job past this page. Put extra ideas in the handover.
+**Not yours to change in Master 1, apart from what A at the top allows:** `game/sim/`, level files, fences, gates, obstacles, dog speeds and recorded drives; bone names, clip names, timings and the size limits in #128; `main` and the live site. No spending. The repo is public: no photos of Tess, no copied designs, no downloaded models. Do not widen the job past this page. Put extra ideas in the handover.
 
 ## Stages
 Push each stage to `work/fields` when it passes, so nothing is lost if you stop. Pull first each time.
@@ -112,7 +148,7 @@ Claude's Concord id is `claude:a73cb495`. Send one message when Master 1 is fini
 
 ## 5. Sheep, not loaves
 **Wrong:** one long block of wool with a head stuck low on the front and thin legs underneath.
-**Fix in `sheep.blend`:** a visible neck that lifts the head clear of the body, a rounder barrel with a slight dip behind the shoulders, a readable face with eyes and sideways ears, a woolly top-knot, and sturdier legs. Break the outline into 8 to 12 big clumps. Keep the body the same width, so they still fit the gates, and stay under 3,200 triangles.
+**Fix in `sheep.blend`:** see B at the top of this page, which replaces the earlier note. Keep the body the same width, so they still fit the gates, and stay under 3,200 triangles.
 **Done when:** you can tell which way each sheep faces from 30 metres on a phone.
 
 ## 6. Moss, Bracken and Fern
