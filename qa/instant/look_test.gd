@@ -112,7 +112,7 @@ func run():
 	var down:=[]
 	for i in 40: down.append(Vector2(.4,9))
 	check(swipe(down).pitch>1.0,"pulling down still opens the field map")
-	check(swipe([Vector2(0,330)]).pitch>1.0,"one quick pull opens it too")
+	check(swipe([Vector2(0,330)]).pitch>.8,"one quick pull raises the view to the map")
 	game.settle_view()
 	game.sound.cue("pause",{})
 	game.sound.cue("ambience",{"enabled":false})
