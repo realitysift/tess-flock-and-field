@@ -1,7 +1,6 @@
 extends CanvasLayer
 ## Presentation only. All simulation, progression and settings persistence are lead-owned.
 signal command(name: String, value: Variant)
-signal slide(id: int, relative: Vector2, down: bool)
 
 const CREAM := Color("#fff7e5")
 const MOSS := Color("#365a40")
@@ -118,7 +117,6 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		var index: int = event.index
 		if not event.pressed or event.canceled:
-			slide.emit(index, Vector2.ZERO, false)
 			resting.erase(index)
 			if action_touches.has(index):
 				var key: String = action_touches[index]
@@ -130,7 +128,7 @@ func _input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 			return
 		# Duplicate/reordered down for an owned ID must never replace its original action.
-		if action_touches.has(index):
+		if action_touches.has(index) or resting.has(index):
 			get_viewport().set_input_as_handled()
 			return
 		for key in action_buttons:
@@ -147,7 +145,6 @@ func _input(event: InputEvent) -> void:
 				_send(key,true)
 				return
 	elif event is InputEventScreenDrag and (action_touches.has(event.index) or resting.has(event.index)):
-		slide.emit(event.index, event.relative, true)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.device == InputEvent.DEVICE_ID_EMULATION:
 		# Avoid duplicate synthetic mouse edges when a physical touch was handled.

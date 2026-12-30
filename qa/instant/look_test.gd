@@ -51,11 +51,12 @@ func accurate():
 	print("LOOK glide after the thumb stops ",drift)
 	check(drift<5.0,"the view stops with the thumb")
 
-func press(id:int,p:Vector2,down:bool):
+func press(id:int,p:Vector2,down:bool,cancelled:=false):
 	var e:=InputEventScreenTouch.new()
 	e.index=id
 	e.position=p
 	e.pressed=down
+	e.canceled=cancelled
 	root.push_input(e,true)
 
 func pull(id:int,p:Vector2,by:Vector2,steps:int):
@@ -67,8 +68,7 @@ func pull(id:int,p:Vector2,by:Vector2,steps:int):
 		root.push_input(e,true)
 		game.turn_view()
 
-# Jay, 30 December: "the speed isn't the issue, it's something else". A swipe
-# that began on an action button was thrown away.
+# A finger belongs to the control it landed on until it lifts.
 func buttons():
 	for key in ["sprint","crouch","bark","nip"]:
 		game.settle_view()
@@ -77,11 +77,11 @@ func buttons():
 		var at:Vector2=game.hud.action_buttons[key].get_global_rect().get_center()
 		press(4,at,true)
 		pull(4,at,Vector2(-10,4),20)
-		if key=="sprint": check(game.sprint,"Sprint stays held while the thumb turns the view")
+		if key=="sprint": check(game.sprint,"Sprint stays held outside the button")
 		press(4,at,false)
 		for i in 60: game.turn_view()
 		print("LOOK from ",key," ",rad_to_deg(game.yaw))
-		check(rad_to_deg(game.yaw)>20.0,"a swipe from "+key+" turns the view")
+		check(absf(game.yaw)<.0001,"a swipe from "+key+" leaves the view alone")
 		check(absf(game.pitch-.355)<.001,"and keeps the height")
 		check(not game.sprint and not game.stick.looking(),"and lets go cleanly")
 	game.yaw=0.0
@@ -96,6 +96,64 @@ func buttons():
 	game.sim.dog.speed=7.0
 	for i in 120: game.turn_view()
 	check(absf(game.yaw)<.0001,"only the player turns the view")
+
+func together():
+	var pad:=Vector2(145,530)
+	var sprint:Vector2=game.hud.action_buttons.sprint.get_global_rect().get_center()
+	var start:=Vector2(790,300)
+	for step in [Vector2(-10,1),Vector2(0,9)]:
+		var baseline:=Vector2.ZERO
+		for mode in ["alone","sprint first","look first"]:
+			game.settle_view()
+			game.yaw=0.0
+			game.pitch=.355
+			if mode!="alone":
+				press(1,pad,true)
+				pull(1,pad,Vector2(0,-60),1)
+			if mode=="sprint first": press(4,sprint,true)
+			press(7,start,true)
+			if mode=="look first": press(4,sprint,true)
+			pull(7,start,step,10)
+			if mode!="alone":
+				check(game.sprint and game.stick.axis.y<-.5 and game.stick.orbit==7,"three independent fingers, "+mode)
+				pull(4,sprint,Vector2(10,-6),6)
+				press(4,sprint,false,mode=="look first")
+				check(not game.sprint and game.stick.orbit==7 and game.stick.touch==1,"releasing or cancelling Sprint keeps both fingers")
+				press(1,pad,false)
+			else:
+				for i in 6: game.turn_view()
+			pull(7,start+step*10,step,10)
+			press(7,start+step*20,false)
+			for i in 60: game.turn_view()
+			var view:=Vector2(game.yaw,game.pitch)
+			if mode=="alone":
+				baseline=view
+				check(view.distance_to(Vector2(0,.355))>.2,"solo swipe moves the camera")
+			else: check(view.is_equal_approx(baseline),"same camera travel with "+mode+" for "+str(step))
+	# When the stick is already occupied, a new swipe well clear of its
+	# ring can start in the lower middle of the phone too.
+	press(1,pad,true)
+	press(4,sprint,true)
+	var middle:Vector2=game.stick.size*Vector2(.40,.60)
+	press(7,middle,true)
+	pull(7,middle,Vector2(-8,0),3)
+	check(game.stick.orbit==7 and game.stick.touch==1 and game.sprint,"free space beside an occupied stick accepts a swipe")
+	press(7,middle,false,true)
+	check(not game.stick.looking() and game.sprint and game.stick.touch==1,"cancelling look keeps both controls held")
+	# The same ID can land again. Even if the platform omits relative
+	# movement, the new touch has its own origin and can cross Sprint.
+	press(8,start+Vector2(70,-40),true)
+	press(7,start,true)
+	press(8,start,false)
+	check(game.stick.orbit==7,"new look finger takes over from a resting finger")
+	var e:=InputEventScreenDrag.new()
+	e.index=7
+	e.position=sprint
+	root.push_input(e,true)
+	check(game.stick.delta.is_equal_approx(sprint-start) and game.sprint,"new swipe crosses Sprint without losing travel")
+	press(7,sprint,false)
+	press(4,sprint,false)
+	press(1,pad,false)
 
 func run():
 	if "--test-profile" not in OS.get_cmdline_user_args(): quit(2);return
@@ -120,6 +178,7 @@ func run():
 	accurate()
 	for i in 6: await process_frame
 	buttons()
+	together()
 	var down:=[]
 	for i in 40: down.append(Vector2(.4,9))
 	check(swipe(down).pitch>1.0,"pulling down still opens the field map")

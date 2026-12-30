@@ -1,13 +1,11 @@
 extends Control
+const MOUSE_ID:=1000
 var touch:=-1
 var orbit:=-1
 var centre:=Vector2.ZERO
 var axis:=Vector2.ZERO
 var delta:=Vector2.ZERO
-# A thumb resting on Sprint, Focus, Bark or Nip can slide to turn the view.
-var borrowed:=-1
-var slack:=0.0
-var sliding:=false
+var orbit_position:=Vector2.ZERO
 var radius:=84.0
 var pace:=-1
 var gallop:=false
@@ -34,8 +32,6 @@ func reset():
 	show_pace(false,0,false)
 	touch=-1
 	orbit=-1
-	borrowed=-1
-	sliding=false
 	axis=Vector2.ZERO
 	delta=Vector2.ZERO
 	queue_redraw()
@@ -54,36 +50,27 @@ func down(id:int,p:Vector2):
 			centre=p
 			axis=Vector2.ZERO
 			queue_redraw()
-	# The newest thumb looks, so a resting finger cannot lock the camera.
-	else: orbit=id
+			return
+		# A second left touch can look away from the stick and cap,
+		# but must never interrupt a swipe already in progress.
+		if orbit!=-1 or p.distance_to(centre)<=radius+34.0: return
+	# The newest right thumb looks, so a resting finger cannot lock it.
+	orbit=id
+	orbit_position=p
 
 func drag(id:int,p:Vector2,d:Vector2):
 	if id==touch:
 		var raw:=(p-centre)/radius
 		axis=raw.normalized()*clampf((raw.length()-0.085)/0.915,0,1)
 		queue_redraw()
-	elif id==orbit: delta+=d
+	elif id==orbit:
+		# Measure touch travel from this finger's own last position.
+		# Keep relative motion for the desktop mouse.
+		delta+=d if id==MOUSE_ID else p-orbit_position
+		orbit_position=p
 
 func looking()->bool:
-	return orbit!=-1 or sliding
-
-# The button keeps the touch. A short slide is only an untidy tap, and a
-# slide never tilts the view, so holding Sprint cannot open the field map.
-func slide(id:int,d:Vector2,held:bool):
-	if not held:
-		if id==borrowed:
-			borrowed=-1
-			sliding=false
-		return
-	if orbit!=-1 or id==touch or (borrowed!=-1 and id!=borrowed): return
-	if borrowed==-1:
-		borrowed=id
-		slack=0.0
-		sliding=false
-	if sliding: delta.x+=d.x
-	else:
-		slack+=d.x
-		sliding=absf(slack)>14.0
+	return orbit!=-1
 
 func up(id:int):
 	if id==touch:

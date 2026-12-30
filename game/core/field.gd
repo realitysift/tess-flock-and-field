@@ -105,7 +105,6 @@ func _ready():
 	notice.add_theme_color_override("font_outline_color",Color("10261c"))
 	notice.add_theme_constant_override("outline_size",5)
 	hud.add_child(notice)
-	hud.slide.connect(stick.slide)
 	hud.command.connect(command)
 	get_viewport().size_changed.connect(resized_field)
 	sound.cue("settings",profile.settings)
@@ -412,8 +411,8 @@ func _input(e):
 		stick.down(e.index,e.position)
 		get_viewport().set_input_as_handled()
 	if e is InputEventScreenDrag: stick.drag(e.index,e.position,e.relative)
-	if e is InputEventMouseButton and not e.pressed and e.device!=InputEvent.DEVICE_ID_EMULATION: stick.up(1000)
-	if e is InputEventMouseMotion and e.device!=InputEvent.DEVICE_ID_EMULATION: stick.drag(1000,e.position,e.relative)
+	if e is InputEventMouseButton and not e.pressed and e.device!=InputEvent.DEVICE_ID_EMULATION: stick.up(stick.MOUSE_ID)
+	if e is InputEventMouseMotion and e.device!=InputEvent.DEVICE_ID_EMULATION: stick.drag(stick.MOUSE_ID,e.position,e.relative)
 	if e is InputEventKey and not e.pressed: keys.erase(e.keycode)
 
 func _unhandled_input(e):
@@ -432,7 +431,7 @@ func _unhandled_input(e):
 		stick.down(e.index,e.position)
 		get_viewport().set_input_as_handled()
 	if e is InputEventMouseButton and e.pressed and e.device!=InputEvent.DEVICE_ID_EMULATION:
-		if e.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]: stick.down(1000,e.position)
+		if e.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]: stick.down(stick.MOUSE_ID,e.position)
 
 # Critically damped: it settles without bouncing, and never starts or stops
 # with a jerk. The bare ground has a crease every metre and used to come
