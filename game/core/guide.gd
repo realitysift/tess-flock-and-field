@@ -87,18 +87,18 @@ func _draw():
 	if show_plan() and plan.layout(world,game.yaw,size,reserved):
 		plan.paint(self,world,index)
 		reserved.append(plan.area.grow(12))
-	var farthest:float=-1.0
+	var nearest:=INF
 	var stray
 	for ewe in world.sheep:
 		if world.occupancy.has(ewe.id): continue
 		if world.passed.get(ewe.id,0)!=index: continue
 		var distance:float=ewe.p.distance_squared_to(world.dog.p)
-		if distance>farthest:
-			farthest=distance
+		if distance<nearest:
+			nearest=distance
 			stray=ewe
 	if not stray: return
 	var out:int=world.sheep.size()-world.occupancy.size()
-	if survey or out<=maxi(2,world.sheep.size()/4) or (world.ticks>240 and farthest>324):
+	if survey or out<=maxi(2,world.sheep.size()/4) or (world.ticks>240 and nearest>324):
 		pin(stray.p,1.18,CREAM,"Sheep",survey or out<=2)
 	if survey and not world.gaps.is_empty():
 		var gap=world.gaps[index]
@@ -156,21 +156,21 @@ const LESSONS:={
 	"the_humps":["Climb a hump.","Chase them to the gate."],
 	"first_paddock":["Walk to the gold ring.","Get behind them. Run to the gate."],
 	"market_garden":["Circle behind the stray.","Aim for the garden gate."],
-	"meadow_gate":["Find both strays.","Line up with the meadow gate."],
+	"meadow_gate":["Find the strays.","Line up with the meadow gate."],
 	"hedge_bend":["Gather the stray.","Go around the hedge."],
-	"orchard_edge":["Gather both groups.","Use the gap in the crop fence."],
-	"long_meadow":["Gather all three groups.","Aim for the middle gap."],
-	"orchard_rows":["Gather the three bunches.","Follow the lane between trees."],
+	"orchard_edge":["Bring the strays in.","Use the gap in the crop fence."],
+	"long_meadow":["Sweep the meadow for strays.","Aim for the middle gap."],
+	"orchard_rows":["Check each row for strays.","Follow the lane between trees."],
 	"the_turning_gate":["Gather the small groups.","Turn wide past the middle gate."],
 	"orchard_sweep":["Sweep the outer rows.","Line up in the clearing."],
-	"valley_gathering":["Gather both groups in the middle.","Line up with the pen."],
+	"valley_gathering":["Bring them together in the middle.","Line up with the pen."],
 	"streamside_drive":["Follow the grass by the stream.","Aim for the first gap."],
 	"hill_and_hollow":["Find the small group by the gap.","Leave room to turn."],
-	"downland_drive":["Bring each group to the middle.","Aim for the wide opening."],
+	"downland_drive":["Sweep the edges first.","Aim for the wide opening."],
 	"chalk_ridge":["Gather the outer groups.","Guide them over the ridge."],
 	"three_gate_trial":["Start with the few by the rail.","Leave room between the rails."],
 	"woodland_margin":["Look behind the trees.","Take one group past the trees."],
-	"estate_roundup":["Take the middle group first.","Turn one side into the avenue."],
+	"estate_roundup":["Gather them by the avenue.","Turn one side into the avenue."],
 	"golden_hill":["Pick a terrace to start on.","Turn on the level ground."],
 	"marsh_patrol":["Use the crossing in the middle.","Guide them along the ditch."],
 	"ditchside_gathering":["Clear the far field first.","Follow the ditch to the crossing."],

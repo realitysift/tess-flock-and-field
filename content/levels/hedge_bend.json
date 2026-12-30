@@ -22,64 +22,64 @@
     {
       "id": "hedge_bend-002",
       "p": [
-        -26,
-        10
+        -30.82,
+        12.61
       ],
       "yaw": 0
     },
     {
       "id": "hedge_bend-003",
       "p": [
-        -24,
-        10
+        -29.18,
+        13.39
       ],
       "yaw": 0
     },
     {
       "id": "hedge_bend-006",
       "p": [
-        -26,
-        12
+        -21.87,
+        8.88
       ],
       "yaw": 0
     },
     {
       "id": "hedge_bend-007",
       "p": [
-        -24,
-        12
+        -23.46,
+        10.04
       ],
       "yaw": 0
     },
     {
       "id": "hedge_bend-010",
       "p": [
-        -26,
-        14
+        -23.67,
+        8.08
       ],
       "yaw": 0
     },
     {
       "id": "hedge_bend-011",
       "p": [
-        -24,
-        14
+        -16.0,
+        1.0
       ],
       "yaw": 0
     },
     {
       "id": "hedge_bend-014",
       "p": [
-        -17,
-        -12
+        -18.58,
+        -10.3
       ],
       "yaw": 0
     },
     {
       "id": "hedge_bend-017",
       "p": [
-        -17,
-        -10
+        -17.42,
+        -11.7
       ],
       "yaw": 0
     }
@@ -281,7 +281,7 @@
   "tutorial": [
     {
       "id": "bend",
-      "text": "Gather the smaller group and stray, then guide the flock around the hedge to the open gap.",
+      "text": "Sweep the outer sheep in towards the others before you turn at the hedge.",
       "trigger": "gate"
     },
     {

@@ -22,168 +22,168 @@
   {
    "id": "estate_roundup-000",
    "p": [
-    -34.85,
-    23.25
+    -34.32,
+    23.09
    ],
    "yaw": 0.99
   },
   {
    "id": "estate_roundup-001",
    "p": [
-    -34.06,
-    22.0
+    -34.79,
+    21.18
    ],
    "yaw": 0.26
   },
   {
    "id": "estate_roundup-002",
    "p": [
-    -32.32,
-    22.16
+    -32.89,
+    21.73
    ],
    "yaw": 1.41
   },
   {
    "id": "estate_roundup-003",
    "p": [
-    -33.09,
-    23.31
+    -31.7,
+    10.86
    ],
    "yaw": 2.66
   },
   {
    "id": "estate_roundup-004",
    "p": [
-    -34.78,
-    20.5
+    -32.3,
+    9.14
    ],
    "yaw": -2.2
   },
   {
    "id": "estate_roundup-005",
    "p": [
-    -35.45,
-    21.87
+    -15.0,
+    19.0
    ],
    "yaw": -1.68
   },
   {
    "id": "estate_roundup-006",
    "p": [
-    -33.12,
-    20.61
+    -6.86,
+    11.97
    ],
    "yaw": -2.42
   },
   {
    "id": "estate_roundup-008",
    "p": [
-    -34.09,
-    24.68
+    -8.54,
+    13.0
    ],
    "yaw": 1.19
   },
   {
    "id": "estate_roundup-042",
    "p": [
-    0.02,
-    16.09
+    -8.6,
+    11.03
    ],
    "yaw": 2.02
   },
   {
    "id": "estate_roundup-043",
    "p": [
-    1.68,
-    15.85
+    0.84,
+    20.66
    ],
    "yaw": -0.25
   },
   {
    "id": "estate_roundup-044",
    "p": [
-    -1.48,
-    15.92
+    -0.84,
+    21.34
    ],
    "yaw": 1.35
   },
   {
    "id": "estate_roundup-045",
    "p": [
-    0.87,
-    17.46
+    9.88,
+    10.77
    ],
    "yaw": 1.86
   },
   {
    "id": "estate_roundup-046",
    "p": [
-    -0.88,
-    17.5
+    8.12,
+    11.23
    ],
    "yaw": -3.04
   },
   {
    "id": "estate_roundup-048",
    "p": [
-    -0.7,
-    14.66
+    13.0,
+    23.0
    ],
    "yaw": 2.41
   },
   {
    "id": "estate_roundup-078",
    "p": [
-    34.1,
-    21.86
+    33.59,
+    24.06
    ],
    "yaw": -3.04
   },
   {
    "id": "estate_roundup-079",
    "p": [
-    34.68,
-    20.53
+    33.28,
+    22.11
    ],
    "yaw": -0.99
   },
   {
    "id": "estate_roundup-080",
    "p": [
-    34.81,
-    23.36
+    35.13,
+    22.82
    ],
    "yaw": 0.46
   },
   {
    "id": "estate_roundup-081",
    "p": [
-    32.54,
-    22.08
+    27.0,
+    9.0
    ],
    "yaw": 1.97
   },
   {
    "id": "estate_roundup-082",
    "p": [
-    33.21,
-    20.53
+    35.89,
+    15.18
    ],
    "yaw": -1.67
   },
   {
    "id": "estate_roundup-083",
    "p": [
-    35.72,
-    22.03
+    34.11,
+    14.82
    ],
    "yaw": 1.83
   },
   {
    "id": "estate_roundup-084",
    "p": [
-    33.27,
-    23.31
+    1.0,
+    10.0
    ],
    "yaw": -2.51
   }
@@ -408,7 +408,7 @@
   {
    "id": "orient",
    "trigger": "move",
-   "text": "Take the middle group through first. The avenue is then clear for the two wings."
+   "text": "Gather the scattered sheep on each side and bring them together at the avenue."
   },
   {
    "id": "lane",

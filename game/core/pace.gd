@@ -2,9 +2,8 @@ extends RefCounted
 ## Stars are for pace. Bringing every sheep home is always one star. Nothing
 ## is lost by barking, nipping, running or taking your time.
 ##
-## Seconds for three stars, then for two. Set from game/sim/chase.gd, where a
-## computer wins each job flat out: about 1.8 times its time plus 15 seconds,
-## and 3 times plus 30. Change a pair here to make one job easier or harder.
+## Seconds for three stars, then for two. From Mereworth on, use the chase
+## time in seconds × 1.4 + 10 and × 2.5 + 20, rounded to five seconds.
 const GOALS={
 	# Crazy Fields
 	"the_humps":[120,230],
@@ -14,24 +13,24 @@ const GOALS={
 	"first_paddock":[35,70],
 	"market_garden":[50,85],
 	"meadow_gate":[65,110],
-	"hedge_bend":[65,115],
-	"orchard_edge":[60,105],
-	"long_meadow":[110,190],
-	"orchard_rows":[100,170],
-	"the_turning_gate":[105,175],
-	"orchard_sweep":[110,190],
-	"valley_gathering":[80,140],
-	"streamside_drive":[80,140],
-	"hill_and_hollow":[110,190],
-	"downland_drive":[80,135],
-	"chalk_ridge":[105,180],
-	"three_gate_trial":[80,140],
-	"woodland_margin":[95,160],
-	"estate_roundup":[125,215],
-	"golden_hill":[70,120],
-	"marsh_patrol":[110,185],
-	"ditchside_gathering":[85,150],
-	"tess_grand_trial":[90,160],
+	"hedge_bend":[55,100],
+	"orchard_edge":[45,85],
+	"long_meadow":[80,140],
+	"orchard_rows":[90,160],
+	"the_turning_gate":[95,170],
+	"orchard_sweep":[90,165],
+	"valley_gathering":[90,160],
+	"streamside_drive":[100,180],
+	"hill_and_hollow":[120,220],
+	"downland_drive":[110,200],
+	"chalk_ridge":[110,195],
+	"three_gate_trial":[120,215],
+	"woodland_margin":[110,200],
+	"estate_roundup":[125,230],
+	"golden_hill":[120,215],
+	"marsh_patrol":[130,230],
+	"ditchside_gathering":[150,270],
+	"tess_grand_trial":[220,400],
 }
 
 static func stars(id:String,ticks:int)->int:

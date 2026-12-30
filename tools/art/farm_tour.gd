@@ -135,6 +135,41 @@ func breakaway():
 	game.set_screen("results")
 	await create_timer(1.6).timeout
 	await save("trial-3-result")
+# Still frames for comparing the same ewe at both phone and portrait scale.
+# Only the photo session uses a fixed camera and paused animation samples.
+func flock_views():
+	var cam:Camera3D=game.get_node("View")
+	game.begin(game.levels.find_custom(func(level):return level.id=="downland_drive"))
+	await process_frame
+	await view("downland-start",game.sim.dog.p,0.0,game.home_pitch)
+	game.hud.hide()
+	cam.global_position=Vector3(0,55,14)
+	cam.look_at(Vector3(0,0,-6))
+	cam.reset_physics_interpolation()
+	await save("downland-map")
+	game.begin(0)
+	await process_frame
+	game.paint()
+	game.field.reset_physics_interpolation()
+	game.set_process(false)
+	game.feel.set_process(false)
+	game.hud.hide()
+	var ewe=game.flock[0]
+	var at:Vector3=ewe.global_position+Vector3.UP*.43
+	cam.fov=35.
+	for clip in ["alert","run"]:
+		for sheep in game.flock:
+			var player:AnimationPlayer=sheep.player
+			player.play(clip)
+			player.seek(.28*player.current_animation_length,true)
+			player.pause()
+		for angle in ["side","behind"]:
+			var axis:Vector3=ewe.global_basis.x if angle=="side" else ewe.global_basis.z
+			cam.global_position=at+axis*2.7+Vector3.UP*.42
+			cam.look_at(at)
+			cam.reset_physics_interpolation()
+			await save("ewe-"+clip+"-"+angle)
+
 func run():
 	dest=OS.get_environment("FIELDS_CAPTURE")
 	if dest=="" or "--test-profile" not in OS.get_cmdline_user_args(): quit(2);return
@@ -167,6 +202,7 @@ func run():
 					await save("screen-6-results" if result=="results" else "screen-7-ending")
 				game.set_screen("active")
 			if id=="market_garden": await view("track",Vector2(-14.6,21),-.10,.22)
+		await flock_views()
 		print("START COST ",cost)
 		quit()
 		return

@@ -22,272 +22,272 @@
     {
       "id": "downland_drive-003",
       "p": [
-        -11.25,
-        2
+        -33.28,
+        13.56
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-004",
       "p": [
-        -9.75,
-        2
+        -34.72,
+        12.44
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-005",
       "p": [
-        -8.25,
-        2
+        -24.92,
+        5.86
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-011",
       "p": [
-        -11.25,
-        3.5
+        -24.06,
+        7.64
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-012",
       "p": [
-        -9.75,
-        3.5
+        -26.03,
+        7.5
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-013",
       "p": [
-        -8.25,
-        3.5
+        -16.0,
+        3.0
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-014",
       "p": [
-        -6.75,
-        3.5
+        -8.45,
+        -3.22
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-019",
       "p": [
-        -11.25,
-        5
+        -7.78,
+        -1.45
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-020",
       "p": [
-        -9.75,
-        5
+        -9.55,
+        -0.78
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-021",
       "p": [
-        -8.25,
-        5
+        -10.22,
+        -2.55
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-022",
       "p": [
-        -6.75,
-        5
+        -16.12,
+        -5.1
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-027",
       "p": [
-        -11.25,
-        6.5
+        -15.88,
+        -6.9
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-028",
       "p": [
-        -9.75,
-        6.5
+        -18.51,
+        15.23
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-029",
       "p": [
-        -8.25,
-        6.5
+        -19.49,
+        16.77
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-030",
       "p": [
-        -6.75,
-        6.5
+        -8.17,
+        8.87
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-036",
       "p": [
-        -9.75,
-        8
+        -6.94,
+        10.41
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-037",
       "p": [
-        -8.25,
-        8
+        -8.89,
+        10.71
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-043",
       "p": [
-        6.75,
-        2
+        0.0,
+        7.0
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-044",
       "p": [
-        8.25,
-        2
+        9.12,
+        2.79
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-045",
       "p": [
-        9.75,
-        2
+        7.62,
+        4.08
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-051",
       "p": [
-        6.75,
-        3.5
+        7.26,
+        2.13
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-052",
       "p": [
-        8.25,
-        3.5
+        12.52,
+        -6.74
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-053",
       "p": [
-        9.75,
-        3.5
+        11.48,
+        -5.26
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-054",
       "p": [
-        11.25,
-        3.5
+        18.0,
+        1.0
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-059",
       "p": [
-        6.75,
-        5
+        27.12,
+        7.26
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-060",
       "p": [
-        8.25,
-        5
+        26.74,
+        9.12
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-061",
       "p": [
-        9.75,
-        5
+        24.88,
+        8.74
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-062",
       "p": [
-        11.25,
-        5
+        25.26,
+        6.88
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-067",
       "p": [
-        6.75,
-        6.5
+        36.0,
+        12.0
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-068",
       "p": [
-        8.25,
-        6.5
+        15.03,
+        14.6
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-069",
       "p": [
-        9.75,
-        6.5
+        15.97,
+        12.86
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-070",
       "p": [
-        11.25,
-        6.5
+        17.0,
+        14.54
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-076",
       "p": [
-        8.25,
-        8
+        6.86,
+        14.1
       ],
       "yaw": 0
     },
     {
       "id": "downland_drive-077",
       "p": [
-        9.75,
-        8
+        7.14,
+        15.9
       ],
       "yaw": 0
     }
@@ -440,12 +440,12 @@
     ]
   ],
   "dwell": 1,
-  "objective": "Gather 34 sheep from two broad chalk pastures and drive both groups into the north pen.",
+  "objective": "Sweep the chalk pasture for 34 scattered sheep. Gather them in the middle and drive the flock into the north pen.",
   "tutorial": [
     {
       "id": "orient",
       "trigger": "move",
-      "text": "Bring each group towards the middle with broad arcs; do not charge the centre."
+      "text": "Start with the sheep furthest out. Circle behind them and work in towards the middle."
     },
     {
       "id": "lane",

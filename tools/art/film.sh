@@ -21,5 +21,8 @@ for level in "$@"; do
   ffprobe -v error -show_entries stream=codec_type,duration,width,height "$tmp/play.mp4"
   [[ $(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x "$tmp/play.mp4") == 640x360 ]]
   mv "$tmp/play.mp4" "$out/$level.mp4"
+  # Keep a phone-sized strip of the opening run alongside the full recording.
+  ffmpeg -loglevel error -y -i "$out/$level.mp4" -vf 'fps=2,scale=320:180:flags=lanczos,tile=2x3' \
+    -frames:v 1 -q:v 2 "$out/$level-start.jpg"
   rm "$tmp/play.avi"
 done

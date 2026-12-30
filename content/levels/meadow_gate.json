@@ -22,64 +22,64 @@
     {
       "id": "meadow_gate-002",
       "p": [
-        -19.88,
-        7.857
+        -26.0,
+        -9.0
       ],
       "yaw": -0.272
     },
     {
       "id": "meadow_gate-003",
       "p": [
-        -18.057,
-        7.955
+        -12.0,
+        -8.0
       ],
       "yaw": -0.204
     },
     {
       "id": "meadow_gate-006",
       "p": [
-        -20.063,
-        5.728
+        -21.14,
+        6.07
       ],
       "yaw": -0.306
     },
     {
       "id": "meadow_gate-007",
       "p": [
-        -17.842,
-        5.747
+        -19.49,
+        4.98
       ],
       "yaw": 0.18
     },
     {
       "id": "meadow_gate-010",
       "p": [
-        -20.007,
-        3.628
+        -19.37,
+        6.95
       ],
       "yaw": -0.591
     },
     {
       "id": "meadow_gate-011",
       "p": [
-        -18.047,
-        3.581
+        -10.1,
+        3.86
       ],
       "yaw": -0.289
     },
     {
       "id": "meadow_gate-013",
       "p": [
-        -25.957,
-        -9.021
+        -11.9,
+        4.14
       ],
       "yaw": -0.521
     },
     {
       "id": "meadow_gate-014",
       "p": [
-        -11.939,
-        -7.862
+        -25.0,
+        10.0
       ],
       "yaw": 0.529
     }
@@ -268,7 +268,7 @@
   "tutorial": [
     {
       "id": "gather",
-      "text": "Collect both strays before approaching the meadow gate.",
+      "text": "Bring the strays in from the edges before you head for the meadow gate.",
       "trigger": "gather"
     },
     {

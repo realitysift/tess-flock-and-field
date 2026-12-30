@@ -22,64 +22,64 @@
     {
       "id": "orchard_edge-002",
       "p": [
-        -30,
-        9
+        -29.2,
+        9.56
       ],
       "yaw": 0
     },
     {
       "id": "orchard_edge-003",
       "p": [
-        -28,
-        9
+        -30.8,
+        10.44
       ],
       "yaw": 0
     },
     {
       "id": "orchard_edge-007",
       "p": [
-        -30,
-        11
+        -22.0,
+        9.0
       ],
       "yaw": 0
     },
     {
       "id": "orchard_edge-008",
       "p": [
-        -28,
-        11
+        -15.92,
+        8.68
       ],
       "yaw": 0
     },
     {
       "id": "orchard_edge-012",
       "p": [
-        -15,
-        -8
+        -15.13,
+        6.87
       ],
       "yaw": 0
     },
     {
       "id": "orchard_edge-013",
       "p": [
-        -13,
-        -8
+        -13.95,
+        8.45
       ],
       "yaw": 0
     },
     {
       "id": "orchard_edge-016",
       "p": [
-        -15,
-        -6
+        -4.53,
+        4.78
       ],
       "yaw": 0
     },
     {
       "id": "orchard_edge-017",
       "p": [
-        -13,
-        -6
+        -5.47,
+        3.22
       ],
       "yaw": 0
     }
@@ -285,7 +285,7 @@
   "tutorial": [
     {
       "id": "gather",
-      "text": "Gather both groups on this side of the crop fence before moving towards the gap.",
+      "text": "Gather the scattered sheep on this side of the crop fence, then head for the gap.",
       "trigger": "gather"
     },
     {
