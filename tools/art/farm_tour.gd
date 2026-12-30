@@ -186,7 +186,7 @@ func run():
 		await page("screen-3-dogs","dogs")
 		game.hud._go("")
 		for hole in game.extras: hole.unlocked=true
-		var launch:=["first_paddock","market_garden","meadow_gate","long_meadow","hedge_bend","orchard_edge","the_humps","mud_slide"]
+		var launch:=["first_paddock","market_garden","meadow_gate","long_meadow","hedge_bend","orchard_edge","the_humps","mud_slide","the_breakaway"]
 		for id in launch:
 			var index:int=game.levels.find_custom(func(level):return level.id==id)
 			if index<0: quit(2);return

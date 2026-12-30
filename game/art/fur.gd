@@ -116,6 +116,7 @@ void fragment(){
 }
 """
 var coat:MeshInstance3D
+var skin_material:ShaderMaterial
 var hair:ShaderMaterial
 static var file:PackedByteArray
 static var index_:Dictionary
@@ -221,17 +222,29 @@ static func locks(dog:Dictionary,n:int)->ArrayMesh:
 	dog.coats[n]=mesh
 	return mesh
 
+func play_count(count:int,quality:int,relief:int)->int:
+	var n:=int(float(count)*[.20,.50,1.0][quality]*[1.0,.6,.4][relief])
+	return int(n*.78) if drawn else n
+
+# Build these small meshes once for the selected dog when entering a field.
+# The frame that has already missed its deadline only has to swap a mesh.
+func prepare_play(id:String,quality:int):
+	if quality==0: return
+	var dog:=unpack(id)
+	for step in 3: locks(dog,play_count(dog.count,quality,step))
+
 func dress(actor:Node3D,id:String,quality:int,relief:=0,close:=false):
 	var body:MeshInstance3D
 	for part in actor.find_children("*","MeshInstance3D",true,false):
 		if part.name!="Coat": body=part;break
 	var dog:=unpack(id)
-	body.mesh=dog.skin
-	var m:=ShaderMaterial.new()
-	m.shader=shader("skin",SKIN)
-	m.set_shader_parameter("drawn",drawn)
-	m.set_shader_parameter("sunlight",sunlight)
-	body.material_override=m
+	if body.mesh!=dog.skin: body.mesh=dog.skin
+	if skin_material==null:
+		skin_material=ShaderMaterial.new()
+		skin_material.shader=shader("skin",SKIN)
+	skin_material.set_shader_parameter("drawn",drawn)
+	skin_material.set_shader_parameter("sunlight",sunlight)
+	if body.material_override!=skin_material: body.material_override=skin_material
 	if coat==null:
 		coat=MeshInstance3D.new()
 		coat.name="Coat"
@@ -245,8 +258,7 @@ func dress(actor:Node3D,id:String,quality:int,relief:=0,close:=false):
 		coat.material_override=hair
 	# The menus and win screens get every lock. Out in the field she is a few
 	# metres off, so fewer and broader locks look the same and cost less.
-	var n:int=dog.count if close and quality>0 else int(float(dog.count)*[.20,.50,1.0][quality]*[1.0,.6,.4][relief])
-	if drawn and not close: n=int(n*.78)
+	var n:int=dog.count if close and quality>0 else play_count(dog.count,quality,relief)
 	hair.set_shader_parameter("drawn",drawn)
 	hair.set_shader_parameter("sunlight",sunlight)
 	coat.mesh=locks(dog,n)
@@ -284,6 +296,7 @@ uniform float shell=0.;
 uniform vec3 tint:source_color=vec3(1.);
 varying vec3 rest;
 varying float wool;
+varying float broad_curl;
 float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 	return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
@@ -293,26 +306,31 @@ void vertex(){
 	// Follow the painted wool down the brisket and over the poll.
 	// Keep the ear rims, dark cheeks and lower legs clear of curls.
 	wool=smoothstep(.28,.54,COLOR.g)*smoothstep(.235,.32,rest.y)*smoothstep(-.56,-.47,rest.z);
-	float curl=n3(rest*(painted?10.5:15.));
-	float lift=painted?mix(.010,.042,smoothstep(.19,.81,curl)):mix(.010,.047,curl);
+	broad_curl=n3(rest*(painted?10.5:15.));
+	float lift=painted?mix(.010,.042,smoothstep(.19,.81,broad_curl)):mix(.010,.047,broad_curl);
 	VERTEX+=NORMAL*wool*shell*lift;
 }
 void fragment(){
 	if(wool<.45) discard;
-	float curl=n3(rest*(painted?10.5:15.));
+	// Distant sheep already have the curl sampled for the shell. Blend into
+	// that value before the fine detail fades out, so there is no hard switch.
+	float depth=length(VERTEX);
+	float curl=broad_curl;
+	if(depth<12.){
+		curl=mix(n3(rest*(painted?10.5:15.)),broad_curl,smoothstep(8.,12.,depth));
+	}
+	ROUGHNESS=1.;
+	float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),2.);
 	if(!painted){
 		float lock=n3(rest*vec3(85.,88.,78.));
 		if(lock<max(0.,shell-.24)*.76) discard;
-	}
-	ALBEDO=tint*vec3(1.,.96,.88)*mix(.68,.94,shell)*mix(.86,1.03,curl);
-	ROUGHNESS=1.;
-	float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),2.);
-	EMISSION=tint*vec3(1.,.71,.36)*(.048+rim*.10*shell);
-	if(painted){
+		ALBEDO=tint*vec3(1.,.96,.88)*mix(.68,.94,shell)*mix(.86,1.03,curl);
+		EMISSION=tint*vec3(1.,.71,.36)*(.048+rim*.10*shell);
+	}else{
 		float top=dot(NORMAL,mat3(VIEW_MATRIX)*vec3(0.,1.,0.));
-		// Locks follow the skinned surface. Fade fine detail before it shimmers.
-		float close=1.-smoothstep(4.,12.,length(VERTEX));
-		float lock=n3(rest*vec3(32.,37.,32.)+curl);
+		float close=1.-smoothstep(4.,12.,depth);
+		float lock=.5;
+		if(depth<12.) lock=n3(rest*vec3(32.,37.,32.)+curl);
 		float tuft=smoothstep(.24,.74,curl+.28*close*(lock-.5));
 		float lift=smoothstep(-.69,.51,top+.22*(tuft-.5));
 		vec3 fleece=mix(vec3(.785,.716,.607),vec3(.967,.919,.805),lift);
@@ -333,7 +351,8 @@ static func woolly(flock:Array,quality:int,relief:=0,painted:=false):
 			for i in part.mesh.get_surface_count():
 				var own=part.get_surface_override_material(i)
 				if own==null: continue
-				own.next_pass=stack(own.albedo_color,layers,painted) if layers>0 else null
+				var surface=stack(own.albedo_color,layers,painted) if layers>0 else null
+				if own.next_pass!=surface: own.next_pass=surface
 			if layers>0 and not part.has_meta("rooted"):
 				var kept:=[]
 				for i in part.mesh.get_surface_count(): kept.append(part.get_surface_override_material(i))

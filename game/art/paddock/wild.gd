@@ -188,6 +188,7 @@ void fragment(){
 static func clump(broad:bool,painted:=false)->ArrayMesh:
 	var v:=PackedVector3Array()
 	var uv:=PackedVector2Array()
+	var indices:=PackedInt32Array()
 	for i in (5 if painted else (6 if broad else 7)):
 		var a:=i*2.39996
 		var d:=Vector3(cos(a),0,sin(a))
@@ -204,13 +205,18 @@ static func clump(broad:bool,painted:=false)->ArrayMesh:
 		var tip:=foot+d*arch+Vector3.UP*tall
 		if broad:
 			for p in [[foot-side,0.],[foot+side,0.],[tip,1.]]:
+				indices.append(v.size())
 				v.append(p[0]);uv.append(Vector2(seed_*.4,p[1]))
 			continue
-		for p in [[foot-side,0.],[foot+side,0.],[knee+side*.85,.58],[foot-side,0.],[knee+side*.85,.58],[knee-side*.85,.58],[knee-side*.85,.58],[knee+side*.85,.58],[tip,1.]]:
+		# Three triangles share five animated corners, including the bent knee.
+		var base:=v.size()
+		for j in [0,1,2,0,2,3,3,2,4]: indices.append(base+j)
+		for p in [[foot-side,0.],[foot+side,0.],[knee+side*.85,.58],[knee-side*.85,.58],[tip,1.]]:
 			v.append(p[0]);uv.append(Vector2(seed_,p[1]))
 	var arrays:=[]
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX]=v
+	arrays[Mesh.ARRAY_INDEX]=indices
 	arrays[Mesh.ARRAY_TEX_UV]=uv
 	var n:=PackedVector3Array()
 	n.resize(v.size())

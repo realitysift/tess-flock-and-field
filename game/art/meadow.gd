@@ -80,6 +80,7 @@ void fragment(){
 static func tuft(compact:=false,paddock:=false)->ArrayMesh:
 	var v:=PackedVector3Array()
 	var uv:=PackedVector2Array()
+	var indices:=PackedInt32Array()
 	var col:=PackedColorArray()
 	for i in 6:
 		var a:=i*2.39996
@@ -102,11 +103,15 @@ static func tuft(compact:=false,paddock:=false)->ArrayMesh:
 		if compact and (not paddock or i%3!=0):
 			var width:=side if paddock else side*1.35
 			for p in [foot-width,foot+width,tip]:
+				indices.append(v.size())
 				v.append(p)
 				uv.append(Vector2(0,p.y/tall))
 				col.append(Color.WHITE)
 			continue
-		for p in [[foot-side,0],[foot+side,0],[knee+side*.8,.55],[foot-side,0],[knee+side*.8,.55],[knee-side*.8,.55],[knee-side*.8,.55],[knee+side*.8,.55],[tip,1]]:
+		# Three triangles share five animated corners, including the bent knee.
+		var base:=v.size()
+		for j in [0,1,2,0,2,3,3,2,4]: indices.append(base+j)
+		for p in [[foot-side,0.],[foot+side,0.],[knee+side*.8,.55],[knee-side*.8,.55],[tip,1.]]:
 			v.append(p[0])
 			uv.append(Vector2(0,p[1]))
 			col.append(Color.WHITE)
@@ -117,7 +122,9 @@ static func tuft(compact:=false,paddock:=false)->ArrayMesh:
 		# collapsed by the patch mask even when the grass is fully grown.
 		var a:=Vector3(.034,.009,0)
 		var b:=Vector3(0,.006,.034)
-		for p in [head+a,head+b,head-a,head-a,head-b,head+a]:
+		var base:=v.size()
+		for j in [0,1,2,2,3,0]: indices.append(base+j)
+		for p in [head+a,head+b,head-a,head-b]:
 			v.append(p)
 			uv.append(Vector2(1,1))
 			col.append(Color("fff3d6"))
@@ -126,12 +133,14 @@ static func tuft(compact:=false,paddock:=false)->ArrayMesh:
 			var a:=k*TAU/5
 			var b:=a+TAU/5*.86
 			for p in [head,head+Vector3(cos(a),.12,sin(a))*.034,head+Vector3(cos(b),.12,sin(b))*.034]:
+				indices.append(v.size())
 				v.append(p)
 				uv.append(Vector2(1,1))
 				col.append(Color("fff3d6"))
 	var arrays:=[]
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX]=v
+	arrays[Mesh.ARRAY_INDEX]=indices
 	arrays[Mesh.ARRAY_TEX_UV]=uv
 	arrays[Mesh.ARRAY_COLOR]=col
 	var n:=PackedVector3Array()

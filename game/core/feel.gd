@@ -39,7 +39,11 @@ var meter:Label
 var meter_time:=0.0
 var meter_frames:=0
 var watch_time:=0.0
-var watch_frames:=-90
+var watch_frames:=0
+var late_frames:=0
+var warmup:=.4
+var last_frame_us:=0
+var fixed_detail:="--test-profile" in OS.get_cmdline_user_args()
 
 func setup(owner_game):
 	game=owner_game
@@ -69,7 +73,6 @@ func setup(owner_game):
 		thrill.setup(game,self)
 	heading=game.sim.dog.yaw
 	last_action=game.sim.action_id
-	dress()
 	ripple()
 	turf()
 	flock_of_birds()
@@ -84,6 +87,7 @@ func setup(owner_game):
 func dress():
 	var dog:Dictionary=preload("res://game/core/dogs.gd").find(game.profile.selected_dog)
 	game.hero.get_child(0).scale=Vector3.ONE*float(dog.scale)
+	if (close or fur.coat==null) and game.screen in ["active","paused"]: fur.prepare_play(dog.id,game.world.quality)
 	close=game.screen not in ["active","paused"]
 	fur.dress(game.hero,dog.id,game.world.quality,relief,close)
 
@@ -359,11 +363,12 @@ func count_frames(dt:float):
 	meter_frames=0
 	meter_time=0.0
 
-# Called once per two-second sample. Spend spare time on clarity first.
+# Spend spare time on clarity first. Count sustained missed frames too,
+# since a 120 Hz screen can average 60 fps while visibly hitching.
 # A slow window after restoring a step rules out that step for this session.
-func sample_quality(fps:float,seconds:float)->bool:
+func sample_quality(fps:float,seconds:float,uneven:=false)->bool:
 	var step:=relief+int(strain)
-	if fps<51.:
+	if fps<51. or uneven:
 		spare_time=0.
 		if step==3: return false
 		step+=1
@@ -383,24 +388,49 @@ func sample_quality(fps:float,seconds:float)->bool:
 	strain=step==3
 	return true
 
-func guard(dt:float):
-	if game.screen!="active" or game.world.quality==0 or "--test-profile" in OS.get_cmdline_user_args(): return
+# Use elapsed time for settling. Counting down 90 frames made the slowest
+# devices wait the longest. A single expensive frame must not shed detail.
+func pressure(dt:float)->bool:
+	if dt<=0. or dt>.25:
+		watch_frames=0
+		watch_time=0.
+		late_frames=0
+		spare_time=0.
+		warmup=.4
+		return false
+	if warmup>0.:
+		warmup-=dt
+		return false
 	watch_frames+=1
-	if watch_frames<=0: return
-	watch_time+=minf(dt,.25)
-	if watch_time<2.0: return
+	watch_time+=minf(dt,.067)
+	if dt>.026: late_frames+=1
+	if watch_time<.65: return false
+	var fps:=watch_frames/watch_time
+	if fps>=43. and watch_time<1.: return false
+	var change:=sample_quality(fps,watch_time,late_frames>=7 and late_frames*9>=watch_frames)
+	watch_time=0.
+	watch_frames=0
+	late_frames=0
+	if change: warmup=.4
+	return change
+
+func guard(dt:float):
+	if game.screen!="active" or game.world.quality==0 or fixed_detail:
+		if watch_frames>0 or spare_time>0.: pressure(0.)
+		return
 	var was_soft:=strain
-	if sample_quality(watch_frames/watch_time,watch_time):
+	if pressure(dt):
 		if was_soft!=strain: game.apply_view_quality()
 		else: tier()
-		watch_frames=-60
-	else: watch_frames=0
-	watch_time=0.0
 
 func _process(_dt):
 	if game==null or not is_instance_valid(game.hero): return
-	guard(_dt)
-	count_frames(_dt)
+	# Measure frame intervals independently of the fixed simulation.
+	var now:=Time.get_ticks_usec()
+	var elapsed:float=(now-last_frame_us)*.000001 if last_frame_us!=0 else 0.
+	last_frame_us=now
+	guard(elapsed)
+	count_frames(elapsed)
 	if close!=(game.screen not in ["active","paused"]): dress()
 	ring_age+=_dt*1.5
 	ring.visible=ring_age<1.5
