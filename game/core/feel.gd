@@ -28,12 +28,14 @@ var won:=false
 # A menu or the win screen is showing the dog up close.
 var close:=false
 static var bell:AudioStreamWAV
-# 0 is full detail. If a recovered step proves too costly, pin that limit.
+# Start the next field at the last working detail to avoid a sudden spike.
 static var relief:=0
 # Last resort after both steps of relief: draw the 3D a little softer.
 static var strain:=false
-static var ceiling:=0
-static var testing_step:=false
+# Only the field that failed a recovery should be held at lower detail.
+# A new field gets its own chance to recover after 20 steady seconds.
+var ceiling:=0
+var testing_step:=false
 var spare_time:=0.
 var meter:Label
 var meter_time:=0.0
@@ -365,7 +367,7 @@ func count_frames(dt:float):
 
 # Spend spare time on clarity first. Count sustained missed frames too,
 # since a 120 Hz screen can average 60 fps while visibly hitching.
-# A slow window after restoring a step rules out that step for this session.
+# A slow window after restoring a step rules out that step for this field.
 func sample_quality(fps:float,seconds:float,uneven:=false)->bool:
 	var step:=relief+int(strain)
 	if fps<51. or uneven:

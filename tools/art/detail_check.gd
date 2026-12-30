@@ -56,11 +56,18 @@ func _initialize():
 	expect(60,30,1)
 	expect(38,2,3)
 	expect(60,30,1)
-	feel.relief=0
-	feel.strain=false
-	feel.ceiling=0
-	feel.testing_step=false
-	feel.spare_time=0.
+	# A fresh field remembers the working detail, but can try to go higher.
+	feel.free()
+	feel=preload("res://game/core/feel.gd").new()
+	check(1,"Do not jump straight to full detail on a field change")
+	expect(60,10,0)
+	# If another level is slow later, it is not a failed recovery here.
+	feel.free()
+	feel=preload("res://game/core/feel.gd").new()
+	expect(30,1,1)
+	expect(60,10,0)
+	feel.free()
+	feel=preload("res://game/core/feel.gd").new()
 	timing()
 	print("Detail recovery failures ",failures)
 	feel.free()
