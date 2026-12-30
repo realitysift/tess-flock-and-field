@@ -84,6 +84,14 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
  };
  turn(); addEventListener('resize', turn); addEventListener('orientationchange', () => setTimeout(turn, 300));
 
+ // A 120 Hz phone that can't quite keep up wanders between 50 and 80 frames a
+ // second, which looks worse than a steady 60. Use every second refresh there.
+ // Screens of 60 and 90 Hz are left alone.
+ if (phone) {
+  const next = window.requestAnimationFrame.bind(window); let shown = 0;
+  window.requestAnimationFrame = f => next(function tick(t) { if (t > shown && t - shown < 10) return next(tick); shown = t; f(t); });
+ }
+
  // Safari on iOS can keep showing the first frame of an off-screen target
  // (godotengine/godot#126426). Attach each colour texture again once a frame.
  if (ios) {

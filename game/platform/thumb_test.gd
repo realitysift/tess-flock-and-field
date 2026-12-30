@@ -20,7 +20,7 @@ func run():
 	game.hud.present(data)
 	for i in 6: await process_frame
 	print("HEADER ",game.hud.root.get_child(0).get_global_rect()," viewport ",game.hud.root.size)
-	for point in [Vector2(145,575),Vector2(180,540),Vector2(170,350)]:
+	for point in [Vector2(145,575),Vector2(180,540),Vector2(170,350),Vector2(190,215),Vector2(600,500)]:
 		touch(1,point,true)
 		drag(1,point+Vector2(0,-45),Vector2(0,-45))
 		verify(game.stick.touch==1 and game.stick.axis.length()>.45,"owner "+str(point))

@@ -40,8 +40,11 @@ func reset():
 	delta=Vector2.ZERO
 	queue_redraw()
 
+# The whole left half steers and the right half looks. It used to be only the
+# lower left: a thumb that landed higher took the camera, so the dog stood
+# still and the other thumb did nothing.
 func movement_zone(p:Vector2)->bool:
-	return p.x<size.x*0.42 and p.y>size.y*0.4
+	return p.x<size.x*0.5 and p.y>size.y*0.2
 
 func down(id:int,p:Vector2):
 	if id==touch or id==orbit: return
@@ -51,7 +54,8 @@ func down(id:int,p:Vector2):
 			centre=p
 			axis=Vector2.ZERO
 			queue_redraw()
-	elif orbit==-1: orbit=id
+	# The newest thumb looks, so a resting finger cannot lock the camera.
+	else: orbit=id
 
 func drag(id:int,p:Vector2,d:Vector2):
 	if id==touch:
