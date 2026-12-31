@@ -37,6 +37,15 @@ Jay, 21:19: he expects major improvements by morning in graphics, artwork, colou
 | W4 | Menus and the dog screen match the new look | After F4 |
 | Z | From 05:30: fix the three worst things. Nothing new. Finish with everything working | Last |
 
+**The bar, from Jay at 21:23: smooth, like a big studio made it.** That matters more to him than one matching style. In every job, look for these and fix them:
+- **Movement:** nothing snaps, pops, slides or stops dead. Starts, stops, turns and changes of pace blend. Tess has weight. The camera glides.
+- **Edges and surfaces:** no jagged edges, shimmer, hard triangles, flat patches or visible joins. Curves look curved.
+- **Light:** soft shadows, depth in the air, and animals that sit in the scene instead of on top of it.
+- **Frames:** steady beats pretty. An even 60 is the aim. Find what causes the dips to 49.
+- **Screens:** buttons, menus and changes of screen ease in and out. No hard cuts.
+
+Judge it on film, not stills. If it only looks good paused, it isn't done.
+
 **Smooth is part of the look.** Every job stays inside the limits in `ART.md`. If a picture costs frames on a phone, simplify it. Jay's Android dipped to 49 on 30 December and that cause is still unknown.
 
 **Bold enough?** Shrink before and after to 320 px. If the difference isn't obvious, it isn't finished.
