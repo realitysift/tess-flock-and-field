@@ -46,8 +46,10 @@ Jay, 21:19: he expects major improvements by morning in graphics, artwork, colou
 - Still mid-job? Finish that and leave the next one alone. Nothing marked READY? Fix the weakest thing in the last job.
 - A job that needs two runs is fine. Leave it working at the end of each run.
 
-**Samples, not surprises.** Jay wants creative changes kept separate, to try in the morning. So every W and F job goes on the branch `sample/fun`, which is a copy of `work/fields` and builds its own playable link: https://realitysift.github.io/tess-flock-and-field/sample-fun/
-- Two good ways to do something? Make a second branch from it, such as `sample/fun-b`. No more than two extra samples tonight.
+**Samples, not surprises.** Jay wants creative changes kept separate, to try in the morning. Jay, 21:22: the one he opens in the morning is the same game, looking and feeling far better, with little else changed.
+- **`sample/fun` is that one.** W1 to W4, F4 and Z go here. Same levels, rules, controls and difficulty. It is a copy of `work/fields` with its own playable link: https://realitysift.github.io/tess-flock-and-field/sample-fun/
+- **`sample/bolt` is for new gameplay: F1, F2 and F3.** Branch it from the newest `sample/fun` when F1 starts, and merge `sample/fun` into it as that improves. Its link will be https://realitysift.github.io/tess-flock-and-field/sample-bolt/
+- No more samples than these two tonight.
 - `work/fields` gets plain fixes and this page only, so the preview stays as Jay knows it.
 
 **How to start F1, when it's marked READY.** Bolting and flow switch on with a `"breakaway"` entry in the level file (`setup` in `flock.gd`, then `breakaway.gd`). Breakaway uses `first 3.5, most 8, gap 6, least 4, run 5` for 15 sheep. Market Garden has 8, and they start scattered, so try fewer bolts and a later first one. A bolt needs a bunch of three or more, so gathering stays calm by itself.
