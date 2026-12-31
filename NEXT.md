@@ -151,4 +151,4 @@ Godot 4.8 headless on a shared runner. Each full chase used identical inputs, al
 - Balanced now smooths its edges (2x MSAA), and draws the title and win screens finer. iPhones keep the old way until someone checks `?smooth` on one. Tess's eyes, nose and ears are redrawn in `fur.gd`.
 - Keep Claude's camera and `part_leaves` in `lighting.gd`. Hedges and bushes fold away in front of the lens.
 - Screens (#122) checked at three sizes. The gallery stages the ending on Offham without a save. Completing all 21 jobs shows campaign totals. Replay the Grand Trial to see them again. Check the first crossing says 40 sheep still to cross.
-- Camera, skyline and foliage checks passed locally. The stock quality test already fails four edge checks on `9220da6`. It expects no MSAA on Balanced and 2x on High. The game uses 2x and 4x on desktop.
+- Camera, skyline and foliage checks passed locally. 31 Dec Astra: repaired the quality probe for painted and standard grass and current edge sampling. Godot 4.8 headless: 87 checks passed, 21 walks and 23 chases passed. No phone performance claim. F1 remains next on sample/fun.

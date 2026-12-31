@@ -15,9 +15,15 @@ func run():
 		game.quality()
 		await process_frame
 		var sun:DirectionalLight3D=game.world.sun
-		var turf:BaseMaterial3D=game.world.get_node("Pasture").material_override
+		var turf:Material=game.world.get_node("Pasture").material_override
 		var filtering:=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC if tier==2 else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		verify(turf.texture_filter==filtering,mode+" pasture sampler")
+		if turf is ShaderMaterial:
+			# Painted grass declares its sampler in the shader itself.
+			verify(turf.get_shader_parameter("strokes") is Texture2D,mode+" painted strokes")
+			verify(turf.get_shader_parameter("pasture_mask") is Texture2D,mode+" painted mask")
+			verify("sampler2D strokes : filter_linear_mipmap," in turf.shader.code,mode+" stroke filtering")
+		else:
+			verify(turf is BaseMaterial3D and turf.texture_filter==filtering,mode+" pasture sampler")
 		verify(game.grounding.visible==(tier==0),mode+" contact batch")
 		if tier==0:
 			var marks:MultiMesh=game.grounding.multimesh
@@ -38,12 +44,28 @@ func run():
 		var limit:float=[468.0,900.0,1440.0][tier]
 		var target:=clampf(limit/maxf(1.0,maxf(root.size.y,sqrt(area*9.0/16.0))),.5,ceiling)
 		verify(is_equal_approx(root.scaling_3d_scale,target),mode+" colour budget")
-		verify(root.msaa_3d==(Viewport.MSAA_2X if tier==2 else Viewport.MSAA_DISABLED),mode+" edge sampling")
+		var samples:=[Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X]
+		if OS.has_feature("web_ios") and not str(JavaScriptBridge.eval("location.search")).contains("smooth"):
+			samples.fill(Viewport.MSAA_DISABLED)
+		verify(root.msaa_3d==samples[tier],mode+" edge sampling")
 		if tier>0:
 			var full:=int(ProjectSettings.get_setting_with_override("rendering/lights_and_shadows/directional_shadow/size"))
 			verify(game.world.atlas_size==(full if tier==2 else mini(1024,full)),mode+" shadow budget")
 		verify(game.sim.dog.p==pos and root.get_visible_rect()==bounds,mode+" field and canvas unchanged")
+	# Keep the original sampler check exercised on a non-painted field too.
+	game.jobs[11].unlocked=true
+	game.begin(11)
+	await process_frame
+	for tier in [0,2,1]:
+		game.profile.settings.quality=["low","balanced","high"][tier]
+		game.quality()
+		await process_frame
+		var material:Material=game.world.get_node("Pasture").material_override
+		var expected:=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC if tier==2 else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		verify(material is BaseMaterial3D and material.texture_filter==expected,"standard pasture sampler "+str(tier))
 	if screen_dir!="":
+		game.begin(0)
+		await process_frame
 		game.profile.settings.quality="low"
 		game.quality()
 		game.field.reset_physics_interpolation()
