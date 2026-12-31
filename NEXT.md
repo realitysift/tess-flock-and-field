@@ -18,11 +18,20 @@ Jay: it's most of the way there, but it's missing the fun. **For tonight this co
 
 | Job | Who | What a player will feel | State |
 |---|---|---|---|
-| F0 | Jay | Plays the preview and says what's missing. **His notes beat everything below** | Playing now |
-| F1 | Astra | **Market Garden only.** Two or three sheep bolt during the drive, and good herding fills the flow bar and lifts the music | Ready. Wait for Claude's go |
+| F0 | Jay | Anything he says about playing it **beats everything below** | Asleep until morning |
+| F1 | Astra | **Market Garden only.** Two or three sheep bolt during the drive, and good herding fills the flow bar and lifts the music | **READY for the 22:00 run** |
 | F2 | Astra | Same for Meadow Gate, then Mereworth's three jobs, each with its own rhythm. First Paddock stays calm for learning | After Claude reviews F1 |
 | F3 | Astra | Sheep with character: a bold one that leads, a nervous one that bolts first, a stubborn one that needs a bark. You can tell them apart by how they move | After F2 |
 | F4 | Astra | The gate and the win: each sheep through builds on the last, then a short happy finish. One tap skips it | After F3 |
+
+**The relay.** Astra runs on the hour, 22:00 to 07:00. Claude reviews at half past, 21:30 to 07:30, and leaves the next job here. This page is the handoff. Astra is the only builder.
+- Pull first. Do the one job marked READY, test it, push it, then write what you did and what is unfinished in its State box.
+- Still mid-job? Finish that and leave the next one alone. Nothing marked READY? Fix the weakest thing in the last job.
+- A job that needs two runs is fine. Leave it working at the end of each run.
+
+**Samples, not surprises.** Jay wants creative changes kept separate, to try in the morning. So F1 to F4 go on the branch `sample/fun`, which is a copy of `work/fields` and builds its own playable link: https://realitysift.github.io/tess-flock-and-field/sample-fun/
+- Two good ways to do something? Make a second branch from it, such as `sample/fun-b`. No more than two extra samples tonight.
+- `work/fields` gets plain fixes and this page only, so the preview stays as Jay knows it.
 
 **How to start F1.** Bolting and flow switch on with a `"breakaway"` entry in the level file (`setup` in `flock.gd`, then `breakaway.gd`). Breakaway uses `first 3.5, most 8, gap 6, least 4, run 5` for 15 sheep. Market Garden has 8, and they start scattered, so try fewer bolts and a later first one. A bolt needs a bunch of three or more, so gathering stays calm by itself.
 - For these jobs you may change that entry, the tutorial line, the star times and the recorded drives of the level you are on. Everything else under "Rules" still stands.

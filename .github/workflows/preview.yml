@@ -1,14 +1,15 @@
 name: Preview
 # The one shared preview: everyone's work on work/fields, at /preview/ on the
-# site. look.html there has pictures of every farm and screen. The live game's
-# files are untouched.
+# site. look.html there has pictures of every farm and screen. A branch called
+# sample/NAME gets its own copy at /sample-NAME/, for Jay to try beside it. The
+# live game's files are untouched.
 on:
   push:
-    branches: [work/fields]
+    branches: [work/fields, 'sample/*']
 permissions:
   contents: write
 # A running build finishes. Of the pushes made meanwhile, only the newest waits.
-concurrency: {group: preview, cancel-in-progress: false}
+concurrency: {group: "preview-${{ github.ref_name }}", cancel-in-progress: false}
 jobs:
   preview:
     runs-on: ubuntu-24.04
@@ -18,6 +19,9 @@ jobs:
       - name: Export
         run: |
           set -euo pipefail
+          copy=preview; case "$GITHUB_REF_NAME" in sample/*) copy="sample-${GITHUB_REF_NAME#sample/}";; esac
+          if ! printf %s "$copy" | grep -qE '^[a-z0-9-]+$'; then echo "Use only a-z, 0-9 and - after sample/ in the branch name"; exit 1; fi
+          echo "COPY=$copy" >> "$GITHUB_ENV"
           root="$PWD"; cd "$RUNNER_TEMP"
           e=Godot_v4.8-stable_linux.x86_64.zip; t=Godot_v4.8-stable_export_templates.tpz
           for f in SHA512-SUMS.txt "$e" "$t"; do curl -fsSL --retry 3 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$f" -o "$f"; done
@@ -49,7 +53,7 @@ jobs:
             FIELDS_SIZE="${shape%%:*}" xvfb-run -a "$GODOT" --audio-driver Dummy --rendering-method gl_compatibility --resolution "${shape#*:}" -s tools/art/farm_tour.gd -- --test-profile 2>&1 | tee -a tour.log
           done
           if grep -E 'SHADER ERROR|SCRIPT ERROR|^FAIL ' tour.log; then exit 1; fi
-          python3 tools/qa/tour_page.py "$RUNNER_TEMP/web" "Fields: the latest shared version"
+          python3 tools/qa/tour_page.py "$RUNNER_TEMP/web" "Fields: $COPY"
       - name: Put the copy on the site
         run: |
           set -euo pipefail
@@ -59,8 +63,8 @@ jobs:
             git worktree remove --force "$RUNNER_TEMP/site" 2>/dev/null || true
             git worktree add -B gh-pages "$RUNNER_TEMP/site" FETCH_HEAD
             ( cd "$RUNNER_TEMP/site"
-              rm -rf preview && mkdir preview && cp -a "$RUNNER_TEMP/web/." preview/
-              git add -A preview
+              rm -rf "${COPY:?}" && mkdir "$COPY" && cp -a "$RUNNER_TEMP/web/." "$COPY/"
+              git add -A "$COPY"
               git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Preview build from $sha"
               git push origin gh-pages ) && exit 0
             sleep 7
