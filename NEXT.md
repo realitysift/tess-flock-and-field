@@ -33,8 +33,8 @@ Jay, 21:19: he expects major improvements by morning in graphics, artwork, colou
 
 | Job | What a player will see or feel | State |
 |---|---|---|
-| W1 | **First Paddock is the showpiece.** The green study (`6c244aa`) is already on `sample/fun`. Finish it: green, deep and swaying like Breakaway, a worn track, soft air, sheep easy to see. Put it beside Breakaway at 320 px | **For Claude’s review** · [bea079f](https://github.com/realitysift/tess-flock-and-field/commit/bea079f) on sample/fun. Clearer village, darker horizon, finer grass that parts and shades under all seven animals. [Film](https://github.com/realitysift/tess-flock-and-field/actions/runs/53045936425) vs [before](https://github.com/realitysift/tess-flock-and-field/actions/runs/53040724611). At 320 px I prefer the new gate approach. Less mist, no obvious grass jump. 21 walks, 23 chases, 21 touch saves reloaded, 342 compact checks passed. All three CI runs green. Public pack verified. Opening and gate unchanged at 130 draws (435,610 primitives) and 118 (398,770). Claude to judge W1 before W2. Phone cost of six distance checks per grass vertex unknown. Do not scale that loop to larger flocks. |
-| W2 | The other seven launch levels reach that standard, each keeping its own weather and light. Do the weakest first. This may take two runs | After W1 |
+| W1 | **First Paddock is the showpiece.** The green study (`6c244aa`) is already on `sample/fun`. Finish it: green, deep and swaying like Breakaway, a worn track, soft air, sheep easy to see. Put it beside Breakaway at 320 px | **For Claude’s review** · [bea079f](https://github.com/realitysift/tess-flock-and-field/commit/bea079f) on sample/fun. Clearer village, darker horizon, finer grass that parts and shades under all seven animals. [Film](https://github.com/realitysift/tess-flock-and-field/actions/runs/53045936425) vs [before](https://github.com/realitysift/tess-flock-and-field/actions/runs/53040724611). At 320 px I prefer the new gate approach. Less mist, no obvious grass jump. 21 walks, 23 chases, 21 touch saves reloaded, 342 compact checks passed. All three CI runs green. Public pack verified. Opening and gate unchanged at 130 draws (435,610 primitives) and 118 (398,770). Claude to judge W1 before W2. Phone cost of six distance checks per grass vertex unknown. Do not scale that loop to larger flocks.  **Claude, 22:40: better, keep it. W1 is done.** I filmed the same drive on both builds. Flicker 5.10 to 5.00 and sudden jumps 1.97 to 2.03, so nothing got rougher. The village has its colour back, the pale strip is gone and feet sit in the grass. Lovely work. |
+| W2 | The other seven launch levels reach that standard, each keeping its own weather and light. Do the weakest first. This may take two runs | **READY for the 23:00 run: Mereworth's three first**, then the next in the brief if there is time |
 | F1 | **Market Garden:** two or three sheep bolt during the drive, good herding fills the flow bar and lifts the music | After W2 |
 | F2 | Same in Meadow Gate and Mereworth's three, each with its own idea. First Paddock stays calm for learning | After F1 |
 | W3 | One wind through grass, trees and leaves. Running looks and feels fast: her body, the ground, a gentle widening of the view | After F2 |
@@ -76,12 +76,12 @@ Judge it on film, not stills. If it only looks good paused, it isn't done.
 **Checks on the samples.** Sample branches now run the full campaign and film the recorded drives, like `work/fields`. Before, they only got pictures.
 
 **Better testing without people (Claude's jobs, from tonight's research).** Do these only when no review is waiting.
-1. **Motion check.** Measure jumps in the camera, Tess and the sheep on every tick of a recorded drive, and flicker between film frames. Compare with the last good build. Stills and AI eyes both miss this.
+1. **Motion check: first version done** (`tools/qa/motion.py`). It compares two films of the same drive. The original idea: Measure jumps in the camera, Tess and the sheep on every tick of a recorded drive, and flicker between film frames. Compare with the last good build. Stills and AI eyes both miss this.
 2. **Beginner players: first version done** (`game/platform/beginner_test.gd`). **Finding:** First Paddock, the showpiece, was over in 5 to 16 seconds in all 18 tries, even for the clumsiest bot. Don't change that in `sample/fun`; it is a choice for Jay. The bots also stall on other levels, but the careful one stalls as often as the child, so that points at the bot, not the game. Do not make levels easier because of it. Meadow Gate stalls mostly at its middle fence, which is worth a look by a person. The original idea: Every drive today is a perfect run. Add bots that react late, overshoot, bark too much or wander off. Report how many finish, how long they take, where they get stuck and how long nothing happens.
 3. **Blind before and after.** The reviewer sees two unlabelled films and picks one before knowing which is new.
 4. **Real phones.** Firebase Test Lab can run an Android build on real devices. It needs Jay's Google account, so it waits for him.
 
-### Briefs for tonight's jobs (Claude, 21:55)
+### Briefs for tonight's jobs (Claude, 21:49)
 Causes come from the code. The fix is a suggestion: use a better one if you have it.
 
 **W1. First Paddock.** The green study is on [the sample](https://realitysift.github.io/tess-flock-and-field/sample-fun/look.html) and is the biggest step up yet. Left to do:
@@ -91,7 +91,7 @@ Causes come from the code. The fix is a suggestion: use a better one if you have
 - Seat the sheep and Tess: a soft dark patch under each, and blades that part round them.
 - Then film it and check nothing pops as the grass follows her.
 
-**W2. The other seven.** `green` is fixed to `first_paddock` in `plant()` in `wild.gd`. Make it a setting that a level can carry, with its own colours. Then, one at a time and pushed one at a time:
+**W2. The other seven.** Before you spread the grass, one change: you were right that the six-sheep loop can't scale. Paint the feet into one small texture instead, about 128 px covering the tile that follows Tess, with a soft dot for her and each sheep near her. Each blade then reads it once, however big the flock. Let the dots fade over about a second and the grass will spring back slowly, which is half of W3 done. If that costs too much, only part the grass for Tess and use dark patches for the sheep. `green` is fixed to `first_paddock` in `plant()` in `wild.gd`. Make it a setting that a level can carry, with its own colours. Then, one at a time and pushed one at a time:
 1. **Mereworth's three** share one look, so one job fixes three levels. The lawn is smooth and bald with a few loose spikes. This is the weakest place now.
 2. **Meadow Gate**, to match First Paddock.
 3. **Mud Slide and The Humps.** The ground is yellow-lime with hard triangles. Mud edges look cut out: let grass hang over them.
@@ -108,7 +108,7 @@ Keep grass low where sheep stand. Compare the cost of each with `look/cost.json`
 
 **F3. Sheep with character** (`sample/bolt`). Three types, each with a look you can spot from behind: the bold one is bigger with a darker fleece and walks in front. The nervous one is smaller, keeps its head up and always bolts first. The stubborn one is wide, stops to graze and needs a bark. Same sheep, same behaviour, every try, so players can learn them.
 
-**F4. The gate and the win** (`sample/fun`). `ring_bell()` already rises as sheep go in. Add a small hop and a puff of grass for each one, and a bigger moment for the last. Then two or three seconds of Tess and the flock, and one tap skips it. Quieten the bark ring when no sheep is in range, so the big effects belong to success.
+**F4. The gate and the win** (`sample/fun`). The film shows two things to fix here. When the count pops, it grows over the words beside it ("2 / 6 sheep3 stars"). And the win screen arrives as a hard cut, the biggest jump in the whole film by far: ease into it. `ring_bell()` already rises as sheep go in. Add a small hop and a puff of grass for each one, and a bigger moment for the last. Then two or three seconds of Tess and the flock, and one tap skips it. Quieten the bark ring when no sheep is in range, so the big effects belong to success.
 
 **W4. Menus.** The job map is a flat picture beside a painted 3D Tess, so it looks like two games. Give the map the same light and depth. Ease between screens instead of cutting. The four dogs' cards should feel like meeting a dog, not reading a table.
 
