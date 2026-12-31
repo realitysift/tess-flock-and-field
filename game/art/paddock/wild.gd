@@ -1,5 +1,5 @@
 extends MultiMeshInstance3D
-## Deep, soft, late-summer grass for First Paddock, tall enough to hide a
+## Deep, soft grass for painted fields, tall enough to hide a
 ## collie's legs. Same interface as meadow.gd. Thick clumps wrap round the dog,
 ## a second thin layer of broad tussocks carries the field into the distance,
 ## and drifts of foxglove and cow parsley stand along the edges.
@@ -12,8 +12,16 @@ const TUSSOCKS=[0,2600,4200]
 var evening:=false
 # Review sample only. Select the played job, since other modes borrow this layout.
 var green:=false
-# First Paddock has six sheep. Reuse the same buffer on both grass layers.
-var feet:=PackedVector2Array()
+const Tracks=preload("res://game/art/paddock/trample.gd")
+var tracks:Tracks
+# Keyed by the played level, never its borrowed scenery. Keep weather separate.
+const SWARDS={
+	"first_paddock":"evening",
+	"hedge_bend":"morning","orchard_edge":"morning","long_meadow":"morning",
+}
+const MORNING=[Vector3(.20,.337,.178),Vector3(.47,.59,.256),Vector3(.40,.589,.236),Vector3(.79,.812,.393)]
+const EVENING=[Vector3(.219,.374,.192),Vector3(.413,.573,.253),Vector3(.39,.625,.245),Vector3(.655,.825,.40)]
+var paddock:=false
 var sparse_field:=false
 var ground:ShaderMaterial
 var distance_:MultiMeshInstance3D
@@ -80,7 +88,7 @@ func paint_pasture(world):
 	mat.set_shader_parameter("strokes",preload("res://game/art/paddock/sweeps.webp"))
 	mat.set_shader_parameter("wash",old.detail_albedo)
 	mat.set_shader_parameter("winter",world.winter)
-	mat.set_shader_parameter("green",green)
+	mat.set_shader_parameter("green",paddock)
 	mat.set_shader_parameter("humps",not world.mounds.is_empty())
 	for param in ["mask_area","pasture_mask","turf_low","turf_high"]:
 		mat.set_shader_parameter(param,ground.get_shader_parameter(param))
@@ -91,7 +99,8 @@ shader_type spatial;
 render_mode skip_vertex_transform,cull_disabled,specular_disabled;
 uniform vec3 focus;
 uniform vec3 dog;
-uniform vec2 flock_feet[6];
+uniform sampler2D pressure : filter_linear,repeat_disable,hint_default_black;
+uniform vec3 pressure_uv;
 uniform vec4 area;
 uniform vec4 mask_area;
 uniform vec3 to_sun;
@@ -146,19 +155,16 @@ void vertex(){
 		gleam=smoothstep(.42,.85,gust*.45+shade*.55);
 	}
 	vec2 press=at-dog.xz;
-	// Only the study uses flock contact. Compare squared distances and
-	// take the root once, even when all six sheep are in the same clump.
+	float near=1.-smoothstep(.05,.40,length(press));
 	if(green){
-		float best=dot(press,press);
-		for(int i=0;i<6;i++){
-			vec2 delta=at-flock_feet[i];
-			float r2=dot(delta,delta);
-			if(r2<best){best=r2;press=delta;}
-		}
+		vec2 uv=at*pressure_uv.z+pressure_uv.xy;
+		vec3 track=textureLod(pressure,uv,0.).rgb;
+		vec2 rim=abs(uv-.5);
+		near=track.b*(1.-smoothstep(.41,.49,max(rim.x,rim.y)));
+		bend+=(track.rg*2.-1.)*near*.135;
+	}else{
+		bend+=normalize(press+vec2(.001))*near*.12;
 	}
-	float radius=length(press);
-	float near=1.-smoothstep(.05,green?.69:.40,radius);
-	bend+=normalize(press+vec2(.001))*near*.12;
 	vec3 v=(MODEL_MATRIX*vec4(VERTEX*vec3(1.,tall,1.)*grow,0.)).xyz;
 	v.xz+=bend*up*up*grow*tall;
 	v.y*=1.-.12*near;
@@ -166,7 +172,7 @@ void vertex(){
 		// Let distant sheep stand clear of the sward and leave room for Tess.
 		sunny*=1.-.76*near;
 		shade*=1.-.62*near;
-		v.y*=mix(.38,1.,smoothstep(.10,.82,radius))*(1.-.27*smoothstep(5.,11.,away));
+		v.y*=(1.-.62*near)*(1.-.27*smoothstep(5.,11.,away));
 	}
 	v.y-=dot(bend,bend)*.55*up*grow*tall;
 	v+=vec3(at.x,textureLod(relief,(at-relief_area.xy+.5)/relief_area.zw,0.).r*inside,at.y);
@@ -307,7 +313,10 @@ func plant(world,quality:int):
 	name="Meadow"
 	physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
 	cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	green=evening and get_parent().game.sim.level.id=="first_paddock"
+	var job:String=get_parent().game.sim.level.id
+	var sward:String=SWARDS.get(job,"") if evening else ""
+	paddock=job=="first_paddock" and evening
+	green=not sward.is_empty()
 	multimesh=scatter(COUNT[2],TILE,false,5)
 	var s:=Shader.new()
 	s.code=CODE
@@ -318,7 +327,7 @@ func plant(world,quality:int):
 	ground.set_shader_parameter("tile",TILE)
 	if evening:
 		ground.set_shader_parameter("painted",true)
-		sparse_field=get_parent().game.sim.level.id!="first_paddock"
+		sparse_field=not paddock
 		ground.set_shader_parameter("tall",.35 if world.winter else .48 if sparse_field else .56)
 		ground.set_shader_parameter("turf_low",Vector3(.218,.38,.215))
 		ground.set_shader_parameter("turf_high",Vector3(.52,.63,.235))
@@ -328,20 +337,16 @@ func plant(world,quality:int):
 			ground.set_shader_parameter("turf_low",Vector3(.245,.342,.21))
 			ground.set_shader_parameter("turf_high",Vector3(.50,.60,.25))
 			ground.set_shader_parameter("tip_high",Vector3(.84,.72,.35))
-		elif world.mere:
-			ground.set_shader_parameter("turf_low",Vector3(.235,.378,.202))
-			ground.set_shader_parameter("turf_high",Vector3(.525,.634,.29))
-			ground.set_shader_parameter("tip_high",Vector3(.824,.788,.42))
 	var stain:Image=world.village.stain
 	if green:
-		feet.resize(6)
-		stain=green_study(world,mask)
+		tracks=Tracks.new()
+		if paddock: stain=green_study(world,mask)
+		ground.set_shader_parameter("pressure",tracks.texture)
 		ground.set_shader_parameter("green",true)
-		ground.set_shader_parameter("tall",1.)
-		ground.set_shader_parameter("turf_low",Vector3(.219,.374,.192))
-		ground.set_shader_parameter("turf_high",Vector3(.413,.573,.253))
-		ground.set_shader_parameter("tip_low",Vector3(.39,.625,.245))
-		ground.set_shader_parameter("tip_high",Vector3(.655,.825,.40))
+		ground.set_shader_parameter("tall",.97 if sward=="morning" else 1.)
+		var tones:Array=MORNING if sward=="morning" else EVENING
+		var keys:=["turf_low","turf_high","tip_low","tip_high"]
+		for i in keys.size(): ground.set_shader_parameter(keys[i],tones[i])
 	ground.set_shader_parameter("to_sun",world.sun.global_basis.z)
 	ground.set_shader_parameter("mask_area",Vector4(mask.position.x,mask.position.y,mask.size.x,mask.size.y))
 	ground.set_shader_parameter("pasture_mask",ImageTexture.create_from_image(stain))
@@ -420,7 +425,12 @@ func tier(quality:int,relief:=0):
 	if green and visible:
 		# Trade some distant blades for the near flowers, and keep the
 		# foreground dense on the two reduced tiers.
-		multimesh.visible_instance_count-=[470,310,195][relief]
+		if paddock:
+			multimesh.visible_instance_count-=[470,310,195][relief]
+		else:
+			# Dense foreground on a smaller tile, within the existing detail cuts.
+			multimesh.visible_instance_count=int([0,6200,9400][quality]*cut)
+			distance_.multimesh.visible_instance_count=int([0,2500,3850][quality]*cut)
 		ground.set_shader_parameter("tile",[15.5,13.8,12.][relief])
 		distance_.material_override.set_shader_parameter("tile",[31.,27.,23.][relief])
 
@@ -429,12 +439,10 @@ func follow(eye:Vector3,dog:Vector3):
 	ground.set_shader_parameter("focus",dog.lerp(eye,.04 if green else .57))
 	ground.set_shader_parameter("dog",dog)
 	if green:
-		var flock:Array=get_parent().game.flock
-		for i in feet.size():
-			var p:Vector3=flock[i].get_global_transform_interpolated().origin if i<flock.size() else dog
-			feet[i]=Vector2(p.x,p.z)
-		ground.set_shader_parameter("flock_feet",feet)
-		distance_.material_override.set_shader_parameter("flock_feet",feet)
+		var offset:=tracks.paint(dog,get_parent().game.flock,get_process_delta_time())
+		var uv:=Vector3(-offset.x,-offset.y,Tracks.SCALE)/Tracks.SIZE
+		ground.set_shader_parameter("pressure_uv",uv)
+		distance_.material_override.set_shader_parameter("pressure_uv",uv)
 	var out:=eye-dog
 	distance_.material_override.set_shader_parameter("focus",dog.lerp(eye,.57) if evening else dog+out*3.2)
 	distance_.material_override.set_shader_parameter("dog",dog)
