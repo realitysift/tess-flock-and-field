@@ -10,6 +10,8 @@ const COUNT=[0,7600,11800]
 const TUSSOCKS=[0,2600,4200]
 # Set before plant(). Mid-height grass in evening greens, flowers at the edges.
 var evening:=false
+# Review sample only. Select the played job, since other modes borrow this layout.
+var green:=false
 var sparse_field:=false
 var ground:ShaderMaterial
 var distance_:MultiMeshInstance3D
@@ -25,6 +27,7 @@ uniform sampler2D wash : filter_linear,repeat_disable,hint_default_white;
 uniform vec4 mask_area;
 uniform vec3 turf_low;
 uniform vec3 turf_high;
+uniform bool green=false;
 uniform bool winter=false;
 uniform bool humps=false;
 varying vec2 sheet;
@@ -43,6 +46,9 @@ void fragment(){
 	float border=max(abs(pos.x-.5),abs(pos.y-.5));
 	float mix_in=(1.-smoothstep(.44,.50,border))*(1.-smoothstep(.03,.63,mask.g));
 	vec3 soil=COLOR.rgb*(.73+.39*paint);
+	if(green){
+		soil=mix(soil,vec3(.425,.335,.228)*(.66+.63*paint),smoothstep(.1,.99,mask.g));
+	}
 	if(winter){
 		// Follow the plough across the rows, leaving the footpath and puddles clear.
 		vec2 p=UV*4.;
@@ -67,6 +73,7 @@ func paint_pasture(world):
 	mat.set_shader_parameter("strokes",preload("res://game/art/paddock/sweeps.webp"))
 	mat.set_shader_parameter("wash",old.detail_albedo)
 	mat.set_shader_parameter("winter",world.winter)
+	mat.set_shader_parameter("green",green)
 	mat.set_shader_parameter("humps",not world.mounds.is_empty())
 	for param in ["mask_area","pasture_mask","turf_low","turf_high"]:
 		mat.set_shader_parameter(param,ground.get_shader_parameter(param))
@@ -87,6 +94,7 @@ uniform vec3 turf_high=vec3(.555,.575,.355);
 uniform vec3 tip_low=vec3(.50,.565,.345);
 uniform vec3 tip_high=vec3(.775,.750,.525);
 uniform bool painted=false;
+uniform bool green=false;
 uniform bool far_=false;
 uniform sampler2D pasture_mask : filter_linear, repeat_disable;
 uniform sampler2D relief : filter_linear, repeat_disable;
@@ -101,6 +109,7 @@ float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 void vertex(){
 	vec2 seat=MODEL_MATRIX[3].xz;
+	if(green) seat*=tile/(far_?58.:21.);
 	vec2 at=seat+tile*floor((focus.xz-seat)/tile+.5);
 	float away=distance(at,focus.xz);
 	float drift=noise(at*.19+3.);
@@ -109,7 +118,9 @@ void vertex(){
 	vec2 mask=textureLod(pasture_mask,(at-mask_area.xy)/mask_area.zw,0.).rg;
 	sunny=mask.r;
 	float reach=far_?smoothstep(5.6,9.4,away+2.*(drift-.5))*(1.-smoothstep(tile*.36,tile*.49,away)):1.-smoothstep(6.4,10.2,away+2.*(drift-.5));
-	if(painted && far_) reach=smoothstep(3.,7.8,away+drift*2.)*(1.-smoothstep(tile*.36,tile*.49,away));
+	if(green && !far_) reach=1.-smoothstep(tile*.32,tile*.49,away+.8*(drift-.5));
+	if(green && far_) reach=smoothstep(1.6,4.4,away+drift)*(1.-smoothstep(tile*.36,tile*.49,away));
+	else if(painted && far_) reach=smoothstep(3.,7.8,away+drift*2.)*(1.-smoothstep(tile*.36,tile*.49,away));
 	float grow=inside*reach*mix(.74,1.14,drift)*(1.-smoothstep(.10,.62,mask.g+.4*(fleck-.5)));
 	// Never let a blade stand right against the lens.
 	grow*=smoothstep(.7,1.7,distance(at,CAMERA_POSITION_WORLD.xz));
@@ -123,7 +134,7 @@ void vertex(){
 	// Lean whole patches in the prevailing wind. The long arc is visible
 	// at phone scale even when individual stems have merged.
 	if(painted){
-		bend+=vec2(.165+.105*drift,.036*(shade-.5));
+		bend+=vec2(.165+.105*drift,.036*(shade-.5))*(green?.15:1.);
 		gleam=smoothstep(.42,.85,gust*.45+shade*.55);
 	}
 	vec2 press=at-dog.xz;
@@ -132,6 +143,10 @@ void vertex(){
 	vec3 v=(MODEL_MATRIX*vec4(VERTEX*vec3(1.,tall,1.)*grow,0.)).xyz;
 	v.xz+=bend*up*up*grow*tall;
 	v.y*=1.-.12*near;
+	if(green){
+		// Let distant sheep stand clear of the sward and leave room for Tess.
+		v.y*=mix(.78,1.,smoothstep(.10,.82,length(press)))*(1.-.27*smoothstep(5.,11.,away));
+	}
 	v.y-=dot(bend,bend)*.55*up*grow*tall;
 	v+=vec3(at.x,textureLod(relief,(at-relief_area.xy+.5)/relief_area.zw,0.).r*inside,at.y);
 	spot=v;
@@ -150,8 +165,9 @@ void fragment(){
 		float light=smoothstep(.01,1.04,sunny+.42*(shade-.5));
 		vec3 base=mix(turf_low,turf_high,light);
 		vec3 edge=mix(tip_low,tip_high,light);
-		edge=mix(edge,vec3(.93,.80,.34),gleam*.56);
+		edge=mix(edge,green?vec3(.62,.85,.39):vec3(.93,.80,.34),gleam*.56);
 		c=mix(base,edge,smoothstep(.28,.99,up)*(.48+.45*gleam));
+		if(green) c=mix(base*.84,edge,smoothstep(.0,.93,up)*(.79+.20*gleam));
 		c*=mix(.84,1.,smoothstep(.0,.48,up));
 		if(far_) c=mix(base,c,.5);
 	}
@@ -159,7 +175,7 @@ void fragment(){
 	ROUGHNESS=1.;
 	vec3 look=normalize(spot-CAMERA_POSITION_WORLD);
 	float through=pow(max(dot(look,to_sun),0.),3.);
-	EMISSION=vec3(.95,.86,.55)*up*up*(.045+.20*through)*(far_?.5:1.);
+	EMISSION=(green?vec3(.60,.78,.42):vec3(.95,.86,.55))*up*up*(.045+.20*through)*(far_?.5:1.);
 	NORMAL=normalize((VIEW_MATRIX*vec4(0.,1.,0.,0.)).xyz);
 }
 """
@@ -185,7 +201,7 @@ void fragment(){
 }
 """
 
-static func clump(broad:bool,painted:=false)->ArrayMesh:
+static func clump(broad:bool,painted:=false,meadow:=false)->ArrayMesh:
 	var v:=PackedVector3Array()
 	var uv:=PackedVector2Array()
 	var indices:=PackedInt32Array()
@@ -198,7 +214,8 @@ static func clump(broad:bool,painted:=false)->ArrayMesh:
 		var arch:float=.05+.028*((i*3)%5)
 		if painted:
 			side*=1.95 if broad else 2.02
-			arch*=.73
+			if meadow: side*=.86 if broad else .67
+			arch*=1.24 if meadow else .73
 			foot*=1.18
 		var seed_:=1. if i==3 else 0.
 		var knee:=foot+d*arch*.32+Vector3.UP*tall*.58
@@ -231,7 +248,7 @@ func scatter(count:int,tile:float,broad:bool,seed_:int)->MultiMesh:
 	rng.seed=seed_
 	var mm:=MultiMesh.new()
 	mm.transform_format=MultiMesh.TRANSFORM_3D
-	mm.mesh=clump(broad,evening)
+	mm.mesh=clump(broad,evening,green)
 	mm.instance_count=count
 	for i in count:
 		var turn:=Basis(Vector3.UP,rng.randf_range(0,TAU)).scaled(Vector3.ONE*rng.randf_range(.78,1.24))
@@ -239,10 +256,33 @@ func scatter(count:int,tile:float,broad:bool,seed_:int)->MultiMesh:
 	mm.custom_aabb=AABB(Vector3(-300,-1,-300),Vector3(600,6,600))
 	return mm
 
+func green_study(world,area:Rect2)->Image:
+	# A broken path through the grass, shared by the blades and the earth.
+	var stain:Image=world.village.stain.duplicate()
+	for y in stain.get_height():
+		for x in stain.get_width():
+			var p:=area.position+area.size*(Vector2(x,y)+Vector2(.5,.5))/Vector2(stain.get_size())
+			var grain:float=world.noise.get_noise_2dv(p*16.)
+			var lane:float=-1.98+.69*sin(.44*p.y+1.40)+.26*grain
+			var wear:=1.-smoothstep(.02,.77,absf(p.x-lane)+.32*grain)
+			var col:=stain.get_pixel(x,y)
+			col.g=maxf(col.g,wear*smoothstep(-5.,3.,p.y)*(.60+.25*grain))
+			stain.set_pixel(x,y,col)
+	world.sun.light_color=Color("fff0d9")
+	world.sun.light_energy=.88
+	world.sun.shadow_opacity=.57
+	world.sun.shadow_blur=1.9
+	world.air.ambient_light_color=Color("dce5e9")
+	world.air.ambient_light_energy=.55
+	world.air.fog_light_color=Color("f1e2d0")
+	world.air.fog_density=.0056
+	return stain
+
 func plant(world,quality:int):
 	name="Meadow"
 	physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
 	cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	green=evening and get_parent().game.sim.level.id=="first_paddock"
 	multimesh=scatter(COUNT[2],TILE,false,5)
 	var s:=Shader.new()
 	s.code=CODE
@@ -267,9 +307,18 @@ func plant(world,quality:int):
 			ground.set_shader_parameter("turf_low",Vector3(.235,.378,.202))
 			ground.set_shader_parameter("turf_high",Vector3(.525,.634,.29))
 			ground.set_shader_parameter("tip_high",Vector3(.824,.788,.42))
+	var stain:Image=world.village.stain
+	if green:
+		stain=green_study(world,mask)
+		ground.set_shader_parameter("green",true)
+		ground.set_shader_parameter("tall",1.)
+		ground.set_shader_parameter("turf_low",Vector3(.219,.374,.192))
+		ground.set_shader_parameter("turf_high",Vector3(.413,.573,.253))
+		ground.set_shader_parameter("tip_low",Vector3(.39,.625,.245))
+		ground.set_shader_parameter("tip_high",Vector3(.655,.825,.40))
 	ground.set_shader_parameter("to_sun",world.sun.global_basis.z)
 	ground.set_shader_parameter("mask_area",Vector4(mask.position.x,mask.position.y,mask.size.x,mask.size.y))
-	ground.set_shader_parameter("pasture_mask",ImageTexture.create_from_image(world.village.stain))
+	ground.set_shader_parameter("pasture_mask",ImageTexture.create_from_image(stain))
 	ground.set_shader_parameter("area",Vector4(b.position.x,b.position.y,b.end.x,b.end.y))
 	ground.set_shader_parameter("relief",world.relief.texture())
 	ground.set_shader_parameter("relief_area",Vector4(world.relief.origin.x,world.relief.origin.y,world.relief.size.x,world.relief.size.y))
@@ -285,7 +334,7 @@ func plant(world,quality:int):
 	thin.set_shader_parameter("tile",FAR)
 	distance_.material_override=thin
 	add_child(distance_)
-	if not world.winter and not sparse_field: flowers(world,not evening)
+	if not world.winter and not sparse_field: flowers(world,green or not evening)
 	tier(quality)
 
 # Threes and fives along the verges, a few loose drifts out in the open, and
@@ -298,11 +347,15 @@ func flowers(world,open:=true):
 		var inset:=1.0+1.9*N.spread(k,.31)
 		var p:Vector2=[Vector2(b.position.x+inset,lerpf(b.position.y,b.end.y,t)),Vector2(b.end.x-inset,lerpf(b.position.y,b.end.y,t)),Vector2(lerpf(b.position.x,b.end.x,t),b.end.y-inset)][k%3]
 		sites.append([p,5+k%4])
-	if open:
+	if green:
+		sites.push_front([Vector2(4.44,10.8),6])
+		sites.push_front([Vector2(-4.18,10.1),6])
+		for p in [Vector2(-9.5,3.2),Vector2(10.8,4.6),Vector2(-13.,-7.),Vector2(14.,-6.)]: sites.append([p,6])
+	elif open:
 		for p in [Vector2(-5.4,10.6),Vector2(5.9,11.7),Vector2(-9.5,3.2),Vector2(10.8,4.6),Vector2(-13.,-7.),Vector2(14.,-6.)]: sites.append([p,7])
 	var beds:={"foxglove":[],"parsley":[]}
 	for k in sites.size():
-		var kind:String="parsley" if k%3==1 else "foxglove"
+		var kind:String="parsley" if k%3==1 and (not green or k>1) else "foxglove"
 		for i in sites[k][1]:
 			var p:Vector2=sites[k][0]+N.sunflower(i,.40,k*1.3)
 			if not b.grow(-.35).has_point(p) or world.village.sample(p).g>.2: continue
@@ -322,7 +375,7 @@ func flowers(world,open:=true):
 		var m:=ShaderMaterial.new()
 		m.shader=Shader.new()
 		m.shader.code=STEMS
-		m.set_shader_parameter("petal",Vector3(.78,.92,1.28) if kind=="foxglove" and not evening else Vector3.ONE)
+		m.set_shader_parameter("petal",Vector3(.78,.92,1.28) if kind=="foxglove" and (green or not evening) else Vector3.ONE)
 		node.material_override=m
 		add_child(node)
 		drifts.append(node)
@@ -335,11 +388,19 @@ func tier(quality:int,relief:=0):
 	# Match the former 82k grass triangles on Balanced outside the opening.
 	multimesh.visible_instance_count=int(([0,4700,7450] if sparse_field else COUNT)[quality]*cut)
 	distance_.multimesh.visible_instance_count=int(([0,2100,3400] if sparse_field else TUSSOCKS)[quality]*cut)
-	for node in drifts: node.visible=relief<2
+	for node in drifts:
+		node.visible=relief<2 or (green and node.name=="Foxglove")
+		if green: node.multimesh.visible_instance_count=mini(node.multimesh.instance_count,12) if relief==2 else -1
+	if green and visible:
+		# Trade some distant blades for the near flowers, and keep the
+		# foreground dense on the two reduced tiers.
+		multimesh.visible_instance_count-=[470,310,195][relief]
+		ground.set_shader_parameter("tile",[15.5,13.8,12.][relief])
+		distance_.material_override.set_shader_parameter("tile",[31.,27.,23.][relief])
 
 func follow(eye:Vector3,dog:Vector3):
 	if not visible: return
-	ground.set_shader_parameter("focus",dog.lerp(eye,.57))
+	ground.set_shader_parameter("focus",dog.lerp(eye,.04 if green else .57))
 	ground.set_shader_parameter("dog",dog)
 	var out:=eye-dog
 	distance_.material_override.set_shader_parameter("focus",dog.lerp(eye,.57) if evening else dog+out*3.2)
