@@ -12,6 +12,8 @@ const TUSSOCKS=[0,2600,4200]
 var evening:=false
 # Review sample only. Select the played job, since other modes borrow this layout.
 var green:=false
+# First Paddock has six sheep. Reuse the same buffer on both grass layers.
+var feet:=PackedVector2Array()
 var sparse_field:=false
 var ground:ShaderMaterial
 var distance_:MultiMeshInstance3D
@@ -47,6 +49,9 @@ void fragment(){
 	float mix_in=(1.-smoothstep(.44,.50,border))*(1.-smoothstep(.03,.63,mask.g));
 	vec3 soil=COLOR.rgb*(.73+.39*paint);
 	if(green){
+		// Roll the last bright fold into the ochre shadow of the painted hills.
+		float valley=smoothstep(.73,1.46,border);
+		soil=mix(soil,vec3(.38,.315,.17)*(.68+.53*paint),valley);
 		soil=mix(soil,vec3(.425,.335,.228)*(.66+.63*paint),smoothstep(.1,.99,mask.g));
 	}
 	if(winter){
@@ -84,6 +89,7 @@ shader_type spatial;
 render_mode skip_vertex_transform,cull_disabled,specular_disabled;
 uniform vec3 focus;
 uniform vec3 dog;
+uniform vec2 flock_feet[6];
 uniform vec4 area;
 uniform vec4 mask_area;
 uniform vec3 to_sun;
@@ -118,7 +124,7 @@ void vertex(){
 	vec2 mask=textureLod(pasture_mask,(at-mask_area.xy)/mask_area.zw,0.).rg;
 	sunny=mask.r;
 	float reach=far_?smoothstep(5.6,9.4,away+2.*(drift-.5))*(1.-smoothstep(tile*.36,tile*.49,away)):1.-smoothstep(6.4,10.2,away+2.*(drift-.5));
-	if(green && !far_) reach=1.-smoothstep(tile*.32,tile*.49,away+.8*(drift-.5));
+	if(green && !far_) reach=1.-smoothstep(tile*.32,tile*.47,away+.68*(drift-.5));
 	if(green && far_) reach=smoothstep(1.6,4.4,away+drift)*(1.-smoothstep(tile*.36,tile*.49,away));
 	else if(painted && far_) reach=smoothstep(3.,7.8,away+drift*2.)*(1.-smoothstep(tile*.36,tile*.49,away));
 	float grow=inside*reach*mix(.74,1.14,drift)*(1.-smoothstep(.10,.62,mask.g+.4*(fleck-.5)));
@@ -138,14 +144,27 @@ void vertex(){
 		gleam=smoothstep(.42,.85,gust*.45+shade*.55);
 	}
 	vec2 press=at-dog.xz;
-	float near=1.-smoothstep(.05,.40,length(press));
+	// Only the study uses flock contact. Compare squared distances and
+	// take the root once, even when all six sheep are in the same clump.
+	if(green){
+		float best=dot(press,press);
+		for(int i=0;i<6;i++){
+			vec2 delta=at-flock_feet[i];
+			float r2=dot(delta,delta);
+			if(r2<best){best=r2;press=delta;}
+		}
+	}
+	float radius=length(press);
+	float near=1.-smoothstep(.05,green?.69:.40,radius);
 	bend+=normalize(press+vec2(.001))*near*.12;
 	vec3 v=(MODEL_MATRIX*vec4(VERTEX*vec3(1.,tall,1.)*grow,0.)).xyz;
 	v.xz+=bend*up*up*grow*tall;
 	v.y*=1.-.12*near;
 	if(green){
 		// Let distant sheep stand clear of the sward and leave room for Tess.
-		v.y*=mix(.78,1.,smoothstep(.10,.82,length(press)))*(1.-.27*smoothstep(5.,11.,away));
+		sunny*=1.-.76*near;
+		shade*=1.-.62*near;
+		v.y*=mix(.38,1.,smoothstep(.10,.82,radius))*(1.-.27*smoothstep(5.,11.,away));
 	}
 	v.y-=dot(bend,bend)*.55*up*grow*tall;
 	v+=vec3(at.x,textureLod(relief,(at-relief_area.xy+.5)/relief_area.zw,0.).r*inside,at.y);
@@ -214,11 +233,14 @@ static func clump(broad:bool,painted:=false,meadow:=false)->ArrayMesh:
 		var arch:float=.05+.028*((i*3)%5)
 		if painted:
 			side*=1.95 if broad else 2.02
-			if meadow: side*=.86 if broad else .67
-			arch*=1.24 if meadow else .73
+			if meadow:
+				side*=.67 if broad else .66
+				tall*=.82+.086*((i*3)%5)
+			arch*=1.53 if meadow else .73
 			foot*=1.18
 		var seed_:=1. if i==3 else 0.
-		var knee:=foot+d*arch*.32+Vector3.UP*tall*.58
+		var shoulder:=side*(.55 if meadow else .85)
+		var knee:=foot+d*arch*(.23 if meadow else .32)+Vector3.UP*tall*.58
 		var tip:=foot+d*arch+Vector3.UP*tall
 		if broad:
 			for p in [[foot-side,0.],[foot+side,0.],[tip,1.]]:
@@ -228,7 +250,7 @@ static func clump(broad:bool,painted:=false,meadow:=false)->ArrayMesh:
 		# Three triangles share five animated corners, including the bent knee.
 		var base:=v.size()
 		for j in [0,1,2,0,2,3,3,2,4]: indices.append(base+j)
-		for p in [[foot-side,0.],[foot+side,0.],[knee+side*.85,.58],[knee-side*.85,.58],[tip,1.]]:
+		for p in [[foot-side,0.],[foot+side,0.],[knee+shoulder,.58],[knee-shoulder,.58],[tip,1.]]:
 			v.append(p[0]);uv.append(Vector2(seed_,p[1]))
 	var arrays:=[]
 	arrays.resize(Mesh.ARRAY_MAX)
@@ -275,7 +297,8 @@ func green_study(world,area:Rect2)->Image:
 	world.air.ambient_light_color=Color("dce5e9")
 	world.air.ambient_light_energy=.55
 	world.air.fog_light_color=Color("f1e2d0")
-	world.air.fog_density=.0056
+	# Keep the painted sky soft without veiling the barn 47 m away.
+	world.air.fog_density=.0024
 	return stain
 
 func plant(world,quality:int):
@@ -309,6 +332,7 @@ func plant(world,quality:int):
 			ground.set_shader_parameter("tip_high",Vector3(.824,.788,.42))
 	var stain:Image=world.village.stain
 	if green:
+		feet.resize(6)
 		stain=green_study(world,mask)
 		ground.set_shader_parameter("green",true)
 		ground.set_shader_parameter("tall",1.)
@@ -402,6 +426,13 @@ func follow(eye:Vector3,dog:Vector3):
 	if not visible: return
 	ground.set_shader_parameter("focus",dog.lerp(eye,.04 if green else .57))
 	ground.set_shader_parameter("dog",dog)
+	if green:
+		var flock:Array=get_parent().game.flock
+		for i in feet.size():
+			var p:Vector3=flock[i].get_global_transform_interpolated().origin if i<flock.size() else dog
+			feet[i]=Vector2(p.x,p.z)
+		ground.set_shader_parameter("flock_feet",feet)
+		distance_.material_override.set_shader_parameter("flock_feet",feet)
 	var out:=eye-dog
 	distance_.material_override.set_shader_parameter("focus",dog.lerp(eye,.57) if evening else dog+out*3.2)
 	distance_.material_override.set_shader_parameter("dog",dog)
