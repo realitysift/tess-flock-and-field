@@ -113,6 +113,7 @@ uniform vec3 tip_high=vec3(.775,.750,.525);
 uniform bool painted=false;
 uniform bool green=false;
 uniform bool far_=false;
+uniform bool soft_tips=false;
 uniform sampler2D pasture_mask : filter_linear, repeat_disable;
 uniform sampler2D relief : filter_linear, repeat_disable;
 uniform vec4 relief_area;
@@ -196,13 +197,16 @@ void fragment(){
 		c=mix(base,edge,smoothstep(.28,.99,up)*(.48+.45*gleam));
 		if(green) c=mix(base*.84,edge,smoothstep(.0,.93,up)*(.79+.20*gleam));
 		c*=mix(.84,1.,smoothstep(.0,.48,up));
+		// Keep broad patches of light but compress the dark-to-bright
+		// change within each blade as it crosses a phone pixel.
+		if(soft_tips) c=mix(mix(base,edge,.24),c,.39);
 		if(far_) c=mix(base,c,.5);
 	}
 	ALBEDO=c;
 	ROUGHNESS=1.;
 	vec3 look=normalize(spot-CAMERA_POSITION_WORLD);
 	float through=pow(max(dot(look,to_sun),0.),3.);
-	EMISSION=(green?vec3(.60,.78,.42):vec3(.95,.86,.55))*up*up*(.045+.20*through)*(far_?.5:1.);
+	EMISSION=(green?vec3(.60,.78,.42):vec3(.95,.86,.55))*up*up*(.045+.20*through)*(far_?.5:1.)*(soft_tips?.42:1.);
 	NORMAL=normalize((VIEW_MATRIX*vec4(0.,1.,0.,0.)).xyz);
 }
 """
@@ -342,6 +346,7 @@ func plant(world,quality:int):
 		tracks=Tracks.new()
 		if paddock: stain=green_study(world,mask)
 		ground.set_shader_parameter("pressure",tracks.texture)
+		ground.set_shader_parameter("soft_tips",not paddock)
 		ground.set_shader_parameter("green",true)
 		ground.set_shader_parameter("tall",.97 if sward=="morning" else 1.)
 		var tones:Array=MORNING if sward=="morning" else EVENING
