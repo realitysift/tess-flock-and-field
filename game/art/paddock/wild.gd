@@ -16,7 +16,7 @@ const Tracks=preload("res://game/art/paddock/trample.gd")
 var tracks:Tracks
 # Keyed by the played level, never its borrowed scenery. Keep weather separate.
 const SWARDS={
-	"first_paddock":"evening",
+	"first_paddock":"evening","meadow_gate":"evening",
 	"hedge_bend":"morning","orchard_edge":"morning","long_meadow":"morning",
 }
 const MORNING=[Vector3(.20,.337,.178),Vector3(.47,.59,.256),Vector3(.40,.589,.236),Vector3(.79,.812,.393)]
