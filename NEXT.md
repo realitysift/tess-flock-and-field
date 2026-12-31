@@ -11,35 +11,52 @@ One game, built together on `work/fields`. Read "Read this first" in `AGENTS.md`
 
 **The smaller Fields** is Village Farm (3 jobs), Mereworth Meadows (3 jobs), The Humps and Mud Slide. No new modes or levels until it is live. Jay has asked for the game to be much more fun, so Master 2 may add to how the eight launch levels play.
 
-### Tonight, 31 December: make it fun
-Jay: it's most of the way there, but it's missing the fun. **For tonight this comes before M1.D, M1.3 and R1.** Claude plans and reviews. Astra builds. One small job at a time, each pushed and working before the next.
+### Tonight, 31 December: make it look and feel wonderful
+Jay, 21:19: he expects major improvements by morning in graphics, artwork, colour, smoothness, mechanics and WOW. The game already runs well, so spend the night on how it **looks and feels, throughout**. **This comes before M1.D, M1.3 and R1**, and takes in what they asked for.
 
-**What's wrong.** Once the sheep are bunched, nothing surprises you until the pen. Breakaway fixes that with sheep that bolt, a flow bar and music that builds, and Jay loves it. The main jobs have none of it.
+**Both of us start with research, on games like this one only.** Claude's is below. Astra: in your first run take about ten minutes to look at how Sheepherds!, Flock, Herdling and The Free Shepherd handle grass, light, colour and flock movement. Add up to five findings we can use here, each with what it changes in Fields. Learn the principle, never copy the design. Then build.
 
-| Job | Who | What a player will feel | State |
-|---|---|---|---|
-| F0 | Jay | Anything he says about playing it **beats everything below** | Asleep until morning |
-| F1 | Astra | **Market Garden only.** Two or three sheep bolt during the drive, and good herding fills the flow bar and lifts the music | **READY for the 22:00 run** |
-| F2 | Astra | Same for Meadow Gate, then Mereworth's three jobs, each with its own rhythm. First Paddock stays calm for learning | After Claude reviews F1 |
-| F3 | Astra | Sheep with character: a bold one that leads, a nervous one that bolts first, a stubborn one that needs a bark. You can tell them apart by how they move | After F2 |
-| F4 | Astra | The gate and the win: each sheep through builds on the last, then a short happy finish. One tap skips it | After F3 |
+**What Claude found**
+- **Sheep must answer the dog.** In a [summary of Sheepherds! player reviews](https://vaporlens.app/app/3006280/sheepherds), unresponsive sheep and flocks that split are main complaints. Fresh ideas level to level are what people praise. So: bolts must be readable and fair, and each level needs its own idea.
+- **Save the big reaction for a real success.** In a [study of 1,699 players](https://publikationen.bibliothek.kit.edu/1000171104/152952099), exaggerated feedback on every action made people feel less capable. Feedback tied to succeeding did the opposite. It was one short action game, so treat it as a guide. So: calm the constant bark rings. Put the sparkle on a turned bolter, a full flow bar, the gate and the win.
+- **Curiosity kept them playing** in the same study. So: let players learn which sheep is which, instead of random surprises.
+- **A mixed flock looks bigger and livelier.** [Flock's makers](https://gamedeveloper.com/design/better-together-making-sense-of-the-frenetic-floating-fleets-in-flock) capped theirs at 30 and varied size and colour. So: vary our sheep, don't add more.
+- **One wind for everything.** [Ghost of Tsushima](https://blog.playstation.com/2021/01/12/how-stunning-visual-effects-bring-ghost-of-tsushima-to-life/) drives grass, trees and leaves from one wind, with big gusts plus fine ripple, and grass springs back slowly. So: one gust you can watch cross the whole field.
+
+**The jobs, in order.** W is wow, F is fun. One is READY at a time.
+
+| Job | What a player will see or feel | State |
+|---|---|---|
+| W1 | **First Paddock is the showpiece.** The green study (`6c244aa`) is already on `sample/fun`. Finish it: green, deep and swaying like Breakaway, a worn track, soft air, sheep easy to see. Put it beside Breakaway at 320 px | **READY for the 22:00 run** |
+| W2 | The other seven launch levels reach that standard, each keeping its own weather and light. Do the weakest first. This may take two runs | After W1 |
+| F1 | **Market Garden:** two or three sheep bolt during the drive, good herding fills the flow bar and lifts the music | After W2 |
+| F2 | Same in Meadow Gate and Mereworth's three, each with its own idea. First Paddock stays calm for learning | After F1 |
+| W3 | One wind through grass, trees and leaves. Running looks and feels fast: her body, the ground, a gentle widening of the view | After F2 |
+| F3 | Sheep with character: a bold leader, a nervous one that bolts first, a stubborn one that needs a bark. You can tell them apart by looks and movement | After W3 |
+| F4 | The gate and the win: each sheep through builds on the last, then a short happy finish. One tap skips it | After F3 |
+| W4 | Menus and the dog screen match the new look | After F4 |
+| Z | From 05:30: fix the three worst things. Nothing new. Finish with everything working | Last |
+
+**Smooth is part of the look.** Every job stays inside the limits in `ART.md`. If a picture costs frames on a phone, simplify it. Jay's Android dipped to 49 on 30 December and that cause is still unknown.
+
+**Bold enough?** Shrink before and after to 320 px. If the difference isn't obvious, it isn't finished.
 
 **The relay.** Astra runs on the hour, 22:00 to 07:00. Claude reviews at half past, 21:30 to 07:30, and leaves the next job here. This page is the handoff. Astra is the only builder.
 - Pull first. Do the one job marked READY, test it, push it, then write what you did and what is unfinished in its State box.
 - Still mid-job? Finish that and leave the next one alone. Nothing marked READY? Fix the weakest thing in the last job.
 - A job that needs two runs is fine. Leave it working at the end of each run.
 
-**Samples, not surprises.** Jay wants creative changes kept separate, to try in the morning. So F1 to F4 go on the branch `sample/fun`, which is a copy of `work/fields` and builds its own playable link: https://realitysift.github.io/tess-flock-and-field/sample-fun/
+**Samples, not surprises.** Jay wants creative changes kept separate, to try in the morning. So every W and F job goes on the branch `sample/fun`, which is a copy of `work/fields` and builds its own playable link: https://realitysift.github.io/tess-flock-and-field/sample-fun/
 - Two good ways to do something? Make a second branch from it, such as `sample/fun-b`. No more than two extra samples tonight.
 - `work/fields` gets plain fixes and this page only, so the preview stays as Jay knows it.
 
-**How to start F1.** Bolting and flow switch on with a `"breakaway"` entry in the level file (`setup` in `flock.gd`, then `breakaway.gd`). Breakaway uses `first 3.5, most 8, gap 6, least 4, run 5` for 15 sheep. Market Garden has 8, and they start scattered, so try fewer bolts and a later first one. A bolt needs a bunch of three or more, so gathering stays calm by itself.
+**How to start F1, when it's marked READY.** Bolting and flow switch on with a `"breakaway"` entry in the level file (`setup` in `flock.gd`, then `breakaway.gd`). Breakaway uses `first 3.5, most 8, gap 6, least 4, run 5` for 15 sheep. Market Garden has 8, and they start scattered, so try fewer bolts and a later first one. A bolt needs a bunch of three or more, so gathering stays calm by itself.
 - For these jobs you may change that entry, the tutorial line, the star times and the recorded drives of the level you are on. Everything else under "Rules" still stands.
 - Re-record that level's walking and flat-out wins. Never loosen a check to pass.
 - **Good:** a player turns a bolter within a couple of tries, and wants another go. **Too much:** it feels like punishment, or a child can't finish. Finishing always earns a star.
 - Film the before and after drive at phone size and say which you would rather play, and why.
 
-**Claude's review of each job:** a clean copy, all 21 drives, the preview pictures, and one straight answer: more fun, no change, or worse. If it isn't more fun it comes back out.
+**Claude's review of each job:** a clean copy, all 21 drives, the preview pictures, and one straight answer: better, no change, or worse. If it isn't better it comes back out.
 
 ### When Jay wakes you
 He may only say "wake up" or "go". That is the whole instruction. Do not ask him what to do next.
