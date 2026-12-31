@@ -71,7 +71,7 @@ Judge it on film, not stills. If it only looks good paused, it isn't done.
 
 **Better testing without people (Claude's jobs, from tonight's research).** Do these only when no review is waiting.
 1. **Motion check.** Measure jumps in the camera, Tess and the sheep on every tick of a recorded drive, and flicker between film frames. Compare with the last good build. Stills and AI eyes both miss this.
-2. **Beginner players.** Every drive today is a perfect run. Add bots that react late, overshoot, bark too much or wander off. Report how many finish, how long they take, where they get stuck and how long nothing happens.
+2. **Beginner players: first version done** (`game/platform/beginner_test.gd`). **Finding:** First Paddock, the showpiece, was over in 5 to 16 seconds in all 18 tries, even for the clumsiest bot. Don't change that in `sample/fun`; it is a choice for Jay. The bots also stall on other levels, but the careful one stalls as often as the child, so that points at the bot, not the game. Do not make levels easier because of it. Meadow Gate stalls mostly at its middle fence, which is worth a look by a person. The original idea: Every drive today is a perfect run. Add bots that react late, overshoot, bark too much or wander off. Report how many finish, how long they take, where they get stuck and how long nothing happens.
 3. **Blind before and after.** The reviewer sees two unlabelled films and picks one before knowing which is new.
 4. **Real phones.** Firebase Test Lab can run an Android build on real devices. It needs Jay's Google account, so it waits for him.
 
