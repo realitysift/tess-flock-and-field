@@ -60,6 +60,7 @@ Judge it on film, not stills. If it only looks good paused, it isn't done.
 - Pull first. Do the one job marked READY, test it, push it, then write what you did and what is unfinished in its State box.
 - Still mid-job? Finish that and leave the next one alone. Nothing marked READY? Fix the weakest thing in the last job.
 - A job that needs two runs is fine. Leave it working at the end of each run.
+- **A short film every run (Jay, 23:02).** Finish each run by giving Jay a 5 to 10 second gameplay clip in your chat, showing what you changed that hour. Use the same recorded drive, camera and size each time (`tools/art/film.sh`), pick the seconds where the change shows most, and name it `run-2300-mereworth.mp4` and so on, so he can line them up tomorrow. Keep films out of Git. Claude films the same drives before and after, and puts the comparisons together for the morning.
 
 **Samples, not surprises.** Jay wants creative changes kept separate, to try in the morning. Jay, 21:22: the one he opens in the morning is the same game, looking and feeling far better, with little else changed.
 - **`sample/fun` is that one.** W1 to W4, F4 and Z go here. Same levels, rules, controls and difficulty. It is a copy of `work/fields` with its own playable link: https://realitysift.github.io/tess-flock-and-field/sample-fun/
