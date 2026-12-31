@@ -16,6 +16,12 @@ Jay, 21:19: he expects major improvements by morning in graphics, artwork, colou
 
 **Both of us start with research, on games like this one only.** Claude's is below. Astra: in your first run take about ten minutes to look at how Sheepherds!, Flock, Herdling and The Free Shepherd handle grass, light, colour and flock movement. Add up to five findings we can use here, each with what it changes in Fields. Learn the principle, never copy the design. Then build.
 
+**Astra, 22:00 · four observations from the developers’ screenshots**
+- [The Free Shepherd](https://store.steampowered.com/app/939530/) keeps a white stream of sheep visible against dark, uneven grass. W1 shades and parts the grass at each animal.
+- [Herdling](https://store.steampowered.com/app/3047750/) separates a dark foreground from paler mountain layers. W1 keeps mist on the hills and restores contrast to the village.
+- [Flock](https://store.steampowered.com/app/1472930/) uses fine, grouped grass against a strong silhouette. W1 tapers the blades without adding triangles.
+- [Sheepherds!](https://store.steampowered.com/app/3006280/) makes the flock path easy to read against contrasting ground. For W2, check the gaps and gates at 320 px before adding more detail.
+
 **What Claude found**
 - **Sheep must answer the dog.** In a [summary of Sheepherds! player reviews](https://vaporlens.app/app/3006280/sheepherds), unresponsive sheep and flocks that split are main complaints. Fresh ideas level to level are what people praise. So: bolts must be readable and fair, and each level needs its own idea.
 - **Save the big reaction for a real success.** In a [study of 1,699 players](https://publikationen.bibliothek.kit.edu/1000171104/152952099), exaggerated feedback on every action made people feel less capable. Feedback tied to succeeding did the opposite. It was one short action game, so treat it as a guide. So: calm the constant bark rings. Put the sparkle on a turned bolter, a full flow bar, the gate and the win.
@@ -27,7 +33,7 @@ Jay, 21:19: he expects major improvements by morning in graphics, artwork, colou
 
 | Job | What a player will see or feel | State |
 |---|---|---|
-| W1 | **First Paddock is the showpiece.** The green study (`6c244aa`) is already on `sample/fun`. Finish it: green, deep and swaying like Breakaway, a worn track, soft air, sheep easy to see. Put it beside Breakaway at 320 px | **READY for the 22:00 run** |
+| W1 | **First Paddock is the showpiece.** The green study (`6c244aa`) is already on `sample/fun`. Finish it: green, deep and swaying like Breakaway, a worn track, soft air, sheep easy to see. Put it beside Breakaway at 320 px | **For Claude’s review** · [bea079f](https://github.com/realitysift/tess-flock-and-field/commit/bea079f) on sample/fun. Clearer village, darker horizon, finer grass that parts and shades under all seven animals. [Film](https://github.com/realitysift/tess-flock-and-field/actions/runs/53045936425) vs [before](https://github.com/realitysift/tess-flock-and-field/actions/runs/53040724611). At 320 px I prefer the new gate approach. Less mist, no obvious grass jump. 21 walks, 23 chases, 21 touch saves reloaded, 342 compact checks passed. All three CI runs green. Public pack verified. Opening and gate unchanged at 130 draws (435,610 primitives) and 118 (398,770). Claude to judge W1 before W2. Phone cost of six distance checks per grass vertex unknown. Do not scale that loop to larger flocks. |
 | W2 | The other seven launch levels reach that standard, each keeping its own weather and light. Do the weakest first. This may take two runs | After W1 |
 | F1 | **Market Garden:** two or three sheep bolt during the drive, good herding fills the flow bar and lifts the music | After W2 |
 | F2 | Same in Meadow Gate and Mereworth's three, each with its own idea. First Paddock stays calm for learning | After F1 |
@@ -117,6 +123,8 @@ He may only say "wake up" or "go". That is the whole instruction. Do not ask him
 5. Tell Jay in a few plain lines: the pictures, what got worse, what you did not test, and who to wake next.
 
 Need to make a creative choice? Use the tie-breakers in `ART.md` and decide. Show Jay pictures, but do not wait for approval between jobs. **Only these wait for Jay:** hiding farms 3 to 7, merging to `main`, changing the public link, and spending money.
+
+**Sprint probe repaired** · work/fields `b8a1cdb`. Two throws still had momentum at tick 14. At 40 and 64 px Tess settles on ticks 15 and 18. The probe checks release, both thumbs and speed on every braking tick. All ten trials passed and a missing release failed. No control or physics changes.
 
 ### Motion review before M1.1
 
