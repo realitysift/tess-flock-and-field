@@ -75,6 +75,37 @@ Judge it on film, not stills. If it only looks good paused, it isn't done.
 3. **Blind before and after.** The reviewer sees two unlabelled films and picks one before knowing which is new.
 4. **Real phones.** Firebase Test Lab can run an Android build on real devices. It needs Jay's Google account, so it waits for him.
 
+### Briefs for tonight's jobs (Claude, 21:55)
+Causes come from the code. The fix is a suggestion: use a better one if you have it.
+
+**W1. First Paddock.** The green study is on [the sample](https://realitysift.github.io/tess-flock-and-field/sample-fun/look.html) and is the biggest step up yet. Left to do:
+- The haze has gone too far on the barn, cottages and church. They look washed out next to the grass. Bring back their colour and keep the soft air on the hills.
+- A pale, hard strip sits along the horizon under the hills. Blend it away.
+- Grass near the lens is wide and flat, like ribbons. Narrower tips, more bend, more variety in height.
+- Seat the sheep and Tess: a soft dark patch under each, and blades that part round them.
+- Then film it and check nothing pops as the grass follows her.
+
+**W2. The other seven.** `green` is fixed to `first_paddock` in `plant()` in `wild.gd`. Make it a setting that a level can carry, with its own colours. Then, one at a time and pushed one at a time:
+1. **Mereworth's three** share one look, so one job fixes three levels. The lawn is smooth and bald with a few loose spikes. This is the weakest place now.
+2. **Meadow Gate**, to match First Paddock.
+3. **Mud Slide and The Humps.** The ground is yellow-lime with hard triangles. Mud edges look cut out: let grass hang over them.
+4. **Market Garden** last. Keep the winter field. It needs rougher grass, wet shine on the track and softer edges to the puddles.
+Keep grass low where sheep stand. Compare the cost of each with `look/cost.json` before and after.
+
+**W3. One wind, and speed you can feel.** Today the wind is written separately in `meadow.gd`, `wild.gd` (blades and flower stems), `sprays.gdshader` and `lighting.gd`, each with its own speed, so nothing moves together. Give them one shared gust: same direction, speed and noise. A gust should visibly cross the field, then reach the trees. Grass that Tess pushes springs back slowly. For running, `view()` in `feel.gd` already widens the lens from 55 to 63. Keep that gentle and add the rest in her body, the turf and the air. Never shake or tilt the camera.
+
+**F2. A different idea for each level** (`sample/bolt`). Use only the `"breakaway"` entry and the sheep's starting places:
+- **Meadow Gate:** one bolts just before the middle gate.
+- **Hedge Bend:** they bolt towards the bend, so you have to cut the corner.
+- **Orchard Edge:** two quick bolts close together, then calm.
+- **Long Meadow:** a long steady drive to fill the flow bar, with one late bolt.
+
+**F3. Sheep with character** (`sample/bolt`). Three types, each with a look you can spot from behind: the bold one is bigger with a darker fleece and walks in front. The nervous one is smaller, keeps its head up and always bolts first. The stubborn one is wide, stops to graze and needs a bark. Same sheep, same behaviour, every try, so players can learn them.
+
+**F4. The gate and the win** (`sample/fun`). `ring_bell()` already rises as sheep go in. Add a small hop and a puff of grass for each one, and a bigger moment for the last. Then two or three seconds of Tess and the flock, and one tap skips it. Quieten the bark ring when no sheep is in range, so the big effects belong to success.
+
+**W4. Menus.** The job map is a flat picture beside a painted 3D Tess, so it looks like two games. Give the map the same light and depth. Ease between screens instead of cutting. The four dogs' cards should feel like meeting a dog, not reading a table.
+
 **Claude's review of each job:** a clean copy, all 21 drives, the preview pictures, and one straight answer: better, no change, or worse. If it isn't better it comes back out.
 
 ### When Jay wakes you
