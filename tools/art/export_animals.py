@@ -69,6 +69,11 @@ def pack(name, joints):
     finish = read_array(mesh.attributes['Finish'].data, 'value', 1, np.int32)
     mask = np.isin(finish[:, 0], [140, 170])
     rgb[mask] = np.rint((gl(normal[mask]) + 1) * 127.5).astype('u1')
+    # A hand-painted iris plane stays centred as Tess turns her head. Older
+    # sculpts still project their gaze from the cornea's surface normals.
+    if 'Gaze' in mesh.attributes:
+        gaze = read_array(mesh.attributes['Gaze'].data, 'vector', 3)
+        rgb[mask] = np.rint((gaze[mask].clip(-1, 1) + 1) * 127.5).astype('u1')
     rgba = np.c_[rgb, finish].astype('u1')
     weights = np.zeros((len(xyz), len(joints)))
     columns = {g.index: joints.index(g.name) for g in dog.vertex_groups if g.name in joints}

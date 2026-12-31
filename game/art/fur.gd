@@ -34,11 +34,29 @@ const SKIN="""
 shader_type spatial;
 render_mode cull_back,diffuse_lambert_wrap;
 """ + PIGMENT + """
+uniform bool tess=false;
+uniform bool happy=false;
 varying vec3 turn;
-void vertex(){turn=COLOR.rgb*2.-1.;}
+void vertex(){
+	turn=COLOR.rgb*2.-1.;
+	// The tongue's Finish channel goes from 188 at the root to 221 at the tip.
+	if(happy && COLOR.a>.72 && COLOR.a<.88){
+		float t=clamp((COLOR.a*255.-188.)/33.,0.,1.);
+		VERTEX+=vec3(.002*t,.007+.008*t-.023*t*t*t*t,-.019*t);
+	}
+}
 // The cornea sits inside a sculpted almond opening. Keep the warm iris
-// in shade under the upper lid. One small reflection follows the camera.
+// in shade under the upper lid. Tess has a painted catchlight above the pupil.
 vec3 eye_paint(vec3 d,float side,vec3 n,out float shine){
+	if(tess){
+		vec2 uv=d.xy*1.76;
+		float r=length(uv);
+		float ring=smoothstep(.50,.62,r)*(1.-smoothstep(.85,1.02,r));
+		vec3 brown=mix(vec3(.596,.394,.245),vec3(.204,.121,.083),smoothstep(-.80,.36,uv.y));
+		shine=1.-smoothstep(.129,.25,length(uv-vec2(-.26,.32)));
+		shine+=.47*(1.-smoothstep(.052,.109,length(uv-vec2(.31,-.34))));
+		return mix(vec3(.028,.021,.029),brown,ring);
+	}
 	vec3 axis=normalize(vec3(.39*side,.065,-.92));
 	float angle=1.-clamp(dot(d,axis),-1.,1.);
 	float iris=smoothstep(.054,.083,angle)*(1.-smoothstep(.17,.24,angle));
@@ -61,11 +79,17 @@ void fragment(){
 			ALBEDO=pigment(c,NORMAL,VIEW,mat3(VIEW_MATRIX)*sunlight,length(VERTEX));
 			EMISSION=ALBEDO*.105;
 		}
+	}else if(tess && kind>.72){
+		ALBEDO=c;
+		EMISSION=c*.23;
 	}else if(kind>.5){
 		float shine;
-		ALBEDO=eye_paint(normalize(turn),kind>.6?1.:-1.,NORMAL,shine);
+		ALBEDO=eye_paint(tess?turn:normalize(turn),kind>.6?1.:-1.,NORMAL,shine);
 		EMISSION=ALBEDO*.25+vec3(shine*.9);
 		ROUGHNESS=.3;
+	}else if(tess && kind<.28){
+		// Recessed nostrils stay dark even in full sun.
+		ALBEDO=c;
 	}else{
 		// Damp leather.
 		ALBEDO=c*.91;
@@ -233,6 +257,17 @@ func prepare_play(id:String,quality:int):
 	var dog:=unpack(id)
 	for step in 3: locks(dog,play_count(dog.count,quality,step))
 
+# The four dogs share the same AnimationPlayer clips. A temporary pose after
+# mixing gives just Tess a relaxed pant in portraits, including after a win.
+class Pant extends SkeletonModifier3D:
+	func _process_modification():
+		var rig:=get_skeleton()
+		var jaw:=rig.find_bone("jaw")
+		if rig.get_bone_pose_rotation(jaw).x>-.206:
+			rig.set_bone_pose_rotation(jaw,Quaternion(Vector3.RIGHT,-.415))
+
+var pant:Pant
+
 func dress(actor:Node3D,id:String,quality:int,relief:=0,close:=false):
 	var body:MeshInstance3D
 	for part in actor.find_children("*","MeshInstance3D",true,false):
@@ -242,6 +277,13 @@ func dress(actor:Node3D,id:String,quality:int,relief:=0,close:=false):
 	if skin_material==null:
 		skin_material=ShaderMaterial.new()
 		skin_material.shader=shader("skin",SKIN)
+	var happy:=id=="tess" and close
+	if happy and not is_instance_valid(pant):
+		pant=Pant.new()
+		body.get_node(body.skeleton).add_child(pant)
+	if is_instance_valid(pant): pant.active=happy
+	skin_material.set_shader_parameter("tess",id=="tess")
+	skin_material.set_shader_parameter("happy",happy)
 	skin_material.set_shader_parameter("drawn",drawn)
 	skin_material.set_shader_parameter("sunlight",sunlight)
 	if body.material_override!=skin_material: body.material_override=skin_material
