@@ -1,8 +1,9 @@
 name: Film recorded drives
 on:
   push:
-    branches: [work/fields]
-    paths: ['tools/art/film.sh', 'tools/art/film.gd', '.github/workflows/film.yml', 'game/art/paddock/wild.gd', 'assets/dogs.bank']
+    branches: [work/fields, 'sample/*']
+    paths: ['tools/art/film.sh', 'tools/art/film.gd', '.github/workflows/film.yml', 'game/art/**', 'game/core/**', 'game/ui/**', 'content/**', 'assets/**']
+concurrency: {group: "film-${{ github.ref_name }}", cancel-in-progress: false}
 permissions:
   contents: read
 jobs:

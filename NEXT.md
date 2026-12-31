@@ -67,6 +67,14 @@ Judge it on film, not stills. If it only looks good paused, it isn't done.
 - **Good:** a player turns a bolter within a couple of tries, and wants another go. **Too much:** it feels like punishment, or a child can't finish. Finishing always earns a star.
 - Film the before and after drive at phone size and say which you would rather play, and why.
 
+**Checks on the samples.** Sample branches now run the full campaign and film the recorded drives, like `work/fields`. Before, they only got pictures.
+
+**Better testing without people (Claude's jobs, from tonight's research).** Do these only when no review is waiting.
+1. **Motion check.** Measure jumps in the camera, Tess and the sheep on every tick of a recorded drive, and flicker between film frames. Compare with the last good build. Stills and AI eyes both miss this.
+2. **Beginner players.** Every drive today is a perfect run. Add bots that react late, overshoot, bark too much or wander off. Report how many finish, how long they take, where they get stuck and how long nothing happens.
+3. **Blind before and after.** The reviewer sees two unlabelled films and picks one before knowing which is new.
+4. **Real phones.** Firebase Test Lab can run an Android build on real devices. It needs Jay's Google account, so it waits for him.
+
 **Claude's review of each job:** a clean copy, all 21 drives, the preview pictures, and one straight answer: better, no change, or worse. If it isn't better it comes back out.
 
 ### When Jay wakes you
