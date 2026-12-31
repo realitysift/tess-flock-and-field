@@ -11,6 +11,27 @@ One game, built together on `work/fields`. Read "Read this first" in `AGENTS.md`
 
 **The smaller Fields** is Village Farm (3 jobs), Mereworth Meadows (3 jobs), The Humps and Mud Slide. No new modes or levels until it is live. Jay has asked for the game to be much more fun, so Master 2 may add to how the eight launch levels play.
 
+### Tonight, 31 December: make it fun
+Jay: it's most of the way there, but it's missing the fun. **For tonight this comes before M1.D, M1.3 and R1.** Claude plans and reviews. Astra builds. One small job at a time, each pushed and working before the next.
+
+**What's wrong.** Once the sheep are bunched, nothing surprises you until the pen. Breakaway fixes that with sheep that bolt, a flow bar and music that builds, and Jay loves it. The main jobs have none of it.
+
+| Job | Who | What a player will feel | State |
+|---|---|---|---|
+| F0 | Jay | Plays the preview and says what's missing. **His notes beat everything below** | Playing now |
+| F1 | Astra | **Market Garden only.** Two or three sheep bolt during the drive, and good herding fills the flow bar and lifts the music | Ready. Wait for Claude's go |
+| F2 | Astra | Same for Meadow Gate, then Mereworth's three jobs, each with its own rhythm. First Paddock stays calm for learning | After Claude reviews F1 |
+| F3 | Astra | Sheep with character: a bold one that leads, a nervous one that bolts first, a stubborn one that needs a bark. You can tell them apart by how they move | After F2 |
+| F4 | Astra | The gate and the win: each sheep through builds on the last, then a short happy finish. One tap skips it | After F3 |
+
+**How to start F1.** Bolting and flow switch on with a `"breakaway"` entry in the level file (`setup` in `flock.gd`, then `breakaway.gd`). Breakaway uses `first 3.5, most 8, gap 6, least 4, run 5` for 15 sheep. Market Garden has 8, and they start scattered, so try fewer bolts and a later first one. A bolt needs a bunch of three or more, so gathering stays calm by itself.
+- For these jobs you may change that entry, the tutorial line, the star times and the recorded drives of the level you are on. Everything else under "Rules" still stands.
+- Re-record that level's walking and flat-out wins. Never loosen a check to pass.
+- **Good:** a player turns a bolter within a couple of tries, and wants another go. **Too much:** it feels like punishment, or a child can't finish. Finishing always earns a star.
+- Film the before and after drive at phone size and say which you would rather play, and why.
+
+**Claude's review of each job:** a clean copy, all 21 drives, the preview pictures, and one straight answer: more fun, no change, or worse. If it isn't more fun it comes back out.
+
 ### When Jay wakes you
 He may only say "wake up" or "go". That is the whole instruction. Do not ask him what to do next.
 1. Pull `work/fields` and read this page. If a check is red, fix that first.
