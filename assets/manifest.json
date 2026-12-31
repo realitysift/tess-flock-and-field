@@ -171,10 +171,10 @@
           "loop": true
         }
       },
-      "sha256": "c223820d0444e49064b0faffc832017b2827cf09f1bf04b13573fc63fcfd9146",
+      "sha256": "f0074a9d7218e316c66310a0f83b7670912c102bc03d6415a715d30bdb50fe84",
       "bank": {
         "path": "assets/dogs.bank",
-        "sha256": "ebc4c52fda77e3fff158f2f61cda71ff2002b89483e9dda8f930ce3e820ee8d1"
+        "sha256": "59357ab6cff3201717f4f7ab6cb88fe3644d3e378c8902789ba3bdca9e3dd506"
       }
     }
   ],

@@ -42,7 +42,7 @@ void vertex(){
 	// The tongue's Finish channel goes from 188 at the root to 221 at the tip.
 	if(happy && COLOR.a>.72 && COLOR.a<.88){
 		float t=clamp((COLOR.a*255.-188.)/33.,0.,1.);
-		VERTEX+=vec3(.002*t,.007+.008*t-.023*t*t*t*t,-.019*t);
+		VERTEX+=vec3(.006*t*t,.007+.010*t-.027*t*t*t*t,-.027*t+.010*t*t*t*t);
 	}
 }
 // The cornea sits inside a sculpted almond opening. Keep the warm iris
@@ -80,8 +80,14 @@ void fragment(){
 			EMISSION=ALBEDO*.105;
 		}
 	}else if(tess && kind>.72){
-		ALBEDO=c;
-		EMISSION=c*.23;
+		// Red stores the signed position across the curved tongue. Let the
+		// centre groove fade before the rounded tip and into the mouth.
+		float across=abs(turn.r);
+		float t=clamp((kind*255.-188.)/33.,0.,1.);
+		float crease=(1.-smoothstep(.025,.16,across))*smoothstep(.24,.56,t)*(1.-smoothstep(.86,1.,t));
+		vec3 rose=vec3(.50+.23*smoothstep(.04,.67,t),c.gb);
+		ALBEDO=rose*(1.-.33*crease-.17*smoothstep(.62,1.,across));
+		EMISSION=ALBEDO*.23;
 	}else if(kind>.5){
 		float shine;
 		ALBEDO=eye_paint(tess?turn:normalize(turn),kind>.6?1.:-1.,NORMAL,shine);

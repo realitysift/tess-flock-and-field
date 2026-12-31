@@ -74,6 +74,12 @@ def pack(name, joints):
     if 'Gaze' in mesh.attributes:
         gaze = read_array(mesh.attributes['Gaze'].data, 'vector', 3)
         rgb[mask] = np.rint((gaze[mask].clip(-1, 1) + 1) * 127.5).astype('u1')
+    # Keep the source paint intact. The shader uses the packed red channel
+    # to shade the crease across the tongue independently of its pose.
+    if 'TongueWidth' in mesh.attributes:
+        across = read_array(mesh.attributes['TongueWidth'].data, 'value', 1)[:, 0]
+        tongue = (finish[:, 0] >= 188) & (finish[:, 0] <= 221)
+        rgb[tongue, 0] = np.rint(across[tongue].clip(0, 1) * 255).astype('u1')
     rgba = np.c_[rgb, finish].astype('u1')
     weights = np.zeros((len(xyz), len(joints)))
     columns = {g.index: joints.index(g.name) for g in dog.vertex_groups if g.name in joints}
