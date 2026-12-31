@@ -37,6 +37,15 @@ Jay, 21:19: he expects major improvements by morning in graphics, artwork, colou
 | W4 | Menus and the dog screen match the new look | After F4 |
 | Z | From 05:30: fix the three worst things. Nothing new. Finish with everything working | Last |
 
+**The bar, from Jay at 21:23: smooth, like a big studio made it.** That matters more to him than one matching style. In every job, look for these and fix them:
+- **Movement:** nothing snaps, pops, slides or stops dead. Starts, stops, turns and changes of pace blend. Tess has weight. The camera glides.
+- **Edges and surfaces:** no jagged edges, shimmer, hard triangles, flat patches or visible joins. Curves look curved.
+- **Light:** soft shadows, depth in the air, and animals that sit in the scene instead of on top of it.
+- **Frames:** steady beats pretty. An even 60 is the aim. Find what causes the dips to 49.
+- **Screens:** buttons, menus and changes of screen ease in and out. No hard cuts.
+
+Judge it on film, not stills. If it only looks good paused, it isn't done.
+
 **Smooth is part of the look.** Every job stays inside the limits in `ART.md`. If a picture costs frames on a phone, simplify it. Jay's Android dipped to 49 on 30 December and that cause is still unknown.
 
 **Bold enough?** Shrink before and after to 320 px. If the difference isn't obvious, it isn't finished.
@@ -46,8 +55,10 @@ Jay, 21:19: he expects major improvements by morning in graphics, artwork, colou
 - Still mid-job? Finish that and leave the next one alone. Nothing marked READY? Fix the weakest thing in the last job.
 - A job that needs two runs is fine. Leave it working at the end of each run.
 
-**Samples, not surprises.** Jay wants creative changes kept separate, to try in the morning. So every W and F job goes on the branch `sample/fun`, which is a copy of `work/fields` and builds its own playable link: https://realitysift.github.io/tess-flock-and-field/sample-fun/
-- Two good ways to do something? Make a second branch from it, such as `sample/fun-b`. No more than two extra samples tonight.
+**Samples, not surprises.** Jay wants creative changes kept separate, to try in the morning. Jay, 21:22: the one he opens in the morning is the same game, looking and feeling far better, with little else changed.
+- **`sample/fun` is that one.** W1 to W4, F4 and Z go here. Same levels, rules, controls and difficulty. It is a copy of `work/fields` with its own playable link: https://realitysift.github.io/tess-flock-and-field/sample-fun/
+- **`sample/bolt` is for new gameplay: F1, F2 and F3.** Branch it from the newest `sample/fun` when F1 starts, and merge `sample/fun` into it as that improves. Its link will be https://realitysift.github.io/tess-flock-and-field/sample-bolt/
+- No more samples than these two tonight.
 - `work/fields` gets plain fixes and this page only, so the preview stays as Jay knows it.
 
 **How to start F1, when it's marked READY.** Bolting and flow switch on with a `"breakaway"` entry in the level file (`setup` in `flock.gd`, then `breakaway.gd`). Breakaway uses `first 3.5, most 8, gap 6, least 4, run 5` for 15 sheep. Market Garden has 8, and they start scattered, so try fewer bolts and a later first one. A bolt needs a bunch of three or more, so gathering stays calm by itself.
@@ -55,6 +66,14 @@ Jay, 21:19: he expects major improvements by morning in graphics, artwork, colou
 - Re-record that level's walking and flat-out wins. Never loosen a check to pass.
 - **Good:** a player turns a bolter within a couple of tries, and wants another go. **Too much:** it feels like punishment, or a child can't finish. Finishing always earns a star.
 - Film the before and after drive at phone size and say which you would rather play, and why.
+
+**Checks on the samples.** Sample branches now run the full campaign and film the recorded drives, like `work/fields`. Before, they only got pictures.
+
+**Better testing without people (Claude's jobs, from tonight's research).** Do these only when no review is waiting.
+1. **Motion check.** Measure jumps in the camera, Tess and the sheep on every tick of a recorded drive, and flicker between film frames. Compare with the last good build. Stills and AI eyes both miss this.
+2. **Beginner players.** Every drive today is a perfect run. Add bots that react late, overshoot, bark too much or wander off. Report how many finish, how long they take, where they get stuck and how long nothing happens.
+3. **Blind before and after.** The reviewer sees two unlabelled films and picks one before knowing which is new.
+4. **Real phones.** Firebase Test Lab can run an Android build on real devices. It needs Jay's Google account, so it waits for him.
 
 **Claude's review of each job:** a clean copy, all 21 drives, the preview pictures, and one straight answer: better, no change, or worse. If it isn't better it comes back out.
 
