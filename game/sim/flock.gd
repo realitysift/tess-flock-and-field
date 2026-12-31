@@ -7,7 +7,12 @@ const CELL := 5.0
 const WOOL_CORE := 0.875
 const CONTACT_RANGE := 1.36
 const BARK_RANGE := 7.5
-const NIP_RANGE := 1.28
+const NIP_RANGE := 1.70
+# Chase, bark or nip and the flock runs. Walk quietly and it still walks.
+# A bark carries for a couple of seconds, so timing beats hammering it.
+const CHASE_AT:=5.3
+const FLOCK_PACE:=6.2
+const FLOCK_TOP:=6.9
 const TROT_AT:=1.75
 const RUN_AT:=3.65
 const SPRINT_AT:=5.55
@@ -20,6 +25,7 @@ class Animal:
 	var target := Vector2.ZERO
 	var yaw:float
 	var alert := 0.0
+	var hurry := 0.0
 	var impulse := Vector2.ZERO
 	var trait_scale := 1.0
 	var regroup := Vector2.ZERO
@@ -27,10 +33,30 @@ class Animal:
 	var escape_ticks:=0
 	var escape_axis:=Vector2.ZERO
 	var in_pen := false
-	var close:Array[Animal]=[]
+	# A steering sample depends on the nine cells around this animal.
+	# Keep indices for contacts so cached neighbours cannot form ref cycles.
+	var resting:=false
+	var slot:int
+	var cell:Vector2i
+	var sampled_p:=Vector2.INF
+	var sampled_v:=Vector2.ZERO
+	var close:Array[int]=[]
+	var avoid:=Vector2.ZERO
+	var centre:=Vector2.ZERO
+	var align:=Vector2.ZERO
+	var neighbours:=0
 	var state := "graze"
 	var speed := 0.0
+	# Only used where a level has mounds. Height above the grass, vertical
+	# speed, and ticks since leaving the ground.
+	var air := 0.0
+	var rise := 0.0
+	var flown := 0
 	var gait := "idle"
+	# Breakaway only. Running for it, which way, and ticks of running back.
+	var bolting:=false
+	var run:=Vector2.ZERO
+	var returning:=0
 	func _init(data:Dictionary):
 		id = str(data.get("id","tess"))
 		p = Vector2(data.p[0],data.p[1])
@@ -48,14 +74,20 @@ var pen_bounds:=Rect2()
 # Static field geometry only. Direct moving contacts still run every tick.
 const TILE:=3.0
 var occupied_tiles:={}
+var sight_tiles:={}
 var indexed_counts:=Vector2i.ZERO
 var bins := {}
 var neighbourhoods:={}
+var cache_groups:=false
+var max_pressure_sq:=0.0
+var changed:={}
+var refresh:={}
 var level:Dictionary
 var occupancy := {}
 var passed := {}
-var calm := 1.0
 var ticks := 0
+# The clock for stars. It waits for the player's first move.
+var clock := 0
 var dwell_ticks := 0
 var won := false
 var practice := false
@@ -64,8 +96,80 @@ var nip_wait := 0
 var action := ""
 var action_id := 0
 var last_action := -1000
-var disturbance := 0.0
 var path_length := 0.0
+# Crazy Fields. Round grassy humps as x, y, radius, height. The ordinary jobs
+# have none, and then nothing below changes a single movement.
+var mounds:Array[Vector4]=[]
+# Shallow ellipses packed as centre and inverse radii. Only the grip
+# changes. Gates, collisions and the flock's chosen direction still apply.
+var mud:Array[Vector4]=[]
+
+func wet(p:Vector2)->bool:
+	for patch in mud:
+		var offset:=Vector2((p.x-patch.x)*patch.z,(p.y-patch.y)*patch.w)
+		if offset.length_squared()<1.: return true
+	return false
+
+# Only a level with a "breakaway" entry has one. See breakaway.gd.
+var trouble
+
+var landing:=0.0
+var landed:=0
+const FALL:=7.0
+const CLEARS:=.55
+
+static func rise_at(hills:Array[Vector4],p:Vector2)->float:
+	var h:=0.0
+	for m in hills:
+		var d:=Vector2(m.x,m.y).distance_to(p)
+		if d<m.z: h+=m.w*(.5+.5*cos(PI*d/m.z))
+	return h
+
+func slope_at(p:Vector2)->Vector2:
+	var g:=Vector2.ZERO
+	for m in mounds:
+		var to:=p-Vector2(m.x,m.y)
+		var d:=to.length()
+		if d<m.z and d>.001: g-=to/d*(m.w*.5*PI/m.z*sin(PI*d/m.z))
+	return g
+
+# Fast over a crest and the ground falls away faster than she does. Returns
+# true on the tick a real jump comes down.
+func fly(a:Animal,prev:Vector2)->bool:
+	var g0:=rise_at(mounds,prev)
+	var g1:=rise_at(mounds,a.p)
+	var ground:=(g1-g0)/DT
+	if a.air<=0.0:
+		var next:=a.rise-FALL*DT
+		var above:=g0+next*DT-g1
+		if above>.0005 and a.speed>5.3:
+			a.air=above
+			a.rise=next*1.32+.55
+			a.flown=1
+		else: a.rise=ground
+		return false
+	a.rise-=FALL*DT
+	a.air+=a.rise*DT-(g1-g0)
+	a.flown+=1
+	if a.air>0.0: return false
+	a.air=0.0
+	a.rise=ground
+	return a.flown>14
+
+# She lands like a sack of spuds. Every sheep nearby jumps and bolts.
+func thump():
+	landed+=1
+	landing=5.5
+	for s in sheep:
+		var to:=s.p-dog.p
+		var d:=to.length()
+		if d>=landing or not unobstructed(dog.p,s.p): continue
+		s.impulse+=to.normalized()*(1.0-d/landing)*3.4
+		s.hurry=1.0
+		if s.air<=0.0:
+			s.air=.001
+			s.rise=lerpf(2.6,1.3,d/landing)
+			s.flown=1
 
 static func point(a:Array) -> Vector2:
 	return Vector2(a[0],a[1])
@@ -77,6 +181,9 @@ func setup(data:Dictionary) -> bool:
 	if data.get("version") != 1 or data.get("sheep",[]).is_empty() or data.get("pen",[]).size()<3:
 		return false
 	level=data
+	if data.has("breakaway"):
+		trouble=preload("res://game/sim/breakaway.gd").new()
+		trouble.setup(data.breakaway)
 	dog=Animal.new(data.dog)
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=int(data.seed)
@@ -88,7 +195,8 @@ func setup(data:Dictionary) -> bool:
 		seen[def.id]=true
 		var s:=Animal.new(def)
 		s.trait_scale=rng.randf_range(0.95,1.05)
-		s.scan_tick=sheep.size()%15
+		s.slot=sheep.size()
+		s.scan_tick=s.slot%15
 		sheep.append(s)
 	for def in data.fences:
 		walls.append(PackedVector2Array([point(def.a),point(def.b)]))
@@ -98,6 +206,9 @@ func setup(data:Dictionary) -> bool:
 		else: walls.append(ends)
 	for def in data.obstacles:
 		stones.append(Vector3(def.p[0],def.p[1],def.r))
+	for pool in data.get("mud",[]):
+		mud.append(Vector4(pool.p[0],pool.p[1],1./pool.r[0],1./pool.r[1]))
+	for def in data.get("mounds",[]): mounds.append(Vector4(def.p[0],def.p[1],def.r,def.h))
 	for pt in data.pen: pen.append(point(pt))
 	if absf(signed_area())<=1 or gaps.is_empty(): return false
 	index_field()
@@ -157,23 +268,40 @@ func joined(a:Vector2,b:Vector2)->bool:
 		if (w[0]==a and w[1]==b) or (w[0]==b and w[1]==a): return true
 	return false
 
-func mark_tiles(lo:Vector2,hi:Vector2):
+class Tile:
+	var rails:Array[PackedVector2Array]=[]
+	var rocks:Array[Vector3]=[]
+
+func mark_tiles(index:Dictionary,reach:float,lo:Vector2,hi:Vector2,wall:PackedVector2Array,rock:Vector3):
 	# Padded outward beyond the maximum static collision radius. Floor
 	# rather than truncate because all farms span negative coordinates.
-	var pad:=Vector2.ONE*(EWE+.01)
+	var pad:=Vector2.ONE*(reach+.01)
 	var start:=Vector2i(((lo-pad)/TILE).floor())
 	var end:=Vector2i(((hi+pad)/TILE).floor())
 	for x in range(start.x,end.x+1):
 		for y in range(start.y,end.y+1):
-			occupied_tiles[Vector2i(x,y)]=true
+			var key:=Vector2i(x,y)
+			if not index.has(key): index[key]=Tile.new()
+			var tile:Tile=index[key]
+			if wall.is_empty(): tile.rocks.append(rock)
+			else: tile.rails.append(wall)
 
 func index_field():
+	# Small flocks tend to move as one. Tracking still groups costs more there.
+	cache_groups=sheep.size()>=20
 	occupied_tiles.clear()
+	sight_tiles.clear()
+	for s in sheep: s.sampled_p=Vector2.INF
 	for wall in walls:
-		mark_tiles(wall[0].min(wall[1]),wall[0].max(wall[1]))
+		var lo:=wall[0].min(wall[1])
+		var hi:=wall[0].max(wall[1])
+		mark_tiles(occupied_tiles,EWE,lo,hi,wall,Vector3.ZERO)
+		mark_tiles(sight_tiles,CELL,lo,hi,wall,Vector3.ZERO)
 	for o in stones:
 		var c:=Vector2(o.x,o.y)
-		mark_tiles(c-Vector2.ONE*o.z,c+Vector2.ONE*o.z)
+		var radius:=Vector2.ONE*o.z
+		mark_tiles(occupied_tiles,EWE,c-radius,c+radius,PackedVector2Array(),o)
+		mark_tiles(sight_tiles,CELL,c-radius,c+radius,PackedVector2Array(),o)
 	indexed_counts=Vector2i(walls.size(),stones.size())
 	pen_bounds=Rect2(pen[0],Vector2.ZERO)
 	for v in pen: pen_bounds=pen_bounds.expand(v)
@@ -184,9 +312,17 @@ func signed_area() -> float:
 	return a*0.5
 
 func constrained(p:Vector2,r:float) -> Vector2:
-	if r<=EWE and indexed_counts==Vector2i(walls.size(),stones.size()) and not occupied_tiles.has(Vector2i((p/TILE).floor())):
-		return p
-	return solve_contacts(p,r)
+	if r>EWE or indexed_counts!=Vector2i(walls.size(),stones.size()): return solve_contacts(p,r)
+	var tile:Tile=occupied_tiles.get(Vector2i((p/TILE).floor()))
+	if tile==null: return p
+	# Test only shapes that could cause the first correction. After any
+	# hit, restart with the full solver: a corner can push into a new tile.
+	for wall in tile.rails:
+		if Geometry2D.get_closest_point_to_segment(p,wall[0],wall[1]).distance_squared_to(p)<r*r:
+			return solve_contacts(p,r)
+	for o in tile.rocks:
+		if Vector2(o.x,o.y).distance_squared_to(p)<(r+o.z)*(r+o.z): return solve_contacts(p,r)
+	return p
 
 func solve_contacts(p:Vector2,r:float)->Vector2:
 	# Displacement bounded by 0.125 m per fixed tick, always smaller than radius.
@@ -203,14 +339,32 @@ func solve_contacts(p:Vector2,r:float)->Vector2:
 	return p
 
 func unobstructed(a:Vector2,b:Vector2) -> bool:
-	for w in walls:
+	# Frequent short sight lines across the pen mouth cannot touch shapes
+	# farther than CELL from their start tile. Keep the exact segment tests.
+	var rails:=walls
+	var rocks:=stones
+	if a.distance_squared_to(b)<=CELL*CELL and indexed_counts==Vector2i(walls.size(),stones.size()):
+		var tile:Tile=sight_tiles.get(Vector2i((a/TILE).floor()))
+		if tile==null: return true
+		rails=tile.rails
+		rocks=tile.rocks
+	for w in rails:
 		if Geometry2D.segment_intersects_segment(a,b,w[0],w[1])!=null: return false
-	for o in stones:
+	for o in rocks:
 		var c:=Vector2(o.x,o.y)
 		if Geometry2D.get_closest_point_to_segment(c,a,b).distance_squared_to(c)<o.z*o.z: return false
 	return true
 
 func advance_dog(axis:Vector2,sprint:bool,focus:bool):
+	if dog.air>0.0:
+		# No steering in mid air. She sails on, over any sheep in the way.
+		var from:=dog.p
+		dog.p=constrained(from+dog.v*DT,DOG)
+		dog.v=(dog.p-from)/DT
+		dog.speed=dog.v.length()
+		path_length+=dog.p.distance_to(from)
+		if fly(dog,from): thump()
+		return
 	var strength:=minf(axis.length(),1.0)
 	var prev:=dog.p
 	var speed:=strength*(1.05 if focus else SPEEDS.run)
@@ -220,6 +374,8 @@ func advance_dog(axis:Vector2,sprint:bool,focus:bool):
 		var slack:=1.0-strength
 		speed=SPEEDS.sprint*(1.0-slack*slack*slack)
 	speed*=traits.speed
+	if trouble!=null: speed*=trouble.boost()
+	if not mounds.is_empty() and axis!=Vector2.ZERO: speed*=clampf(1.0-slope_at(dog.p).dot(axis.normalized())*.35,.8,1.0)
 	if strength>0.001:
 		var desired:=atan2(-axis.x,-axis.y)
 		var turn:=lerpf(10.5,3.6,clampf(dog.speed/7.5,0,1))
@@ -228,15 +384,23 @@ func advance_dog(axis:Vector2,sprint:bool,focus:bool):
 	# Paws grip at a walk. Near a gallop her weight carries on, about 1 g
 	# on grass, so she skids out of a stop and swings wide in a sharp turn.
 	var grip:=lerpf(23.0,10.5,smoothstep(3.0,6.0,dog.speed))
-	dog.v=dog.v.move_toward(dog.forward()*speed,(grip if speed<dog.speed else 14.5)*DT)
+	var traction:=grip if speed<dog.speed else 14.5
+	if not mud.is_empty() and wet(prev):
+		# Keep a little bite when setting off. At speed the paws can
+		# turn well before momentum carries her round the bend.
+		traction=lerpf(9.,2.85,smoothstep(.6,4.,dog.speed))
+	dog.v=dog.v.move_toward(dog.forward()*speed,traction*DT)
 	var p:=constrained(prev+dog.v*DT,DOG)
 	for s in sheep:
 		if s.p.distance_squared_to(p)<(DOG+EWE)*(DOG+EWE):
 			p=constrained(s.p+(p-s.p).normalized()*(DOG+EWE),DOG)
+	# Landing on top of a sheep nudges them apart instead of firing them off.
+	if not mounds.is_empty() or not mud.is_empty(): p=prev+(p-prev).limit_length(.125)
 	dog.p=p
 	dog.v=(p-prev)/DT
 	dog.speed=dog.v.length()
 	path_length+=p.distance_to(prev)
+	if not mounds.is_empty(): fly(dog,prev)
 	dog.gait="crouch" if focus and dog.speed<=SPEEDS.crouch*1.65 else ("idle" if dog.speed<0.055 else ("walk" if dog.speed<TROT_AT else ("trot" if dog.speed<RUN_AT else ("run" if dog.speed<SPRINT_AT else "sprint"))))
 	dog.state="brake" if strength<0.01 and dog.speed>0.1 else dog.gait
 
@@ -261,34 +425,53 @@ func actions(bark:bool,nip:bool):
 	action=""
 	if bark and not bark_wait:
 		action="bark"
-		bark_wait=66
+		bark_wait=48
 		for s in sheep:
 			var to:=s.p-dog.p
 			if to.length()<BARK_RANGE*traits.bark and unobstructed(dog.p,s.p):
 				s.impulse+=to.normalized()*(1.0-to.length()/(BARK_RANGE*traits.bark))*3.0
+				s.hurry=1.0
 	elif nip and not nip_wait:
 		var s:=nip_target()
 		if s!=null:
-			s.impulse=(s.p-dog.p).normalized()*1.85
-			nip_wait=90
+			s.impulse=(s.p-dog.p).normalized()*3.4
+			s.hurry=1.0
+			# One bolts and the ewes beside it go too.
+			for other in sheep:
+				if other!=s and other.p.distance_squared_to(s.p)<16.0 and unobstructed(other.p,s.p): other.hurry=maxf(other.hurry,.75)
+			nip_wait=45
 			action="nip"
 	if action!="":
-		if ticks-last_action<170: disturbance+=0.11
 		action_id+=1
 		last_action=ticks
 
 func grid():
+	var rebuild:=bins.is_empty()
+	changed.clear()
+	refresh.clear()
+	for s in sheep:
+		var k:=Vector2i((s.p/CELL).floor())
+		var penned:=occupancy.has(s.id)
+		if k!=s.cell:
+			# Both the cell left behind and the new group must resample.
+			rebuild=true
+			changed[s.cell]=true
+			s.cell=k
+		if cache_groups and (s.sampled_p!=s.p or s.sampled_v!=s.v or s.in_pen!=penned):
+			changed[k]=true
+			s.sampled_p=s.p
+			s.sampled_v=s.v
+		s.in_pen=penned
+	# Membership and ordering stay identical until a cell boundary is crossed.
+	if not rebuild: return
 	bins.clear()
 	neighbourhoods.clear()
 	for s in sheep:
-		var k:=Vector2i((s.p/CELL).floor())
-		if not bins.has(k): bins[k]=[]
-		bins[k].append(s)
-		s.in_pen=occupancy.has(s.id)
+		if not bins.has(s.cell): bins[s.cell]=[]
+		bins[s.cell].append(s)
 
-# Camera-independent candidates for this immutable steering pass. Only
-# occupied cells expand. Keep x,y traversal and stable IDs in exactly
-# the order used by the solver to avoid changing floating-point sums.
+# Camera-independent candidates. Keep x,y traversal and stable IDs in
+# exactly the order used by the solver to preserve floating-point sums.
 func local_group(cell:Vector2i)->Array:
 	var group=neighbourhoods.get(cell)
 	if group!=null: return group
@@ -299,6 +482,17 @@ func local_group(cell:Vector2i)->Array:
 			if bin!=null: result.append_array(bin)
 	neighbourhoods[cell]=result
 	return result
+
+func needs_sample(cell:Vector2i)->bool:
+	if not cache_groups or changed.has(cell): return true
+	if refresh.has(cell): return refresh[cell]
+	for x in range(cell.x-1,cell.x+2):
+		for y in range(cell.y-1,cell.y+2):
+			if changed.has(Vector2i(x,y)):
+				refresh[cell]=true
+				return true
+	refresh[cell]=false
+	return false
 
 # A stationary ewe driven into two meeting rails cannot go farther
 # from Tess on the direct line. Choose a clear flank once, then travel
@@ -330,8 +524,8 @@ func flank(s:Animal,away:Vector2)->Vector2:
 		return lane
 	return Vector2.ZERO
 
-func steer(s:Animal,focus:bool):
-	var cell:=Vector2i((s.p/CELL).floor())
+func sample_group(s:Animal,group:Array):
+	s.close.clear()
 	var avoid:=Vector2.ZERO
 	var align:=Vector2.ZERO
 	var centre:=Vector2.ZERO
@@ -339,20 +533,37 @@ func steer(s:Animal,focus:bool):
 	# Most bodies in the nine cells fall outside the five-metre circle.
 	# Reject those before allocating the directional difference.
 	var start:=s.p
-	for other:Animal in local_group(cell):
+	for other:Animal in group:
 		var pos:=other.p
 		var d2:=start.distance_squared_to(pos)
 		if d2>25.0 or other==s: continue
 		var diff:=start-pos
 		# Wool still occupies space on both sides of the rail. Keep
 		# the contact floor, but never seek a flockmate through it.
-		if d2<CONTACT_RANGE*CONTACT_RANGE: s.close.append(other)
+		if d2<CONTACT_RANGE*CONTACT_RANGE: s.close.append(other.slot)
 		if s.in_pen!=other.in_pen and not unobstructed(s.p,other.p): continue
 		if d2<1.65*1.65:
 			avoid+=diff.normalized()*(1.65-sqrt(d2))*2.2
 		centre-=diff
 		align+=other.v
 		neighbours+=1
+	s.avoid=avoid
+	s.centre=centre
+	s.align=align
+	s.neighbours=neighbours
+
+func steer(s:Animal,focus:bool):
+	if s.bolting or s.returning>0 or needs_sample(s.cell):
+		sample_group(s,local_group(s.cell))
+	elif s.resting and s.hurry==0 and s.impulse==Vector2.ZERO and s.p.distance_squared_to(dog.p)>max_pressure_sq:
+		# Still the same zero target. Bark and nip wake the animal above,
+		# and move_ewe still resolves any contact in the original order.
+		return
+	s.resting=false
+	if (s.bolting or s.returning>0) and trouble.steer(self,s): return
+	var centre:=s.centre
+	var align:=s.align
+	var neighbours:=s.neighbours
 	var away:=s.p-dog.p
 	var distance:=away.length()
 	var direction:=away.normalized()
@@ -362,12 +573,14 @@ func steer(s:Animal,focus:bool):
 	if distance<radius and unobstructed(s.p,dog.p):
 		pressure=(1.0-distance/radius)*(0.7 if focus else 1.0)*(1.0+approach*0.15)
 	s.alert=move_toward(s.alert,minf(1,pressure+s.impulse.length()*0.35),DT*(2.0 if pressure>s.alert else 0.52))
+	if dog.speed>CHASE_AT and pressure>.04 and approach>1.5: s.hurry=move_toward(s.hurry,1.0,DT*3.0)
+	else: s.hurry=move_toward(s.hurry,0.0,DT*(1.6 if s.in_pen else .42))
 	var v:=direction*minf(5.5,pressure*5.4)+s.impulse
 	s.impulse*=0.925
 	if neighbours>0:
 		centre/=neighbours
 		align/=neighbours
-		v+=centre.limit_length(2.8)*lerpf(0.16,0.46,minf(1,s.alert*2.8+align.length()*0.45))
+		v+=centre.limit_length(2.8)*lerpf(0.16,0.46,minf(1,s.alert*2.8+align.length()*0.45))*(1.0+.7*s.hurry)
 		v+=align*0.24
 	# A scattered animal seeks the closest visible companion when disturbed.
 	# Spread long-range scans over ticks, keep the near field on the spatial grid.
@@ -382,7 +595,6 @@ func steer(s:Animal,focus:bool):
 				s.regroup=(other.p-s.p).normalized()
 		v+=s.regroup*minf(1.45,pressure*6+s.alert*2.0)
 	else: s.regroup=Vector2.ZERO
-	if s.alert>0.8 and approach>3.8: disturbance+=0.14*DT/sheep.size()
 	# A local gate steers only approaching animals already being driven across it.
 	for gap in gaps:
 		if pressure<.005: break
@@ -394,7 +606,7 @@ func steer(s:Animal,focus:bool):
 		var bearing:=towards.normalized()
 		var drive:=direction.dot(bearing)
 		if drive>.36 and towards.length_squared()>1.0 and unobstructed(s.p,mid):
-			var weight:=smoothstep(.36,.81,drive)*.72
+			var weight:=smoothstep(.36,.81,drive)*lerpf(.72,.92,s.hurry)
 			v=v.lerp(bearing*v.length(),weight)
 		if towards.length_squared()>55.0: continue
 		var tangent:Vector2=(gap[1]-gap[0]).normalized()
@@ -412,14 +624,20 @@ func steer(s:Animal,focus:bool):
 	if s.escape_ticks>0:
 		v=s.escape_axis*(2.55*s.trait_scale)
 		s.escape_ticks-=1
-	v+=avoid
+	if s.hurry>0.0 and s.alert>.05:
+		var pace:=v.length()
+		if pace>.3: v*=maxf(1.0,FLOCK_PACE*s.hurry/pace)
+	v+=s.avoid
+	# Sheep would rather go down a hump than up it.
+	if not mounds.is_empty() and v.length()>.3: v-=slope_at(s.p)*3.2
 	if s.alert>0.73: s.state="flight"
 	elif s.alert>0.14: s.state="drive"
 	elif v.length()>0.24: s.state="group"
 	elif s.alert>0.04: s.state="alert"
 	else: s.state="graze"
 	if pressure<0.001 and s.alert<0.03 and v.length()<0.22: v=Vector2.ZERO
-	s.target=v.limit_length(4.6*s.trait_scale)
+	s.target=v.limit_length(lerpf(4.6,FLOCK_TOP,s.hurry)*s.trait_scale)
+	s.resting=s.v==Vector2.ZERO and s.target==Vector2.ZERO and s.alert==0 and s.hurry==0 and s.impulse==Vector2.ZERO and s.escape_ticks==0
 
 # This is route guidance only. A drive around an open divider tip is
 # legitimate. A disconnected paddock beyond the same infinite line is not.
@@ -447,12 +665,16 @@ func passage_crossed(index:int,prev:Vector2,p:Vector2,forward:bool)->bool:
 
 func move_ewe(s:Animal):
 	var prev:=s.p
-	var p:=constrained(prev+s.v.move_toward(s.target,7.5*DT)*DT,EWE)
-	if p.distance_squared_to(dog.p)<(DOG+EWE)*(DOG+EWE):
+	var traction:=lerpf(7.5,13.0,s.hurry)
+	if not mud.is_empty() and wet(prev):
+		traction=lerpf(6.,2.25,smoothstep(.5,3.8,s.speed))
+	var p:=constrained(prev+s.v.move_toward(s.target,traction*DT)*DT,EWE)
+	if dog.air<CLEARS and p.distance_squared_to(dog.p)<(DOG+EWE)*(DOG+EWE):
 		p=constrained(dog.p+(p-dog.p).normalized()*(DOG+EWE),EWE)
 	# Do not crowd a neighbour stuck at a fence. Reject the inward component
 	# at the wool core while preserving tangential travel and wall clearance.
-	for neighbour in s.close:
+	for index in s.close:
+		var neighbour:=sheep[index]
 		var sep:=p-neighbour.p
 		if sep.length_squared()<WOOL_CORE*WOOL_CORE:
 			var q:=constrained(neighbour.p+sep.normalized()*WOOL_CORE,EWE)
@@ -461,16 +683,17 @@ func move_ewe(s:Animal):
 	# A later neighbour or a wall can undo a contact correction. If
 	# blocked, do not accept an inward step. Allow separation from an
 	# already tight spawn, without ejecting the animal on the first tick.
-	for neighbour in s.close:
+	for index in s.close:
+		var neighbour:=sheep[index]
 		if p.distance_squared_to(neighbour.p)+.000001<minf(WOOL_CORE*WOOL_CORE,prev.distance_squared_to(neighbour.p)):
 			p=prev
 			break
-	# The neighbour links are borrowed only for this tick.
-	s.close.clear()
+	if not mounds.is_empty() or not mud.is_empty(): p=prev+(p-prev).limit_length(.123)
 	if gaps.size()>1 and p!=prev: track_passage(s.id,prev,p)
 	s.p=p
 	s.v=(p-prev)/DT
 	s.speed=s.v.length()
+	if not mounds.is_empty(): fly(s,prev)
 	if s.speed>0.09: s.yaw=rotate_toward(s.yaw,atan2(-s.v.x,-s.v.y),DT*5.2)
 	s.gait=("run" if s.speed>2.0 else "walk") if s.speed>0.09 else ("alert" if s.alert>0.04 else "graze")
 
@@ -502,10 +725,15 @@ func score() -> bool:
 func step(axis:Vector2,sprint:=false,focus:=false,bark:=false,nip:=false) -> bool:
 	if won: return false
 	ticks+=1
+	if clock>0 or axis.length_squared()>.0001 or bark or nip: clock+=1
 	advance_dog(axis.limit_length(),sprint,focus)
 	actions(bark,nip)
+	if trouble!=null: trouble.advance(self)
+	# The largest trait draw is 1.05. Pad the bound for rounding and use
+	# actual dog speed, including displacement from contact corrections.
+	var reach:float=1.06*7.2*traits.gentle+dog.speed*.33
+	max_pressure_sq=reach*reach
 	grid()
 	for s in sheep: steer(s,focus)
 	for s in sheep: move_ewe(s)
-	calm=clampf(1.0-disturbance,0.0,1.0)
 	return score()

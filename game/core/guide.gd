@@ -38,10 +38,18 @@ func placement(point:Vector2,extent:Vector2,axis:Vector2)->Rect2:
 		origin=origin.lerp(size*.5,.14)
 	return Rect2()
 
-const INK:=Color("193b2e")
+const FACE=preload("res://assets/fonts/Poppins-Bold.ttf")
+const INK:=Color("492917")
+var tag:=StyleBoxFlat.new()
 const GOLD:=Color("ffdc82")
 const CREAM:=Color("fff7e5")
 func _ready():
+	tag.bg_color=INK
+	tag.set_corner_radius_all(18)
+	tag.set_border_width_all(2)
+	tag.border_color=Color("f7bf71")
+	tag.shadow_color=Color("39180588")
+	tag.shadow_size=3
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
@@ -66,7 +74,7 @@ func guide_to_gap(world)->bool:
 	return next_opening(world)<world.gaps.size()-1
 
 func show_plan()->bool:
-	return game.screen=="active" and game.profile.settings.hints and game.camera_pitch>.7 and game.sim.sheep.size()>=18
+	return game.screen=="active" and game.profile.settings.hints and game.camera_pitch>.7 and game.spread_out()
 
 func _draw():
 	if not game or game.screen!="active" or not game.profile.settings.hints: return
@@ -79,18 +87,18 @@ func _draw():
 	if show_plan() and plan.layout(world,game.yaw,size,reserved):
 		plan.paint(self,world,index)
 		reserved.append(plan.area.grow(12))
-	var farthest:float=-1.0
+	var nearest:=INF
 	var stray
 	for ewe in world.sheep:
 		if world.occupancy.has(ewe.id): continue
 		if world.passed.get(ewe.id,0)!=index: continue
 		var distance:float=ewe.p.distance_squared_to(world.dog.p)
-		if distance>farthest:
-			farthest=distance
+		if distance<nearest:
+			nearest=distance
 			stray=ewe
 	if not stray: return
 	var out:int=world.sheep.size()-world.occupancy.size()
-	if survey or out<=maxi(2,world.sheep.size()/4) or (world.ticks>240 and farthest>324):
+	if survey or out<=maxi(2,world.sheep.size()/4) or (world.ticks>240 and nearest>324):
 		pin(stray.p,1.18,CREAM,"Sheep",survey or out<=2)
 	if survey and not world.gaps.is_empty():
 		var gap=world.gaps[index]
@@ -113,21 +121,72 @@ func pin(p:Vector2,h:float,tint:Color,what:String,in_view:bool):
 		angle=dir.angle()
 		point=mid+dir*minf((mid.x-60)/maxf(absf(dir.x),.001),(.137*size.y)/maxf(absf(dir.y),.001))
 	var dist:float=game.sim.dog.p.distance_to(p)
-	var label:=what+"  "+str(roundi(dist))+" m"
-	var f:=ThemeDB.fallback_font
-	var span:=f.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x
-	var box:=placement(point,Vector2(span+18,30),Vector2.RIGHT.rotated(angle))
+	var label:=what+"  •  "+str(roundi(dist))+" m"
+	var f:=FACE
+	var span:=f.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,21).x
+	var box:=placement(point,Vector2(span+32,43),Vector2.RIGHT.rotated(angle))
 	if not box.has_area(): return
 	var anchor:=point.clamp(box.position,box.end)
+	# If the projection lands under a control, point from the free edge
+	# of the label. Never run a guide line through text or a touch target.
+	if not outside:
+		for area in reserved:
+			if area.grow(12).has_point(point):
+				angle=(point-anchor).angle()
+				outside=true
+				break
 	if not outside and anchor.distance_to(point)>14:
 		draw_line(anchor,point,INK,4.0,true)
 		draw_line(anchor,point,tint,1.6,true)
 		angle=(point-anchor).angle()
 	if outside:
 		point=anchor+Vector2.RIGHT.rotated(angle)*13.0
-	draw_rect(box,INK)
-	draw_string(f,box.position+Vector2(9,21),label,HORIZONTAL_ALIGNMENT_LEFT,-1,17,tint)
+	draw_style_box(tag,box)
+	draw_string(f,box.position+Vector2(16,29),label,HORIZONTAL_ALIGNMENT_LEFT,-1,21,tint)
 	var tri:=PackedVector2Array()
 	for q in [Vector2(9,0),Vector2(-4,6),Vector2(-4,-6)]: tri.append(point+q.rotated(angle))
 	draw_circle(point,11,INK)
 	draw_colored_polygon(tri,tint)
+
+# Preserve the particular landmark or group taught by each farm, even
+# on the shortest display. The first tip and the drive use the same
+# triggers as the longer lesson stored alongside the level.
+const LESSONS:={
+	"the_breakaway":["One will bolt! Get in front and bark.","Get behind them. Run to the gate."],
+	"the_humps":["Climb a hump.","Chase them to the gate."],
+	"first_paddock":["Walk to the gold ring.","Get behind them. Run to the gate."],
+	"market_garden":["Circle behind the stray.","Aim for the garden gate."],
+	"meadow_gate":["Find the strays.","Line up with the meadow gate."],
+	"hedge_bend":["Gather the stray.","Go around the hedge."],
+	"orchard_edge":["Bring the strays in.","Use the gap in the crop fence."],
+	"long_meadow":["Sweep the meadow for strays.","Aim for the middle gap."],
+	"orchard_rows":["Check each row for strays.","Follow the lane between trees."],
+	"the_turning_gate":["Gather the small groups.","Turn wide past the middle gate."],
+	"orchard_sweep":["Sweep the outer rows.","Line up in the clearing."],
+	"valley_gathering":["Bring them together in the middle.","Line up with the pen."],
+	"streamside_drive":["Follow the grass by the stream.","Aim for the first gap."],
+	"hill_and_hollow":["Find the small group by the gap.","Leave room to turn."],
+	"downland_drive":["Sweep the edges first.","Aim for the wide opening."],
+	"chalk_ridge":["Gather the outer groups.","Guide them over the ridge."],
+	"three_gate_trial":["Start with the few by the rail.","Leave room between the rails."],
+	"woodland_margin":["Look behind the trees.","Take one group past the trees."],
+	"estate_roundup":["Gather them by the avenue.","Turn one side into the avenue."],
+	"golden_hill":["Pick a terrace to start on.","Turn on the level ground."],
+	"marsh_patrol":["Use the crossing in the middle.","Guide them along the ditch."],
+	"ditchside_gathering":["Clear the far field first.","Follow the ditch to the crossing."],
+	"tess_grand_trial":["Choose a field to start in.","Bunch them up before each crossing."]
+}
+
+func short_tip(job:String,lesson:Dictionary)->String:
+	match lesson.trigger:
+		"look": return "Drag on the right to look."
+		"release": return "Circle wide to gather them."
+		"focus": return "Hold Focus for tight turns."
+		"approach":
+			if lesson.id=="approach": return "Run at the sheep!"
+		"bark": return "Bark! They all run."
+		"leap": return "Sprint over a hump!"
+		"thump": return "Land next to the sheep!"
+		"nip": return "Nip a slow one to make it bolt."
+	if LESSONS.has(job): return LESSONS[job][int(lesson.trigger in ["gate","approach"])]
+	return lesson.text

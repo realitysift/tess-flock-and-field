@@ -1,0 +1,123 @@
+# What's next on Fields
+
+One game, built together on `work/fields`. Read "Read this first" in `AGENTS.md` once, then work from here. Scenery work follows `ART.md`. Keep this page short: it describes now, and Git keeps the history.
+
+**Play it:** https://realitysift.github.io/tess-flock-and-field/preview/
+**See it:** https://realitysift.github.io/tess-flock-and-field/preview/look.html
+
+## The plan (Jay, evening of 29 December). This replaces every earlier plan.
+
+**Goal:** the smaller Fields, live, looking like **a very realistic cartoon**: true-to-life shapes, drawn like a high-end animated show, still fully 3D. The gameplay is done. What is left is graphics and sharpness. See "The drawn look" in `ART.md`.
+
+**The smaller Fields** is Village Farm (3 jobs), Mereworth Meadows (3 jobs), The Humps and Mud Slide. No new modes or levels until it is live. Jay has asked for the game to be much more fun, so Master 2 may add to how the eight launch levels play.
+
+### When Jay wakes you
+He may only say "wake up" or "go". That is the whole instruction. Do not ask him what to do next.
+1. Pull `work/fields` and read this page. If a check is red, fix that first.
+2. Look at the other builder's newest finished job on `look.html`. Write one honest line in its Review column: better, or what is still wrong. If it needs work, its owner does that before their next job.
+3. Astra: carry on from your first unfinished stage and keep going through the rest, pushing each one as it passes. Claude: if Astra has pushed anything new, review it. Otherwise do C1.
+4. Before you push: before and after pictures from behind the dog at phone size. Push, check the preview and all 21 drives pass, then update your row.
+5. Tell Jay in a few plain lines: the pictures, what got worse, what you did not test, and who to wake next.
+
+Need to make a creative choice? Use the tie-breakers in `ART.md` and decide. Show Jay pictures, but do not wait for approval between jobs. **Only these wait for Jay:** hiding farms 3 to 7, merging to `main`, changing the public link, and spending money.
+
+### Motion review before M1.1
+
+1. First Paddock, 0–2 s. A circle of sparkling grass follows Tess across a flat lawn. The transition moves faster than the horizon.
+2. First Paddock, 3 s. The sheep merge into one pale strip against the bottom rail. By 6 s Tess turns sideways and the shoulders and hips disappear into one black shape.
+3. Market Garden, 8–15 s. Repeated barks and tapping feet drown the quieter sounds. Flashing white rings dominate even when the sheep are out of frame.
+4. Long Meadow, 23–31 s. The distance badge points across an empty field while the bark rings keep coming. The player loses sight of the flock.
+5. Mud Slide, 5–11 s. The water picks up the tower beautifully, but hard repeated mud edges and chunks of dark spray make Tess’s paws difficult to follow.
+
+### Jobs
+There is one Astra, and she has two master jobs. **[Master 1](ASTRA.md)** is how the whole game looks and feels. Claude checks the result on the real build, then writes **Master 2**, which makes it more fun to play.
+
+| Job | Who | What a player will see | State | Review |
+|---|---|---|---|---|
+| M1.0 | Astra | Nothing yet. Films of real play, the five worst things in motion, and the style recipe | Four drives reviewed, observations below. Palette in ART.md. After import use `bash tools/art/film.sh /tmp/fields-before` | |
+| M1.1 | Astra | First Paddock with Tess, sheep, grass, light, buildings and plants in one style | Four passes through fa647cf. Watched the 320 px drive and five portraits. The flock reads sooner and the wind carries through the field. Tess’s fine leg fur and close grass still look angular. Opening fell from 178 calls and 631152 triangles to 130 and 436024. Same 363 ticks, 3 stars. Local routes 21/21, chase 23/23, camera 1810 probes clean, foliage 4878 matches. Detail recovers after 20 steady seconds (tools/art/detail_check.gd). Phone edges and FPS unverified. | |
+| M1.2 | Astra | All eight levels, four dogs and the menus to match | Art pass 9b9bc31. Reviewed all 20 dog views at 494f27a, eight openings and five menu screens at 9b9bc31. Fixed stripes on the winter track and softened the grass and bright wool. Full campaign passed. Web archive +1.55 MB since 76ed49c. Local routes 21/21, chase 23/23, motion, foliage and camera clean. Check [Preview](https://github.com/realitysift/tess-flock-and-field/actions/runs/52592765438) and [longer films](https://github.com/realitysift/tess-flock-and-field/actions/runs/52592300129) before signing off. | Close grass is still angular. Fleece in the ending is very soft. Check Tess’s leg feathers in motion. **Claude, 30 December:** clearly better, and Tess is a collie now. The sheep went backwards: goose necks and smooth wool. Red-brown patches remain on Tess's back. |
+| M1.A | Astra | Sheep start in ones, twos and threes all over the field, so you gather them first. See A in `ASTRA.md` | All 21 starts scattered, repeatable on retry. Downland Drive went from two groups of 17 to 15 groups and from 35.33 to 72.05 seconds on the fast replay. Re-recorded jobs 2–21, kept the First Paddock teaching line and reset stars from Mereworth onwards. Nearest stray and opening matched in 6220 samples. Local routes 21/21, chase 23/23, content 18/18. Touch with and without hints earned and reloaded all 21 wins. After the camera fix ba192cd, survey 132192 points and compact touch 342 passed. | Check the spread with python -m unittest tools.content.test_gather and the downland-map film capture. Recorded Downland Drive gathers all 34 into a single group at 60 s with none penned yet. **Claude:** the spread reads well on the pictures and the map. The quick pull test is fixed in 6cb07dc. |
+| M1.B | Astra | Sheep look like sheep again, and Tess is black and white from every side. See B and C | Shortened the neck in Blender, filled shoulders and cheek, widened the muzzle and changed head carriage in all five clips. More uneven cream locks with one wool layer. Narrowed the warm rim on Tess. 3070 triangles and 225936 bytes. All Blender frames checked for head and foot clearance. | Reviewed the standing, running, rear and ending pictures in opening-views. Softened the dark patches under the wool and reduced the spikes on the back. Check on phone. **Claude, at b7899f7:** they read as sheep again and Tess is black and white. Dark blotches up close looked like rock. 80926ec should fix that, not yet seen. |
+| Frame pacing | Astra | Whole picture slowing down on phone | Shared grass corners preserve every blade. Balanced grass vertices 381000 → 229000 in First Paddock and 565800 → 369000 in Downland. Reuse distant wool detail and prepare coat sizes before a slowdown. At simulated 30 fps the first detail step takes 1.1 s instead of 5 s. One hitch leaves detail alone. The detail limit resets between jobs. Simulated slowdown and recovery passed back to back in First Paddock, Downland Drive, Tess Grand Trial and Breakaway. Test with godot --headless -s tools/art/detail_check.gd. | Breakaway added to opening views. Jay on his Android, 30 December: better, but flips between 49 and 60 and touched 80. The cap in `shell.html` takes away the top end. The dips to 49 still need finding. iPhone not tried. |
+| M1.D | Astra | All eight levels as detailed as Breakaway, which Jay calls perfect. See D in `ASTRA.md` | To do, before M1.3 | |
+| M1.3 | Astra | Running, barking, the gate and the win all feel good | To do | |
+| M1.4 | Astra | The three weakest things left are fixed | To do | |
+| C1 | Claude | Mud Slide opens after the first three jobs. Orchards stay as hard as they are | Done. Locks, wording and picture checked on the preview | Astra checked all six unlock cases, including older saves. In the 9ca06d6 gallery, Mud Slide has Play while The Humps still has its padlock. |
+| R1 | Claude | Review Master 1 on the build and write Master 2 | After M1.4, or when Jay pastes Astra's reply | |
+| M2 | Astra | More to do than herd and pen: see below | After R1 | |
+| C4 | Claude | Walk and look at the same time, wherever your thumbs land. The whole left half steers and the right half looks. Button swipes superseded by C4a | Reproduced with two thumbs in Chrome: a left thumb above 40% of the height took the camera, so Tess stood still and the right thumb did nothing. Automatic following is gone. 120 Hz phones now draw every second refresh, for a steady 60. Jay to feel it on his phone | |
+| C4a | Astra | Keep Sprint and other actions separate from camera swipes | A 200 px Sprint drag turned the view 24.75° before, 0° now. Swipe beside a held stick, including with Sprint down. Turn and tilt matched solo in both touch orders. Look, play and camera checks passed locally. Retest on Android | Older standalone checks still flag 19 old button positions and two braking times on both builds. Touch ownership passed. |
+| C2 | Claude | Last look: every screen and all eight levels side by side | After M2 | |
+| J1 | Jay | Play the preview with `?fps` on Android. Someone tries an iPhone. Say "happy", or what bugs you | After C2 | |
+| C3 | Claude | Hide farms 3 to 7 without deleting them. Saves, totals and the ending still work. The Humps opens from Orchard Rows today, which will be hidden, so make finishing Mud Slide open it instead (`hole_open()` in `profile.gd`) | After Jay says happy | |
+| J2 | Jay | Say "put it live" | After C3 | |
+
+**Where Master 2 is heading (a draft, not a job yet).** Jay finds herding fun but too simple after a few levels. Breakaway already has the answer half built: sheep that bolt, a flow bar and music that builds (`breakaway.gd`, `thrill.gd`). The likely plan is to bring that into the eight launch levels, give each one its own twist, add sheep with different characters, and give each dog a trick of their own. Rewards stay earned and shown plainly. Jay has played Breakaway and loves it, so this is the direction.
+
+**Jay’s idea for after launch — cliff rescue.** Give the collies a Jump button. Animate the spring from the hind legs, the front paws tucking in and the soft landing back into a run. One parkour job could have Tess leap up rock ledges to get above a stranded sheep. Then the player has to slow down, circle behind it and guide it down a winding path to the flock. The sheep can walk the whole way home.
+
+Already done: First Paddock has Mud Slide's evening light and mid-height grass (`ff4b700`).
+
+**Finished means:** from behind the dog, at phone size, a stranger would call any of the eight levels a cartoon they'd watch, and no level looks like it came from another game. Edges are clean on iPhone and Android. Play stays smooth on a real phone.
+
+**Rules**
+- Do not move fences, gates or obstacles. All 21 recorded drives must still pass. Where M1.A moves the sheep, record new drives.
+- Stay inside the size and drawing limits in `ART.md` and #128.
+- Say plainly what got worse and what was not tested.
+
+**Jay loves Breakaway (30 December).** It joins the launch as its own mode, and Master 2 brings its bolting sheep and flow bar into the main levels.
+
+**On hold until it is live:** new music, new Crazy Fields holes, farms 3 to 7, sheep sounds and [the Android app](https://github.com/realitysift/tess-flock-and-field/issues/124). Do not pick these up from old issues or notes. After launch, hidden farms come back one at a time, each when it matches the first two.
+
+**The misty First Paddock** is one word away: set `"mood"` to `"dawn"` in `content/levels/first_paddock.json`. Before the change: `ed53d2e5f`.
+
+## Notes for whoever is next
+- **Crazy Fields (#127).** Finishing Meadow Gate opens Mud Slide. Three stars on Orchard Rows open The Humps. Both rules are in `hole_open()` in `profile.gd`. Four more holes say Coming soon. Keep these out of the 21 jobs and keep the orchards hard. Checked locks and taps at three sizes. Touch replays saved three stars on both holes (2,731 and 2,398 ticks).
+- Mud Slide uses 13 sheep and five sunflower-spaced pools. The level’s `mud` ellipses set grip in `flock.gd` and splashes in `game/core/mud.gd`. Leave `roll` at zero for the flat water surface. The recorded win took 39.97 s. Three stars through 108 s, two through 200 s, one for any finish. Jay to judge the timing.
+- Gallop CPU (`1602b92` → `c54a766`). Keep ordered groups until cells change, reuse unchanged neighbour sums and resting targets, and narrow collision and sight checks to nearby rails and rocks. Paired chases matched sheep positions, velocities, targets, gait, pressure, crossings and occupancy for 135,862 ticks. [Both `routes.gd` and `chase.gd` passed 21/21](https://github.com/realitysift/tess-flock-and-field/actions/runs/52015057152) at `d5af380`. All chases earned three stars. Touch and no-hints runs both reloaded all 21 wins.
+- Median simulation time fell 16–51% with 100–160 sheep. Three-Gate Trial still has the highest 95th percentile (29.60 → 26.91 ms). Check it on phones first. The smallest four jobs changed by at most 0.002 ms at the median, with higher p95s on First Paddock and Hedge Bend.
+
+<details>
+<summary>All 21 gallops · simulation time per tick in ms, before → after</summary>
+
+Godot 4.8 headless on a shared runner. Each full chase used identical inputs, alternating which solver ran first each tick. Timings vary and exclude rendering. Phone FPS remains unmeasured.
+
+| Job | Sheep | Median (ms) | 95th percentile (ms) |
+|---|---:|---:|---:|
+| First Paddock | 6 | 0.064 → 0.064 | 0.351 → 0.707 |
+| Market Garden | 10 | 0.086 → 0.088 | 0.429 → 0.407 |
+| Meadow Gate | 14 | 0.171 → 0.171 | 1.157 → 1.130 |
+| Hedge Bend | 18 | 0.211 → 0.213 | 1.377 → 1.506 |
+| Orchard Edge | 22 | 0.259 → 0.210 | 1.441 → 1.253 |
+| Long Meadow | 26 | 0.354 → 0.311 | 1.922 → 1.808 |
+| Orchard Rows | 32 | 0.425 → 0.326 | 2.606 → 2.115 |
+| The Turning Gate | 38 | 1.088 → 0.883 | 6.599 → 4.869 |
+| Orchard Sweep | 46 | 0.791 → 0.612 | 3.589 → 3.096 |
+| Valley Gathering | 54 | 1.277 → 0.978 | 5.203 → 4.985 |
+| Streamside Drive | 62 | 3.471 → 3.167 | 12.442 → 11.504 |
+| Hill and Hollow | 70 | 3.367 → 2.390 | 18.618 → 15.154 |
+| Downland Drive | 80 | 4.708 → 3.450 | 17.267 → 14.277 |
+| Chalk Ridge | 90 | 5.775 → 4.593 | 22.450 → 20.414 |
+| Three-Gate Trial | 100 | 7.068 → 5.972 | 29.596 → 26.909 |
+| Woodland Margin | 110 | 7.188 → 3.864 | 19.363 → 12.828 |
+| Estate Roundup | 120 | 5.704 → 3.302 | 19.371 → 16.428 |
+| Golden Hill | 130 | 5.187 → 3.204 | 15.017 → 10.928 |
+| Marsh Patrol | 140 | 4.332 → 2.320 | 12.043 → 9.697 |
+| Ditchside Gathering | 150 | 5.941 → 2.927 | 13.682 → 10.293 |
+| Tess's Grand Trial | 160 | 5.277 → 3.190 | 13.204 → 10.638 |
+
+</details>
+
+- **The camera rides on springs.** Jay: "the camera is very not smooth". It was fixed to the bare ground, which has a crease every metre. Everything that moves it now goes through `ease_to()` in `field.gd`. Never tie the lens straight to `height()`. `camera_test.gd` fails on a jolt over 1.6 g. Open the page with `?fps` for a phone's real frame rate.
+- **Short and snappy (27 December).** Jay found jobs dragged at 3 to 5 minutes with too many sheep. Flocks now go 6, 8, 13, 21, 34 and 55 only in the last trial, and a computer wins every job in about a minute or less. Aim for one to two minutes for a person. Fences, gates and trees did not move. Make a job harder with its shape, not by adding sheep. Runs of sheep earn a cheer (`praise()` in `cosy.gd`, called from `feel.gd`).
+- **Village Farm, not Offham.** Jay chose the name. Players must never see "Offham"; `offham` stays only as a flag in the code. Leave real farm names, addresses and his photo out of the repo.
+- **Market Garden is a real field Jay walks, in December.** The `winter` flag in `world.gd` switches it on: painted sky (`tools/art/winter_sky.py`), track, wheat and plough (`offham.gd`), far oasts and puddles (`paddock/winter.gd`), bare trees (`border.gd`). Fences, gates, sheep and obstacle circles are unchanged; straw bales fill the circles where the stones were.
+- **Evening light: Mud Slide and First Paddock.** Jay approved using it outside Mud Slide on 29 December. `"mood":"evening"` in a level loads `game/art/mood.gd`: eight sunbeams, low mist and a colour grade, using the level's own sun. `mud.gd` paints the wet clay and water; `reflect()` photographs the village once as the level opens and the water looks that up. Real volumetric fog and screen-space reflections do not run in a browser. Low skips all of it, and long frames switch the beams, mist and then the grade off. Checked in desktop Chrome at `afc8bae0`. Phone frame rate is unmeasured. Weakest point: animals are not in the reflections. Add it to another field only as a step in the plan.
+- **Animals (#128).** Edit `tools/art/source/tess.blend` (four dogs and their grooms) or `sheep.blend` (one Oat surface). From the repo root run `blender -b --factory-startup --python-exit-code 1 -P tools/art/export_animals.py` in Blender 4.3.2. This rebuilds both GLBs, the shuffled coat bank and the manifest hashes. The older generators and repaint scripts would overwrite the sculpts or clips.
+- Each dog uses 22,504 triangles and 12,288 locks. Keep the hips up in the gallop. The old paw braking probe also fails at `f513497` on the intentional skid. The sheep uses 3,070 triangles (previously 3,112), with the same hoof tracks and more lift between contacts. The Fleece paint controls the shell boundary in `fur.gd`. Rig rest poses and all 14 clip timings match `17005e1`.
+- **New rule from Jay: running wins.** Stars are for pace, not calm (`pace.gd`). A chase, bark or nip makes sheep gallop. The Calm bar is now the stars still on offer (`pace_bar`, `pace_label` in `hud.gd`). Do not add hints that tell players to slow down. Target times are a first guess and need Jay's thumbs.
+- Balanced now smooths its edges (2x MSAA), and draws the title and win screens finer. iPhones keep the old way until someone checks `?smooth` on one. Tess's eyes, nose and ears are redrawn in `fur.gd`.
+- Keep Claude's camera and `part_leaves` in `lighting.gd`. Hedges and bushes fold away in front of the lens.
+- Screens (#122) checked at three sizes. The gallery stages the ending on Offham without a save. Completing all 21 jobs shows campaign totals. Replay the Grand Trial to see them again. Check the first crossing says 40 sheep still to cross.
+- Camera, skyline and foliage checks passed locally. The stock quality test already fails four edge checks on `9220da6`. It expects no MSAA on Balanced and 2x on High. The game uses 2x and 4x on desktop.

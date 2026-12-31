@@ -20,6 +20,33 @@ static func campaign()->Array:
 		installed.sort_custom(func(a,b):return a.order<b.order)
 	return installed.duplicate()
 
+# Crazy Fields. A separate set, outside the 21 jobs and their unlock chain.
+static var silly:Array=[]
+static func crazy()->Array:
+	if silly.is_empty():
+		for name in DirAccess.get_files_at("res://content/crazy"):
+			if not name.ends_with(".json"): continue
+			var data=JSON.parse_string(FileAccess.get_file_as_string("res://content/crazy/"+name))
+			if data is Dictionary and data.has("order") and data.has("id"): silly.append(data)
+		silly.sort_custom(func(a,b):return a.order<b.order)
+	return silly.duplicate()
+
+# Mud Slide opens with the third job, so a new player meets something daft
+# early. The Humps still waits for three stars on Orchard Rows.
+static func hole_open(best:Dictionary,id:String)->bool:
+	if id=="the_humps": return best.get("orchard_rows",0)>=3
+	if id=="mud_slide": return best.has("meadow_gate") or best.has("the_humps")
+	return false
+
+# One-off jobs to try an idea out. Never part of the 21 jobs or Crazy Fields.
+static func trials()->Array:
+	var list:=[]
+	for name in DirAccess.get_files_at("res://content/trials"):
+		if not name.ends_with(".json"): continue
+		var data=JSON.parse_string(FileAccess.get_file_as_string("res://content/trials/"+name))
+		if data is Dictionary and data.has("id"): list.append(data)
+	return list
+
 func _init(path:="user://fields-v1.json"):
 	file=path
 	revision=FileAccess.get_sha256(file) if FileAccess.file_exists(file) else ""

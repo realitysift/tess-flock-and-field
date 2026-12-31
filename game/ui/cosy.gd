@@ -39,14 +39,17 @@ func _box_color(color:Color,radius:int=12)->StyleBoxFlat:
 		color=Color(.42*depth+.06,.24*depth+.03,.125*depth+.02,color.a)
 	var b:=super._box_color(color,radius)
 	b.border_color=Color("e0a75c8c")
+	if screen=="active":
+		b.bg_color.a*=.68
+		b.border_color.a*=.6
 	b.set_corner_radius_all(maxi(radius,16))
 	return b
 
 func _action_style(active:bool,glyph:=false)->StyleBoxFlat:
 	var b:=super._action_style(active,glyph)
-	b.bg_color=Color("e07a22") if active else Color("5a341cec")
-	b.border_color=BUTTER if active else Color("e6b46ecc")
-	b.shadow_color=Color("2a140a88")
+	b.bg_color=Color("e07a22") if active else Color("4a2c1aa8")
+	b.border_color=BUTTER if active else Color("f0d2a088")
+	b.shadow_color=Color("2a140a40")
 	return b
 
 func plank(color:Color,edge:Color,pressed:=false)->StyleBoxFlat:
@@ -68,6 +71,7 @@ func plank(color:Color,edge:Color,pressed:=false)->StyleBoxFlat:
 func _button(txt:String,parent:Node,callback:Callable,primary:=false)->Button:
 	var b:=super._button(txt,parent,callback,primary)
 	if screen=="active": return b
+	b.custom_minimum_size.y=88
 	var tone:=SUNSET if primary else PLANK
 	var edge:=SUNSET_EDGE if primary else PLANK_EDGE
 	b.add_theme_stylebox_override("normal",plank(tone,edge))
@@ -109,22 +113,40 @@ func sticker(tex:Texture2D,size_:float)->TextureRect:
 	return r
 
 func _rebuild()->void:
+	if local_page=="jobs":
+		_clear()
+		preload("res://game/ui/trail.gd").new().build(self)
+		return
 	if screen=="title" and local_page=="":
 		_clear()
 		front()
+		return
+	if local_page=="crazy":
+		_clear()
+		if ResourceLoader.exists("res://game/ui/crazy.gd"): load("res://game/ui/crazy.gd").new().build(self)
+		else: crazy()
 		return
 	if local_page=="dogs":
 		_clear()
 		kennel()
 		return
+	if local_page=="" and screen=="summary":
+		_clear()
+		homecoming()
+		return
+	if local_page=="" and screen in ["paused","results"]:
+		_clear()
+		intermission()
+		return
 	super._rebuild()
 	trim()
-	if screen in ["results","summary"] and local_page=="": party()
+
 
 # Sliders and switches from the base pages, in the same warm set.
 func trim():
 	if screen=="active": return
 	for s in root.find_children("*","HSlider",true,false):
+		s.custom_minimum_size.y=88
 		var rail:=StyleBoxFlat.new()
 		rail.bg_color=Color("3a2012")
 		rail.set_corner_radius_all(9)
@@ -138,6 +160,7 @@ func trim():
 		for key in ["grabber","grabber_highlight"]: s.add_theme_icon_override(key,small_paw())
 	for b in root.find_children("*","Button",true,false):
 		if b is OptionButton or b is CheckButton:
+			b.custom_minimum_size.y=88
 			b.add_theme_font_override("font",face)
 			b.add_theme_color_override("font_color",Color("fff6e2"))
 			if b is OptionButton:
@@ -193,15 +216,60 @@ func front():
 	play.expand_icon=true
 	play.add_theme_constant_override("icon_max_width",46)
 	var row:=0
-	var rows:=[["Choose a job","jobs"],["Dogs","dogs"],["Settings","settings"]]
+	var rows:=[["Choose a job","jobs"],["Crazy Fields","crazy"],["Dogs","dogs"],["Settings","settings"]]
+	var small:HBoxContainer
+	# A trial sits on the shared preview only. Two buttons pair up to make room.
+	if OS.has_feature("preview"):
+		var try_:=_button("New! Breakaway",v,func(): _send("select_crazy","the_breakaway"),true)
+		try_.custom_minimum_size=Vector2(300,88)
+		try_.add_theme_font_size_override("font_size",26)
 	for item in rows:
-		var b:=_button(item[0],v,func(): _go(item[1]))
-		b.custom_minimum_size=Vector2(300,68)
+		if item[1]=="jobs" and OS.has_feature("preview"): small=pair(v)
+		# The last two share a line, so the menu is no taller than before.
+		if item[1]=="dogs": small=pair(v)
+		var b:=_button(item[0],small if small else v,func(): _go(item[1]))
+		b.custom_minimum_size=Vector2(140 if small else 300,88)
+		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		if item[1]=="crazy":
+			b.icon=lock() if not crazy_open() else picture(FLAG)
+			b.expand_icon=true
+			b.add_theme_constant_override("icon_max_width",40)
 		b.add_theme_font_size_override("font_size",24)
 		pop_in(b,.08+.06*row)
 		row+=1
 	pop_in(play,0)
 	trail()
+
+const FLAG:="<path d='M20 58V8' stroke='#6a3a1c' stroke-width='7' stroke-linecap='round'/><path d='M22 8L54 20 22 33Z' fill='#ffdf8a' stroke='#6a3a1c' stroke-width='4' stroke-linejoin='round'/><ellipse cx='26' cy='58' rx='18' ry='5' fill='#6a3a1c'/>"
+static func lock()->ImageTexture:
+	return picture("<path d='M18 34V22A14 14 0 0 1 46 22V34' fill='none' stroke='#ffe6b7' stroke-width='8'/><rect x='9' y='26' width='46' height='31' rx='6' fill='#ffe6b7'/>")
+
+func crazy_open()->bool:
+	var list:Array=snapshot.get("crazy",[])
+	return list.any(func(hole): return hole.unlocked)
+
+# The plain Crazy Fields page. game/ui/crazy.gd replaces it once painted.
+func crazy():
+	var p:=_panel(root,Vector4(.04,.05,.52,.95),Vector4.ZERO)
+	var v:=_column(p)
+	v.add_theme_constant_override("separation",8)
+	caption(v,"Crazy Fields",44)
+	var open:=crazy_open()
+	caption(v,"Silly shapes, daft jumps, same sheep." if open else "Finish the first three jobs to open Mud Slide.",20)
+	var row:HBoxContainer
+	for job in snapshot.get("crazy",[]):
+		if (int(job.order)-1)%2==0: row=pair(v)
+		var status:=("Coming soon" if not job.built else "Locked" if not job.unlocked else "%d/3 stars"%job.stars if job.completed else "Play")
+		var b:=_button("%d  %s\n%s" % [job.order,job.title,status],row,func(): _send("select_crazy",job.id),job.unlocked and not job.completed)
+		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size.y=112
+		b.add_theme_font_size_override("font_size",20)
+		b.disabled=not job.unlocked or not job.built
+	var gap:=Control.new()
+	gap.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	gap.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	v.add_child(gap)
+	_button("Back",v,func(): _go(""))
 
 # Paw prints cross the grass, one step at a time.
 func trail():
@@ -276,44 +344,151 @@ func meet(id:String):
 	_send("dog",id)
 	_rebuild()
 
-# The score is earned, so every star is shown and none is teased.
-func party():
-	var order:=0
-	for star in root.find_children("*","TextureRect",true,false):
-		if star.custom_minimum_size!=Vector2(40,40): continue
-		star.custom_minimum_size=Vector2(66,66)
-		star.pivot_offset=Vector2(33,33)
+# Leave the field visible. Both screens keep their buttons in reach without
+# scrolling, including the extra practice and timer options on a replay.
+func sign_column()->VBoxContainer:
+	var side:=CenterContainer.new()
+	root.add_child(side)
+	side.anchor_left=.055
+	side.anchor_right=.43 if screen=="paused" else .49
+	side.anchor_bottom=1.0
+	side.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	var v:=_column(side)
+	v.custom_minimum_size.x=454 if screen=="paused" else 530
+	v.add_theme_constant_override("separation",10)
+	return v
+
+func caption(parent:Node,txt:String,points:int)->Label:
+	var l:=_label(txt,points)
+	l.autowrap_mode=TextServer.AUTOWRAP_OFF
+	l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_constant_override("outline_size",maxi(8,points/3))
+	parent.add_child(l)
+	return l
+
+func choice(parent:Control,txt:String,callback:Callable,primary:=false)->Button:
+	var b:=_button(txt,parent,callback,primary)
+	b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size.y=90 if primary else 88
+	b.add_theme_font_size_override("font_size",30 if primary else 24)
+	if primary:
+		b.icon=picture("<path d='M18 10L50 32 18 54Z' fill='#fff4ce' stroke='#9c4213' stroke-width='5' stroke-linejoin='round'/>")
+		b.expand_icon=true
+		b.add_theme_constant_override("icon_max_width",52)
+		pop_in(b,0)
+	return b
+
+func pair(v:Control)->HBoxContainer:
+	var row:=HBoxContainer.new()
+	row.add_theme_constant_override("separation",12)
+	v.add_child(row)
+	return row
+
+static func medal()->Texture2D:
+	return picture("<path d='M32 5L41 21 59 25 46 39 49 58 32 49 15 58 18 39 5 25 23 21Z' fill='#ffb123' stroke='#673112' stroke-width='6' stroke-linejoin='round'/><path d='M32 6L41 22 58 25 45 38 48 56 32 48 16 56 19 38 6 25 23 22Z' fill='#ffcb32' stroke='#fff1ab' stroke-width='2' stroke-linejoin='round'/><path d='M32 7L32 33 8 26 24 23Z' fill='#fff599'/><path d='M32 33L45 38 48 55 32 47 17 55Z' fill='#f69218'/>")
+
+func awards(v:Control,earned:int):
+	var row:=pair(v)
+	row.alignment=BoxContainer.ALIGNMENT_CENTER
+	for i in earned:
+		var star:=sticker(medal(),122 if i==1 else 104)
+		star.name="EarnedStar"+str(i)
+		star.size_flags_vertical=Control.SIZE_SHRINK_END
+		row.add_child(star)
+		star.rotation=(i-(earned-1)*.5)*.16
 		star.scale=Vector2.ZERO
 		var t:=star.create_tween()
-		t.tween_interval(.25+.32*order)
-		t.tween_property(star,"scale",Vector2.ONE*1.35,.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		t.tween_property(star,"scale",Vector2.ONE,.16)
-		order+=1
-	for side in 2:
-		var p:=CPUParticles2D.new()
-		p.texture=paw(Color.WHITE,Color("6b3b1c"))
-		p.amount=26
-		p.lifetime=3.2
-		p.one_shot=true
-		p.explosiveness=.82
-		p.direction=Vector2(1.0 if side==0 else -1.0,-1.35)
-		p.spread=26
-		p.gravity=Vector2(0,520)
-		p.initial_velocity_min=520
-		p.initial_velocity_max=960
-		p.angular_velocity_min=-220
-		p.angular_velocity_max=220
-		p.angle_max=360
-		p.scale_amount_min=.14
-		p.scale_amount_max=.34
-		var hues:=Gradient.new()
-		hues.interpolation_mode=Gradient.GRADIENT_INTERPOLATE_CONSTANT
-		hues.offsets=PackedFloat32Array([0,.2,.4,.6,.8])
-		hues.colors=PackedColorArray([Color("ff8f2e"),Color("ffdf8a"),Color("f26a6a"),Color("8cc152"),Color("6fb7e8")])
-		p.color_initial_ramp=hues
-		p.position=Vector2(root.size.x*(.02 if side==0 else .98),root.size.y*1.02)
-		root.add_child(p)
-		p.emitting=true
+		t.tween_interval(.12+.26*i)
+		t.tween_property(star,"scale",Vector2(1.2,1.2),.15).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		t.tween_property(star,"scale",Vector2(1.12,.84),.07)
+		t.tween_property(star,"scale",Vector2.ONE,.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func intermission():
+	var v:=sign_column()
+	var practice:bool=bool(snapshot.get("can_practice",false)) and not snapshot.get("practice",false)
+	if screen=="paused":
+		caption(v,"Paused",62)
+		caption(v,snapshot.get("title",""),28)
+		choice(v,"Resume",func(): _send("resume"),true)
+		choice(v,"Settings",func(): _go("settings"))
+		choice(v,"Restart practice" if snapshot.get("practice",false) else "Retry job",func(): _go("confirm_retry"))
+		if practice: choice(v,"Practice this job",func(): _go("confirm_practice"))
+		choice(v,"Main menu",func(): _go("confirm_title"))
+		return
+	var earned:=clampi(snapshot.get("stars",0),0,3)
+	var best:=earned
+	var done:=0
+	var jobs:Array=snapshot.get("jobs",[])
+	for j in jobs:
+		if j.get("completed",false): done+=1
+		if j.id==snapshot.get("job_id",""): best=maxi(best,j.stars)
+	var silly:=false
+	var following:=false
+	for j in snapshot.get("crazy",[]):
+		if j.id!="" and j.id==snapshot.get("job_id",""):
+			silly=true
+			best=maxi(best,j.stars)
+		elif silly and j.built: following=true
+	v.add_theme_constant_override("separation",6)
+	caption(v,"Job complete",52)
+	awards(v,earned)
+	var line:="%s   •   %d sheep" % [snapshot.get("title",""),snapshot.get("total",0)]
+	caption(v,line,26)
+	var trial:Array=snapshot.get("trial",[])
+	var score:="Best: %d / 3 stars" % best
+	if done>0 and not silly: score+="   •   %d / %d jobs" % [done,jobs.size()]
+	if not trial.is_empty(): score="Stopped %d of %d bolters" % trial
+	var timed:=bool(snapshot.get("settings",{}).get("timer",false)) or not trial.is_empty()
+	if timed:
+		var elapsed:=int(snapshot.get("seconds",0))
+		score+="   •   Time: %d:%02d" % [elapsed/60,elapsed%60]
+	var stats:=caption(v,score,21 if timed else 24)
+	var wood:=_box_color(Color("4a2717eb"))
+	stats.add_theme_stylebox_override("normal",wood)
+	var praise:String="Well done, "+preload("res://game/core/dogs.gd").find(snapshot.get("selected_dog","tess")).name+"!"
+	praise=praise+" "+pace_note(earned) if earned>=3 else pace_note(earned)
+	if earned>=3 and snapshot.get("job_id","")=="orchard_rows": praise="The Humps is open! Find it in Crazy Fields."
+	elif earned>0 and snapshot.get("job_id","")=="meadow_gate": praise="Mud Slide is open! Find it in Crazy Fields."
+	caption(v,praise,26)
+	if not trial.is_empty(): choice(v,"Another go!",func(): _send("retry"),true)
+	elif following or (not silly and (jobs.is_empty() or snapshot.get("job_id","")!=jobs.back().id)):
+		choice(v,"Next job",func(): _send("next"),true)
+	var row:=pair(v)
+	if trial.is_empty(): choice(row,"Retry",func(): _send("retry"))
+	if practice: choice(row,"Practice this job",func(): _send("practice"))
+	row=pair(v)
+	if silly: choice(row,"Crazy Fields",func(): _go("crazy"))
+	else: choice(row,"Job map",func(): _go("jobs"))
+	choice(row,"Main menu",func(): _send("title"))
+
+func homecoming():
+	var v:=sign_column()
+	var jobs:Array=snapshot.get("jobs",[])
+	var done:=0
+	var total:=0
+	var farms:={}
+	for j in jobs:
+		if j.completed:
+			done+=1
+			total+=j.stars
+			farms[j.farm]=true
+	var earned:=clampi(snapshot.get("stars",0),0,3)
+	caption(v,"All home",62)
+	caption(v,"That’ll do, Tess.",32)
+	awards(v,earned)
+	var line:=str(snapshot.get("title",""))
+	if snapshot.get("settings",{}).get("timer",false):
+		var elapsed:=int(snapshot.get("seconds",0))
+		line+="   •   Time: %d:%02d" % [elapsed/60,elapsed%60]
+	caption(v,line,24)
+	if done>0:
+		var score:=caption(v,"%d farms   •   %d jobs   •   %d / %d stars" % [farms.size(),done,total,jobs.size()*3],25)
+		score.add_theme_stylebox_override("normal",_box_color(Color("4a2717eb")))
+	choice(v,"Job map",func(): _go("jobs"),true)
+	var row:=pair(v)
+	choice(row,"Retry",func(): _send("retry"))
+	if snapshot.get("can_practice",false): choice(row,"Practice this job",func(): _send("practice"))
+	choice(v,"Main menu",func(): _send("title"))
 
 func cheer():
 	if not is_instance_valid(count_label): return
@@ -321,3 +496,34 @@ func cheer():
 	var t:=count_label.create_tween()
 	t.tween_property(count_label,"scale",Vector2.ONE*1.22,.08)
 	t.tween_property(count_label,"scale",Vector2.ONE,.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+# A cheer across the middle of the field when a run of sheep goes in.
+var praise_label:Label
+var praise_move:Tween
+func praise(words:String,size_:float):
+	if str(snapshot.get("screen",""))!="active": return
+	if not is_instance_valid(root): return
+	if not is_instance_valid(praise_label) or not praise_label.is_inside_tree():
+		praise_label=_label("",40)
+		praise_label.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		praise_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		praise_label.autowrap_mode=TextServer.AUTOWRAP_OFF
+		praise_label.add_theme_font_override("font",face)
+		praise_label.add_theme_color_override("font_color",GOLD)
+		praise_label.add_theme_color_override("font_outline_color",BARK_BROWN)
+		praise_label.add_theme_constant_override("outline_size",14)
+		root.add_child(praise_label)
+	if praise_move: praise_move.kill()
+	praise_label.text=words
+	praise_label.add_theme_font_size_override("font_size",int(lerpf(34,54,size_)))
+	praise_label.reset_size()
+	var spot:=Vector2((root.size.x-praise_label.size.x)*.5,root.size.y*.21)
+	praise_label.position=spot
+	praise_label.pivot_offset=praise_label.size*.5
+	praise_label.scale=Vector2.ONE*.6
+	praise_label.modulate.a=1
+	praise_move=praise_label.create_tween()
+	praise_move.tween_property(praise_label,"scale",Vector2.ONE,.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	praise_move.tween_interval(.75)
+	praise_move.tween_property(praise_label,"modulate:a",0.0,.35)
+	praise_move.parallel().tween_property(praise_label,"position:y",spot.y-26,.35)

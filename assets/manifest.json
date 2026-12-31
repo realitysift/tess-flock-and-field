@@ -56,7 +56,7 @@
       "path": "assets/sheep.glb",
       "source": "tools/art/source/sheep.blend",
       "license": "AJ Labs original game asset. All rights reserved.",
-      "triangles": 3112,
+      "triangles": 3070,
       "materials": [
         "Oat"
       ],
@@ -92,7 +92,7 @@
           "loop": true
         }
       },
-      "sha256": "aba6a38f76be5e6db7b039f6f2685e2e2e43bd0933c952b2b0806abd7e029326"
+      "sha256": "f0c948fb43b063ac990ac2c3778c2370a5ee34c40f62a54b73cc088a20578749"
     },
     {
       "id": "smock_mill",
@@ -111,7 +111,7 @@
       "path": "assets/tess.glb",
       "source": "tools/art/source/tess.blend",
       "license": "AJ Labs original game asset. All rights reserved.",
-      "triangles": 24432,
+      "triangles": 22504,
       "materials": [
         "TessSoftCoat"
       ],
@@ -171,7 +171,11 @@
           "loop": true
         }
       },
-      "sha256": "ac05996129e687b8607e18c7b8bdac21a7d0b829c1eecf971b4241cc00adaddc"
+      "sha256": "50fefa91a3f1b9098cfe7d6bf22506b52cb13693d3f8547927a87e18dcdd6803",
+      "bank": {
+        "path": "assets/dogs.bank",
+        "sha256": "8dd071cc30f229852c6a1dde6b4d1279c9eb69cf58f6df638d29bf896bf269a1"
+      }
     }
   ],
   "textures": [

@@ -20,802 +20,274 @@
   },
   "sheep": [
     {
-      "id": "three_gate_trial-001",
-      "p": [
-        -32.75,
-        22
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-002",
-      "p": [
-        -31.25,
-        22
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-003",
-      "p": [
-        -29.75,
-        22
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-004",
-      "p": [
-        -28.25,
-        22
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-005",
-      "p": [
-        -26.75,
-        22
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-006",
-      "p": [
-        -25.25,
-        22
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-007",
-      "p": [
-        -32.75,
-        23.5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-008",
-      "p": [
-        -31.25,
-        23.5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-009",
-      "p": [
-        -29.75,
-        23.5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-010",
-      "p": [
-        -28.25,
-        23.5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-011",
-      "p": [
-        -26.75,
-        23.5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-012",
-      "p": [
-        -25.25,
-        23.5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-013",
-      "p": [
-        -32.75,
-        25
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-014",
-      "p": [
-        -31.25,
-        25
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-015",
-      "p": [
-        -29.75,
-        25
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-016",
-      "p": [
-        -28.25,
-        25
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-017",
-      "p": [
-        -26.75,
-        25
-      ],
-      "yaw": 0
-    },
-    {
       "id": "three_gate_trial-018",
       "p": [
-        -25.25,
-        25
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-019",
-      "p": [
-        -32.75,
-        26.5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-020",
-      "p": [
-        -31.25,
-        26.5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-021",
-      "p": [
-        -29.75,
-        26.5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-022",
-      "p": [
-        -28.25,
-        26.5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-023",
-      "p": [
-        -26.75,
-        26.5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-024",
-      "p": [
-        -25.25,
-        26.5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-025",
-      "p": [
-        -32.75,
-        28
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-026",
-      "p": [
-        -31.25,
-        28
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-027",
-      "p": [
-        -29.75,
-        28
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-028",
-      "p": [
-        -28.25,
-        28
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-029",
-      "p": [
-        -26.75,
-        28
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-030",
-      "p": [
-        -25.25,
-        28
+        -33.11,
+        17.1
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-031",
       "p": [
-        -20.75,
-        22
+        -32.89,
+        18.9
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-032",
       "p": [
-        -19.25,
-        22
+        -25.0,
+        16.0
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-033",
       "p": [
-        -17.75,
-        22
+        -18.14,
+        15.98
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-034",
       "p": [
-        -16.25,
-        22
+        -16.41,
+        15.02
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-035",
       "p": [
-        -14.75,
-        22
+        -16.45,
+        17.0
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-036",
       "p": [
-        -13.25,
-        22
+        -8.26,
+        17.48
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-037",
       "p": [
-        -20.75,
-        23.5
+        -9.74,
+        18.52
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-038",
       "p": [
-        -19.25,
-        23.5
+        -2.0,
+        17.89
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-039",
       "p": [
-        -17.75,
-        23.5
+        -1.89,
+        16.0
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-040",
       "p": [
-        -16.25,
-        23.5
+        -0.0,
+        16.11
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-041",
       "p": [
-        -14.75,
-        23.5
+        -0.11,
+        18.0
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-042",
       "p": [
-        -13.25,
-        23.5
+        6.0,
+        23.0
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-043",
       "p": [
-        -20.75,
-        25
+        -5.82,
+        24.87
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-044",
       "p": [
-        -19.25,
-        25
+        -5.11,
+        26.72
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-045",
       "p": [
-        -17.75,
-        25
+        -7.06,
+        26.41
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-046",
       "p": [
-        -16.25,
-        25
+        -14.04,
+        25.93
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-047",
       "p": [
-        -14.75,
-        25
+        -15.93,
+        25.96
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-048",
       "p": [
-        -13.25,
-        25
+        -15.96,
+        24.07
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-049",
       "p": [
-        -20.75,
-        26.5
+        -14.07,
+        24.04
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-050",
       "p": [
-        -19.25,
-        26.5
+        -24.89,
+        24.18
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-051",
       "p": [
-        -17.75,
-        26.5
+        -23.11,
+        23.82
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-052",
       "p": [
-        -16.25,
-        26.5
+        -39.0,
+        24.0
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-053",
       "p": [
-        -14.75,
-        26.5
+        -30.42,
+        27.02
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-054",
       "p": [
-        -13.25,
-        26.5
+        -30.44,
+        28.99
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-055",
       "p": [
-        -20.75,
-        28
+        -32.14,
+        27.99
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-056",
       "p": [
-        -19.25,
-        28
+        -25.11,
+        34.83
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-057",
       "p": [
-        -17.75,
-        28
+        -26.89,
+        35.17
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-058",
       "p": [
-        -16.25,
-        28
+        -9.87,
+        33.74
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-059",
       "p": [
-        -14.75,
-        28
+        -8.13,
+        34.26
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-060",
       "p": [
-        -13.25,
-        28
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-061",
-      "p": [
-        -8.75,
-        22
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-062",
-      "p": [
-        -7.25,
-        22
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-063",
-      "p": [
-        -5.75,
-        22
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-064",
-      "p": [
-        -4.25,
-        22
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-065",
-      "p": [
-        -2.75,
-        22
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-066",
-      "p": [
-        -1.25,
-        22
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-067",
-      "p": [
-        -8.75,
-        23.5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-068",
-      "p": [
-        -7.25,
-        23.5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-069",
-      "p": [
-        -5.75,
-        23.5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-070",
-      "p": [
-        -4.25,
-        23.5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-071",
-      "p": [
-        -2.75,
-        23.5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-072",
-      "p": [
-        -1.25,
-        23.5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-073",
-      "p": [
-        -8.75,
-        25
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-074",
-      "p": [
-        -7.25,
-        25
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-075",
-      "p": [
-        -5.75,
-        25
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-076",
-      "p": [
-        -4.25,
-        25
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-077",
-      "p": [
-        -2.75,
-        25
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-078",
-      "p": [
-        -1.25,
-        25
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-079",
-      "p": [
-        -8.75,
-        26.5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-080",
-      "p": [
-        -7.25,
-        26.5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-081",
-      "p": [
-        -5.75,
-        26.5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-082",
-      "p": [
-        -4.25,
-        26.5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-083",
-      "p": [
-        -2.75,
-        26.5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-084",
-      "p": [
-        -1.25,
-        26.5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-085",
-      "p": [
-        -8.75,
-        28
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-086",
-      "p": [
-        -7.25,
-        28
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-087",
-      "p": [
-        -5.75,
-        28
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-088",
-      "p": [
-        -4.25,
-        28
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-089",
-      "p": [
-        -2.75,
-        28
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-090",
-      "p": [
-        -1.25,
-        28
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-091",
-      "p": [
-        -20,
-        14.25
+        1.0,
+        34.0
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-092",
       "p": [
-        -18.5,
-        14.25
+        -20.09,
+        30.98
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-093",
       "p": [
-        -17,
-        14.25
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-094",
-      "p": [
-        -15.5,
-        14.25
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-095",
-      "p": [
-        -14,
-        14.25
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-096",
-      "p": [
-        -20,
-        15.75
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-097",
-      "p": [
-        -18.5,
-        15.75
+        -22.05,
+        30.75
       ],
       "yaw": 0
     },
     {
       "id": "three_gate_trial-098",
       "p": [
-        -17,
-        15.75
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-099",
-      "p": [
-        -15.5,
-        15.75
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "three_gate_trial-100",
-      "p": [
-        -14,
-        15.75
+        -20.87,
+        29.17
       ],
       "yaw": 0
     }
@@ -1046,12 +518,12 @@
     ]
   ],
   "dwell": 1,
-  "objective": "Gather 100 sheep in four groups and lead them through two staggered passages and the final pen gate.",
+  "objective": "Gather 34 sheep and lead them through two staggered passages and the final pen gate.",
   "tutorial": [
     {
       "id": "orient",
       "trigger": "move",
-      "text": "Collect the small group near the first rail as well as the three larger groups. Use the open pasture to regroup."
+      "text": "Collect the sheep by the first rail and gather the rest on the open pasture."
     },
     {
       "id": "lane",

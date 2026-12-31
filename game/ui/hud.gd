@@ -15,15 +15,19 @@ var root: Control
 var body: Control
 var objective: Label
 var count_label: Label
-var calm_bar: ProgressBar
+var pace_bar: ProgressBar
+var pace_label: Label
 var hint: Label
 var hint_row: HBoxContainer
 var timer_label: Label
 var bark: Button
 var nip: Button
+var nip_disabled_label := "Nip • wait"
 var held := {"sprint": false, "crouch": false}
 var action_buttons: Dictionary = {}
 var action_touches: Dictionary = {}
+# Thumbs that landed on a button that is waiting or already pressed.
+var resting: Dictionary = {}
 var glyph_textures: Dictionary = {}
 
 func _ready() -> void:
@@ -42,6 +46,7 @@ func _release_held() -> void:
 	for key in action_touches.values():
 		_set_action_visual(key,false)
 	action_touches.clear()
+	resting.clear()
 	for key in held:
 		if held[key]:
 			held[key] = false
@@ -91,7 +96,7 @@ func _add_action_glyph(b: Button, key: String) -> void:
 			style.content_margin_right = 8
 			b.add_theme_stylebox_override(state,style)
 	# Reserve space for the longest label so eligibility cannot move the thumb target.
-	var longest := "Nip • wait" if key == "nip" else b.text
+	var longest := nip_disabled_label if key == "nip" else b.text
 	var text_width := b.get_theme_font("font").get_string_size(longest,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x
 	b.custom_minimum_size.x = maxf(b.custom_minimum_size.x,ceilf(text_width + 20.0 + 6.0 + 16.0))
 	if b.get_parent() is GridContainer:
@@ -112,6 +117,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		var index: int = event.index
 		if not event.pressed or event.canceled:
+			resting.erase(index)
 			if action_touches.has(index):
 				var key: String = action_touches[index]
 				action_touches.erase(index)
@@ -122,7 +128,7 @@ func _input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 			return
 		# Duplicate/reordered down for an owned ID must never replace its original action.
-		if action_touches.has(index):
+		if action_touches.has(index) or resting.has(index):
 			get_viewport().set_input_as_handled()
 			return
 		for key in action_buttons:
@@ -130,6 +136,7 @@ func _input(event: InputEvent) -> void:
 			if b.get_global_rect().has_point(event.position):
 				get_viewport().set_input_as_handled()
 				if b.disabled or action_touches.values().has(key):
+					resting[index] = true
 					return
 				action_touches[index] = key
 				_set_action_visual(key,true)
@@ -137,7 +144,7 @@ func _input(event: InputEvent) -> void:
 					held[key] = true
 				_send(key,true)
 				return
-	elif event is InputEventScreenDrag and action_touches.has(event.index):
+	elif event is InputEventScreenDrag and (action_touches.has(event.index) or resting.has(event.index)):
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.device == InputEvent.DEVICE_ID_EMULATION:
 		# Avoid duplicate synthetic mouse edges when a physical touch was handled.
@@ -231,7 +238,8 @@ func _clear() -> void:
 		child.queue_free()
 	objective = null
 	count_label = null
-	calm_bar = null
+	pace_bar = null
+	pace_label = null
 	hint = null
 	hint_row = null
 	timer_label = null
@@ -250,19 +258,29 @@ func present(data: Dictionary) -> void:
 	elif screen == "active" and not is_instance_valid(count_label):
 		_rebuild()
 	if screen == "active":
-		objective.text = str(data.get("objective", "Guide the flock into the pen"))
-		count_label.text = "%d / %d sheep" % [int(data.get("count",0)), int(data.get("total",0))]
-		calm_bar.value = clampf(float(data.get("calm",1)),0,1)
-		hint.text = str(data.get("hint",""))
-		hint_row.visible = not hint.text.is_empty()
+		_present_coach(data)
+		# Stars still on offer. The bar empties, then the next star down takes
+		# over. One star is always safe and its bar never moves.
+		var pace:Dictionary=data.get("pace",{})
+		pace_bar.visible = not bool(data.get("practice",false))
+		pace_label.visible = pace_bar.visible
+		pace_bar.value = clampf(float(pace.get("left",1)),0,1)
+		var offer := int(pace.get("stars",3))
+		pace_label.text = "1 star" if offer==1 else "%d stars" % offer
 		timer_label.visible = bool(data.get("settings",{}).get("timer",false))
 		var seconds := maxi(0,int(data.get("seconds",0)))
 		timer_label.text = "%d:%02d" % [seconds/60,seconds%60]
 		bark.disabled = not bool(data.get("can_bark",true))
 		nip.disabled = not bool(data.get("can_nip",false))
-		nip.text = "Nip" if not nip.disabled else "Nip • wait"
+		nip.text = "Nip" if not nip.disabled else nip_disabled_label
 		_update_action_glyph(bark,action_touches.values().has("bark"))
 		_update_action_glyph(nip,action_touches.values().has("nip"))
+
+func _present_coach(data: Dictionary) -> void:
+	count_label.text = "%d / %d sheep" % [int(data.get("count",0)), int(data.get("total",0))]
+	objective.text = str(data.get("objective", "Guide the flock into the pen"))
+	hint.text = str(data.get("hint",""))
+	hint_row.visible = not hint.text.is_empty()
 
 # Browsers offer no system font fallback and the bundled font has no star
 # glyphs, so draw them. Native builds keep the original text.
@@ -442,13 +460,7 @@ func _rebuild() -> void:
 		else:
 			v.add_child(_label("★".repeat(earned) + "☆".repeat(3-earned),34))
 		v.add_child(_label("Best: %d / 3 stars • %d / %d jobs complete" % [best,done,available],18))
-		var calm := clampf(float(snapshot.get("calm",0)),0,1)
-		if earned == 3:
-			v.add_child(_label("Excellent calm, efficient handling.",18))
-		elif calm < 0.65:
-			v.add_child(_label("All sheep gathered. Next time, approach more gently and give the flock space.",18))
-		else:
-			v.add_child(_label("All sheep gathered. Aim for a calm flock and an efficient route for the third star.",18))
+		v.add_child(_label("All sheep home. "+pace_note(earned),18))
 		if bool(snapshot.get("settings",{}).get("timer",false)):
 			var elapsed := maxi(0,int(snapshot.get("seconds",0)))
 			v.add_child(_label("Time: %d:%02d" % [elapsed/60,elapsed%60],18))
@@ -479,6 +491,16 @@ func _rebuild() -> void:
 		_button("Dogs",v,func(): _go("dogs"))
 		_button("Settings",v,func(): _go("settings"))
 
+static func clock_text(seconds:float)->String:
+	var whole:=maxi(0,int(seconds))
+	return "%d:%02d" % [whole/60,whole%60]
+
+func pace_note(earned:int)->String:
+	var goals:Array=snapshot.get("pace",{}).get("goals",[])
+	var time:=clock_text(float(snapshot.get("seconds",0)))
+	if earned>=3 or goals.is_empty(): return "Your time: %s." % time
+	return "Your time: %s. Beat %s for %d stars." % [time,clock_text(goals[2-earned]),earned+1]
+
 func _build_hud() -> void:
 	# The lead owns lower-left joystick and remaining open-space camera input.
 	var p := _panel(root,Vector4(0.02,0.025,0.49,0.025),Vector4.ZERO)
@@ -500,24 +522,24 @@ func _build_hud() -> void:
 	count_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	count_label.add_theme_color_override("font_color", GOLD)
 	stats.add_child(count_label)
-	var calm_label := _label("Calm",15)
-	calm_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	stats.add_child(calm_label)
-	calm_bar = ProgressBar.new()
-	calm_bar.max_value = 1
-	calm_bar.show_percentage = false
-	calm_bar.custom_minimum_size = Vector2(72,8)
+	pace_label = _label("3 stars",15)
+	pace_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	stats.add_child(pace_label)
+	pace_bar = ProgressBar.new()
+	pace_bar.max_value = 1
+	pace_bar.show_percentage = false
+	pace_bar.custom_minimum_size = Vector2(72,8)
 	var track := StyleBoxFlat.new()
 	track.bg_color = Color("#263d35")
 	track.set_corner_radius_all(4)
 	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color("#b9db85")
+	fill.bg_color = Color("#ffd166")
 	fill.set_corner_radius_all(4)
-	calm_bar.add_theme_stylebox_override("background", track)
-	calm_bar.add_theme_stylebox_override("fill", fill)
-	calm_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	calm_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stats.add_child(calm_bar)
+	pace_bar.add_theme_stylebox_override("background", track)
+	pace_bar.add_theme_stylebox_override("fill", fill)
+	pace_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pace_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stats.add_child(pace_bar)
 	timer_label = _label("",16)
 	timer_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	stats.add_child(timer_label)

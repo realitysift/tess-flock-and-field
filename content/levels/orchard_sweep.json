@@ -20,370 +20,106 @@
   },
   "sheep": [
     {
-      "id": "orchard_sweep-001",
-      "p": [
-        -42,
-        19
-      ],
-      "yaw": 0
-    },
-    {
       "id": "orchard_sweep-002",
       "p": [
-        -40,
-        19
+        -40.08,
+        20.63
       ],
       "yaw": 0
     },
     {
       "id": "orchard_sweep-003",
       "p": [
-        -38,
-        19
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-004",
-      "p": [
-        -36,
-        19
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-005",
-      "p": [
-        -34,
-        19
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-006",
-      "p": [
-        -42,
-        21
+        -38.14,
+        20.25
       ],
       "yaw": 0
     },
     {
       "id": "orchard_sweep-007",
       "p": [
-        -40,
-        21
+        -38.78,
+        22.12
       ],
       "yaw": 0
     },
     {
       "id": "orchard_sweep-008",
       "p": [
-        -38,
-        21
+        -32.0,
+        13.0
       ],
       "yaw": 0
     },
     {
       "id": "orchard_sweep-009",
       "p": [
-        -36,
-        21
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-010",
-      "p": [
-        -34,
-        21
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-011",
-      "p": [
-        -42,
-        23
+        -22.9,
+        21.13
       ],
       "yaw": 0
     },
     {
       "id": "orchard_sweep-012",
       "p": [
-        -40,
-        23
+        -21.1,
+        20.87
       ],
       "yaw": 0
     },
     {
       "id": "orchard_sweep-013",
       "p": [
-        -38,
-        23
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-014",
-      "p": [
-        -36,
-        23
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-015",
-      "p": [
-        -34,
-        23
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-016",
-      "p": [
-        -11,
-        25
+        -21.0,
+        13.0
       ],
       "yaw": 0
     },
     {
       "id": "orchard_sweep-017",
       "p": [
-        -9,
-        25
+        -8.49,
+        28.24
       ],
       "yaw": 0
     },
     {
       "id": "orchard_sweep-018",
       "p": [
-        -7,
-        25
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-019",
-      "p": [
-        -5,
-        25
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-020",
-      "p": [
-        -3,
-        25
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-021",
-      "p": [
-        -11,
-        27
+        -10.24,
+        27.51
       ],
       "yaw": 0
     },
     {
       "id": "orchard_sweep-022",
       "p": [
-        -9,
-        27
+        -9.51,
+        25.76
       ],
       "yaw": 0
     },
     {
       "id": "orchard_sweep-023",
       "p": [
-        -7,
-        27
+        -7.76,
+        26.49
       ],
       "yaw": 0
     },
     {
       "id": "orchard_sweep-024",
       "p": [
-        -5,
-        27
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-025",
-      "p": [
-        -3,
-        27
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-026",
-      "p": [
-        -11,
-        29
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-027",
-      "p": [
-        -9,
-        29
+        -8.09,
+        12.09
       ],
       "yaw": 0
     },
     {
       "id": "orchard_sweep-028",
       "p": [
-        -7,
-        29
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-029",
-      "p": [
-        -5,
-        29
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-030",
-      "p": [
-        -3,
-        29
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-031",
-      "p": [
-        21,
-        15
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-032",
-      "p": [
-        23,
-        15
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-033",
-      "p": [
-        25,
-        15
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-034",
-      "p": [
-        27,
-        15
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-035",
-      "p": [
-        29,
-        15
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-036",
-      "p": [
-        21,
-        17
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-037",
-      "p": [
-        23,
-        17
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-038",
-      "p": [
-        25,
-        17
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-039",
-      "p": [
-        27,
-        17
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-040",
-      "p": [
-        29,
-        17
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-041",
-      "p": [
-        -42,
-        5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-042",
-      "p": [
-        -40,
-        5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-043",
-      "p": [
-        -38,
-        5
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-044",
-      "p": [
-        -42,
-        7
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-045",
-      "p": [
-        -40,
-        7
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "orchard_sweep-046",
-      "p": [
-        -38,
-        7
+        -9.91,
+        11.91
       ],
       "yaw": 0
     }
@@ -715,7 +451,7 @@
     ]
   ],
   "dwell": 1,
-  "objective": "Collect 46 sheep across the orchard, sweep through the clearing and finish at the north-east pen.",
+  "objective": "Collect 13 sheep across the orchard, sweep through the clearing and finish at the north-east pen.",
   "tutorial": [
     {
       "id": "gather",
@@ -724,7 +460,7 @@
     },
     {
       "id": "gap",
-      "text": "Line up the flock in the clearing and drive gently through the middle opening.",
+      "text": "Line up the flock in the clearing and drive them through the middle opening.",
       "trigger": "gate"
     },
     {

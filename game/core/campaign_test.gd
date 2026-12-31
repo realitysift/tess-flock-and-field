@@ -154,7 +154,7 @@ func run():
 	game.sound.cue("pause",{})
 	game.sound.cue("ambience",{"enabled":false})
 	OS.delay_msec(140)
-	var inventory:int=game.levels.size()
+	var inventory:int=game.jobs.size()
 	game.queue_free()
 	for i in 4: await process_frame
 	quit(0 if completed==routes.size() and completed==inventory and saved.best.size()==completed else 1)

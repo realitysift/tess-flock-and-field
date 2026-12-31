@@ -63,14 +63,14 @@ func run():
 		check(emitted==[["select_job","job_19"]],"ready action has correct ID "+str(size))
 		back.pressed.emit()
 		check(hud.local_page=="","Back returns to title "+str(size))
-		hud.present({"screen":"results","jobs":jobs,"job_id":"job_0","title":"Job 1","count":6,"total":6,"stars":1,"calm":0.4,"seconds":65,"settings":{"timer":true}})
+		hud.present({"screen":"results","jobs":jobs,"job_id":"job_0","title":"Job 1","count":6,"total":6,"stars":1,"pace":{"goals":[30,60]},"seconds":65,"settings":{"timer":true}})
 		for i in range(4): await process_frame
-		check(label_contains("Best: 3 / 3 stars") and label_contains("approach more gently"),"worse replay preserves displayed best "+str(size))
+		check(label_contains("Best: 3 / 3 stars") and label_contains("Beat 1:00 for 2 stars"),"worse replay preserves displayed best "+str(size))
 		check(label_contains("Time: 1:05"),"opt-in result time "+str(size))
 		emitted.clear()
 		button("Next job").pressed.emit()
 		check(emitted==[["next",true]],"next callback "+str(size))
-		hud.present({"screen":"summary","jobs":jobs,"job_id":"job_20","title":"Job 21","count":160,"total":160,"stars":3,"calm":0.95,"seconds":65,"settings":{"timer":false}})
+		hud.present({"screen":"summary","jobs":jobs,"job_id":"job_20","title":"Job 21","count":160,"total":160,"stars":3,"pace":{"goals":[30,60]},"seconds":65,"settings":{"timer":false}})
 		for i in range(4): await process_frame
 		check(button("Next job")==null and button("Retry")!=null and button("Job map")!=null,"summary replay, no nonexistent next job "+str(size))
 		check(not label_contains("Time:") and label_contains("finished the available campaign"),"summary and optional time "+str(size))

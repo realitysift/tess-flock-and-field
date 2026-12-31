@@ -82,7 +82,7 @@ func run():
 	await capture("survey")
 	game.command("reset_camera")
 	for i in 48: await physics_frame
-	verify(game.camera_distance<4.3 and absf(game.camera_pitch-.355)<.01,"smooth recenter from survey")
+	verify(game.camera_distance<4.3 and absf(game.camera_pitch-game.home_pitch)<.01,"smooth recenter from survey")
 	game.command("pause")
 	var ticks:int=game.sim.ticks
 	for i in 3: await physics_frame
@@ -106,7 +106,7 @@ func run():
 	var copy=game.Profile.new("user://fields-test.json")
 	verify(copy.best.has("first_paddock"),"new reader sees saved result")
 	game.command("next")
-	verify(game.index==1 and game.sim.sheep.size()==10 and game.sim.ticks==0,"next job loaded once")
+	verify(game.index==1 and game.sim.sheep.size()==8 and game.sim.ticks==0,"next job loaded once")
 	game.command("next")
 	verify(game.index==1,"duplicate ignored")
 	game.command("title")

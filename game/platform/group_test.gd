@@ -38,7 +38,8 @@ func check(sim):
 	if other: split+=1
 	checks+=1
 	var gap=sim.gaps[goal]
-	if marked!=goal or guide.pins.get("Gap" if goal==0 else "Pen",Vector2.INF)!=(gap[0]+gap[1])*.5:
+	var pin_distance:float=guide.pins.get("Sheep",Vector2.INF).distance_squared_to(sim.dog.p)
+	if marked!=goal or not is_equal_approx(pin_distance,nearest) or guide.pins.get("Gap" if goal==0 else "Pen",Vector2.INF)!=(gap[0]+gap[1])*.5:
 		if mismatches==0: print("First mismatch tick ",sim.ticks," sheep stage ",marked," destination ",goal)
 		mismatches+=1
 

@@ -1,8 +1,9 @@
 {
   "version": 1,
   "id": "first_paddock",
+  "mood": "evening",
   "title": "First Paddock",
-  "farm": "Offham Village Farm",
+  "farm": "Village Farm",
   "order": 1,
   "seed": 210301,
   "bounds": [
@@ -22,48 +23,48 @@
     {
       "id": "first_paddock-001",
       "p": [
-        -2.037,
-        4.034
+        -1.69,
+        6.9
       ],
       "yaw": -0.518
     },
     {
       "id": "first_paddock-002",
       "p": [
-        0.001,
-        4.022
+        0.79,
+        1.6
       ],
       "yaw": -0.546
     },
     {
       "id": "first_paddock-003",
       "p": [
-        1.994,
-        3.97
+        2.59,
+        1.6
       ],
       "yaw": -0.216
     },
     {
       "id": "first_paddock-004",
       "p": [
-        -1.953,
-        1.762
+        -2.27,
+        -3.8
       ],
       "yaw": 0.015
     },
     {
       "id": "first_paddock-005",
       "p": [
-        -0.064,
-        1.865
+        1.05,
+        -3.8
       ],
       "yaw": 0.406
     },
     {
       "id": "first_paddock-006",
       "p": [
-        2.033,
-        1.703
+        -0.61,
+        -3.7
       ],
       "yaw": -0.069
     }
@@ -208,17 +209,22 @@
     },
     {
       "id": "approach",
-      "text": "Walk towards the sheep slowly. They move away from Tess.",
+      "text": "Run at the sheep! They gallop away from Tess.",
       "trigger": "approach"
     },
     {
+      "id": "bark",
+      "text": "Press Bark. Every sheep nearby runs. Bark as often as you like.",
+      "trigger": "bark"
+    },
+    {
       "id": "release",
-      "text": "If they spread out, back away and give them room to settle.",
+      "text": "If they scatter, circle wide and bring them back together.",
       "trigger": "release"
     },
     {
       "id": "drive",
-      "text": "Walk behind the flock and guide it through the open gate.",
+      "text": "Get behind the flock and drive it through the open gate.",
       "trigger": "gate"
     },
     {

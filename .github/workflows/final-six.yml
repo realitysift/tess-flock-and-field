@@ -1,9 +1,11 @@
 name: Full campaign
 on:
   push:
-    branches: [work/claude-final-six, work/claude-feel, 'work/astra-*']
+    branches: [work/fields]
 permissions:
   contents: read
+# A running build finishes. Of the pushes made meanwhile, only the newest waits.
+concurrency: {group: campaign, cancel-in-progress: false}
 env:
   EDITOR_NAME: Godot_v4.8-stable_linux.x86_64
 jobs:
@@ -14,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: drives, script: game/sim/routes.gd, want: 'PASS tess_grand_trial sheep 160'}
+          - {name: drives, script: game/sim/routes.gd, want: 'PASS tess_grand_trial sheep 55'}
           - {name: touch, script: game/core/campaign_test.gd, want: 'CAMPAIGN 21 reloaded 21'}
           - {name: no-hints, script: game/platform/hedge_test.gd, want: 'CAMPAIGN 21 reloaded 21'}
     name: ${{ matrix.name }}
@@ -63,6 +65,10 @@ jobs:
           run() { echo "::group::$*"; "$GODOT" --headless "$@" 2>&1 | tee one.log; code=${PIPESTATUS[0]}; echo "::endgroup::"
             if [ "$code" != 0 ] || grep -qE 'SCRIPT ERROR|^FAIL ' one.log; then echo "CHECK FAILED $*"; bad=1; else echo "CHECK OK $*"; fi; }
           run -s game/platform/start_stage.gd
+          run -s game/sim/chase.gd
+          run -s game/sim/regression.gd
+          run -s game/platform/breakaway_test.gd
+          run -s game/platform/unlock_test.gd
           run --fixed-fps 60 -s tools/art/last_farms_check.gd -- --test-profile
           run --fixed-fps 60 -s game/core/play_test.gd -- --test-profile
           run --fixed-fps 60 -s game/platform/save_test.gd -- --test-profile

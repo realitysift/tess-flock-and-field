@@ -20,210 +20,106 @@
   },
   "sheep": [
     {
-      "id": "long_meadow-001",
-      "p": [
-        -34,
-        13
-      ],
-      "yaw": 0
-    },
-    {
       "id": "long_meadow-002",
       "p": [
-        -32,
-        13
+        -38.0,
+        -21.0
       ],
       "yaw": 0
     },
     {
       "id": "long_meadow-003",
       "p": [
-        -30,
-        13
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "long_meadow-004",
-      "p": [
-        -28,
-        13
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "long_meadow-005",
-      "p": [
-        -34,
-        15
+        -29.38,
+        -14.66
       ],
       "yaw": 0
     },
     {
       "id": "long_meadow-006",
       "p": [
-        -32,
-        15
+        -30.62,
+        -13.34
       ],
       "yaw": 0
     },
     {
       "id": "long_meadow-007",
       "p": [
-        -30,
-        15
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "long_meadow-008",
-      "p": [
-        -28,
-        15
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "long_meadow-009",
-      "p": [
-        -34,
-        17
+        -11.4,
+        -11.03
       ],
       "yaw": 0
     },
     {
       "id": "long_meadow-010",
       "p": [
-        -32,
-        17
+        -13.14,
+        -11.97
       ],
       "yaw": 0
     },
     {
       "id": "long_meadow-011",
       "p": [
-        -30,
-        17
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "long_meadow-012",
-      "p": [
-        -28,
-        17
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "long_meadow-013",
-      "p": [
-        -16,
-        -13
+        -11.46,
+        -13.0
       ],
       "yaw": 0
     },
     {
       "id": "long_meadow-014",
       "p": [
-        -14,
-        -13
+        -30.87,
+        14.73
       ],
       "yaw": 0
     },
     {
       "id": "long_meadow-015",
       "p": [
-        -12,
-        -13
+        -32.73,
+        15.13
       ],
       "yaw": 0
     },
     {
       "id": "long_meadow-016",
       "p": [
-        -10,
-        -13
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "long_meadow-017",
-      "p": [
-        -8,
-        -13
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "long_meadow-018",
-      "p": [
-        -16,
-        -11
+        -33.13,
+        13.27
       ],
       "yaw": 0
     },
     {
       "id": "long_meadow-019",
       "p": [
-        -14,
-        -11
+        -31.27,
+        12.87
       ],
       "yaw": 0
     },
     {
       "id": "long_meadow-020",
       "p": [
-        -12,
-        -11
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "long_meadow-021",
-      "p": [
-        -10,
-        -11
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "long_meadow-022",
-      "p": [
-        -8,
-        -11
+        -16.0,
+        10.0
       ],
       "yaw": 0
     },
     {
       "id": "long_meadow-023",
       "p": [
-        -39,
-        -21
+        -28.89,
+        3.1
       ],
       "yaw": 0
     },
     {
       "id": "long_meadow-024",
       "p": [
-        -37,
-        -21
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "long_meadow-025",
-      "p": [
-        -39,
-        -19
-      ],
-      "yaw": 0
-    },
-    {
-      "id": "long_meadow-026",
-      "p": [
-        -37,
-        -19
+        -29.11,
+        4.9
       ],
       "yaw": 0
     }
@@ -408,11 +304,11 @@
     ]
   ],
   "dwell": 1,
-  "objective": "Gather 26 sheep from three groups; check each group before the final drive.",
+  "objective": "Gather the 13 scattered sheep into one flock before the long drive to the pen.",
   "tutorial": [
     {
       "id": "gather",
-      "text": "Collect the three groups before driving the flock towards the distant opening.",
+      "text": "Start wide. Bring the lone sheep and small groups together before you head across the meadow.",
       "trigger": "gather"
     },
     {
@@ -422,7 +318,7 @@
     },
     {
       "id": "rescue",
-      "text": "Check both fields for strays. Circle wide behind the sheep still outside the pen and gently guide them in.",
+      "text": "Check both fields for strays. Circle wide behind the sheep still outside the pen and drive them in.",
       "trigger": "win"
     }
   ],

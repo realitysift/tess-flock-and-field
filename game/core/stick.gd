@@ -1,9 +1,11 @@
 extends Control
+const MOUSE_ID:=1000
 var touch:=-1
 var orbit:=-1
 var centre:=Vector2.ZERO
 var axis:=Vector2.ZERO
 var delta:=Vector2.ZERO
+var orbit_position:=Vector2.ZERO
 var radius:=84.0
 var pace:=-1
 var gallop:=false
@@ -34,8 +36,11 @@ func reset():
 	delta=Vector2.ZERO
 	queue_redraw()
 
+# The whole left half steers and the right half looks. It used to be only the
+# lower left: a thumb that landed higher took the camera, so the dog stood
+# still and the other thumb did nothing.
 func movement_zone(p:Vector2)->bool:
-	return p.x<size.x*0.42 and p.y>size.y*0.4
+	return p.x<size.x*0.5 and p.y>size.y*0.2
 
 func down(id:int,p:Vector2):
 	if id==touch or id==orbit: return
@@ -45,14 +50,27 @@ func down(id:int,p:Vector2):
 			centre=p
 			axis=Vector2.ZERO
 			queue_redraw()
-	elif orbit==-1: orbit=id
+			return
+		# A second left touch can look away from the stick and cap,
+		# but must never interrupt a swipe already in progress.
+		if orbit!=-1 or p.distance_to(centre)<=radius+34.0: return
+	# The newest right thumb looks, so a resting finger cannot lock it.
+	orbit=id
+	orbit_position=p
 
 func drag(id:int,p:Vector2,d:Vector2):
 	if id==touch:
 		var raw:=(p-centre)/radius
 		axis=raw.normalized()*clampf((raw.length()-0.085)/0.915,0,1)
 		queue_redraw()
-	elif id==orbit: delta+=d
+	elif id==orbit:
+		# Measure touch travel from this finger's own last position.
+		# Keep relative motion for the desktop mouse.
+		delta+=d if id==MOUSE_ID else p-orbit_position
+		orbit_position=p
+
+func looking()->bool:
+	return orbit!=-1
 
 func up(id:int):
 	if id==touch:
