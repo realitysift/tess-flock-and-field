@@ -33,9 +33,22 @@ func trial(px:int,boost:bool):
 	if boost and px>=40: verify(onset>0 and onset<=24 and last>5.9 and last<7.51,"gold ring or higher reaches gallop")
 	if px==5: verify(travel==0,"dead zone")
 	if boost: touch(3,button,false)
-	for i in 14:
+	# Release is immediate. Tess still has momentum. Pin every 60 Hz step
+	# to the approved dry-grass braking curve, including the old tick 14.
+	var cruise:float=5*game.stick.axis.length()
+	var expected:=last
+	var clean_release:=true
+	for i in 18:
+		var grip:=lerpf(23.,10.5,smoothstep(3.,6.,expected))
+		expected=move_toward(expected,cruise,grip*DT)
 		game._physics_process(DT)
 		await process_frame
+		if game.sprint or game.stick.pace!=-1 or game.stick.touch!=1 or game.stick.orbit!=2:
+			clean_release=false
+		if absf(game.sim.dog.speed-expected)>=.01:
+			print("Release mismatch at ",px," px, tick ",i+1," expected ",expected," got ",game.sim.dog.speed)
+			clean_release=false
+	verify(clean_release,"immediate Sprint release, both thumbs retained and exact braking curve")
 	verify(not game.sprint and game.stick.pace==-1 and absf(game.sim.dog.speed-5*game.stick.axis.length())<.01,"lift only Sprint to return to normal")
 	touch(2,LOOK,false)
 	touch(1,START+Vector2.UP*px,false)
