@@ -50,8 +50,10 @@ void fragment(){
 	vec3 soil=COLOR.rgb*(.73+.39*paint);
 	if(green){
 		// Roll the last bright fold into the ochre shadow of the painted hills.
-		float valley=smoothstep(.73,1.46,border);
-		soil=mix(soil,vec3(.38,.315,.17)*(.68+.53*paint),valley);
+		float valley=smoothstep(.72,1.29,border);
+		// Preserve the field divisions already baked into the mesh.
+		vec3 fold=mix(vec3(.192,.115,.046),vec3(.345,.237,.074),smoothstep(.4,.77,COLOR.r));
+		soil=mix(soil,fold*(.68+.53*paint),valley);
 		soil=mix(soil,vec3(.425,.335,.228)*(.66+.63*paint),smoothstep(.1,.99,mask.g));
 	}
 	if(winter){
