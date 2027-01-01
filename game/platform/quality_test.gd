@@ -145,6 +145,16 @@ func run():
 				var sheep:Mesh=game.flock[0].find_children("*","MeshInstance3D",true,false)[0].mesh
 				var source:Dictionary=RenderingServer.mesh_get_surface(sheep.get_rid(),0)
 				verify(not imported_lods.is_empty() and source.get("lods",[])==imported_lods,"Romney exact imported LOD "+str(job)+" "+str(tier))
+		var water:=game.world.get_node_or_null("MarshExteriorWater") as MeshInstance3D
+		var exterior:=water!=null and not water.cast_shadow
+		if exterior:
+			for point in water.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+				exterior=exterior and game.world.margin_of(Vector2(point.x,point.z))>1.5
+		verify(exterior,"Romney new water entirely outside play "+str(job))
+		var glass:=game.world.get_node_or_null("MarshLitGlass") as MeshInstance3D
+		verify(glass!=null and not glass.cast_shadow,"Romney painted glass without extra light "+str(job))
+		var rail:=game.world.get_node_or_null("rail") as MultiMeshInstance3D
+		verify(rail!=null and rail.material_override is ShaderMaterial and rail.material_override.get_shader_parameter("painted")==true,"Romney weathered shared rails "+str(job))
 		var church:Vector3=game.world.marsh_church_site()
 		verify(church.x>game.sim.dog.p.x and church.z<game.world.bounds.position.y-12.,"Romney exterior church "+str(job))
 	# Every campaign farm now has shared painted sward. Exercise the same
