@@ -67,6 +67,22 @@ func _yew(p:Vector3,r:float):
 func marsh_church_site()->Vector3:
 	return Vector3(valley_spawn.x+3.,0.,bounds.position.y-15.)
 
+# Same centre lines, post spacing and rail heights as the stock fences.
+# Romney uses the weathered shared rail section instead of striped boxes.
+func _fence(a:Vector3,b:Vector3):
+	if not marsh:
+		super._fence(a,b)
+		return
+	var count:=ceili(a.distance_to(b)/2.5)
+	if count==0: return
+	for i in count+1:
+		var base:=a.lerp(b,float(i)/count)
+		_put("post",base+Vector3.UP*.57,Vector3(.127,1.15,.127),Color("89633d"))
+		if i==count: continue
+		var end:=a.lerp(b,float(i+1)/count)
+		for y in [.34,.65,.96]:
+			_timber(base+Vector3.UP*y,end+Vector3.UP*y,.073,.106,Color("b38b5e"),"rail")
+
 func _marshland():
 	var start:Dictionary={}
 	for key in ["walls","roof","timber","spire"]: start[key]=batches.get(key,[]).size()
@@ -74,18 +90,26 @@ func _marshland():
 	var old:=Vector3(bounds.get_center().x-15.,0.,bounds.position.y-9.)
 	var site:=marsh_church_site()
 	var shape:=Vector3(1.20,1.26,1.20)
+	var old_hut:=Vector3(bounds.get_center().x+13.,0.,bounds.position.y-7.5)
+	var hut:=Vector3(bounds.position.x-12.,0.,bounds.position.y-14.)
 	for key in start:
 		var parts:Array=batches.get(key,[])
 		for i in range(start[key],parts.size()):
 			var t:Transform3D=parts[i][0]
+			if absf(t.origin.x-old_hut.x)<3.5 and absf(t.origin.z-old_hut.z)<3.:
+				t.origin=hut+(t.origin-old_hut)*.88
+				t.basis=t.basis.scaled(Vector3.ONE*.88)
+				parts[i][0]=t
+				parts[i][1]=Color("9e927c") if key=="walls" else Color("615d50")
+				continue
 			if absf(t.origin.x-old.x)>6.5 or absf(t.origin.z-old.z)>4.: continue
 			t.origin=site+(t.origin-old)*shape
 			t.basis=t.basis.scaled(shape)
 			parts[i][0]=t
-			parts[i][1]=Color("92948b") if key=="walls" else Color("424d56") if key in ["roof","spire"] else Color("46565c")
+			parts[i][1]=Color("b4ad96") if key=="walls" else Color("535c66") if key in ["roof","spire"] else Color("544a40")
 	# A little worn stonework around the original windows and along the
 	# eaves. All these decorative parts are outside the north fence.
-	var stone:=Color("b5b0a0")
+	var stone:=Color("d6c6a4")
 	for side in [-1,1]:
 		for x in [-3.6,-1.2,1.2,3.6]:
 			var centre:=site+Vector3(x*1.2,2.20,side*2.86)
@@ -93,6 +117,26 @@ func _marshland():
 			_put("walls",centre+Vector3(0,.88,0),Vector3(1.06,.17,.20),stone)
 			_put("walls",centre+Vector3(0,-.9,0),Vector3(1.10,.14,.24),stone)
 		for x in [-5.95,5.95]: _put("walls",site+Vector3(x,1.12,side*2.95),Vector3(.42,2.24,.42),stone)
+
+	# Ragstone footing, buttresses and pale west edge. Actual masonry stays
+	# outside the north fence; no collision or pen edits.
+	for side in [-1,1]:
+		_put("walls",site+Vector3(0,.33,side*2.85),Vector3(13.1,.65,.32),Color("938b73"))
+		_put("walls",site+Vector3(0,3.64,side*2.85),Vector3(13.25,.15,.27),Color("d9c6a0"))
+		for x in [-6.3,-2.85,2.85,6.3]:
+			_put("walls",site+Vector3(x,1.25,side*2.9),Vector3(.43,2.5,.52),stone)
+			_put("walls",site+Vector3(x,2.65,side*2.9),Vector3(.55,.23,.64),stone)
+		for row in 5:
+			for j in 11:
+				var x:float=-6.04+j*1.12+.24*(row%2)
+				var y:float=.75+row*.54
+				# Only a few irregular blocks, not a grid of large bricks.
+				if absf(fposmod(x+.6,2.88)-1.44)<.50 and y>1.1: continue
+				if (row*7+j*3)%5==1: continue
+				var tint:=Color("b2a48a").lerp(Color("d3c2a5"),.5+.5*sin(j*3.2+row*5.8))
+				_put("walls",site+Vector3(x,y,side*2.78),Vector3(.79+.13*sin(j*7.+row),.30,.10),tint)
+	_put("walls",site+Vector3(-6.65,1.85,0),Vector3(.22,3.72,5.7),Color("d2bb92"))
+	MarshArt.dress_banks(self,valley_spawn)
 
 func _tree(p:Vector3,scale_factor:float):
 	if not estate:
@@ -175,7 +219,10 @@ func _flush():
 	super._flush()
 	if chalk: ChalkArt.dress_mill(self)
 	if estate: EstateArt.finish_manor(self,detail())
-	if marsh: MarshArt.finish_water(self)
+	if marsh:
+		MarshArt.finish_water(self,valley_spawn)
+		MarshArt.finish_church(self,marsh_church_site())
+		MarshArt.finish_rails(self)
 	if weald:
 		# This woodland begins 22 metres beyond the fence. Painted contact
 		# shading carries its depth; distant crowns, trunks and exterior hedges need not be

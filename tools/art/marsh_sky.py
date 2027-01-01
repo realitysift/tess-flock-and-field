@@ -31,34 +31,63 @@ el=51.-(np.arange(H,dtype=np.float32)+.5)/H*60.
 angle, elev=np.meshgrid(az,np.radians(el))
 dx=np.sin(angle)*np.cos(elev);dy=np.sin(elev);dz=-np.cos(angle)*np.cos(elev)
 ring=lambda f, o, n=4: noise(40+f*np.cos(az),o+f*np.sin(az),n)
-# The low break and upper slate mass are distinct. A warm opening lies
-# west-northwest (same direction as the key), with a cooler sky behind it.
+# Wide gold below a low rolling slate front. Use angular lobes (not
+# vertically stretched noise); cloud edges and lighting remain painterly.
 ward=(np.cos(angle+.85)+1.)*.5
-grain=noise(40+np.cos(angle)*5+elev*2.5,30+np.sin(angle)*5-elev*3.2,5)
-detail=noise(31+np.cos(angle)*15+elev*12,40+np.sin(angle)*15-elev*15,4)
-sky=mix(A(.94,.76,.46),A(.51,.65,.77),step(1,22,el)[:,None])
-sky=mix(sky,A(.31,.47,.67),step(22,50,el)[:,None])
+grain=noise(38+np.cos(angle)*11+elev*14,30+np.sin(angle)*11-elev*13,4)
+detail=noise(31+np.cos(angle)*28+elev*30,40+np.sin(angle)*28-elev*32,3)
+sky=mix(A(.99,.77,.44),A(.79,.64,.53),step(1,12,el)[:,None])
+sky=mix(sky,A(.40,.53,.69),step(8,40,el)[:,None])
 sky=np.broadcast_to(sky,(H,W,3)).copy()
-# Varied scalloped shelf rather than uniform horizontal strip.
-base=7.0+5.5*ring(3.2,14)+2.0*np.sin(az*3+.6)+2.0*ward[0]
-edge=base[None,:]+7.5*(grain-.5)+2.5*(detail-.5)
-cover=step(-2.6,3.6,el[:,None]-edge)
-shade=step(.22,.78,grain+.19*(detail-.5))
-cloud=mix(A(.19,.25,.37),A(.57,.60,.67),shade)
-lip=(1-step(0,8,el[:,None]-edge))*ward
-cloud=mix(cloud,A(.83,.70,.56),lip*.62)
-sky=mix(sky,cloud,cover*.97)
-# A set of broad, gently broken shafts below the brightest gap. Fade
-# at cloud base and horizon; no added volumetric geometry or screen blend.
-for centre,width,tilt,opacity in [(-.72,.11,.016,.30),(-.47,.065,.013,.21),(-.23,.08,.009,.24),(.03,.055,.008,.14)]:
+sky=mix(sky,A(1.,.84,.50),ward*(1-step(0,8,el[:,None]))*.48)
+# A long, scalloped low shelf overhead, almost touching the silhouette.
+base=4.0+2.1*ring(3.2,14)+1.35*np.sin(az*4+.7)+.85*ward[0]
+edge=base[None,:]+1.2*(grain-.5)+.42*(detail-.5)
+height=el[:,None]-edge
+cover=step(-.45,.78,height)
+light=step(.22,.78,grain+.07*(detail-.5))
+cloud=mix(A(.22,.275,.37),A(.38,.43,.52),light)
+lip=(1-step(.0,2.7,height))*(.42+.58*ward)
+cloud=mix(cloud,A(.78,.65,.53),lip*.55)
+sky=mix(sky,cloud,cover*.98)
+# Sculpt overlapping dark thunderhead lobes from broad radii down to
+# smaller wisps. The bases are soft but their rounded edges are visible.
+deg=np.degrees(angle)
+for count,br,wr,hr in [(11,(4.7,7.6),(16,26),(6,12)),(8,(11,19),(21,35),(13,23)),(5,(26,36),(28,41),(16,26))]:
+    for k in range(count):
+        centre=-180+(k+.44)*360/count+rng.uniform(-.32,.32)*360/count
+        wide=rng.uniform(*wr); bottom=rng.uniform(*br); tall=rng.uniform(*hr)
+        signed=(deg-centre+180)%360-180
+        cols=np.where(np.abs(signed[0])<wide*1.65)[0]
+        rows=np.where((el>bottom-2.5)&(el<bottom+tall*1.48))[0]
+        if not len(rows) or not len(cols): continue
+        x=signed[np.ix_(rows,cols)]; y=el[rows,None]
+        rough=detail[np.ix_(rows,cols)]
+        alpha=np.zeros_like(x); relief=np.zeros_like(x); edgeglow=np.zeros_like(x)
+        for n in range(10):
+            shift=wide*rng.uniform(-.84,.84)
+            rx=wide*rng.uniform(.26,.70); ry=tall*rng.uniform(.25,.57)
+            cy=bottom+ry*.55 if n<6 else bottom+tall*rng.uniform(.43,.75)
+            # Rounded lower edges as well as the tall billows above.
+            qx=(x-shift)/rx; qy=(y-cy)/ry
+            rad=np.sqrt(qx*qx+qy*qy)
+            lobe=1-rad+.09*(rough-.5)
+            mask=step(-.13,.17,lobe)*step(bottom-1.4,bottom+.12,y)
+            alpha=np.maximum(alpha,mask)
+            relief=np.maximum(relief,step(-.27,.60,lobe)*(.26+.55*step(cy-ry*.55,cy+ry*.83,y)))
+            edgeglow=np.maximum(edgeglow,mask*(1-step(.08,.46,lobe))*(1-step(cy-ry*.18,cy+ry*.34,y)))
+        shade=step(.08,.78,relief+.11*(rough-.5)+.15)
+        pigment=mix(A(.235,.285,.39),A(.45,.49,.57),shade)
+        pigment=mix(pigment,A(.73,.62,.54),edgeglow*(.10+.11*ward[np.ix_(rows,cols)]))
+        sky[np.ix_(rows,cols)]=mix(sky[np.ix_(rows,cols)],pigment,alpha*.83)
+# A few wide shafts from the breaks, fading at the gold horizon. They're
+# pigment in one static dome, not translucent full-screen passes.
+for centre,width,tilt,opacity in [(-.43,.095,.023,.53),(-.10,.07,.018,.42),(.27,.11,.012,.47),(-2.74,.09,-.016,.34),(2.70,.085,.011,.34)]:
     delta=(angle-centre+np.pi)%(2*np.pi)-np.pi
-    ray=np.exp(-((delta-(elev*57.3-10)*tilt)/(width+(.04*(1-step(0,12,el[:,None])))))**2)
-    ray*=step(-2,2,el[:,None])*(1-step(8,17,el[:,None]))*(1-cover*.66)
-    sky=mix(sky,A(1.,.85,.51),ray*opacity)
-# Low dappled clouds across the bright opening, softly feathered.
-band=step(.52,.78,noise(22+np.cos(angle)*12+elev*55,34+np.sin(angle)*12-elev*13,4))
-band*=step(2,4.2,el[:,None])*(1-step(5,8,el[:,None]))*(1-cover)
-sky=mix(sky,A(.68,.58,.54),band*.52)
+    ht=el[:,None]
+    ray=np.exp(-((delta-(ht-6)*tilt)/(width+.055*(1-step(0,6,ht))))**2)
+    ray*=step(-1.5,.7,ht)*(1-step(4.0,10.0,ht))*(1-cover*.76)
+    sky=mix(sky,A(1.,.91,.58),ray*opacity)
 # The marsh is flat: distant willows and levee lines barely rise above it.
 rows=np.arange(H,dtype=np.float32)[:,None]
 for i,(h,f,tone) in enumerate([(1.4,6,A(.58,.62,.54)),(.6,13,A(.43,.53,.44)),(-.6,20,A(.30,.43,.32))]):
