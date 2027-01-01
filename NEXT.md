@@ -15,7 +15,32 @@ One game, built together on `work/fields`. Read "Read this first" in `AGENTS.md`
 He loves the new look and wants it throughout, so `sample/fun` is now merged into `work/fields`. He wants **much more range on the bark, and for it to be clear what it does.**
 - **`sample/bark` (Claude) is for him to try:** https://realitysift.github.io/tess-flock-and-field/sample-bark/ The bark reached 7.5 m and faded to nothing at the edge, while Tess alone already moves sheep inside about 7 m, so it did almost nothing. It now reaches 15 m. Every sheep that hears it jumps and runs, and the ring stops exactly where the bark does.
 - **Not ready to merge.** 19 of the 23 flat-out drives in `chase.gd` were recorded with the weak bark and no longer win, so the full campaign check fails on this sample. Re-record them once Jay has settled the range. Do not loosen the check. Walking drives don't bark.
-- Farms 3 to 7 still need the new look.
+- Jay's reaction to the film of it: "that's so perfect". He still has to feel the range on his phone.
+
+### Today's relay, 1 January: the other fifteen levels
+Jay's aim: **the whole game looks as good as First Paddock.** This replaces the plan to hide farms 3 to 7. Astra builds on the hour, 11:00 to 22:00. Claude reviews at half past, 11:30 to 22:30, and marks the next job here. Last night's relay rules, smoothness bar and hourly clip still apply.
+
+**Branch:** `sample/farms`, cut from `work/fields`. Playable link: https://realitysift.github.io/tess-flock-and-field/sample-farms/ Leave `sample/bark` to Claude. It changes the same few lines of `feel.gd` and `flock.gd`, so stay out of those two files unless a farm truly needs them.
+
+**What's wrong in all five farms.** They were built before the new look: smooth bare hills, round trees with jagged edges, short spiky grass, one pink sky for every farm, and buildings as flat grey boxes. Farms 1 and 2 get their depth from a painted backdrop and dressed edges. Grass alone will not get these there. For each farm, in this order:
+1. A painted backdrop and sky of its own, made the way the village and Mereworth ones were.
+2. Landmark, trees and hedges that match it. No smooth green hills, no jagged leaf edges.
+3. The deep grass, one wind, paths, footprints and soft ground already built for farms 1 and 2.
+4. All three of its levels checked from the start, the gate, behind and the map.
+
+| Job | Place and mood | State |
+|---|---|---|
+| A1 | **Farm 3, Faversham Orchard.** Apple orchard in late blossom, low golden morning, petals on the wind, a proper old packing barn | **READY for the 11:00 run** |
+| A2 | Finish farm 3, levels 7 to 9 | After A1 |
+| B1, B2 | **Farm 4, Weald Valley.** Deep wooded valley, mist in the low ground, a stream with real banks | After A2 |
+| C1, C2 | **Farm 5, North Downs Chalk.** Big open sky, chalk paths, short windy turf, the windmill turning | After B2 |
+| D1, D2 | **Farm 6, Kent Downs Estate.** Old parkland, warm brick house, tall avenue trees, late summer gold | After C2 |
+| E1, E2 | **Farm 7, Romney Marsh.** Flat and wide, reeds, still water that mirrors the sky, a lonely church, storm light. The finale, so make it the most dramatic | After D2 |
+| F | Two runs to fix the worst things Claude finds across all fifteen | 21:00 and 22:00 |
+
+**Limits.** Nothing that plays may change: fences, gates, sheep, water crossings and timings stay put, and all recorded drives must still win. These farms already draw 320,000 to 1,060,000 primitives a view, against about 500,000 at most on farms 1 and 2, and hold up to 55 sheep. So each farm must come out **lighter** than it is now wherever it is above 500,000. Farm 6 is the heaviest. Painted backdrops should save a lot. A farm that looks wonderful and stutters has failed.
+
+**If time runs short,** finish fewer farms properly. Never leave one half old and half new.
 
 ### Tonight, 31 December: make it look and feel wonderful
 **CLOSED, 07:35 on 1 January. Do not start anything from this section.** Everything is on `sample/fun` at `939e46e` and waits for Jay. He decides: keep it or not, whether he likes bolting (`sample/bolt`), and whether First Paddock should last longer. **First fix when he says go:** the win screen can show a green or cyan block when the phone is upright. Astra repeated it twice in a software-drawn browser, so check it on a real phone first. Still open: what causes the dips to 49 fps.
