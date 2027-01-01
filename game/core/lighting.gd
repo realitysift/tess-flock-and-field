@@ -8,6 +8,7 @@ var leaf_base:ShaderMaterial
 var leaf_loose:Material
 var bramble_core:ShaderMaterial
 var valley_spawn:Vector2
+const ChalkArt=preload("res://game/art/paddock/chalk.gd")
 const WealdArt=preload("res://game/art/paddock/weald.gd")
 
 func build(level:Dictionary):
@@ -49,7 +50,9 @@ func _flush():
 	if weald:
 		painted_leaves=WealdArt.new().dress_valley(self,valley_spawn)
 		WealdArt.dress_brook(self)
+	if chalk: painted_leaves=ChalkArt.new().dress_downs(self)
 	super._flush()
+	if chalk: ChalkArt.dress_mill(self)
 	if weald:
 		# This woodland begins 22 metres beyond the fence. Painted contact
 		# shading carries its depth; distant crowns, trunks and exterior hedges need not be
@@ -154,8 +157,8 @@ void fragment(){
 	leaf_material.shader=leaves
 	leaf_material.set_shader_parameter("grain",detail())
 	var tier:=leaf_material
-	leaf_material.set_shader_parameter("breeze",offham or orchard or weald)
-	for i in (0 if offham or painted or orchard or weald else 3):
+	leaf_material.set_shader_parameter("breeze",offham or orchard or weald or chalk)
+	for i in (0 if offham or painted or orchard or weald or chalk else 3):
 		var loose:=ShaderMaterial.new()
 		loose.shader=leaves
 		loose.set_shader_parameter("grain",detail())
@@ -269,9 +272,9 @@ void fragment(){
 }
 """
 	var mat:=ShaderMaterial.new()
-	if orchard or weald:
+	if orchard or weald or chalk:
 		mat.shader=preload("res://game/art/paddock/winter.gdshader")
-		mat.set_shader_parameter("downs",preload("res://game/art/paddock/weald.webp") if weald else preload("res://game/art/paddock/orchard.webp"))
+		mat.set_shader_parameter("downs",preload("res://game/art/paddock/chalk.webp") if chalk else preload("res://game/art/paddock/weald.webp") if weald else preload("res://game/art/paddock/orchard.webp"))
 	elif painted:
 		mat.shader=load("res://game/art/paddock/winter.gdshader" if winter or wild else "res://game/art/paddock/downs.gdshader")
 		mat.set_shader_parameter("downs",load("res://game/art/paddock/winter.webp" if winter else "res://game/art/paddock/dawn.webp" if wild else "res://game/art/paddock/downs.webp"))
@@ -321,6 +324,19 @@ func golden_hour():
 		air.ambient_light_energy=.49
 		air.fog_light_color=Color("f5d2a3")
 		air.fog_density=.0022
+		dome.set_shader_parameter("to_sun",sun.global_basis.z)
+		return
+	if chalk:
+		sun.rotation_degrees=Vector3(-42,123,0)
+		sun.light_color=Color("fff2d2")
+		sun.light_energy=1.00
+		sun.shadow_opacity=.70
+		sun.shadow_blur=1.72
+		air.ambient_light_color=Color("c4d9ec")
+		air.ambient_light_energy=.51
+		air.fog_light_color=Color("e3ebdf")
+		air.fog_density=.0018
+		air.background_color=Color("b2d9ef")
 		dome.set_shader_parameter("to_sun",sun.global_basis.z)
 		return
 	if painted:

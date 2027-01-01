@@ -54,7 +54,7 @@ func run():
 		verify(game.sim.dog.p==pos and root.get_visible_rect()==bounds,mode+" field and canvas unchanged")
 	# Weald was the non-painted sample; it now has the painted shared sward.
 	# Keep this fixture and verify its new shader at all tiers, then still
-	# require the former fixed sampler contract on untouched North Downs.
+	# require the former fixed sampler contract on untouched Kent Downs Estate.
 	game.jobs[11].unlocked=true
 	game.begin(11)
 	await process_frame
@@ -70,6 +70,22 @@ func run():
 			verify("sampler2D strokes : filter_linear_mipmap," in material.shader.code,"Weald stroke filtering "+str(tier))
 	game.jobs[12].unlocked=true
 	game.begin(12)
+	await process_frame
+	for tier in [0,2,1]:
+		game.profile.settings.quality=["low","balanced","high"][tier]
+		game.quality()
+		await process_frame
+		var material:Material=game.world.get_node("Pasture").material_override
+		verify(game.world.chalk and material is ShaderMaterial,"Chalk painted sampler "+str(tier))
+		if material is ShaderMaterial:
+			verify(material.get_shader_parameter("chalk")==true,"Chalk weather "+str(tier))
+			verify(material.get_shader_parameter("strokes") is Texture2D,"Chalk painted strokes "+str(tier))
+			verify(material.get_shader_parameter("pasture_mask") is Texture2D,"Chalk painted mask "+str(tier))
+			verify("sampler2D strokes : filter_linear_mipmap," in material.shader.code,"Chalk stroke filtering "+str(tier))
+		var mill:MultiMeshInstance3D=game.world.get_node("smock_mill")
+		verify(mill.material_override is ShaderMaterial and not mill.cast_shadow,"Chalk rotor and shadow "+str(tier))
+	game.jobs[15].unlocked=true
+	game.begin(15)
 	await process_frame
 	for tier in [0,2,1]:
 		game.profile.settings.quality=["low","balanced","high"][tier]
