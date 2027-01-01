@@ -68,6 +68,22 @@ func run():
 			verify(material.get_shader_parameter("strokes") is Texture2D,"Weald painted strokes "+str(tier))
 			verify(material.get_shader_parameter("pasture_mask") is Texture2D,"Weald painted mask "+str(tier))
 			verify("sampler2D strokes : filter_linear_mipmap," in material.shader.code,"Weald stroke filtering "+str(tier))
+	# The new cottage's actual lit panes and smoke remain wholly outside the
+	# north fence on all three jobs. No added local light or shadow pass.
+	for job in [9,10,11]:
+		game.jobs[job].unlocked=true
+		game.begin(job)
+		await process_frame
+		var site:Vector3=preload("res://game/art/paddock/weald.gd").cottage_site(game.world,game.sim.dog.p)
+		var glass:=game.world.get_node_or_null("WealdLitGlass") as MeshInstance3D
+		var exterior:=glass!=null and not glass.cast_shadow
+		if exterior:
+			for point in glass.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+				exterior=exterior and point.z<game.world.bounds.position.y-.5
+		verify(exterior and site.z<game.world.bounds.position.y-9.,"Weald new panes outside north fence "+str(job))
+		var smoke:=game.world.get_node_or_null("WealdChimneySmoke") as MeshInstance3D
+		verify(smoke!=null and smoke.position.z<game.world.bounds.position.y and not smoke.cast_shadow,"Weald chimney exterior "+str(job))
+		verify(game.world.find_children("*","Light3D",true,false).size()==1,"Weald no local window light "+str(job))
 	var original_sheep:=preload("res://assets/sheep.glb").instantiate()
 	var original_mesh:Mesh=original_sheep.find_children("*","MeshInstance3D",true,false)[0].mesh
 	var imported_lods:Array=RenderingServer.mesh_get_surface(original_mesh.get_rid(),0).get("lods",[])
