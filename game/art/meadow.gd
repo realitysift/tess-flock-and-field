@@ -8,6 +8,7 @@ var paddock_focus:=false
 const CODE="""
 shader_type spatial;
 render_mode cull_disabled,specular_disabled;
+#include "res://game/art/gust.gdshaderinc"
 uniform vec3 focus;
 uniform vec3 dog;
 uniform vec4 area;
@@ -49,8 +50,8 @@ void vertex(){
 	// Few flowers, gathered in drifts.
 	if(flower>.5) grow*=step(.66,noise(at*.16+9.))*step(.55,hash(at));
 	VERTEX*=grow;
-	float gust=noise(at*.11+vec2(TIME*.55,TIME*.21));
-	vec2 bend=vec2(.62,.24)*(gust-.32)*.24+vec2(sin(TIME*2.7+at.x*1.9),cos(TIME*2.2+at.y*1.7))*.018;
+	float gust=field_gust(at,TIME);
+	vec2 bend=WIND_DIR*(.01+.103*gust)+vec2(sin(TIME*2.7+at.x*1.9),cos(TIME*2.2+at.y*1.7))*.018;
 	vec2 press=at-dog.xz;
 	float near=1.-smoothstep(.12,.85,length(press));
 	bend+=normalize(press+vec2(.001))*near*.24;

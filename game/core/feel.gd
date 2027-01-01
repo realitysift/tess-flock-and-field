@@ -11,6 +11,8 @@ var ring:MeshInstance3D
 var ring_mat:ShaderMaterial
 var ring_age:=9.0
 var clods:MultiMeshInstance3D
+const TURF=[Color("86a53a"),Color("6b4b2a"),Color("a9bd52")]
+const CHAFF=[Color("ffdf70"),Color("c5dd65"),Color("ffeeb1")]
 var bits:=[]
 var birds:MultiMeshInstance3D
 var bird_mat:ShaderMaterial
@@ -18,9 +20,16 @@ var next_bit:=0
 var heading:=0.0
 var lean:=0.0
 var look:=0.0
+var last_stride:=-1.0
+var rush:=0.0
 var last_action:=-1
 var last_landing:=0
 var penned:=0
+var hops:={}
+var curtain:ColorRect
+var landing:Transform3D
+var last_light:Color
+var last_energy:float
 var streak:=0
 var streak_tick:=-999
 var bells:Array[AudioStreamPlayer]=[]
@@ -49,6 +58,7 @@ var fixed_detail:="--test-profile" in OS.get_cmdline_user_args()
 
 func setup(owner_game):
 	game=owner_game
+	set_process_input(false)
 	name="Feel"
 	physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
 	fur=preload("res://game/art/fur.gd").new()
@@ -113,6 +123,7 @@ func ripple():
 shader_type spatial;
 render_mode unshaded,cull_disabled,shadows_disabled,depth_draw_never,fog_disabled;
 uniform float age=0.;
+uniform float strength=.26;
 uniform vec3 tint:source_color;
 uniform sampler2D relief:filter_linear,repeat_disable;
 uniform vec4 area;
@@ -123,10 +134,10 @@ void vertex(){
 }
 void fragment(){
 	float r=length(UV-.5)*2.;
-	float a=0.;
-	for(int i=0;i<3;i++){float e=age-.16*float(i);if(e>0.)a+=smoothstep(.055,.0,abs(r-e))*(1.-e)*(1.-.25*float(i));}
+	// A single soft front, fading well before it reaches the distance.
+	float wave=1.-smoothstep(.0,.054,abs(r-age));
 	ALBEDO=tint;
-	ALPHA=clamp(a,0.,1.)*.75*step(r,1.);
+	ALPHA=wave*strength*(1.-smoothstep(.0,.96,age));
 }
 """
 	ring_mat=ShaderMaterial.new()
@@ -161,17 +172,38 @@ func turf():
 	for i in 48:
 		bits.append({"life":0.0,"p":Vector3.ZERO,"v":Vector3.ZERO,"size":Vector3.ONE*.02,"spin":0.0})
 		mm.set_instance_transform(i,Transform3D(Basis.from_scale(Vector3.ONE*.0001),Vector3(0,-1,0)))
-		mm.set_instance_color(i,[Color("86a53a"),Color("6b4b2a"),Color("a9bd52")][i%3])
+		mm.set_instance_color(i,TURF[i%3])
 
-func kick(at:Vector3,push:Vector3,count:int):
+func kick(at:Vector3,push:Vector3,count:int,celebrate:=false):
 	for i in count:
 		var b:Dictionary=bits[next_bit]
+		var colours:=CHAFF if celebrate else TURF
+		clods.multimesh.set_instance_color(next_bit,colours[next_bit%3])
 		next_bit=(next_bit+1)%bits.size()
 		b.life=.55+randf()*.25
 		b.p=at+Vector3(randf_range(-.12,.12),.04,randf_range(-.12,.12))
 		b.v=push*randf_range(.25,.7)+Vector3(randf_range(-.6,.6),randf_range(1.0,2.5),randf_range(-.6,.6))
 		b.size=Vector3(randf_range(.012,.03),randf_range(.01,.02),randf_range(.02,.055))
+		if celebrate:
+			b.size*=1.8
+			b.v.x*=2.
+			b.v.z*=2.
+			b.v.y+=.85
 		b.spin=randf()*TAU
+
+func advance_turf(dt:float):
+	for i in bits.size():
+		var b:Dictionary=bits[i]
+		if b.life<=0: continue
+		b.life-=dt
+		b.v.y-=9.8*dt
+		b.p+=b.v*dt
+		if b.p.y<.01:
+			b.p.y=.01
+			b.v*=.4
+		b.spin+=dt*9
+		var k:=clampf(b.life*5,0,1)
+		clods.multimesh.set_instance_transform(i,Transform3D(Basis(Vector3(.4,.8,.3).normalized(),b.spin).scaled_local(b.size*maxf(k,.001)),b.p))
 
 func flock_of_birds():
 	birds=MultiMeshInstance3D.new()
@@ -228,6 +260,8 @@ static func chime()->AudioStreamWAV:
 # A major pentatonic run. It climbs as the pen fills, and always resolves.
 const NOTES=[0,2,4,7,9,12,14,16,19,21,24]
 func ring_bell(step:float,gain:=1.0):
+	# A quick skip and retry can detach this field before a delayed bell.
+	if not is_inside_tree(): return
 	var s:Dictionary=game.profile.settings
 	if s.mute or s.master*s.sfx<=0: return
 	var pick:AudioStreamPlayer=bells[0]
@@ -242,6 +276,21 @@ func ring_bell(step:float,gain:=1.0):
 func buzz(ms:int):
 	if OS.has_feature("mobile") or OS.has_feature("web_android"): Input.vibrate_handheld(ms)
 
+# The rear right and left leave the ground half way and three fifths
+# through the sprint clip. Sample its actual playback, including blends.
+func push_off()->float:
+	var player:AnimationPlayer=game.hero.player
+	if player.current_animation!="sprint" or player.current_animation_length<=0.:
+		last_stride=-1.
+		return 0.
+	var phase:=player.current_animation_position/player.current_animation_length
+	var prior:=last_stride
+	last_stride=phase
+	if prior<0. or phase<prior: return 0.
+	if prior<.49 and phase>=.49: return .078
+	if prior<.61 and phase>=.61: return -.078
+	return 0.
+
 # Called after the tick has been drawn.
 func tick():
 	var sim=game.sim
@@ -253,14 +302,21 @@ func tick():
 		last_action=sim.action_id
 		if sim.action=="bark":
 			var reach:float=sim.BARK_RANGE*sim.traits.bark
+			var heard:=false
+			for sheep in sim.sheep:
+				if dog.p.distance_squared_to(sheep.p)<reach*reach and sim.unobstructed(dog.p,sheep.p):
+					heard=true
+					break
+			ring_mat.set_shader_parameter("strength",.27 if heard else .13)
+			var radius:=reach if heard else 1.55
 			ring.position=hero+Vector3.UP*.12
-			ring.scale=Vector3(reach,1,reach)
+			ring.scale=Vector3(radius,1,radius)
 			ring_age=0.0
-			lean+=.012
 			buzz(28)
 		elif sim.action=="nip": buzz(16)
 	if sim.landed!=last_landing:
 		last_landing=sim.landed
+		ring_mat.set_shader_parameter("strength",.46)
 		ring.position=hero+Vector3.UP*.3
 		ring.scale=Vector3(sim.landing,1,sim.landing)
 		ring_age=0.0
@@ -270,22 +326,15 @@ func tick():
 	var facing:=Vector3(-sin(dog.yaw),0,-cos(dog.yaw))
 	var slip:=travel.cross(facing).length()
 	var digging:bool=dog.state=="brake" and dog.speed>3.0
+	var toe:=push_off()
+	rush=lerpf(rush,smoothstep(5.1,7.45,dog.speed) if dog.air<=0. and not sim.won else 0.,.16)
 	if mud: mud.tick()
 	if dog.air>0.0 or (mud and sim.wet(dog.p)): pass
 	elif sim.ticks%2==0 and (slip>1.5 and dog.speed>3.2 or digging): kick(hero,travel*.55,3)
-	elif sim.ticks%9==0 and dog.gait=="sprint": kick(hero-facing*.3,-travel*.12,1)
-	for i in bits.size():
-		var b:Dictionary=bits[i]
-		if b.life<=0: continue
-		b.life-=dt
-		b.v.y-=9.8*dt
-		b.p+=b.v*dt
-		if b.p.y<.01:
-			b.p.y=.01
-			b.v*=.4
-		b.spin+=dt*9
-		var k:=clampf(b.life*5,0,1)
-		clods.multimesh.set_instance_transform(i,Transform3D(Basis(Vector3(.4,.8,.3).normalized(),b.spin).scaled_local(b.size*maxf(k,.001)),b.p))
+	elif toe!=0. and dog.gait=="sprint":
+		var rear:=hero-facing*.38+facing.cross(Vector3.UP)*toe
+		kick(rear,-travel*.29,2)
+	advance_turf(dt)
 	# Tess watches the nearest group unless she is looking where she runs.
 	var want:=0.0
 	var near:=16.0
@@ -299,11 +348,14 @@ func tick():
 			want=clampf(a,-.85,.85)
 	if dog.gait=="sprint": want*=.35
 	look=lerpf(look,want,.09)
-	if game.hero.gesture: game.hero.gesture.look=look
+	if game.hero.gesture:
+		game.hero.gesture.look=look
+		game.hero.gesture.tuck=rush
 	var local:=travel.rotated(Vector3.UP,-dog.yaw)
-	fur.wind(Vector3(-local.x*.035,.02*sin(sim.ticks*.11),-local.z*.045+.05*sin(sim.ticks*.07)))
+	fur.wind(Vector3(-local.x*.035,.02*sin(sim.ticks*.11),-local.z*(.045+.036*rush)+(.05+.044*rush)*sin(sim.ticks*.14)))
 	# Pen count and win.
 	var count:int=sim.occupancy.size()
+	gate_feedback(sim,count)
 	if count>penned and not sim.won:
 		ring_bell(float(count)/sim.sheep.size(),.8)
 		if game.hud.has_method("cheer"): game.hud.cheer()
@@ -313,7 +365,7 @@ func tick():
 		streak_tick=sim.ticks
 		if game.hud.has_method("praise"):
 			var all:int=sim.sheep.size()
-			if streak>=all: game.hud.praise("The whole flock!",1.0)
+			if count==all: game.hud.praise("The whole flock!",1.0)
 			elif all-count==1: game.hud.praise("One to go!",.6)
 			elif streak>=3: game.hud.praise(str(streak)+" in a row!",clampf(streak/float(all),0,1))
 	penned=count
@@ -321,8 +373,99 @@ func tick():
 		won=true
 		buzz(60)
 		fanfare()
+		start_finish()
 	if thrill!=null: thrill.tick()
 	view()
+
+# grid() records who was penned before this step, score() who is in now.
+# Offset just the actor after paint(), never the sheep or its physical jump.
+func gate_feedback(sim,count:int):
+	if count>0:
+		for i in sim.sheep.size():
+			var ewe=sim.sheep[i]
+			if ewe.in_pen or not sim.occupancy.has(ewe.id): continue
+			var last:bool=count==sim.sheep.size()
+			hops[i]=sim.ticks
+			kick(game.flock[i].position,Vector3.UP*(1.4 if last else .4),16 if last else 6,true)
+	if hops.is_empty(): return
+	for i in hops.keys():
+		var t:float=(sim.ticks-hops[i])/23.
+		if t>=1.:
+			hops.erase(i)
+			continue
+		var lift:=lerpf(.13,.26,float(count)/sim.sheep.size())
+		game.flock[i].position.y+=lift*4.*t*(1.-t)
+
+# The last hop and settling second flow into the 66-tick victory pose.
+# Cross the camera cut under a short warm fade, above both HUD layers.
+func start_finish():
+	# Compress the 64-frame paw tuck into the airborne beat before the fade.
+	# The simulation has already awarded the win. Only the actor moves.
+	landing=game.hero.transform
+	last_light=game.world.sun.light_color
+	last_energy=game.world.sun.light_energy
+	game.hero.player.speed_scale=game.hero.player.get_animation("celebrate").length/.6
+	game.hero.player.queue("idle")
+	game.hero.gesture.tuck=0.
+	kick(game.hero.position,Vector3.UP*1.9,24,true)
+	game.stick.visible=false
+	game.guide.visible=false
+	var layer:=CanvasLayer.new()
+	layer.layer=25
+	add_child(layer)
+	curtain=ColorRect.new()
+	curtain.color=Color("302219")
+	curtain.modulate.a=0.
+	curtain.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	layer.add_child(curtain)
+	curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	set_process_input(true)
+
+func finish_tick(left:int):
+	var beat:=66-left
+	if beat<=36:
+		# Lift the nose on takeoff and reach down with the front feet to land.
+		var t:=clampf((beat-3.)/33.,0.,1.)
+		var lift:=4.*t*(1.-t)
+		var pose:=landing
+		pose.origin.y+=.29*lift
+		pose.basis=landing.basis*Basis(Vector3.RIGHT,.24*sin(TAU*t)*lift)
+		game.hero.transform=pose
+		if beat==6: game.hero.gesture.start(game.hero.player,"bark")
+		if beat==11: game.sound.cue("bark",{"gain":.65})
+		if beat==36:
+			game.hero.player.speed_scale=1.
+			kick(landing.origin,Vector3.UP*.55,10,true)
+	game.hero.gesture.tick()
+	var gold:=smoothstep(0.,21.,beat)*smoothstep(0.,29.,left)
+	game.world.sun.light_color=last_light.lerp(Color("ffbd75"),gold*.43)
+	game.world.sun.light_energy=last_energy*(1.+gold*.16)
+	advance_turf(1./60.)
+	game.hud.root.modulate.a=smoothstep(43.,66.,float(left))
+	curtain.modulate.a=1.-smoothstep(1.,26.,float(left))
+
+func reveal(skipped:bool):
+	set_process_input(false)
+	game.hero.transform=landing
+	game.hero.player.speed_scale=1.
+	game.hero.gesture.start(game.hero.player,"")
+	game.world.sun.light_color=last_light
+	game.world.sun.light_energy=last_energy
+	game.hud.root.modulate.a=1.
+	if not skipped:
+		var fade:=curtain.create_tween()
+		fade.tween_property(curtain,"modulate:a",0.,.36).set_trans(Tween.TRANS_SINE)
+		fade.tween_callback(curtain.get_parent().queue_free)
+	else:
+		curtain.get_parent().queue_free()
+
+func _input(event:InputEvent):
+	if game.countdown<=0 or game.screen!="active": return
+	var tap:bool=event is InputEventScreenTouch and event.pressed and not event.canceled
+	var click:bool=event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and event.device!=InputEvent.DEVICE_ID_EMULATION
+	if tap or click:
+		get_viewport().set_input_as_handled()
+		game.finish_win(true)
 
 func fanfare():
 	for i in 5:
@@ -435,7 +578,7 @@ func _process(_dt):
 	count_frames(elapsed)
 	if close!=(game.screen not in ["active","paused"]): dress()
 	ring_age+=_dt*1.5
-	ring.visible=ring_age<1.5
+	ring.visible=ring_age<.96
 	if ring.visible: ring_mat.set_shader_parameter("age",ring_age)
 	var cam:Camera3D=game.get_node("View")
 	var ahead:=-cam.global_basis.z

@@ -22,8 +22,17 @@ func lay(game):
 		for y in mask.get_height():
 			for x in mask.get_width():
 				var p:Vector2=grass.area.position+grass.area.size*Vector2(x+.5,y+.5)/Vector2(mask.get_size())
-				if sim.wet(p):
-					mask.set_pixel(x,y,Color(mask.get_pixel(x,y).r,1,0))
+				# Keep the pool centre clear. Let tufts of varying height
+				# hang over the last handspan of clay without moving grip.
+				var nearest:=1.1
+				for patch in sim.mud:
+					var d:=Vector2((p.x-patch.x)*patch.z,(p.y-patch.y)*patch.w)
+					nearest=minf(nearest,d.length_squared())
+				if nearest<1.08:
+					var c:=mask.get_pixel(x,y)
+					c.g=maxf(c.g,1.-smoothstep(.72,1.08,nearest))
+					c.r*=lerpf(.62,1.,smoothstep(.82,1.08,nearest))
+					mask.set_pixel(x,y,c)
 	# Keep flowers and low-detail grass on the banks of this hole.
 	for kind in ["daisy","bloom","tuft"]:
 		var group:=game.world.get_node_or_null(kind) as MultiMeshInstance3D
@@ -101,7 +110,7 @@ vec4 clay(vec2 p,vec2 oval,vec3 v,float clock){
 	float grain=wash(p*8.);
 	float bank=d+.084*(stain-.5)+.043*(grain-.5);
 	if(bank>1.) return vec4(0.,0.,0.,-1.);
-	float wet=1.-smoothstep(.80,.99,bank+.055*(stain-.5));
+	float wet=1.-smoothstep(.76,.98,bank+.055*(stain-.5));
 	float shore=bank+.50*(wash(p*.76)-.45);
 	float pool=1.-smoothstep(.60,.655,shore);
 	float reach=length(v);
@@ -149,6 +158,8 @@ vec4 clay(vec2 p,vec2 oval,vec3 v,float clock){
 		water=mix(water,earth*.62,lip*.55);
 		col=mix(col,water,pool);
 	}
+	// Straw and moss colour the broken, drier margin.
+	col=mix(col,vec3(.32,.30,.125)*(.65+.6*stain),smoothstep(.88,1.,bank)*(.38+.46*grain));
 	return vec4(col,pool);
 }
 void fragment(){

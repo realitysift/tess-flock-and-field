@@ -699,6 +699,12 @@ func turn_view():
 	pitch=clampf(pitch+tilt_remaining*.25,0.21,1.16)
 	tilt_remaining=tilt_remaining*.75 if not is_equal_approx(before,pitch) else 0.0
 
+func finish_win(skipped:bool):
+	countdown=0
+	feel.reveal(skipped)
+	# In preview the final missing job can be any farm.
+	set_screen("summary" if finish_story else "results")
+
 func _physics_process(_dt):
 	if hold_save>0:
 		hold_save-=1
@@ -715,10 +721,8 @@ func _physics_process(_dt):
 	if screen!="active": return
 	if countdown>0:
 		countdown-=1
-		if not countdown:
-			# The preview can finish the last trial before the other farms.
-			# Show the ending on earning the last missing job in any order.
-			set_screen("summary" if finish_story else "results")
+		feel.finish_tick(countdown)
+		if not countdown: finish_win(false)
 		return
 	turn_view()
 	var move:=Vector2(int(keys.has(KEY_D) or keys.has(KEY_RIGHT))-int(keys.has(KEY_A) or keys.has(KEY_LEFT)),int(keys.has(KEY_S) or keys.has(KEY_DOWN))-int(keys.has(KEY_W) or keys.has(KEY_UP)))

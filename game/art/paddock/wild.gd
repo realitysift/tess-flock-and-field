@@ -1,5 +1,5 @@
 extends MultiMeshInstance3D
-## Deep, soft, late-summer grass for First Paddock, tall enough to hide a
+## Deep, soft grass for painted fields, tall enough to hide a
 ## collie's legs. Same interface as meadow.gd. Thick clumps wrap round the dog,
 ## a second thin layer of broad tussocks carries the field into the distance,
 ## and drifts of foxglove and cow parsley stand along the edges.
@@ -10,6 +10,29 @@ const COUNT=[0,7600,11800]
 const TUSSOCKS=[0,2600,4200]
 # Set before plant(). Mid-height grass in evening greens, flowers at the edges.
 var evening:=false
+# Review sample only. Select the played job, since other modes borrow this layout.
+var green:=false
+const Tracks=preload("res://game/art/paddock/trample.gd")
+var tracks:Tracks
+# Keyed by the played level, never its borrowed scenery. Keep weather separate.
+const SWARDS={
+	"first_paddock":"evening","meadow_gate":"evening",
+	"mud_slide":"marsh","the_humps":"downs","market_garden":"winter",
+	"hedge_bend":"morning","orchard_edge":"morning","long_meadow":"morning",
+}
+const WINTER=[Vector3(.162,.339,.183),Vector3(.389,.614,.228),Vector3(.345,.604,.243),Vector3(.73,.834,.354)]
+const MARSH=[Vector3(.148,.289,.153),Vector3(.404,.53,.219),Vector3(.30,.494,.19),Vector3(.746,.77,.351)]
+const MORNING=[Vector3(.20,.337,.178),Vector3(.47,.59,.256),Vector3(.40,.589,.236),Vector3(.79,.812,.393)]
+const EVENING=[Vector3(.219,.374,.192),Vector3(.413,.573,.253),Vector3(.39,.625,.245),Vector3(.655,.825,.40)]
+var paddock:=false
+# Start of a worn track, its bend, and the position of the sunny gap.
+const VERGES={
+	"meadow_gate":Vector3(-1.5,.27,1.1),
+	"hedge_bend":Vector3(-1.8,-.16,3.4),
+	"orchard_edge":Vector3(1.8,.09,4.6),
+	"long_meadow":Vector3(1.4,.23,2.2),
+}
+var verge:=false
 var sparse_field:=false
 var ground:ShaderMaterial
 var distance_:MultiMeshInstance3D
@@ -25,8 +48,10 @@ uniform sampler2D wash : filter_linear,repeat_disable,hint_default_white;
 uniform vec4 mask_area;
 uniform vec3 turf_low;
 uniform vec3 turf_high;
+uniform bool green=false;
 uniform bool winter=false;
 uniform bool humps=false;
+uniform bool verge=false;
 varying vec2 sheet;
 void vertex(){
 	vec2 p=UV*4.;
@@ -34,15 +59,27 @@ void vertex(){
 }
 void fragment(){
 	vec2 pos=(UV*4.-mask_area.xy)/mask_area.zw;
-	vec3 mask=texture(pasture_mask,pos).rgb;
+	vec4 mask=texture(pasture_mask,pos);
 	float paint=texture(strokes,abs(fract(sheet*.5)*2.-1.)).g;
+	// Let the worn path and moving blades carry detail in the verges.
+	// The same brush motif used at full strength reads as leaves on bare turf.
+	if(verge) paint=mix(.56,paint,.29-.17*smoothstep(.08,.58,mask.g));
 	float light=smoothstep(.01,1.04,mask.r+.76*(paint-.56));
 	vec3 pasture=mix(turf_low,turf_high,light);
-	if(humps) pasture=mix(pasture,COLOR.rgb,.52);
+	// Tint the folds without exposing the triangulated vertex colours.
+	if(humps) pasture*=mix(.88,1.09,smoothstep(.28,.78,COLOR.r));
 	pasture+=vec3(.108,.070,.028)*smoothstep(.63,.86,paint);
 	float border=max(abs(pos.x-.5),abs(pos.y-.5));
 	float mix_in=(1.-smoothstep(.44,.50,border))*(1.-smoothstep(.03,.63,mask.g));
 	vec3 soil=COLOR.rgb*(.73+.39*paint);
+	if(green){
+		// Roll the last bright fold into the ochre shadow of the painted hills.
+		float valley=smoothstep(.72,1.29,border);
+		// Preserve the field divisions already baked into the mesh.
+		vec3 fold=mix(vec3(.192,.115,.046),vec3(.345,.237,.074),smoothstep(.4,.77,COLOR.r));
+		soil=mix(soil,fold*(.68+.53*paint),valley);
+		soil=mix(soil,vec3(.425,.335,.228)*(.66+.63*paint),smoothstep(.1,.99,mask.g));
+	}
 	if(winter){
 		// Follow the plough across the rows, leaving the footpath and puddles clear.
 		vec2 p=UV*4.;
@@ -51,6 +88,12 @@ void fragment(){
 		float blade=1.-smoothstep(.34,2.4,fwidth(row));
 		float earth=mask.b*(1.-smoothstep(.46,.5,border));
 		soil*=1.+earth*blade*(ridge*.185+.38*(paint-.55));
+		// Low December sky in broken streaks along the ruts. The already
+		// filtered brush texture breaks up the gleam at ground level.
+		float rut=mask.a*(1.-smoothstep(.44,.50,border));
+		float graze=1.-smoothstep(.08,.69,abs(dot(VIEW,NORMAL)));
+		float sheen=rut*graze*smoothstep(.31,.74,paint);
+		soil=mix(soil*(1.-.34*rut),vec3(.92,.88,.93),.65*sheen);
 		mix_in*=1.-smoothstep(.09,.56,mask.g+.40*(paint-.52));
 	}
 	ALBEDO=mix(soil,pasture,mix_in)*texture(wash,UV2).rgb;
@@ -67,7 +110,9 @@ func paint_pasture(world):
 	mat.set_shader_parameter("strokes",preload("res://game/art/paddock/sweeps.webp"))
 	mat.set_shader_parameter("wash",old.detail_albedo)
 	mat.set_shader_parameter("winter",world.winter)
+	mat.set_shader_parameter("green",paddock or verge)
 	mat.set_shader_parameter("humps",not world.mounds.is_empty())
+	mat.set_shader_parameter("verge",verge)
 	for param in ["mask_area","pasture_mask","turf_low","turf_high"]:
 		mat.set_shader_parameter(param,ground.get_shader_parameter(param))
 	pasture.material_override=mat
@@ -75,8 +120,11 @@ func paint_pasture(world):
 const CODE="""
 shader_type spatial;
 render_mode skip_vertex_transform,cull_disabled,specular_disabled;
+#include "res://game/art/gust.gdshaderinc"
 uniform vec3 focus;
 uniform vec3 dog;
+uniform sampler2D pressure : filter_linear,repeat_disable,hint_default_black;
+uniform vec3 pressure_uv;
 uniform vec4 area;
 uniform vec4 mask_area;
 uniform vec3 to_sun;
@@ -87,7 +135,12 @@ uniform vec3 turf_high=vec3(.555,.575,.355);
 uniform vec3 tip_low=vec3(.50,.565,.345);
 uniform vec3 tip_high=vec3(.775,.750,.525);
 uniform bool painted=false;
+uniform bool green=false;
 uniform bool far_=false;
+uniform bool soft_tips=false;
+uniform bool paddock=false;
+varying float merge_tips;
+uniform bool stubble=false;
 uniform sampler2D pasture_mask : filter_linear, repeat_disable;
 uniform sampler2D relief : filter_linear, repeat_disable;
 uniform vec4 relief_area;
@@ -101,6 +154,7 @@ float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 void vertex(){
 	vec2 seat=MODEL_MATRIX[3].xz;
+	if(green) seat*=tile/(far_?58.:21.);
 	vec2 at=seat+tile*floor((focus.xz-seat)/tile+.5);
 	float away=distance(at,focus.xz);
 	float drift=noise(at*.19+3.);
@@ -109,29 +163,56 @@ void vertex(){
 	vec2 mask=textureLod(pasture_mask,(at-mask_area.xy)/mask_area.zw,0.).rg;
 	sunny=mask.r;
 	float reach=far_?smoothstep(5.6,9.4,away+2.*(drift-.5))*(1.-smoothstep(tile*.36,tile*.49,away)):1.-smoothstep(6.4,10.2,away+2.*(drift-.5));
-	if(painted && far_) reach=smoothstep(3.,7.8,away+drift*2.)*(1.-smoothstep(tile*.36,tile*.49,away));
+	if(green && !far_) reach=1.-smoothstep(tile*.32,tile*.47,away+.68*(drift-.5));
+	if(green && far_) reach=smoothstep(1.6,4.4,away+drift)*(1.-smoothstep(tile*.36,tile*.49,away));
+	else if(painted && far_) reach=smoothstep(3.,7.8,away+drift*2.)*(1.-smoothstep(tile*.36,tile*.49,away));
 	float grow=inside*reach*mix(.74,1.14,drift)*(1.-smoothstep(.10,.62,mask.g+.4*(fleck-.5)));
+	if(stubble) grow*=.63+.59*fleck+.19*drift;
 	// Never let a blade stand right against the lens.
-	grow*=smoothstep(.7,1.7,distance(at,CAMERA_POSITION_WORLD.xz));
+	float lens=distance(at,CAMERA_POSITION_WORLD.xz);
+	grow*=smoothstep(.7,1.7,lens);
+	// All vertices of a clump share the same root. Ease fine grass into
+	// broad patches before the tips are narrower than a phone pixel.
+	merge_tips=0.;
+	if(paddock){
+		// Even the nearest tips shimmer in a fast turn. Keep their
+		// silhouette, soften the highlight, and stagger the change by patch.
+		merge_tips=.42+.28*smoothstep(2.4,7.2,lens+1.6*(drift-.5));
+		if(!far_) grow*=1.-smoothstep(5.,8.,lens)*smoothstep(.57,.91,fleck);
+	}
 	up=UV.y;
 	seed=UV.x;
 	shade=noise(at*.7)*.55+fleck*.45;
 	// Slow waves cross the whole field together, small flutter on top.
-	float gust=noise(at*.09+vec2(TIME*.42,TIME*.17));
+	float gust=field_gust(at,TIME);
 	gleam=smoothstep(.45,.85,gust);
-	vec2 bend=vec2(.66,.27)*(gust-.22)*.30+vec2(sin(TIME*2.1+at.x*1.7),cos(TIME*1.8+at.y*1.5))*.016;
+	vec2 bend=WIND_DIR*(.012+.149*gust)+vec2(sin(TIME*2.1+at.x*1.7),cos(TIME*1.8+at.y*1.5))*.016;
 	// Lean whole patches in the prevailing wind. The long arc is visible
 	// at phone scale even when individual stems have merged.
 	if(painted){
-		bend+=vec2(.165+.105*drift,.036*(shade-.5));
-		gleam=smoothstep(.42,.85,gust*.45+shade*.55);
+		bend+=vec2(.165+.105*drift,.036*(shade-.5))*(green?.15:1.);
+		gleam=smoothstep(.42,.85,gust*.55+shade*.45);
 	}
 	vec2 press=at-dog.xz;
 	float near=1.-smoothstep(.05,.40,length(press));
-	bend+=normalize(press+vec2(.001))*near*.12;
+	if(green){
+		vec2 uv=at*pressure_uv.z+pressure_uv.xy;
+		vec3 track=textureLod(pressure,uv,0.).rgb;
+		vec2 rim=abs(uv-.5);
+		near=track.b*(1.-smoothstep(.41,.49,max(rim.x,rim.y)));
+		bend+=(track.rg*2.-1.)*near*.135;
+	}else{
+		bend+=normalize(press+vec2(.001))*near*.12;
+	}
 	vec3 v=(MODEL_MATRIX*vec4(VERTEX*vec3(1.,tall,1.)*grow,0.)).xyz;
 	v.xz+=bend*up*up*grow*tall;
 	v.y*=1.-.12*near;
+	if(green){
+		// Let distant sheep stand clear of the sward and leave room for Tess.
+		sunny*=1.-.76*near;
+		shade*=1.-.62*near;
+		v.y*=(1.-.62*near)*(1.-.27*smoothstep(5.,11.,away));
+	}
 	v.y-=dot(bend,bend)*.55*up*grow*tall;
 	v+=vec3(at.x,textureLod(relief,(at-relief_area.xy+.5)/relief_area.zw,0.).r*inside,at.y);
 	spot=v;
@@ -150,29 +231,43 @@ void fragment(){
 		float light=smoothstep(.01,1.04,sunny+.42*(shade-.5));
 		vec3 base=mix(turf_low,turf_high,light);
 		vec3 edge=mix(tip_low,tip_high,light);
-		edge=mix(edge,vec3(.93,.80,.34),gleam*.56);
+		edge=mix(edge,green?vec3(.62,.85,.39):vec3(.93,.80,.34),gleam*.56);
 		c=mix(base,edge,smoothstep(.28,.99,up)*(.48+.45*gleam));
+		if(green) c=mix(base*.84,edge,smoothstep(.0,.93,up)*(.79+.20*gleam));
 		c*=mix(.84,1.,smoothstep(.0,.48,up));
+		// Keep broad patches of light but compress the dark-to-bright
+		// change within each blade as it crosses a phone pixel.
+		if(soft_tips) c=mix(mix(base,edge,.24),c,stubble?.24:.39);
 		if(far_) c=mix(base,c,.5);
+		if(paddock) c=mix(c,mix(base,edge,.29+.08*gleam),merge_tips);
 	}
 	ALBEDO=c;
 	ROUGHNESS=1.;
 	vec3 look=normalize(spot-CAMERA_POSITION_WORLD);
 	float through=pow(max(dot(look,to_sun),0.),3.);
-	EMISSION=vec3(.95,.86,.55)*up*up*(.045+.20*through)*(far_?.5:1.);
+	EMISSION=(green?vec3(.60,.78,.42):vec3(.95,.86,.55))*up*up*(.045+.20*through)*(far_?.5:1.)*(stubble?.24:soft_tips?.42:1.)*(1.-merge_tips);
 	NORMAL=normalize((VIEW_MATRIX*vec4(0.,1.,0.,0.)).xyz);
 }
 """
 const STEMS="""
 shader_type spatial;
 render_mode skip_vertex_transform,cull_disabled,specular_disabled;
+uniform vec3 dog;
+#include "res://game/art/gust.gdshaderinc"
 uniform vec3 petal=vec3(1.);
 void vertex(){
 	vec3 foot=MODEL_MATRIX[3].xyz;
-	float gust=sin(TIME*.9+foot.x*.35+foot.z*.21)*.6+sin(TIME*2.3+foot.x*1.7)*.25;
+	float gust=field_gust(foot.xz,TIME);
 	vec3 v=(MODEL_MATRIX*vec4(VERTEX,0.)).xyz;
-	v.xz+=vec2(.9,.38)*(gust+.3)*.055*v.y*v.y;
-	v*=smoothstep(.8,1.9,distance(foot.xz,CAMERA_POSITION_WORLD.xz));
+	v.xz+=WIND_DIR*(.01+.087*gust)*v.y*v.y;
+	// Fold the entire plant down along the sightline, including the far
+	// end near Tess. Leave banks on either side standing at full height.
+	vec2 sight=dog.xz-CAMERA_POSITION_WORLD.xz;
+	vec2 root=foot.xz-CAMERA_POSITION_WORLD.xz;
+	float t=dot(root,sight)/max(.01,dot(sight,sight));
+	float side=length(root-sight*clamp(t,0.,1.));
+	float visible=max(smoothstep(.76,1.6,side),smoothstep(1.,1.36,t));
+	v*=smoothstep(.8,1.9,length(root))*visible;
 	VERTEX=(VIEW_MATRIX*vec4(foot+v,1.)).xyz;
 }
 void fragment(){
@@ -185,7 +280,7 @@ void fragment(){
 }
 """
 
-static func clump(broad:bool,painted:=false)->ArrayMesh:
+static func clump(broad:bool,painted:=false,meadow:=false)->ArrayMesh:
 	var v:=PackedVector3Array()
 	var uv:=PackedVector2Array()
 	var indices:=PackedInt32Array()
@@ -198,10 +293,14 @@ static func clump(broad:bool,painted:=false)->ArrayMesh:
 		var arch:float=.05+.028*((i*3)%5)
 		if painted:
 			side*=1.95 if broad else 2.02
-			arch*=.73
+			if meadow:
+				side*=.67 if broad else .66
+				tall*=.82+.086*((i*3)%5)
+			arch*=1.53 if meadow else .73
 			foot*=1.18
 		var seed_:=1. if i==3 else 0.
-		var knee:=foot+d*arch*.32+Vector3.UP*tall*.58
+		var shoulder:=side*(.55 if meadow else .85)
+		var knee:=foot+d*arch*(.23 if meadow else .32)+Vector3.UP*tall*.58
 		var tip:=foot+d*arch+Vector3.UP*tall
 		if broad:
 			for p in [[foot-side,0.],[foot+side,0.],[tip,1.]]:
@@ -211,7 +310,7 @@ static func clump(broad:bool,painted:=false)->ArrayMesh:
 		# Three triangles share five animated corners, including the bent knee.
 		var base:=v.size()
 		for j in [0,1,2,0,2,3,3,2,4]: indices.append(base+j)
-		for p in [[foot-side,0.],[foot+side,0.],[knee+side*.85,.58],[knee-side*.85,.58],[tip,1.]]:
+		for p in [[foot-side,0.],[foot+side,0.],[knee+shoulder,.58],[knee-shoulder,.58],[tip,1.]]:
 			v.append(p[0]);uv.append(Vector2(seed_,p[1]))
 	var arrays:=[]
 	arrays.resize(Mesh.ARRAY_MAX)
@@ -231,7 +330,7 @@ func scatter(count:int,tile:float,broad:bool,seed_:int)->MultiMesh:
 	rng.seed=seed_
 	var mm:=MultiMesh.new()
 	mm.transform_format=MultiMesh.TRANSFORM_3D
-	mm.mesh=clump(broad,evening)
+	mm.mesh=clump(broad,evening,green)
 	mm.instance_count=count
 	for i in count:
 		var turn:=Basis(Vector3.UP,rng.randf_range(0,TAU)).scaled(Vector3.ONE*rng.randf_range(.78,1.24))
@@ -239,10 +338,73 @@ func scatter(count:int,tile:float,broad:bool,seed_:int)->MultiMesh:
 	mm.custom_aabb=AABB(Vector3(-300,-1,-300),Vector3(600,6,600))
 	return mm
 
+func green_study(world,area:Rect2)->Image:
+	# A broken path through the grass, shared by the blades and the earth.
+	var stain:Image=world.village.stain.duplicate()
+	for y in stain.get_height():
+		for x in stain.get_width():
+			var p:=area.position+area.size*(Vector2(x,y)+Vector2(.5,.5))/Vector2(stain.get_size())
+			var grain:float=world.noise.get_noise_2dv(p*16.)
+			var lane:float=-1.98+.69*sin(.44*p.y+1.40)+.26*grain
+			var wear:=1.-smoothstep(.02,.77,absf(p.x-lane)+.32*grain)
+			var col:=stain.get_pixel(x,y)
+			col.g=maxf(col.g,wear*smoothstep(-5.,3.,p.y)*(.60+.25*grain))
+			stain.set_pixel(x,y,col)
+	world.sun.light_color=Color("fff0d9")
+	world.sun.light_energy=.88
+	world.sun.shadow_opacity=.57
+	world.sun.shadow_blur=1.9
+	world.air.ambient_light_color=Color("dce5e9")
+	world.air.ambient_light_energy=.55
+	world.air.fog_light_color=Color("f1e2d0")
+	# Keep the painted sky soft without veiling the barn 47 m away.
+	world.air.fog_density=.0024
+	return stain
+
+# Paint the grass and earth together once at load. Broad pools of light
+# survive at phone size without brightening individual moving blade tips.
+func dress_verge(world,area:Rect2,curve:Vector3)->Image:
+	var stain:Image=world.village.stain.duplicate()
+	var spawn:Vector2=world.layout.spawn
+	for y in stain.get_height():
+		for x in stain.get_width():
+			var p:=area.position+area.size*(Vector2(x,y)+Vector2(.5,.5))/Vector2(stain.get_size())
+			var q:=p-spawn
+			var c:=stain.get_pixel(x,y)
+			var grain:float=world.noise.get_noise_2dv(p*12.)
+			var band:=sin(.37*q.y-.22*q.x+curve.z+.42*grain)+.44*cos(.46*q.x+.11*q.y)
+			c.r=clampf(.58*c.r+.53*smoothstep(-.65,.74,band)-.06,0.,1.)
+			var along:=-q.y
+			var centre:=curve.x+curve.y*along+.83*sin(along*.36+curve.z)+.28*grain
+			var fade:=smoothstep(-7.,-2.,along)*(1.-smoothstep(9.,21.,along))
+			var scuff:=1.-smoothstep(.14,.99,absf(q.x-centre)+.30*grain)
+			c.g=maxf(c.g,fade*scuff*(.74+.24*grain))
+			stain.set_pixel(x,y,c)
+	return stain
+
+# Tint the earth and both grass layers from the same height field. Keep
+# the broken shade between the hills and the original wear at the gate.
+func light_crests(world,area:Rect2)->Image:
+	var stain:Image=world.village.stain.duplicate()
+	var cell:=area.size/Vector2(stain.get_size())
+	for y in stain.get_height():
+		for x in stain.get_width():
+			var p:=area.position+(Vector2(x,y)+Vector2(.5,.5))*cell
+			var crest:=smoothstep(.18,1.36,world.ground_height(p))
+			var c:=stain.get_pixel(x,y)
+			c.r=lerpf(.16+.72*c.r,.94+.06*c.r,crest)
+			stain.set_pixel(x,y,c)
+	return stain
+
 func plant(world,quality:int):
 	name="Meadow"
 	physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
 	cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var job:String=get_parent().game.sim.level.id
+	var sward:String=SWARDS.get(job,"") if evening else ""
+	paddock=job=="first_paddock" and evening
+	green=not sward.is_empty()
+	verge=green and VERGES.has(job)
 	multimesh=scatter(COUNT[2],TILE,false,5)
 	var s:=Shader.new()
 	s.code=CODE
@@ -253,23 +415,30 @@ func plant(world,quality:int):
 	ground.set_shader_parameter("tile",TILE)
 	if evening:
 		ground.set_shader_parameter("painted",true)
-		sparse_field=get_parent().game.sim.level.id!="first_paddock"
-		ground.set_shader_parameter("tall",.35 if world.winter else .48 if sparse_field else .56)
+		sparse_field=not paddock
+		ground.set_shader_parameter("tall",.48 if sparse_field else .56)
 		ground.set_shader_parameter("turf_low",Vector3(.218,.38,.215))
 		ground.set_shader_parameter("turf_high",Vector3(.52,.63,.235))
 		ground.set_shader_parameter("tip_low",Vector3(.43,.56,.19))
 		ground.set_shader_parameter("tip_high",Vector3(.86,.77,.34))
-		if world.winter:
-			ground.set_shader_parameter("turf_low",Vector3(.245,.342,.21))
-			ground.set_shader_parameter("turf_high",Vector3(.50,.60,.25))
-			ground.set_shader_parameter("tip_high",Vector3(.84,.72,.35))
-		elif world.mere:
-			ground.set_shader_parameter("turf_low",Vector3(.235,.378,.202))
-			ground.set_shader_parameter("turf_high",Vector3(.525,.634,.29))
-			ground.set_shader_parameter("tip_high",Vector3(.824,.788,.42))
+	var stain:Image=world.village.stain
+	if green:
+		tracks=Tracks.new()
+		if paddock: stain=green_study(world,mask)
+		elif sward=="downs": stain=light_crests(world,mask)
+		elif verge: stain=dress_verge(world,mask,VERGES[job])
+		ground.set_shader_parameter("pressure",tracks.texture)
+		ground.set_shader_parameter("paddock",paddock)
+		ground.set_shader_parameter("soft_tips",not paddock)
+		ground.set_shader_parameter("stubble",world.winter)
+		ground.set_shader_parameter("green",true)
+		ground.set_shader_parameter("tall",.64 if world.winter else .97 if sward=="morning" else 1.)
+		var tones:Array={"morning":MORNING,"evening":EVENING,"marsh":MARSH,"downs":EVENING,"winter":WINTER}[sward]
+		var keys:=["turf_low","turf_high","tip_low","tip_high"]
+		for i in keys.size(): ground.set_shader_parameter(keys[i],tones[i])
 	ground.set_shader_parameter("to_sun",world.sun.global_basis.z)
 	ground.set_shader_parameter("mask_area",Vector4(mask.position.x,mask.position.y,mask.size.x,mask.size.y))
-	ground.set_shader_parameter("pasture_mask",ImageTexture.create_from_image(world.village.stain))
+	ground.set_shader_parameter("pasture_mask",ImageTexture.create_from_image(stain))
 	ground.set_shader_parameter("area",Vector4(b.position.x,b.position.y,b.end.x,b.end.y))
 	ground.set_shader_parameter("relief",world.relief.texture())
 	ground.set_shader_parameter("relief_area",Vector4(world.relief.origin.x,world.relief.origin.y,world.relief.size.x,world.relief.size.y))
@@ -285,7 +454,7 @@ func plant(world,quality:int):
 	thin.set_shader_parameter("tile",FAR)
 	distance_.material_override=thin
 	add_child(distance_)
-	if not world.winter and not sparse_field: flowers(world,not evening)
+	if not world.winter and (not sparse_field or verge): flowers(world,green or not evening)
 	tier(quality)
 
 # Threes and fives along the verges, a few loose drifts out in the open, and
@@ -293,25 +462,43 @@ func plant(world,quality:int):
 func flowers(world,open:=true):
 	var b:Rect2=world.bounds
 	var sites:=[]
-	for k in 26:
+	# Keep both foxglove banks outside the flock corridor. Offsets from
+	# the opening camera also leave a wide, clear gap down the track.
+	if verge:
+		var start:Vector2=world.layout.spawn
+		var side:=1. if VERGES[world.layout.job].x>0. else -1.
+		for offset in [Vector2(side*3.9,-2.3),Vector2(-side*4.8,-3.8),Vector2(-6.,-6.),Vector2(5.5,-5.),Vector2(-6.,-10.),Vector2(7.,-6.),Vector2(-7.,-14.),Vector2(11.,-9.),Vector2(-6.,-18.)]:
+			sites.append([start+offset,8 if sites.size()<3 else 6])
+	for k in (0 if verge else 26):
 		var t:=N.spread(k)
 		var inset:=1.0+1.9*N.spread(k,.31)
 		var p:Vector2=[Vector2(b.position.x+inset,lerpf(b.position.y,b.end.y,t)),Vector2(b.end.x-inset,lerpf(b.position.y,b.end.y,t)),Vector2(lerpf(b.position.x,b.end.x,t),b.end.y-inset)][k%3]
 		sites.append([p,5+k%4])
-	if open:
+	if paddock:
+		sites.push_front([Vector2(4.44,10.8),6])
+		sites.push_front([Vector2(-4.18,10.1),6])
+		for p in [Vector2(-9.5,3.2),Vector2(10.8,4.6),Vector2(-13.,-7.),Vector2(14.,-6.)]: sites.append([p,6])
+	elif open and not verge:
 		for p in [Vector2(-5.4,10.6),Vector2(5.9,11.7),Vector2(-9.5,3.2),Vector2(10.8,4.6),Vector2(-13.,-7.),Vector2(14.,-6.)]: sites.append([p,7])
 	var beds:={"foxglove":[],"parsley":[]}
 	for k in sites.size():
-		var kind:String="parsley" if k%3==1 else "foxglove"
-		for i in sites[k][1]:
+		var kind:String="parsley" if k%3==1 and (not green or k>1) else "foxglove"
+		# Spend the saved stems on curved petals. Open the nearest two
+		# banks most, without moving any remaining root into the drive.
+		var count:int=sites[k][1]
+		if verge and kind=="foxglove": count=4 if k<6 else 5
+		for i in count:
 			var p:Vector2=sites[k][0]+N.sunflower(i,.40,k*1.3)
 			if not b.grow(-.35).has_point(p) or world.village.sample(p).g>.2: continue
 			var size:float=.62+.42*N.spread(i,k*.23)
+			if verge: size*=1.04 if kind=="foxglove" else 1.17
 			beds[kind].append(Transform3D(Basis(Vector3.UP,i*2.4+k).scaled(Vector3.ONE*size),Vector3(p.x,world.ground_height(p),p.y)))
 	for kind in beds:
 		var mm:=MultiMesh.new()
 		mm.transform_format=MultiMesh.TRANSFORM_3D
-		mm.mesh=preload("res://game/art/wildflowers.gd").new().mesh("bells" if evening and kind=="foxglove" else kind)
+		var shape:String=kind
+		if evening and kind=="foxglove": shape="verge_bells" if verge else "bells"
+		mm.mesh=preload("res://game/art/wildflowers.gd").new().mesh(shape)
 		mm.instance_count=beds[kind].size()
 		for i in mm.instance_count: mm.set_instance_transform(i,beds[kind][i])
 		var node:=MultiMeshInstance3D.new()
@@ -322,7 +509,7 @@ func flowers(world,open:=true):
 		var m:=ShaderMaterial.new()
 		m.shader=Shader.new()
 		m.shader.code=STEMS
-		m.set_shader_parameter("petal",Vector3(.78,.92,1.28) if kind=="foxglove" and not evening else Vector3.ONE)
+		m.set_shader_parameter("petal",Vector3(.78,.92,1.28) if kind=="foxglove" and not verge and (green or not evening) else Vector3.ONE)
 		node.material_override=m
 		add_child(node)
 		drifts.append(node)
@@ -335,12 +522,32 @@ func tier(quality:int,relief:=0):
 	# Match the former 82k grass triangles on Balanced outside the opening.
 	multimesh.visible_instance_count=int(([0,4700,7450] if sparse_field else COUNT)[quality]*cut)
 	distance_.multimesh.visible_instance_count=int(([0,2100,3400] if sparse_field else TUSSOCKS)[quality]*cut)
-	for node in drifts: node.visible=relief<2
+	for node in drifts:
+		node.visible=relief<2 or (green and node.name=="Foxglove")
+		if green: node.multimesh.visible_instance_count=mini(node.multimesh.instance_count,12) if relief==2 else -1
+	if green and visible:
+		# Trade some distant blades for the near flowers, and keep the
+		# foreground dense on the two reduced tiers.
+		if paddock:
+			multimesh.visible_instance_count-=[470,310,195][relief]
+			distance_.multimesh.visible_instance_count=int([0,1750,2800][quality]*cut)
+		else:
+			# Dense foreground on a smaller tile, within the existing detail cuts.
+			multimesh.visible_instance_count=int([0,6200,9400][quality]*cut)
+			distance_.multimesh.visible_instance_count=int([0,2500,3850][quality]*cut)
+		ground.set_shader_parameter("tile",[15.5,13.8,12.][relief])
+		distance_.material_override.set_shader_parameter("tile",[31.,27.,23.][relief])
 
 func follow(eye:Vector3,dog:Vector3):
 	if not visible: return
-	ground.set_shader_parameter("focus",dog.lerp(eye,.57))
+	ground.set_shader_parameter("focus",dog.lerp(eye,.04 if green else .57))
 	ground.set_shader_parameter("dog",dog)
+	for node in drifts: node.material_override.set_shader_parameter("dog",dog)
+	if green:
+		var offset:=tracks.paint(dog,get_parent().game.flock,get_process_delta_time())
+		var uv:=Vector3(-offset.x,-offset.y,Tracks.SCALE)/Tracks.SIZE
+		ground.set_shader_parameter("pressure_uv",uv)
+		distance_.material_override.set_shader_parameter("pressure_uv",uv)
 	var out:=eye-dog
 	distance_.material_override.set_shader_parameter("focus",dog.lerp(eye,.57) if evening else dog+out*3.2)
 	distance_.material_override.set_shader_parameter("dog",dog)
