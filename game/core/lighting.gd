@@ -6,20 +6,22 @@ var air:Environment
 var dome:ShaderMaterial
 var leaf_base:ShaderMaterial
 var leaf_loose:Material
+var bramble_core:ShaderMaterial
 
 func leafy(on:bool):
 	if leaf_base: leaf_base.next_pass=leaf_loose if on else null
 
+func set_sightline(layer:ShaderMaterial,lens:Vector3,seat:Vector3,on:bool):
+	layer.set_shader_parameter("lens",lens)
+	layer.set_shader_parameter("seat",seat)
+	layer.set_shader_parameter("parting",on)
+
 func part_leaves(lens:Vector3,seat:Vector3,on:bool):
-	if painted_leaves:
-		painted_leaves.set_shader_parameter("lens",lens)
-		painted_leaves.set_shader_parameter("seat",seat)
-		painted_leaves.set_shader_parameter("parting",on)
+	if painted_leaves: set_sightline(painted_leaves,lens,seat,on)
+	if bramble_core: set_sightline(bramble_core,lens,seat,on)
 	var m:Material=leaf_base
 	while m is ShaderMaterial:
-		m.set_shader_parameter("lens",lens)
-		m.set_shader_parameter("seat",seat)
-		m.set_shader_parameter("parting",on)
+		set_sightline(m,lens,seat,on)
 		m=m.next_pass
 
 func detail()->ImageTexture:
@@ -56,6 +58,7 @@ render_mode diffuse_lambert, specular_disabled;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform float shell=0.;
 uniform bool breeze=false;
+uniform float leaf_depth=0.;
 uniform vec3 lens;
 uniform vec3 seat;
 uniform bool parting=false;
@@ -85,7 +88,9 @@ void vertex(){
 		hide*=smoothstep(-.75,-.20,line-o.y+.5*size_.y);
 		// A low bush can miss the centre ray yet fill a bottom corner.
 		// Clear its nearest edge as a whole before the lens reaches it.
-		float edge=distance(o.xz,lens.xz)-wide;
+		// The solid backing must retreat before its painted leaf cards,
+		// including the smaller clumps around a broad blackberry bush.
+		float edge=distance(o.xz,lens.xz)-wide-leaf_depth;
 		float low=1.-smoothstep(1.6,3.,abs(lens.y-o.y)-.5*size_.y);
 		hide=max(hide,low*(1.-smoothstep(.65,2.1,edge)));
 		// Loose leaves would hang in front of the lens as large discs.
@@ -135,10 +140,17 @@ void fragment(){
 		tier.next_pass=loose
 		tier=loose
 	leaf_base=leaf_material
+	bramble_core=null
 	leaf_loose=leaf_material.next_pass
 	for key in ["crown","hedge","quickset","bramble","belt"]:
 		var batch:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
-		if batch: batch.material_override=leaf_material
+		if not batch: continue
+		if key=="bramble" and mere and painted:
+			bramble_core=leaf_material.duplicate()
+			bramble_core.set_shader_parameter("leaf_depth",2.35)
+			batch.material_override=bramble_core
+		else:
+			batch.material_override=leaf_material
 	# Sink subpixel blades instead of allowing dark dots to flicker
 	# across the far pasture. No sorting, discard or alpha blending.
 	var tuft:=get_node_or_null("tuft") as MultiMeshInstance3D
