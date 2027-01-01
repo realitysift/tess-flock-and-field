@@ -27,6 +27,23 @@ var jobs_row:HBoxContainer
 var title:Label
 var arrows:Array[Button]=[]
 var start:=Vector2.ZERO
+var tally:Label
+const DONE:=Color("5f9e3a")
+const DONE_EDGE:=Color("35621f")
+
+# A white tick on green means finished, everywhere on this page.
+static func tick()->Texture2D:
+	return preload("res://game/ui/cosy.gd").picture("<circle cx='32' cy='32' r='28' fill='#5f9e3a' stroke='#fff4cf' stroke-width='6'/><path d='M18 33L28 43 46 22' fill='none' stroke='#fffbea' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/>")
+
+func finished(i:int)->int:
+	return farms[i].filter(func(j): return j.completed).size()
+
+func here(i:int)->bool:
+	return farms[i].any(func(j): return j.order==next)
+
+# Somewhere the player has worked or is about to. The rest stays faded.
+func reached(i:int)->bool:
+	return finished(i)>0 or here(i)
 
 func centre(i:int)->Vector2:
 	return Vector2(size.x*(.095+i*.81/6),size.y*HEIGHTS[i])
@@ -58,7 +75,7 @@ func build(ui):
 	back.anchor_top=.045
 	back.grow_horizontal=Control.GROW_DIRECTION_BEGIN
 	back.custom_minimum_size.x=168
-	var progress=ui.caption(self,"%d / %d jobs complete" % [done,ui.snapshot.jobs.size()],20)
+	var progress=ui.caption(self,"%d of %d jobs done" % [done,ui.snapshot.jobs.size()],20)
 	progress.anchor_left=.76
 	progress.anchor_top=.052
 	progress.grow_horizontal=Control.GROW_DIRECTION_BOTH
@@ -75,6 +92,7 @@ func build(ui):
 		var art=hud.sticker(hud.picture("<g stroke='#65331e' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'>"+MARKS[i]+"</g>"),62)
 		marker.add_child(art)
 		art.position=Vector2(14,12)
+		if not reached(i): art.modulate=Color(1,1,1,.5)
 		for state in ["normal","hover","pressed","focus","disabled","hover_pressed"]:
 			marker.add_theme_stylebox_override(state,StyleBoxEmpty.new())
 		for j in farms[i]:
@@ -88,6 +106,10 @@ func build(ui):
 	title.anchor_left=.50
 	title.anchor_top=.571
 	title.grow_horizontal=Control.GROW_DIRECTION_BOTH
+	tally=hud.caption(self,"",19)
+	tally.anchor_left=.50
+	tally.anchor_top=.658
+	tally.grow_horizontal=Control.GROW_DIRECTION_BOTH
 	for i in 2:
 		var b:Button=hud.choice(self,["Up","Down"][i],func(): choose(selected+2*i-1))
 		b.anchor_left=.035 if i==0 else .965
@@ -120,6 +142,10 @@ func choose(i:int):
 	selected=clampi(i,0,farms.size()-1)
 	title.text="%02d  /  %s" % [selected+1,farms[selected][0].farm]
 	title.reset_size()
+	var did:=finished(selected)
+	tally.text="All %d done" % did if did==farms[selected].size() else "%d of %d done" % [did,farms[selected].size()]
+	tally.add_theme_color_override("font_color",Color("c9f08f") if did==farms[selected].size() else Color("fff1ca"))
+	tally.reset_size()
 	arrows[0].disabled=selected==0
 	arrows[1].disabled=selected==farms.size()-1
 	for child in jobs_row.get_children():
@@ -131,6 +157,10 @@ func choose(i:int):
 		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size.y=130
 		b.disabled=not j.unlocked
+		if j.completed:
+			b.add_theme_stylebox_override("normal",hud.plank(DONE,DONE_EDGE))
+			b.add_theme_stylebox_override("hover",hud.plank(DONE.lightened(.08),DONE_EDGE))
+			b.add_theme_stylebox_override("pressed",hud.plank(DONE,DONE_EDGE,true))
 		# Keep the accessible button name. Its painted face has two lines.
 		b.clip_text=true
 		for state in ["font_color","font_pressed_color","font_hover_color","font_focus_color","font_disabled_color","font_outline_color"]:
@@ -147,12 +177,23 @@ func choose(i:int):
 		b.resized.connect(fit)
 		fit.call()
 		if j.completed:
-			for n in j.stars:
-				var star=hud.sticker(hud.medal(),48)
+			# All three places show, so a missing star is a reason to replay.
+			for n in 3:
+				var star=hud.sticker(hud.medal(),44)
 				b.add_child(star)
 				star.anchor_left=.5
-				star.anchor_top=.49
-				star.position.x=b.size.x*.5-24+(n-(j.stars-1)*.5)*50
+				star.anchor_right=.5
+				star.anchor_top=.47
+				star.offset_left=-22+(n-1)*46
+				star.offset_right=star.offset_left+44
+				if n>=j.stars: star.modulate=Color(.08,.16,.05,.5)
+			var badge=hud.sticker(tick(),38)
+			b.add_child(badge)
+			badge.anchor_left=1
+			badge.anchor_right=1
+			badge.offset_left=-30
+			badge.offset_right=8
+			badge.offset_top=-10
 		else:
 			var state=hud.caption(b,"Locked" if not j.unlocked else ("Play next" if j.order==next else "Play"),19)
 			state.anchor_top=.52
@@ -189,6 +230,13 @@ func landscape():
 	draw_rect(band.grow(4),Color("562d20"))
 	draw_rect(band,Color("b64929"))
 	draw_rect(band.grow(-4),Color("ffae55"),false,2)
+	# A small board hangs under the name to hold the count.
+	var board:=StyleBoxFlat.new()
+	board.bg_color=Color("6b3a20")
+	board.border_color=Color("42210f")
+	board.set_border_width_all(3)
+	board.set_corner_radius_all(10)
+	draw_style_box(board,Rect2(c.x-88,h*.653,176,38))
 	draw_line(Vector2(w+3,0),Vector2(w+3,h),Color("42250e55"),14)
 	draw_line(Vector2(w,0),Vector2(w,h),Color("f5d194"),6)
 	draw_dashed_line(Vector2(w-8,0),Vector2(w-8,h),Color("fae7ad96"),2,8)
@@ -214,8 +262,10 @@ func _draw():
 		for k in 21:
 			var t:=k*.05
 			lane.append(Vector2(lerpf(from.x,to.x,t),lerpf(from.y,to.y,smoothstep(0,1,t))))
-		draw_polyline(lane,Color("4735268c"),39,true)
-		draw_polyline(lane,Color("ffdf92"),29,true)
+		var open:=reached(i)
+		draw_polyline(lane,Color("4735268c" if open else "47352640"),39,true)
+		draw_polyline(lane,Color("ffdf92" if open else "d9c79a70"),29,true)
+		if not open: continue
 		var steps:=[8,12] if from.distance_to(to)<220 else [7,10,13]
 		for k in steps:
 			draw_set_transform(lane[k],(lane[k+1]-lane[k]).angle()+PI/2)
@@ -229,11 +279,13 @@ func _draw():
 				draw_circle(p+Vector2.UP.rotated(n*TAU/16)*47,11,Color("ffca46"),true,-1,true)
 			draw_circle(p,52,Color("fff4bd"),true,-1,true)
 		draw_circle(p+Vector2(0,4),47,Color("5d351d"),true,-1,true)
-		draw_circle(p,45,Color("ff8b21") if i==selected else Color("89562d"),true,-1,true)
-		draw_circle(p,40,Color("ffedb7"),true,-1,true)
+		draw_circle(p,45,DONE if finished(i)==farms[i].size() else Color("ff8b21") if here(i) else Color("89562d"),true,-1,true)
+		draw_circle(p,40 if reached(i) else 42,Color("ffedb7") if reached(i) else Color("cdbf9c"),true,-1,true)
 		for n in farms[i].size():
 			var j=farms[i][n]
 			var spot:=p+Vector2((n-1)*21,40-abs(n-1)*4)
-			draw_circle(spot,10,Color("63361e"),true,-1,true)
-			if j.completed: draw_texture_rect(hud.medal(),Rect2(spot-Vector2.ONE*9,Vector2.ONE*18),false)
-			elif j.unlocked: draw_circle(spot,6,Color("ffca4f"),true,-1,true)
+			# One tick per finished job. An empty ring is still to do.
+			if j.completed: draw_texture_rect(tick(),Rect2(spot-Vector2.ONE*12,Vector2.ONE*24),false)
+			else:
+				draw_circle(spot,10,Color("fff1ca") if reached(i) else Color("b7a887"),true,-1,true)
+				draw_circle(spot,7,Color("63361e"),true,-1,true)
