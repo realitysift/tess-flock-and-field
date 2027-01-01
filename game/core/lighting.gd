@@ -16,6 +16,13 @@ func build(level:Dictionary):
 	valley_spawn=Vector2(p[0],p[1])
 	super.build(level)
 
+# Reframe the landmark against the open right-hand sky, not the objective HUD.
+# This only changes the exterior plinth used by North Downs scenery.
+func _mill_site()->Vector2:
+	if not chalk: return super._mill_site()
+	var z:=bounds.position.y-35.
+	return Vector2(valley_spawn.x+(valley_spawn.y-z)*.31,z)
+
 func leafy(on:bool):
 	if leaf_base: leaf_base.next_pass=leaf_loose if on else null
 

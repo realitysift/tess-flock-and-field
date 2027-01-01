@@ -64,6 +64,7 @@ uniform bool orchard=false;
 uniform bool valley=false;
 uniform bool chalk=false;
 varying vec2 sheet;
+varying float terrain_height;
 varying float cloud_light;
 float cloud_shadow(vec2 p){
 	vec2 q=p-vec2(.9,.35)*TIME*.9;
@@ -73,6 +74,7 @@ float cloud_shadow(vec2 p){
 void vertex(){
 	vec2 p=UV*4.;
 	sheet=p*vec2(.127,.151)+.19*sin(.47*p.yx+.17*p);
+	terrain_height=VERTEX.y;
 	cloud_light=chalk?cloud_shadow(p):1.;
 }
 void fragment(){
@@ -103,16 +105,28 @@ void fragment(){
             vec2 p=UV*4.;
             float crest=sin(p.x*.118+sin(p.y*.091)*1.6)*cos(p.y*.077+p.x*.032);
             float outside=smoothstep(.48,.76,border);
-            // Keep the chalk seam baked into the old slopes; no new terrain.
-            float exposed=smoothstep(-.035,.10,COLOR.r-COLOR.g)*smoothstep(.15,.48,COLOR.b)+smoothstep(.64,.88,COLOR.b);
-            vec3 fresh=mix(vec3(.23,.36,.17),vec3(.45,.56,.27),smoothstep(-.81,.71,crest+.42*(paint-.5)));
-            vec3 limestone=mix(vec3(.43,.46,.36),vec3(.69,.69,.57),smoothstep(.28,.81,paint));
-            soil=mix(soil,limestone,smoothstep(.22,.81,mask.g)*(1.-smoothstep(.44,.50,border)));
-            // Soft chalk scars interrupt the grassy faces of the old slopes.
-            float ridge=sin(p.x*.085+p.y*.16+1.9*sin(p.x*.11));
-            float dry=smoothstep(.72,.92,ridge)*smoothstep(.25,.73,paint)*.27;
-            soil=mix(soil,mix(fresh,limestone,clamp(exposed*.77+dry,0.,1.)),outside*.90);
-            soil=mix(soil,vec3(.44,.56,.42),smoothstep(1.12,1.85,border)*.58);
+            // Weathered chalk cuts in the actual exterior slopes, broken
+            // by clumps of turf and small vertical ribs rather than a white stripe.
+            float rough=sin(p.x*.83+p.y*.54)*cos(p.y*.72-p.x*.34);
+            float cut=1.-smoothstep(.38,2.1,abs(terrain_height-7.6-1.3*sin(p.x*.224+p.y*.104)+.54*rough));
+            cut*=smoothstep(-.30,.54,cos(p.x*.059-p.y*.08)+.24*rough);
+            vec3 fresh=mix(vec3(.20,.32,.15),vec3(.48,.56,.27),smoothstep(-.81,.71,crest+.42*(paint-.5)));
+            vec3 limestone=mix(vec3(.58,.60,.49),vec3(.87,.85,.73),smoothstep(.25,.80,paint+.15*rough));
+            float path=smoothstep(.16,.79,mask.g+.12*(paint-.5))*(1.-smoothstep(.44,.50,border));
+            // Light weathered chalk, not a white ribbon. A second material
+            // tone distinguishes worn footways from the exposed cliff faces.
+            vec3 worn=mix(vec3(.37,.39,.31),vec3(.65,.64,.52),smoothstep(.25,.82,paint+.13*rough));
+            soil=mix(soil,worn,path);
+            mix_in*=1.-path*.70;
+            float thorns=sin(p.x*.19+1.4*sin(p.y*.16))*cos(p.y*.21-p.x*.075);
+            float scrub=smoothstep(.30,.78,thorns+.22*rough);
+            fresh=mix(fresh,vec3(.12,.245,.11)+.13*paint,scrub*.83);
+            float tracks=1.-smoothstep(.10,.31,abs(sin(p.x*.11+p.y*.09+sin(p.y*.10)*.9)));
+            tracks*=smoothstep(.13,.61,crest+.24*rough)*smoothstep(2.5,4.5,terrain_height)*(1.-smoothstep(10.,13.,terrain_height));
+            fresh=mix(fresh,limestone,tracks*.65);
+            float scuff=cut*(.65+.30*smoothstep(-.45,.5,rough));
+            soil=mix(soil,mix(fresh,limestone,scuff),outside*.99);
+            soil=mix(soil,vec3(.42,.54,.43),smoothstep(1.18,1.88,border)*.66);
         }
 
         if(valley){
@@ -614,22 +628,31 @@ func orchard_flowers(world,stain:Image,area:Rect2):
 	for k in 8:
 		sites.append(spawn+Vector2((-1. if k%2 else 1.)*(2.8+float(k%3)*.9),-1.-float(k/2)*2.8))
 	var poses:Array[Transform3D]=[]
+	var poppies:Array[Transform3D]=[]
 	for k in sites.size():
-		for i in 5:
+		for i in (8 if chalk and k>=16 else 5):
 			var p:=sites[k]+N.sunflower(i,.42,k*1.07)
 			if not b.grow(-.7).has_point(p) or world._in_planting_bed(Vector3(p.x,0,p.y)): continue
 			var uv:=(p-area.position)/area.size
 			var at:=Vector2i((uv*Vector2(stain.get_size())).floor()).clamp(Vector2i.ZERO, stain.get_size()-Vector2i.ONE)
 			if stain.get_pixelv(at).g>.19: continue
 			var size:=.78+.27*N.spread(i,k*.16)
-			poses.append(Transform3D(Basis(Vector3.UP,i*2.4+k).scaled(Vector3.ONE*size),Vector3(p.x,world.ground_height(p),p.y)))
+			var pose:=Transform3D(Basis(Vector3.UP,i*2.4+k).scaled(Vector3.ONE*size),Vector3(p.x,world.ground_height(p),p.y))
+			if chalk and (k%3==1 or k%4==2): poppies.append(pose)
+			else: poses.append(pose)
+	if chalk:
+		flower_drift(poppies,"chalk_poppy","ChalkPoppies")
+		flower_drift(poses,"oxeye","ChalkOxeye")
+	else: flower_drift(poses,"bluebell" if valley else "clover","WealdBluebells" if valley else "OrchardDaisies")
+
+func flower_drift(poses:Array[Transform3D],kind:String,label:String):
 	var mm:=MultiMesh.new()
 	mm.transform_format=MultiMesh.TRANSFORM_3D
-	mm.mesh=preload("res://game/art/wildflowers.gd").new().mesh("bluebell" if valley else "clover")
+	mm.mesh=preload("res://game/art/wildflowers.gd").new().mesh(kind)
 	mm.instance_count=poses.size()
 	for i in poses.size(): mm.set_instance_transform(i,poses[i])
 	var node:=MultiMeshInstance3D.new()
-	node.name="WealdBluebells" if valley else "ChalkFlowers" if chalk else "OrchardDaisies"
+	node.name=label
 	node.multimesh=mm
 	node.physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
 	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

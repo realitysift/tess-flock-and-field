@@ -140,6 +140,31 @@ func mesh(kind:String)->ArrayMesh:
                     var b:=rim.rotated(axis,(k+1)*TAU/5.)
                     triangle(bud,lower+a,lower+b,tint.lightened(.08*cos(k*2.)))
                     triangle(lower+axis*.009,lower+b,lower+a,tint.darkened(.27))
+    elif kind in ["chalk_poppy","oxeye"]:
+        leaves(.13)
+        for i in 3:
+            var d:=Vector3(cos(i*2.4),0,sin(i*2.4))
+            var foot:=d*(.064+i*.078)
+            var head:=foot*1.36+Vector3.UP*(.30+.062*i)
+            stalk(foot,head,.005)
+            var poppy:=kind=="chalk_poppy"
+            var petals:=4 if poppy else 10
+            var r:=.076+.013*i
+            for k in petals:
+                var dir:=Vector3(cos(k*TAU/petals+i),0,sin(k*TAU/petals+i))
+                var side:=dir.cross(Vector3.UP)
+                var mid:=head+dir*r*.63+Vector3.UP*r*.16
+                var tint:=Color("d73c27").lerp(Color("f47642"),.15*(k%3)) if poppy else Color("fff8da")
+                var a:=mid-side*r*(.48 if poppy else .16)
+                var b:=mid+side*r*(.48 if poppy else .16)
+                var tip:=head+dir*r+Vector3.UP*r*(.38 if poppy else .065)
+                triangle(head,a,b,tint.darkened(.12))
+                triangle(a,tip,b,tint)
+            var eye:=Color("492c26") if poppy else Color("ecc13d")
+            for k in 6:
+                var a:=Vector3(cos(k*TAU/6),.19,sin(k*TAU/6))*r*.27
+                var b:=Vector3(cos((k+1)*TAU/6),.19,sin((k+1)*TAU/6))*r*.27
+                triangle(head+Vector3.UP*r*.23,head+a,head+b,eye)
     elif kind=="clover":
         # Tiny cupped heads on stems, with five petals joined to a gold eye.
         for i in 3:
