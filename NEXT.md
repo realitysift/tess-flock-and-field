@@ -40,6 +40,11 @@ Jay's aim: **the whole game looks as good as First Paddock.** This replaces the 
 
 **Limits.** Nothing that plays may change: fences, gates, sheep, water crossings and timings stay put, and all recorded drives must still win. These farms already draw 320,000 to 1,060,000 primitives a view, against about 500,000 at most on farms 1 and 2, and hold up to 55 sheep. So each farm must come out **lighter** than it is now wherever it is above 500,000. Farm 6 is the heaviest. Painted backdrops should save a lot. A farm that looks wonderful and stutters has failed.
 
+**If there is time left over (Jay, 10:06): new levels, to the same standard, getting slowly harder.** Only once all fifteen are finished and Claude has passed them, and instead of job F only if F has nothing left to fix. One at a time on `sample/farms`, each with its own commit so it can be dropped.
+- Harder through a new idea, **not more sheep**: a tighter route, a moving flock to cut off, two groups to join, a narrow bridge. The Grand Trial's 55 is already the most we should draw.
+- Each one only a little harder than the last, and short: about a minute or two for a good run. Jay finds 3 to 5 minutes too long.
+- Each needs a walking win, a flat-out win and beginner bot results before it counts. Finishing always earns a star.
+
 **If time runs short,** finish fewer farms properly. Never leave one half old and half new.
 
 ### Tonight, 31 December: make it look and feel wonderful
