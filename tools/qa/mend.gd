@@ -77,6 +77,22 @@ func _initialize():
 					r.insert(n,dice.randi_range(2,3));r.insert(n,y);r.insert(n,x)
 		var got:float=play(r)[0]
 		if got<=mark: mark=got;best=r
+	# A win without barking proves nothing about the bark. Work barks back in
+	# wherever the drive still comes home.
+	if mark<0:
+		var spots:=range(2,best.size(),3).filter(func(n): return best[n]>1.5 and best[n]<2.5)
+		for n in range(spots.size()-1,0,-1):
+			var swap:=dice.randi_range(0,n)
+			var keep=spots[n]
+			spots[n]=spots[swap]
+			spots[swap]=keep
+		for n in spots:
+			var got:Array=play(best)
+			if got[1].action_id>=10 or Time.get_ticks_msec()>until+240000: break
+			var r:=best.duplicate()
+			r[n]=3
+			if play(r)[0]<0: best=r
+		print("BARKS ",id," ",play(best)[1].action_id)
 	if mark<0: print("ROUTE ",id," ",JSON.stringify(best).replace(" ","").replace(".0",""))
 	else: print("MISS ",id," from ",snappedf(first,1)," quiet ",snappedf(q,1)," to ",snappedf(mark,1)," tries ",tries)
 	quit()
