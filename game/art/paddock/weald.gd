@@ -9,15 +9,15 @@ func dress_valley(world,spawn:Vector2)->ShaderMaterial:
     for clump in world.batches.get("crown",[]):
         var t:Transform3D=clump[0]
         var size:=t.basis.get_scale()
-        clump[0]=t.scaled_local(Vector3(.79,.91,.79))
-        clump[1]=Color("31563e").lerp(Color("657b36"),rng.randf()*.7)
+        clump[0]=t.scaled_local(Vector3(.91,.96,.91))
+        clump[1]=Color("254632").lerp(Color("476037"),rng.randf()*.82)
         for k in 10:
             var axis:=Vector3.RIGHT.rotated(Vector3.UP,k*N.GOLDEN_ANGLE+t.origin.x)
             var height:=(float(k%4)-1.5)*size.y*.19
             var root:=t.origin+axis*Vector3(size.x*.35,0,size.z*.35)+Vector3.UP*(height-size.y*.11)
-            var rise:=Vector3.UP*size.y*.43+axis*.15*size.x
-            var tint:=Color(.35,.58,.39).lerp(Color(.75,.79,.40),rng.randf())
-            card(root,axis.cross(Vector3.UP)*size.x*.66,rise,LEAF,tint,t.origin)
+            var rise:=Vector3.UP*size.y*.53+axis*.15*size.x
+            var tint:=Color(.23,.42,.27).lerp(Color(.68,.70,.37),rng.randf())
+            card(root,axis.cross(Vector3.UP)*size.x*.91,rise,LEAF,tint,t.origin)
     for clump in world.batches.get("hedge",[]):
         hawthorn(clump,false)
     var material:=finish_cards(world,"WealdWoodland",false)
@@ -28,9 +28,9 @@ func dress_valley(world,spawn:Vector2)->ShaderMaterial:
 func landmarks(world,spawn:Vector2):
     bridge(world,spawn)
     if spawn.x<world.bounds.get_center().x:
-        cottage(world,Vector3(world.bounds.position.x-7.8,0,clampf(spawn.y-43.,world.bounds.position.y+4.,world.bounds.end.y-5.)))
+        cottage(world,Vector3(world.bounds.position.x-10.0,0,clampf(spawn.y-52.,world.bounds.position.y+4.,world.bounds.end.y-5.)))
     else:
-        cottage(world,Vector3(world.bounds.get_center().x+17.,0,world.bounds.position.y-7.8))
+        cottage(world,Vector3(world.bounds.end.x+11.8,0,clampf(spawn.y-63.,world.bounds.position.y+6.,world.bounds.end.y-5.)))
 
 func piece(world,kind:String,p:Vector3,size:Vector3,tint:String,basis:=Basis.IDENTITY):
     world._put(kind,p,size,Color(tint),basis)
@@ -39,18 +39,18 @@ func piece(world,kind:String,p:Vector3,size:Vector3,tint:String,basis:=Basis.IDE
 # gameplay crossing. The rail and existing water mesh remain in place.
 func bridge(world,spawn:Vector2):
     var b:Rect2=world.bounds
-    var z:=clampf(spawn.y-46.,b.position.y+9.,b.end.y-9.)
+    var z:=clampf(spawn.y-57.,b.position.y+9.,b.end.y-9.)
     var x:=b.end.x+6.15+sin(z*.136)*1.33+sin(z*.43)*.28
     var radius:=3.51+.42*sin(z*.21)
     var span:=radius*.69
-    var deck:=1.87
+    var deck:=2.17
     for side in [-1.,1.]:
-        var dz:float=side*.95
+        var dz:float=side*1.16
         # Keyed wedge-like blocks along an elliptical arch.
         for i in 14:
             var a:float=(i+.5)*PI/14.
-            var p:=Vector3(x+cos(a)*span,.19+sin(a)*1.31,z+dz)
-            var tangent:=Vector3(-sin(a)*span,cos(a)*1.31,0)
+            var p:=Vector3(x+cos(a)*span,.19+sin(a)*1.61,z+dz)
+            var tangent:=Vector3(-sin(a)*span,cos(a)*1.61,0)
             piece(world,"walls",p,Vector3(tangent.length()*PI/14.+.08,.32,.42),"ad9c81",Basis(Vector3.BACK,atan2(tangent.y,tangent.x)))
         for s in [-1.,1.]:
             piece(world,"walls",Vector3(x+s*(span+.28),.57,z+dz),Vector3(.78,1.14,.58),"807362")
@@ -63,7 +63,9 @@ func bridge(world,spawn:Vector2):
 # Proper small Wealden cottage with warm plaster above a ragstone plinth,
 # dark weatherboards, tiled pitched roof and a chimney. No new collision.
 func cottage(world,p:Vector3):
-    var turn:=Basis(Vector3.UP,PI*.5 if p.x<world.bounds.position.x else 0.)
+    var start:Dictionary={}
+    for key in ["walls","roof","timber"]: start[key]=world.batches.get(key,[]).size()
+    var turn:=Basis(Vector3.UP,PI*.5)
     var wall:=Vector3(7.0,2.85,4.4)
     var s:=Color("c5b49b")
     world._put("walls",p+Vector3.UP*1.43,wall,s,turn)
@@ -89,6 +91,47 @@ func cottage(world,p:Vector3):
     piece(world,"roof",p+turn*Vector3(0,4.13,0),Vector3(7.61,.16,.24),"725144",turn)
     piece(world,"walls",p+turn*Vector3(2.54,4.32,.42),Vector3(.76,1.67,.83),"a27152",turn)
     piece(world,"roof",p+turn*Vector3(2.54,5.17,.42),Vector3(.95,.15,1.02),"695148",turn)
+    # Scale only this new exterior composition, never the fence or obstacle meshes.
+    const SCALE:=1.38
+    for key in start:
+        for i in range(start[key],world.batches[key].size()):
+            var t:Transform3D=world.batches[key][i][0]
+            t.origin=p+(t.origin-p)*SCALE
+            t.basis=t.basis.scaled_local(Vector3.ONE*SCALE)
+            world.batches[key][i][0]=t
+    chimney_smoke(world,p+turn*Vector3(2.54,5.21,.42)*SCALE)
+
+# A single softly drifting billboard for the chimney, no particles, shadow,
+# per-frame node updates or collision. The low-alpha edges disappear in mist.
+func chimney_smoke(world,p:Vector3):
+    var node:=MeshInstance3D.new()
+    node.name="WealdChimneySmoke"
+    var quad:=QuadMesh.new()
+    quad.size=Vector2(4.8,5.2)
+    node.mesh=quad
+    var mat:=ShaderMaterial.new()
+    mat.shader=Shader.new()
+    mat.shader.code="""
+shader_type spatial;
+render_mode unshaded,cull_disabled,shadows_disabled,depth_draw_never;
+void vertex(){
+    MODELVIEW_MATRIX=VIEW_MATRIX*mat4(INV_VIEW_MATRIX[0],INV_VIEW_MATRIX[1],INV_VIEW_MATRIX[2],MODEL_MATRIX[3]);
+}
+void fragment(){
+    float y=1.-UV.y;
+    float x=UV.x-.34-.26*y-.055*sin(TIME*.64+y*6.);
+    float width=.041+.15*y;
+    float body=exp(-x*x/(width*width))*(1.-smoothstep(.52,1.,y))*smoothstep(0.,.09,y);
+    float wisps=.67+.33*sin(22.*y-TIME*.9+4.*x);
+    ALBEDO=vec3(.91,.82,.68);
+    ALPHA=body*wisps*.27;
+}
+"""
+    node.material_override=mat
+    node.position=p+Vector3(.72,2.54,0)
+    node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    world.add_child(node)
+
 
 # The same coherent mask drives both blades and ground. Woodland shade
 # and damp eastern verge break up the original flat green.
@@ -117,7 +160,7 @@ static func dress_brook(world):
         var p:=vertices[i]
         var band:=.5+.5*sin(p.z*.72+sin(p.x*1.8)*.8)
         var ripple:=smoothstep(.86,.99,sin(p.z*3.4+p.x*.7))
-        colors[i]=Color("3c7475").lerp(Color("91b9b6"),band*.68).lerp(Color("c8d9cc"),ripple*.27)
+        colors[i]=Color("3c7475").lerp(Color("b9c8a6"),band*.78).lerp(Color("f0ddaa"),ripple*.55)
     a[Mesh.ARRAY_COLOR]=colors
     var mesh:=ArrayMesh.new()
     mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)

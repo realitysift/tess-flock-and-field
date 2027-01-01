@@ -92,11 +92,18 @@ void fragment(){
         if(valley){
             // Broad wooded shadows and swathes of coppice on the existing slopes.
             vec2 p=UV*4.;
-            float patch=smoothstep(-.25,.55,sin(p.x*.124+sin(p.y*.088)*1.7)*cos(p.y*.147-p.x*.065));
-            vec3 copse=mix(vec3(.085,.158,.105),vec3(.215,.320,.185),paint);
+            float folds=sin(p.x*.083+sin(p.y*.066)*1.8)*cos(p.y*.098-p.x*.044);
+            float leaves=texture(strokes,abs(fract((p*vec2(.27,.39)+.17*sin(p.yx*.63))*.5)*2.-1.)).g;
+            float patch=smoothstep(-.43,.37,folds+.62*(leaves-.5));
+            vec3 copse=mix(vec3(.085,.14,.115),vec3(.28,.39,.20),smoothstep(.23,.80,leaves*.73+paint*.27));
+            vec3 meadow_=mix(vec3(.22,.325,.19),vec3(.52,.49,.255),smoothstep(.22,.80,paint));
+            float rows=sin(p.x*.63+p.y*.26+1.7*sin(p.y*.11));
+            meadow_*=1.+.16*rows*(1.-smoothstep(.30,1.6,fwidth(rows)));
             float outside=smoothstep(.52,.76,border);
-            soil=mix(soil,copse,patch*outside*.87);
-            soil=mix(soil,vec3(.37,.45,.37),smoothstep(.90,1.65,border)*.42);
+            vec3 hill=mix(meadow_,copse,patch);
+            hill+=vec3(.13,.064,.014)*smoothstep(-.08,.54,NORMAL.y)*smoothstep(.58,.84,paint);
+            soil=mix(soil,hill,outside*.94);
+            soil=mix(soil,vec3(.45,.43,.35),smoothstep(.99,1.80,border)*.38);
         }
 	}
 	if(winter){
@@ -302,7 +309,7 @@ void fragment(){
 }
 """
 
-static func clump(broad:bool,painted:=false,meadow:=false)->ArrayMesh:
+static func clump(broad:bool,painted:=false,meadow:=false,woodland:=false)->ArrayMesh:
 	var v:=PackedVector3Array()
 	var uv:=PackedVector2Array()
 	var indices:=PackedInt32Array()
@@ -331,6 +338,14 @@ static func clump(broad:bool,painted:=false,meadow:=false)->ArrayMesh:
 			continue
 		# Three triangles share five animated corners, including the bent knee.
 		var base:=v.size()
+		if woodland:
+			# One bent edge, one long tapered edge: preserve the five blade
+			# silhouettes but avoid an entire interior triangle per blade.
+			for j in ([0,1,3,0,3,2] if i%2==0 else [0,1,3,1,2,3]): indices.append(base+j)
+			var bend_point:=knee+shoulder*(1. if i%2==0 else -1.)
+			for p in [[foot-side*1.16,0.],[foot+side*1.16,0.],[tip,1.],[bend_point,.58]]:
+				v.append(p[0]);uv.append(Vector2(seed_,p[1]))
+			continue
 		for j in [0,1,2,0,2,3,3,2,4]: indices.append(base+j)
 		for p in [[foot-side,0.],[foot+side,0.],[knee+shoulder,.58],[knee-shoulder,.58],[tip,1.]]:
 			v.append(p[0]);uv.append(Vector2(seed_,p[1]))
@@ -352,7 +367,7 @@ func scatter(count:int,tile:float,broad:bool,seed_:int)->MultiMesh:
 	rng.seed=seed_
 	var mm:=MultiMesh.new()
 	mm.transform_format=MultiMesh.TRANSFORM_3D
-	mm.mesh=clump(broad,evening,green)
+	mm.mesh=clump(broad,evening,green,valley)
 	mm.instance_count=count
 	for i in count:
 		var turn:=Basis(Vector3.UP,rng.randf_range(0,TAU)).scaled(Vector3.ONE*rng.randf_range(.78,1.24))
@@ -598,7 +613,7 @@ func tier(quality:int,relief:=0):
 			# Keep the full field lighter than A1: 4500 x 15 + 1800 x 5
 			# near/far triangles on Balanced instead of the old 8200 x 10.
 			multimesh.visible_instance_count=int(([0,4000,6400] if valley else [0,4500,6900])[quality]*cut)
-			distance_.multimesh.visible_instance_count=int(([0,1600,2600] if valley else [0,1800,2800])[quality]*cut)
+			distance_.multimesh.visible_instance_count=int(([0,1200,2100] if valley else [0,1800,2800])[quality]*cut)
 		elif paddock:
 			multimesh.visible_instance_count-=[470,310,195][relief]
 			distance_.multimesh.visible_instance_count=int([0,1750,2800][quality]*cut)

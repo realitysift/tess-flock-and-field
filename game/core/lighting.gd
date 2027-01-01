@@ -50,6 +50,13 @@ func _flush():
 		painted_leaves=WealdArt.new().dress_valley(self,valley_spawn)
 		WealdArt.dress_brook(self)
 	super._flush()
+	if weald:
+		# This woodland begins 22 metres beyond the fence. Painted contact
+		# shading carries its depth; distant crowns and trunks need not be
+		# redrawn into both mobile sun cascades.
+		for key in ["crown","trunk"]:
+			var distant:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
+			if distant: distant.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if painted:
 		var rails:=ShaderMaterial.new()
 		rails.shader=load("res://game/art/paddock/rails.gdshader")
@@ -305,15 +312,15 @@ func golden_hour():
 		return
 	if weald:
 		# Low sun across a wooded hollow; distant mist, not a veil over the flock.
-		sun.rotation_degrees=Vector3(-26,123,0)
-		sun.light_color=Color("ffe1aa")
-		sun.light_energy=1.02
+		sun.rotation_degrees=Vector3(-20,123,0)
+		sun.light_color=Color("ffce8f")
+		sun.light_energy=1.10
 		sun.shadow_opacity=.75
 		sun.shadow_blur=1.65
-		air.ambient_light_color=Color("bcd5ec")
+		air.ambient_light_color=Color("b1c9e8")
 		air.ambient_light_energy=.49
-		air.fog_light_color=Color("e8dfc2")
-		air.fog_density=.0028
+		air.fog_light_color=Color("f5d2a3")
+		air.fog_density=.0022
 		dome.set_shader_parameter("to_sun",sun.global_basis.z)
 		return
 	if painted:
