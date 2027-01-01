@@ -19,10 +19,12 @@ const SWARDS={
 	"first_paddock":"evening","meadow_gate":"evening",
 	"mud_slide":"marsh","the_humps":"downs","market_garden":"winter",
 	"hedge_bend":"morning","orchard_edge":"morning","long_meadow":"morning",
+	"orchard_rows":"spring","the_turning_gate":"spring","orchard_sweep":"spring",
 }
 const WINTER=[Vector3(.162,.339,.183),Vector3(.389,.614,.228),Vector3(.345,.604,.243),Vector3(.73,.834,.354)]
 const MARSH=[Vector3(.148,.289,.153),Vector3(.404,.53,.219),Vector3(.30,.494,.19),Vector3(.746,.77,.351)]
 const MORNING=[Vector3(.20,.337,.178),Vector3(.47,.59,.256),Vector3(.40,.589,.236),Vector3(.79,.812,.393)]
+const SPRING=[Vector3(.195,.385,.157),Vector3(.434,.664,.249),Vector3(.385,.615,.205),Vector3(.815,.825,.365)]
 const EVENING=[Vector3(.219,.374,.192),Vector3(.413,.573,.253),Vector3(.39,.625,.245),Vector3(.655,.825,.40)]
 var paddock:=false
 # Start of a worn track, its bend, and the position of the sunny gap.
@@ -34,6 +36,7 @@ const VERGES={
 }
 var verge:=false
 var sparse_field:=false
+var orchard:=false
 var ground:ShaderMaterial
 var distance_:MultiMeshInstance3D
 var drifts:Array[MultiMeshInstance3D]=[]
@@ -52,6 +55,7 @@ uniform bool green=false;
 uniform bool winter=false;
 uniform bool humps=false;
 uniform bool verge=false;
+uniform bool orchard=false;
 varying vec2 sheet;
 void vertex(){
 	vec2 p=UV*4.;
@@ -64,6 +68,7 @@ void fragment(){
 	// Let the worn path and moving blades carry detail in the verges.
 	// The same brush motif used at full strength reads as leaves on bare turf.
 	if(verge) paint=mix(.56,paint,.29-.17*smoothstep(.08,.58,mask.g));
+	if(orchard) paint=mix(.56,paint,.42-.22*smoothstep(.08,.58,mask.g));
 	float light=smoothstep(.01,1.04,mask.r+.76*(paint-.56));
 	vec3 pasture=mix(turf_low,turf_high,light);
 	// Tint the folds without exposing the triangulated vertex colours.
@@ -77,8 +82,9 @@ void fragment(){
 		float valley=smoothstep(.72,1.29,border);
 		// Preserve the field divisions already baked into the mesh.
 		vec3 fold=mix(vec3(.192,.115,.046),vec3(.345,.237,.074),smoothstep(.4,.77,COLOR.r));
-		soil=mix(soil,fold*(.68+.53*paint),valley);
+		if(!orchard) soil=mix(soil,fold*(.68+.53*paint),valley);
 		soil=mix(soil,vec3(.425,.335,.228)*(.66+.63*paint),smoothstep(.1,.99,mask.g));
+		if(orchard) soil=mix(soil,vec3(.39,.28,.15)*(.72+.45*paint),smoothstep(.40,.98,mask.g));
 	}
 	if(winter){
 		// Follow the plough across the rows, leaving the footpath and puddles clear.
@@ -108,9 +114,10 @@ func paint_pasture(world):
 	mat.shader=Shader.new()
 	mat.shader.code=PASTURE
 	mat.set_shader_parameter("strokes",preload("res://game/art/paddock/sweeps.webp"))
-	mat.set_shader_parameter("wash",old.detail_albedo)
+	if old.detail_albedo: mat.set_shader_parameter("wash",old.detail_albedo)
 	mat.set_shader_parameter("winter",world.winter)
-	mat.set_shader_parameter("green",paddock or verge)
+	mat.set_shader_parameter("green",paddock or verge or orchard)
+	mat.set_shader_parameter("orchard",orchard)
 	mat.set_shader_parameter("humps",not world.mounds.is_empty())
 	mat.set_shader_parameter("verge",verge)
 	for param in ["mask_area","pasture_mask","turf_low","turf_high"]:
@@ -402,6 +409,7 @@ func plant(world,quality:int):
 	cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var job:String=get_parent().game.sim.level.id
 	var sward:String=SWARDS.get(job,"") if evening else ""
+	orchard=world.orchard and sward=="spring"
 	paddock=job=="first_paddock" and evening
 	green=not sward.is_empty()
 	verge=green and VERGES.has(job)
@@ -410,7 +418,7 @@ func plant(world,quality:int):
 	s.code=CODE
 	ground=ShaderMaterial.new()
 	ground.shader=s
-	var mask:Rect2=world.village.area
+	var mask:Rect2=world.bounds.grow(3.) if orchard else world.village.area
 	var b:Rect2=world.bounds
 	ground.set_shader_parameter("tile",TILE)
 	if evening:
@@ -421,7 +429,7 @@ func plant(world,quality:int):
 		ground.set_shader_parameter("turf_high",Vector3(.52,.63,.235))
 		ground.set_shader_parameter("tip_low",Vector3(.43,.56,.19))
 		ground.set_shader_parameter("tip_high",Vector3(.86,.77,.34))
-	var stain:Image=world.village.stain
+	var stain:Image=preload("res://game/art/paddock/orchard.gd").grass_mask(world,get_parent().game.sim.level,mask) if orchard else world.village.stain
 	if green:
 		tracks=Tracks.new()
 		if paddock: stain=green_study(world,mask)
@@ -432,8 +440,8 @@ func plant(world,quality:int):
 		ground.set_shader_parameter("soft_tips",not paddock)
 		ground.set_shader_parameter("stubble",world.winter)
 		ground.set_shader_parameter("green",true)
-		ground.set_shader_parameter("tall",.64 if world.winter else .97 if sward=="morning" else 1.)
-		var tones:Array={"morning":MORNING,"evening":EVENING,"marsh":MARSH,"downs":EVENING,"winter":WINTER}[sward]
+		ground.set_shader_parameter("tall",.88 if orchard else .64 if world.winter else .97 if sward=="morning" else 1.)
+		var tones:Array={"morning":MORNING,"evening":EVENING,"marsh":MARSH,"downs":EVENING,"winter":WINTER,"spring":SPRING}[sward]
 		var keys:=["turf_low","turf_high","tip_low","tip_high"]
 		for i in keys.size(): ground.set_shader_parameter(keys[i],tones[i])
 	ground.set_shader_parameter("to_sun",world.sun.global_basis.z)
@@ -454,7 +462,8 @@ func plant(world,quality:int):
 	thin.set_shader_parameter("tile",FAR)
 	distance_.material_override=thin
 	add_child(distance_)
-	if not world.winter and (not sparse_field or verge): flowers(world,green or not evening)
+	if orchard: orchard_flowers(world,stain,mask)
+	elif not world.winter and (not sparse_field or verge): flowers(world,green or not evening)
 	tier(quality)
 
 # Threes and fives along the verges, a few loose drifts out in the open, and
@@ -514,6 +523,46 @@ func flowers(world,open:=true):
 		add_child(node)
 		drifts.append(node)
 
+# Low daisies and clover in the grassy verges, not tall foreground stems.
+# One instanced mesh, sampled against the identical soil/grass mask.
+func orchard_flowers(world,stain:Image,area:Rect2):
+	var b:Rect2=world.bounds
+	var spawn_data:Array=get_parent().game.sim.level.dog.p
+	var spawn:=Vector2(spawn_data[0],spawn_data[1])
+	var sites:Array[Vector2]=[]
+	for k in 16:
+		var f:=N.spread(k)
+		sites.append(Vector2(b.position.x+1.9 if k%2 else b.end.x-1.9,lerpf(b.position.y+2.,b.end.y-2.,f)))
+	for k in 8:
+		sites.append(spawn+Vector2((-1. if k%2 else 1.)*(2.8+float(k%3)*.9),-1.-float(k/2)*2.8))
+	var poses:Array[Transform3D]=[]
+	for k in sites.size():
+		for i in 5:
+			var p:=sites[k]+N.sunflower(i,.42,k*1.07)
+			if not b.grow(-.7).has_point(p) or world._in_planting_bed(Vector3(p.x,0,p.y)): continue
+			var uv:=(p-area.position)/area.size
+			var at:=Vector2i((uv*Vector2(stain.get_size())).floor()).clamp(Vector2i.ZERO, stain.get_size()-Vector2i.ONE)
+			if stain.get_pixelv(at).g>.19: continue
+			var size:=.78+.27*N.spread(i,k*.16)
+			poses.append(Transform3D(Basis(Vector3.UP,i*2.4+k).scaled(Vector3.ONE*size),Vector3(p.x,world.ground_height(p),p.y)))
+	var mm:=MultiMesh.new()
+	mm.transform_format=MultiMesh.TRANSFORM_3D
+	mm.mesh=preload("res://game/art/wildflowers.gd").new().mesh("clover")
+	mm.instance_count=poses.size()
+	for i in poses.size(): mm.set_instance_transform(i,poses[i])
+	var node:=MultiMeshInstance3D.new()
+	node.name="OrchardDaisies"
+	node.multimesh=mm
+	node.physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
+	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var material:=ShaderMaterial.new()
+	material.shader=Shader.new()
+	material.shader.code=STEMS
+	material.set_shader_parameter("petal",Vector3.ONE)
+	node.material_override=material
+	add_child(node)
+	drifts.append(node)
+
 func tier(quality:int,relief:=0):
 	visible=quality>0
 	var sparse=get_parent().game.world.get_node_or_null("tuft") if get_parent() else null
@@ -528,7 +577,12 @@ func tier(quality:int,relief:=0):
 	if green and visible:
 		# Trade some distant blades for the near flowers, and keep the
 		# foreground dense on the two reduced tiers.
-		if paddock:
+		if orchard:
+			# Keep the full field lighter than A1: 4500 x 15 + 1800 x 5
+			# near/far triangles on Balanced instead of the old 8200 x 10.
+			multimesh.visible_instance_count=int([0,4500,6900][quality]*cut)
+			distance_.multimesh.visible_instance_count=int([0,1800,2800][quality]*cut)
+		elif paddock:
 			multimesh.visible_instance_count-=[470,310,195][relief]
 			distance_.multimesh.visible_instance_count=int([0,1750,2800][quality]*cut)
 		else:

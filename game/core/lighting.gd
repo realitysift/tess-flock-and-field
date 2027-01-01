@@ -19,6 +19,7 @@ func set_sightline(layer:ShaderMaterial,lens:Vector3,seat:Vector3,on:bool):
 func part_leaves(lens:Vector3,seat:Vector3,on:bool):
 	if painted_leaves: set_sightline(painted_leaves,lens,seat,on)
 	if orchard_tree_leaves: set_sightline(orchard_tree_leaves,lens,seat,on)
+	if orchard_apple_core: set_sightline(orchard_apple_core,lens,seat,on)
 	if bramble_core: set_sightline(bramble_core,lens,seat,on)
 	var m:Material=leaf_base
 	while m is ShaderMaterial:
@@ -281,15 +282,15 @@ func golden_hour():
 	air.background_color=Color("f3c993")
 	if orchard:
 		# Sun through spring blossom, gentle cool shade and warm distance.
-		sun.rotation_degrees=Vector3(-21,-113,0)
-		sun.light_color=Color("ffd49a")
-		sun.light_energy=.99
-		sun.shadow_opacity=.68
+		sun.rotation_degrees=Vector3(-25,123,0)
+		sun.light_color=Color("ffdfaa")
+		sun.light_energy=1.16
+		sun.shadow_opacity=.78
 		sun.shadow_blur=1.65
-		air.ambient_light_color=Color("c1d8e8")
-		air.ambient_light_energy=.47
-		air.fog_light_color=Color("eedfc0")
-		air.fog_density=.0028
+		air.ambient_light_color=Color("b9d5ee")
+		air.ambient_light_energy=.53
+		air.fog_light_color=Color("f3d6aa")
+		air.fog_density=.0018
 		dome.set_shader_parameter("to_sun",sun.global_basis.z)
 		return
 	if painted:

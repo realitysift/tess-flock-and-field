@@ -17,6 +17,7 @@ const Layout=preload("res://game/art/paddock/layout.gd")
 var layout:Layout
 var painted_leaves:ShaderMaterial
 var orchard_tree_leaves:ShaderMaterial
+var orchard_apple_core:ShaderMaterial
 var border
 const Village=preload("res://game/art/offham.gd")
 var village:Village
@@ -139,7 +140,7 @@ func _leaves(crown:bool,clipped:=false) -> ArrayMesh:
 func _flush():
     for kind in batches:
         var mesh:Mesh
-        var mat := _paint()
+        var mat = _paint()
         if kind in ["apple","sandstone","flint","smock_mill"]:
             var scene:PackedScene
             match kind:
@@ -151,6 +152,10 @@ func _flush():
             var instance:MeshInstance3D=source.find_children("*","MeshInstance3D",true,false)[0]
             mesh=instance.mesh
             mat=mesh.surface_get_material(0)
+            if kind=="apple" and orchard:
+                orchard_apple_core=ShaderMaterial.new()
+                orchard_apple_core.shader=preload("res://game/art/paddock/apple_core.gdshader")
+                mat=orchard_apple_core
             source.free()
         elif kind in ["rail","post"]:
             mesh=preload("res://game/art/paddock/rails.gd").section(kind=="post")
@@ -469,13 +474,13 @@ func _packhouse(p:Vector3):
     # a pitched clay roof and recessed green doors read from the far gate.
     for j in [-1,1]:
         var c:Vector3=p+Vector3.RIGHT*j*4.5
-        _put("walls",c+Vector3.UP*2.3,Vector3(9,4.6,7),Color("e1c49a"))
+        _put("walls",c+Vector3.UP*2.3,Vector3(9,4.6,7),Color("c38b52"))
         _put("walls",c+Vector3.UP*.53,Vector3(9.12,1.06,7.12),Color("a75c42"))
         for side in [-1,1]:
-            _put("roof",c+Vector3(side*2.25,5.36,0),Vector3(4.92,.23,7.85),Color("925342"),Basis(Vector3.BACK,-side*.34))
+            _put("roof",c+Vector3(side*2.25,5.36,0),Vector3(4.92,.23,7.85),Color("b75c3e"),Basis(Vector3.BACK,-side*.34))
             _put("timber",c+Vector3(side*4.53,4.67,0),Vector3(.16,.22,7.85),Color("543c2b"))
             for i in 6:
-                _put("walls",c+Vector3(0,4.68+i*.25,side*3.43),Vector3(8.5-i*1.38,.28,.15),Color("d4bb8c"))
+                _put("walls",c+Vector3(0,4.68+i*.25,side*3.43),Vector3(8.5-i*1.38,.28,.15),Color("b98450"))
             # Deep lintels, cills, shadow behind the two shutters.
             _put("timber",c+Vector3(0,1.75,side*3.55),Vector3(5.6,3.5,.14),Color("3d4737"))
             for x in [-2.88,2.88]:
@@ -485,13 +490,17 @@ func _packhouse(p:Vector3):
                 _put("timber",c+Vector3(x*1.32,2.34,side*3.66),Vector3(1.13,.12,.24),Color("b79b71"))
             for x in range(-2,3):
                 _put("timber",c+Vector3(x*1.04,1.75,side*3.64),Vector3(.09,3.32,.055),Color("627c5c").darkened(.045*abs(x)))
+            # Broad old board courses catch the light from across the job.
+            for i in 8:
+                for x in [-3.8,3.8]:
+                    _put("timber",c+Vector3(x,1.09+i*.44,side*3.53),Vector3(1.44,.10,.11),Color("f3bd78").darkened(.06*(i%3)))
             _put("timber",c+Vector3(0,3.59,side*3.64),Vector3(6.05,.25,.30),Color("614734"))
             for i in 3:
                 _put("timber",c+Vector3(0,4.81+i*.22,side*3.54),Vector3(2.4,.14,.12),Color("70503c"))
         _put("roof",c+Vector3(0,6.18,0),Vector3(.31,.18,7.91),Color("704335"))
         for x in [-3.8,3.8]:
             _put("timber",c+Vector3(x,1.86,5.4),Vector3(.22,3.72,.22),Color("624534"))
-    _put("roof",p+Vector3(0,3.91,4.65),Vector3(18.65,.18,2.62),Color("78918a"),Basis(Vector3.RIGHT,.16))
+    _put("roof",p+Vector3(0,3.91,4.65),Vector3(18.65,.18,2.62),Color("9d6146"),Basis(Vector3.RIGHT,.16))
     _put("timber",p+Vector3(0,3.68,5.85),Vector3(18.6,.21,.18),Color("664933"))
 
 func _windbreak(p:Vector3,dir:Vector3,n:int):
@@ -875,6 +884,7 @@ func build(level:Dictionary):
     layout=Layout.new(self,level) if painted else null
     painted_leaves=null
     orchard_tree_leaves=null
+    orchard_apple_core=null
     border=load("res://game/art/paddock/border.gd").new() if painted else null
     mere="Mereworth" in farm or level.get("environment","")=="mereworth"
     orchard=not mere and ("Faversham" in farm or "Orchard" in farm or level.get("environment","")=="faversham")
@@ -955,11 +965,11 @@ func build(level:Dictionary):
             else: _spinney(pos,r)
         elif marsh:_reedbed(pos,r)
         elif orchard:
-            # The GLB's 24-sided straw rim has a 1.30 m circumradius.
+            # The GLB's flush soil disc has a 1.30 m circumradius.
             # Keep canopy within the existing round-obstacle camera envelope.
             var scale_xz:=r/1.30
             var scale_y:=minf(1.0,scale_xz)*_r(.91,1.0)
-            var tint:=Color.WHITE.lerp(Color("ffe4ad"),_r(0,.35))
+            var tint:=Color.WHITE.lerp(Color("eef5df"),_r(0,.18))
             _put("apple",pos,Vector3(scale_xz,scale_y,scale_xz),tint,Basis(Vector3.UP,_r(0,TAU)))
         elif winter:
             # A stack of round straw bales, seven touching and three on top.

@@ -32,12 +32,12 @@ angle, elev=np.meshgrid(az,np.radians(el))
 dx=np.sin(angle)*np.cos(elev);dy=np.sin(elev);dz=-np.cos(angle)*np.cos(elev)
 ring=lambda f, o, n=4: noise(40+f*np.cos(az),o+f*np.sin(az),n)
 # Warm cream along the low eastern sun, blue above. No hard orange stripe.
-sky=mix(A(.96,.90,.76),A(.64,.81,.87),step(0,23,el)[:,None])
-sky=mix(sky,A(.39,.65,.80),step(18,51,el)[:,None])
+sky=mix(A(1.,.87,.63),A(.49,.77,.92),step(-1,16,el)[:,None])
+sky=mix(sky,A(.28,.62,.90),step(12,51,el)[:,None])
 sky=np.broadcast_to(sky,(H,W,3)).copy()
-sun=A(-.866,.342,-.366)
+sun=A(.76,.423,-.49)
 glow=np.clip(dx*sun[0]+dy*sun[1]+dz*sun[2],0,1)
-sky+=A(.12,.049,-.025)*glow[...,None]**6
+sky+=A(.18,.073,-.035)*glow[...,None]**6
 # Two widely spaced cloud layers with softly shadowed painted edges.
 h=.22+np.maximum(0,dy)
 x=dx/h;y=dz/h
@@ -45,15 +45,15 @@ for scale,ox,oy,lo,hi,opacity in [(1.2,4,19,.47,.70,.80),(2.7,39,14,.54,.74,.61)
     grain=noise(x*scale+ox,y*scale+oy,5)
     shade=noise(x*scale+ox-.16,y*scale+oy+.09,5)
     edge=step(lo,hi,grain)*step(.5,8,el)[:,None]
-    cloud=mix(A(.77,.81,.83),A(1.,.955,.855),step(-.075,.10,grain-shade+.035))
+    cloud=mix(A(.72,.80,.88),A(1.,.92,.75),step(-.075,.10,grain-shade+.035))
     sky=mix(sky,cloud,edge*opacity)
 # Shallow, separated folds, field quilt, orchards on the closest crests.
 img=sky
 rows=np.arange(H,dtype=np.float32)[:,None];cols=np.arange(W,dtype=np.float32)[None,:]
 Y=lambda deg:(51.-deg)/60.*H
-haze=A(.84,.858,.785)
-levels=[(5.9,1.1,1.4,.68,A(.50,.63,.62)),(4.3,1.0,2.9,.48,A(.44,.56,.48)),
-        (2.9,.80,5.2,.30,A(.41,.52,.32)),(1.4,.65,7.8,.12,A(.38,.47,.26))]
+haze=A(.89,.835,.69)
+levels=[(5.9,1.1,1.4,.68,A(.50,.66,.62)),(4.3,1.0,2.9,.48,A(.42,.61,.43)),
+        (2.9,.80,5.2,.30,A(.38,.58,.30)),(1.4,.65,7.8,.12,A(.36,.53,.26))]
 for i,(height,wave,freq,dist,tone) in enumerate(levels):
     top=height+wave*(ring(freq,11+17*i)-.5)*3.
     under=(rows-Y(top)[None,:])/(W/360.)

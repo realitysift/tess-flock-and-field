@@ -6,6 +6,7 @@ uniform vec3 lens;
 uniform vec3 seat;
 uniform bool parting;
 uniform bool orchard_crown=false;
+uniform bool spring=false;
 uniform float rust = 0.;
 varying vec3 crown_normal;
 
@@ -48,9 +49,16 @@ void fragment() {
 	// Both faces take their light from the crown, even on reversed cards.
 	NORMAL = normalize(crown_normal);
 	ALBEDO = paint.rgb * COLOR.rgb;
+	if(spring){
+		// Cream and cool petals stay pink in warm light; green shoots
+		// retain a separate tint rather than taking the orange sun twice.
+		if(UV.y<.43 && UV.x<.5) ALBEDO=mix(ALBEDO,vec3(.91,.78,.89)*max(.79,paint.r),.60);
+		else ALBEDO*=vec3(.85,1.15,1.02);
+	}
 	vec3 scattered = UV.y < .43 ? vec3(.52, .45, .47) : vec3(.32, .23, .25);
 	// Let light through the new green shoots without bleaching the crown.
 	if (UV.y < .43 && UV.x > .5) scattered = vec3(.31, .37, .25);
 	EMISSION = ALBEDO * mix(scattered, vec3(.10, .08, .09), rust);
+	if(spring && UV.y<.43 && UV.x<.5) EMISSION+=ALBEDO*vec3(.18,.23,.30);
 	ROUGHNESS = 1.;
 }

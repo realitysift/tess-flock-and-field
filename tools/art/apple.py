@@ -59,9 +59,10 @@ def cluster(p,scale,col,n=10,rough=.045):
         leaf_faces.add(len(faces))
         faces.append((a+2*n,d+2*n,top))
 
-# Raised earth and pale straw rim. Outermost ring is exactly the solid radius.
-rings=[(1.3,0,(.113,.061,.032)),(1.3,.075,(.33,.19,.082)),
-       (1.19,.104,(.49,.315,.125)),(1.10,.086,(.23,.117,.046)),(.22,.123,(.125,.064,.028))]
+# Soft, flush earth disc. Outermost ring retains the original 1.30 m
+# hull, but there is no raised pot rim and no bright straw stripe.
+rings=[(1.3,0,(.23,.32,.09)),(1.3,.008,(.23,.31,.095)),
+       (1.19,.018,(.27,.23,.105)),(1.10,.021,(.26,.16,.071)),(.22,.033,(.15,.082,.037))]
 for j,(radius,z,color) in enumerate(rings):
     for i in range(24):
         a=tau*i/24
@@ -80,7 +81,7 @@ for sign in [-1,1]:
     stem((.47*sign,0,.09),(.47*sign,0,.97),.047,.04,stake,5)
     stem((.47*sign,0,.65),(.024,0,.61),.027,.027,(.088,.087,.048),4)
     stem((.47*sign,0,.88),(.47*sign,0,.975),.045,.045,(.77,.57,.29),5)
-palette=[(.13,.25,.06),(.19,.31,.082),(.115,.235,.067),(.16,.29,.062)]
+palette=[(.18,.34,.10),(.24,.40,.13),(.17,.32,.10),(.21,.37,.11)]
 for i in range(6):
     a=i*tau/6+.17
     d=Vector((cos(a),sin(a),0))
@@ -89,18 +90,22 @@ for i in range(6):
     centre=d*.60+Vector((0,0,1.21+.165*(i%2)))
     stem((.042,-.014,.58+.044*i),fork,.066,.046,oak)
     stem(fork,centre,.045,.029,oak,5)
-    cluster(centre,(.37,.37,.36),palette[i%4])
-    cluster(centre+side*.21+Vector((0,0,.15)),(.29,.27,.28),palette[(i+1)%4],9)
+    cluster(centre,(.30,.30,.30),palette[i%4])
+    cluster(centre+side*.19+Vector((0,0,.12)),(.23,.22,.23),palette[(i+1)%4],9)
     # The orchard is in blossom, not harvest. The shared painted blossom
     # sheet dresses the outer branches in the game instead of rigid fruit.
-cluster((0,0,1.49),(.47,.47,.385),(.186,.329,.075),11)
+cluster((0,0,1.44),(.36,.36,.31),(.24,.39,.13),11)
 mesh=b.data.meshes.new("CiderApple")
 mesh.from_pydata(points,[],faces)
 mesh.update()
 for poly in mesh.polygons:
     poly.use_smooth = poly.index in leaf_faces
 paint=mesh.color_attributes.new(name='Orchard',type='BYTE_COLOR',domain='POINT')
+leaf_points={i for face in leaf_faces for i in faces[face]}
 for i,c in enumerate(colors):paint.data[i].color=(*c,1)
+# UV.x is an authored foliage-only tag for the camera material.
+uv=mesh.uv_layers.new(name="FoliageTag")
+for loop in mesh.loops: uv.data[loop.index].uv=(.85 if loop.vertex_index in leaf_points else .15,.5)
 mat=b.data.materials.new('KentApple')
 mat.use_nodes=True
 nodes=mat.node_tree.nodes

@@ -28,7 +28,7 @@ jobs:
           git worktree add --detach "$RUNNER_TEMP/before" "$BEFORE"
           # Identical recorder on the untouched previous tree, not a replay
           # copied from a different farm, camera orientation or render tier.
-          cp tools/art/film.gd tools/art/film.sh "$RUNNER_TEMP/before/tools/art/"
+          cp tools/art/film.gd tools/art/film.sh tools/art/farm_tour.gd "$RUNNER_TEMP/before/tools/art/"
           cd "$RUNNER_TEMP"
           e=Godot_v4.8-stable_linux.x86_64.zip
           for f in SHA512-SUMS.txt "$e"; do curl -fsSL --retry 3 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$f" -o "$f"; done
@@ -39,6 +39,13 @@ jobs:
             ( cd "$src"; "$RUNNER_TEMP/${e%.zip}" --headless --import 2>&1 | tee "$RUNNER_TEMP/import.log"
               ! grep -E 'SCRIPT ERROR|Parse Error' "$RUNNER_TEMP/import.log" )
           done
+      - name: Orchard sward and clearance contract
+        if: matrix.level == 'orchard_rows'
+        run: |
+          set -euo pipefail
+          "$GODOT" --headless -s tools/art/orchard_sward_check.gd -- --test-profile 2>&1 | tee sward.log
+          grep -F 'ORCHARD SWARD failures 0' sward.log
+          ! grep -E 'SCRIPT ERROR|^FAIL ' sward.log
       - name: Record eight seconds from the same recorded route
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
@@ -59,6 +66,21 @@ jobs:
             -map '[v]' -map 1:a:0 -t 8 -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -movflags +faststart "$LEVEL-compare.mp4"
           ffprobe -v error -show_entries stream=codec_type,duration,width,height "$LEVEL-compare.mp4"
           grep '^CLIPPED ' "$RUNNER_TEMP/after.log" | sort -u > route.txt
+      - name: Four matched views from the actual game
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          FIELDS_FARM_LEVEL: ${{ matrix.level }}
+        run: |
+          set -euo pipefail
+          for version in before after; do
+            source="$GITHUB_WORKSPACE"; [ "$version" != before ] || source="$RUNNER_TEMP/before"
+            export FIELDS_CAPTURE="$RUNNER_TEMP/comparison/$version/views"
+            mkdir -p "$FIELDS_CAPTURE"
+            (cd "$source"; xvfb-run -a "$GODOT" --audio-driver Dummy --rendering-method gl_compatibility --resolution 1280x592 -s tools/art/farm_tour.gd -- --test-profile) 2>&1 | tee "$FIELDS_CAPTURE/tour.log"
+            grep -F "FIELD FOUR VIEWS $FIELDS_FARM_LEVEL " "$FIELDS_CAPTURE/tour.log"
+            ! grep -E 'SHADER ERROR|SCRIPT ERROR|^FAIL ' "$FIELDS_CAPTURE/tour.log"
+            for shot in start gate behind map; do test -s "$FIELDS_CAPTURE/$shot.jpg"; done
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.level }}-before-after

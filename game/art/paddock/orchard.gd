@@ -8,21 +8,21 @@ func dress(world)->ShaderMaterial:
     sprays.begin(Mesh.PRIMITIVE_TRIANGLES)
     for piece in world.batches.get("apple",[]):
         var t:Transform3D=piece[0]
-        var shade:=Color(.83,.72,.72).lerp(Color(1.,.95,.84),rng.randf())
-        for k in 26:
+        var shade:=Color(.96,.81,.91).lerp(Color(1.,1.,.98),rng.randf())
+        for k in 28:
             var theta:=k*N.GOLDEN_ANGLE
             var axis:=Vector3(cos(theta),0,sin(theta))
             var upper:=k>=19
-            var size:=rng.randf_range(.57,.76) if not upper else rng.randf_range(.38,.54)
+            var size:=rng.randf_range(.57,.76) if not upper else rng.randf_range(.42,.59)
             # Lay the blossoms on the OUTSIDE of the core. The tallest
             # sprays cap the leader; the others spill over the wide forks.
             # All four corners remain inside the 1.30 m bed radius.
-            var radial:=.86+.07*sin(theta*2.3) if not upper else .43
-            var root:=Vector3(axis.x*radial,1.06+.15*sin(theta*1.8) if not upper else 1.48,axis.z*radial)
+            var radial:=.86+.07*sin(theta*2.3) if not upper else .33+.10*sin(theta)
+            var root:=Vector3(axis.x*radial,1.06+.15*sin(theta*1.8) if not upper else 1.53,axis.z*radial)
             var rise:=(Vector3.UP+axis*.25).normalized()*size
-            var blossom:=k%3!=0
+            var blossom:=k%4!=0 or upper
             card(t*root,t.basis*(axis.cross(Vector3.UP)*size),t.basis*rise,
-                BLOSSOM if blossom else LEAF,shade if blossom else Color(.73,.86,.52),t*Vector3(0,1.28,0))
+                BLOSSOM if blossom else LEAF,shade if blossom else Color(.63,.89,.59),t*Vector3(0,1.28,0))
     world.orchard_tree_leaves=finish_cards(world,"AppleSpringCrown",true)
     sprays=SurfaceTool.new()
     sprays.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -57,6 +57,7 @@ func finish_cards(world,label:String,apple_crown:bool)->ShaderMaterial:
     material.shader=preload("res://game/art/paddock/sprays.gdshader")
     material.set_shader_parameter("sprays",preload("res://game/art/paddock/hawthorn.webp"))
     material.set_shader_parameter("orchard_crown",apple_crown)
+    material.set_shader_parameter("spring",true)
     var part:=MeshInstance3D.new()
     part.name=label
     sprays.index()
@@ -70,24 +71,48 @@ func finish_cards(world,label:String,apple_crown:bool)->ShaderMaterial:
 
 # Near blades follow the worn lanes and the circular bed footprint.
 # Bed edges are sampled in world metres, not in screen space.
-static func grass_mask(world)->Image:
-    const RES:=192
+static func grass_mask(world,level:Dictionary={},area:=Rect2())->Image:
+    const RES:=224
     var image:=Image.create(RES,RES,false,Image.FORMAT_RG8)
-    var area:Rect2=world.bounds
+    if not area.has_area(): area=world.bounds
     var cell:=area.size/float(RES)
+    var spawn:Vector2=world.bounds.get_center()
+    if level.has("dog"): spawn=Vector2(level.dog.p[0],level.dog.p[1])
+    var gates:Array[Vector2]=[]
+    for gate in level.get("gates",[]):
+        gates.append((Vector2(gate.a[0],gate.a[1])+Vector2(gate.b[0],gate.b[1]))*.5)
+    var aim:=spawn+Vector2(0,-14)
+    var nearest:=INF
+    for gate in gates:
+        if gate.distance_to(spawn)<nearest:
+            nearest=gate.distance_to(spawn)
+            aim=gate
+    var direction:=(aim-spawn).normalized()
+    if direction.length_squared()<.001: direction=Vector2.UP
+    var lane_length:=minf(18.,aim.distance_to(spawn))
     for y in RES:
         for x in RES:
             var p:=area.position+Vector2(x+.5,y+.5)*cell
-            var grain:float=world.noise.get_noise_2dv(p*4.)
-            var band:=sin(p.x*.30+p.y*.26)+.44*cos(p.x*.43-p.y*.22)
-            var sun:=clampf(.50+.27*band+.18*grain,0.,1.)
+            var q:=p-spawn
+            var grain:float=world.noise.get_noise_2dv(p*6.)
+            var band:=sin(p.x*.42+p.y*.24)+.55*cos(p.x*.23-p.y*.37)
+            var sun:=clampf(.51+.40*smoothstep(-.95,.85,band)-.24+.18*grain,0.,1.)
             var wear:=0.
             for row in world.orchard_rows:
                 var span:Vector2=world.orchard_rows[row]
                 if p.y>span.x-2. and p.y<span.y+2.:
                     wear=maxf(wear,.53*(1.-smoothstep(.34,1.38,absf(p.x-row)+.18*grain)))
-            if world._in_planting_bed(Vector3(p.x,0,p.y)):
-                wear=1.
+            # The desire line is painted, never a path collider. A curved
+            # scuff starts where Tess stands and fades into the orchard rows.
+            var along:=q.dot(direction)
+            var cross:=absf(q.cross(direction)-.68*sin(along*.35)-.17*grain)
+            var footway:=(1.-smoothstep(.16,1.02,cross+.20*grain))*smoothstep(-3.,-.5,along)*(1.-smoothstep(lane_length*.65,lane_length+3.,along))
+            wear=maxf(wear,footway*.82)
+            for gate in gates:
+                wear=maxf(wear,.70*(1.-smoothstep(.45,2.6,p.distance_to(gate))))
+            # Fade into a low, flat earth disc but keep the existing bed
+            # radius and sparse grass clearance.
+            if world._in_planting_bed(Vector3(p.x,0,p.y)): wear=1.
             image.set_pixel(x,y,Color(sun,wear,0.))
     return image
 
