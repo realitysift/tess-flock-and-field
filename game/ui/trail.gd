@@ -172,50 +172,23 @@ func _gui_input(event):
 		elif not event.canceled and absf(event.position.x-start.x)>95 and farms.size()>1:
 			choose(selected+1 if event.position.x<start.x else selected-1)
 
-func ridge(x:float,layer:int)->float:
-	return size.y*(.20+layer*.14+.06*sin(x*8+layer*2)+.018*sin(x*17+layer)+.002*sin(x*108.))
-
-# Translucent strokes run along the fields. All marks have fixed positions
-# so the paper stays still while a different farm is selected.
+# The same painted valley sits behind the dog book. A single imported print
+# replaces the hundreds of small, repeated strokes on every farm change.
 func landscape():
+	draw_texture_rect(preload("res://game/ui/weald.svg"),Rect2(Vector2.ZERO,size),false)
 	var w:=size.x
 	var h:=size.y
-	var dawn:=Color("edb88c")
-	var cream:=Color("fff1c1")
-	draw_polygon(PackedVector2Array([Vector2.ZERO,Vector2(w,0),Vector2(w,h*.41),Vector2(0,h*.41)]),PackedColorArray([dawn,Color("f9dbaa"),cream,cream]))
-	var sun:=Vector2(w*.72,h*.17)
-	for i in 12: draw_circle(sun,85-i*5,Color("fff5ca18"))
-	draw_circle(sun,29,Color("fff8d4"),true,-1,true)
-	for j in 30:
-		var x:=w*(.15+.66*fposmod(j*.618,1.))
-		var y:=h*(.13+.032*sin(j*1.9)+.05*sin(x*.014))
-		draw_line(Vector2(x-54,y),Vector2(x+36,y-4),Color("fff1d127"),5+j%6,true)
-	for layer in 4:
-		var light:=Color(["c7bf94","c0bf72","91ad65","668e51"][layer])
-		var shade:=Color(["94a38b","819761","628053","365b48"][layer])
-		for i in 15:
-			var x:=fposmod(i*.217+layer*.1,1.)
-			var top:=Vector2(x*w,ridge(x,layer))
-			var r:=(3+2*layer)*(1+.38*sin(i*37.))
-			for j in 6:
-				var off:=Vector2(sin(j*12.)*r,-r*(.65+.45*cos(j*20.)))
-				draw_circle(top+off,r*.82,shade.lerp(light,j*.08),true,-1,true)
-		# Draw the sunlit ridge over a deeper green base.
-		var strip:=PackedVector2Array()
-		var ink:=PackedColorArray()
-		for j in 97:
-			var x:=j/96.
-			strip.append(Vector2(w*x,ridge(x,layer)))
-			ink.append(light.lerp(shade,.12+.1*sin(x*19.)))
-		strip.append_array(PackedVector2Array([Vector2(w,h),Vector2(0,h)]))
-		ink.append_array(PackedColorArray([shade.darkened(.12),shade]))
-		draw_polygon(strip,ink)
-		for j in 90:
-			var x:=fposmod(j*.618,1.)
-			var y:=ridge(x,layer)+h*(.01+.14*fposmod(j*.372,1.))
-			var length:=minf(7+j%45,w*(1.-x))
-			var stroke:=Color("ffec9b25") if j%3 else Color("32583725")
-			draw_line(Vector2(w*x,y),Vector2(w*x+length,y+length*.1*sin(8*x+layer)),stroke,1.+j%4,true)
+	var c:=Vector2(w*.5,h*.60)
+	var d:=minf(w*.295,260.)
+	# The ribbon follows the farm name, not the touch targets.
+	for side in [-1,1]:
+		var end:=c+Vector2(side*d,0)
+		draw_colored_polygon(PackedVector2Array([end+Vector2(-side*8,-17),end+Vector2(side*35,-17),
+			end+Vector2(side*22,9),end+Vector2(side*35,36),end+Vector2(-side*8,36)]),Color("883b27"))
+	var band:=Rect2(c-Vector2(d,30),Vector2(d*2,60))
+	draw_rect(band.grow(4),Color("562d20"))
+	draw_rect(band,Color("b64929"))
+	draw_rect(band.grow(-4),Color("ffae55"),2)
 	draw_line(Vector2(w+3,0),Vector2(w+3,h),Color("42250e55"),14)
 	draw_line(Vector2(w,0),Vector2(w,h),Color("f5d194"),6)
 	draw_dashed_line(Vector2(w-8,0),Vector2(w-8,h),Color("fae7ad96"),2,8)
@@ -241,8 +214,8 @@ func _draw():
 		for k in 21:
 			var t:=k*.05
 			lane.append(Vector2(lerpf(from.x,to.x,t),lerpf(from.y,to.y,smoothstep(0,1,t))))
-		draw_polyline(lane,Color("847337"),35,true)
-		draw_polyline(lane,Color("ffe5a0"),30,true)
+		draw_polyline(lane,Color("4735268c"),39,true)
+		draw_polyline(lane,Color("ffdf92"),29,true)
 		var steps:=[8,12] if from.distance_to(to)<220 else [7,10,13]
 		for k in steps:
 			draw_set_transform(lane[k],(lane[k+1]-lane[k]).angle()+PI/2)
@@ -250,6 +223,11 @@ func _draw():
 		draw_set_transform(Vector2.ZERO)
 	for i in markers.size():
 		var p:=centre(i)
+		if i==selected:
+			# Scalloped gold edge identifies the active farm even without colour.
+			for n in 16:
+				draw_circle(p+Vector2.UP.rotated(n*TAU/16)*47,11,Color("ffca46"),true,-1,true)
+			draw_circle(p,52,Color("fff4bd"),true,-1,true)
 		draw_circle(p+Vector2(0,4),47,Color("5d351d"),true,-1,true)
 		draw_circle(p,45,Color("ff8b21") if i==selected else Color("89562d"),true,-1,true)
 		draw_circle(p,40,Color("ffedb7"),true,-1,true)
