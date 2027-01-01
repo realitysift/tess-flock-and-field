@@ -11,6 +11,12 @@ One game, built together on `work/fields`. Read "Read this first" in `AGENTS.md`
 
 **The smaller Fields** is Village Farm (3 jobs), Mereworth Meadows (3 jobs), The Humps and Mud Slide. No new modes or levels until it is live. Jay has asked for the game to be much more fun, so Master 2 may add to how the eight launch levels play.
 
+### Jay, 1 January, 09:54
+He loves the new look and wants it throughout, so `sample/fun` is now merged into `work/fields`. He wants **much more range on the bark, and for it to be clear what it does.**
+- **`sample/bark` (Claude) is for him to try:** https://realitysift.github.io/tess-flock-and-field/sample-bark/ The bark reached 7.5 m and faded to nothing at the edge, while Tess alone already moves sheep inside about 7 m, so it did almost nothing. It now reaches 15 m. Every sheep that hears it jumps and runs, and the ring stops exactly where the bark does.
+- **Not ready to merge.** 19 of the 23 flat-out drives in `chase.gd` were recorded with the weak bark and no longer win, so the full campaign check fails on this sample. Re-record them once Jay has settled the range. Do not loosen the check. Walking drives don't bark.
+- Farms 3 to 7 still need the new look.
+
 ### Tonight, 31 December: make it look and feel wonderful
 **CLOSED, 07:35 on 1 January. Do not start anything from this section.** Everything is on `sample/fun` at `939e46e` and waits for Jay. He decides: keep it or not, whether he likes bolting (`sample/bolt`), and whether First Paddock should last longer. **First fix when he says go:** the win screen can show a green or cyan block when the phone is upright. Astra repeated it twice in a software-drawn browser, so check it on a real phone first. Still open: what causes the dips to 49 fps.
 

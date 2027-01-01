@@ -214,7 +214,7 @@
     },
     {
       "id": "bark",
-      "text": "Press Bark. Every sheep nearby runs. Bark as often as you like.",
+      "text": "Press Bark. Every sheep the ring touches runs away from your dog.",
       "trigger": "bark"
     },
     {
