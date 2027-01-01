@@ -64,7 +64,7 @@ func setup(owner_game):
 	physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
 	fur=preload("res://game/art/fur.gd").new()
 	# Use the scenery choice, including the two holes that borrow Village Farm.
-	var middling:bool=(game.world.painted or game.world.orchard or game.world.weald or game.world.chalk or game.world.estate) and not game.world.wild
+	var middling:bool=(game.world.painted or game.world.orchard or game.world.weald or game.world.chalk or game.world.estate or game.world.marsh) and not game.world.wild
 	meadow=preload("res://game/art/paddock/wild.gd").new() if game.world.wild or middling else preload("res://game/art/meadow.gd").new()
 	if middling:
 		meadow.evening=true
@@ -109,7 +109,7 @@ func tier():
 	if mood: mood.tier(game.world.quality,relief)
 	birds.visible=game.world.quality>0
 	game.world.leafy(game.world.quality>0 and relief==0)
-	fur.woolly(game.flock,game.world.quality,relief,fur.drawn,game.world.chalk or game.world.estate)
+	fur.woolly(game.flock,game.world.quality,relief,fur.drawn,game.world.chalk or game.world.estate or game.world.marsh)
 	dress()
 
 func ripple():
