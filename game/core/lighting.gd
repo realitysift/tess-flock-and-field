@@ -52,9 +52,9 @@ func _flush():
 	super._flush()
 	if weald:
 		# This woodland begins 22 metres beyond the fence. Painted contact
-		# shading carries its depth; distant crowns and trunks need not be
+		# shading carries its depth; distant crowns, trunks and exterior hedges need not be
 		# redrawn into both mobile sun cascades.
-		for key in ["crown","trunk"]:
+		for key in ["crown","trunk","hedge"]:
 			var distant:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
 			if distant: distant.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if painted:

@@ -94,15 +94,24 @@ void fragment(){
             vec2 p=UV*4.;
             float folds=sin(p.x*.083+sin(p.y*.066)*1.8)*cos(p.y*.098-p.x*.044);
             float leaves=texture(strokes,abs(fract((p*vec2(.27,.39)+.17*sin(p.yx*.63))*.5)*2.-1.)).g;
-            float patch=smoothstep(-.43,.37,folds+.62*(leaves-.5));
-            vec3 copse=mix(vec3(.085,.14,.115),vec3(.28,.39,.20),smoothstep(.23,.80,leaves*.73+paint*.27));
+            float patch=smoothstep(-.65,.21,folds+.62*(leaves-.5));
+            // Interlocking rounded crowns painted over the actual hills.
+            // Keep strokes metres wide so they survive phone downsampling,
+            // with one more irregular ripple instead of small noisy dots.
+            vec2 q=p*.53+vec2(sin(p.y*.31),cos(p.x*.27))*.51;
+            float crown=sin(q.x+sin(q.y*.83)) * cos(q.y+sin(q.x*.92));
+            float fleck=sin(q.x*2.9+q.y*1.6)*cos(q.y*2.66-q.x*1.73);
+            float canopy=smoothstep(-.42,.64,crown+.24*fleck+.48*(leaves-.5));
+            float rim=smoothstep(.34,.64,crown+.18*fleck);
+            vec3 copse=mix(vec3(.075,.13,.095),vec3(.32,.39,.19),canopy);
+            copse=mix(copse,vec3(.53,.47,.23),rim*.37);
             vec3 meadow_=mix(vec3(.22,.325,.19),vec3(.52,.49,.255),smoothstep(.22,.80,paint));
             float rows=sin(p.x*.63+p.y*.26+1.7*sin(p.y*.11));
             meadow_*=1.+.16*rows*(1.-smoothstep(.30,1.6,fwidth(rows)));
             float outside=smoothstep(.52,.76,border);
             vec3 hill=mix(meadow_,copse,patch);
             hill+=vec3(.13,.064,.014)*smoothstep(-.08,.54,NORMAL.y)*smoothstep(.58,.84,paint);
-            soil=mix(soil,hill,outside*.94);
+            soil=mix(soil,hill,outside*.99);
             soil=mix(soil,vec3(.45,.43,.35),smoothstep(.99,1.80,border)*.38);
         }
 	}
@@ -338,12 +347,12 @@ static func clump(broad:bool,painted:=false,meadow:=false,woodland:=false)->Arra
 			continue
 		# Three triangles share five animated corners, including the bent knee.
 		var base:=v.size()
-		if woodland:
+		if woodland and i!=3:
 			# One bent edge, one long tapered edge: preserve the five blade
 			# silhouettes but avoid an entire interior triangle per blade.
 			for j in ([0,1,3,0,3,2] if i%2==0 else [0,1,3,1,2,3]): indices.append(base+j)
-			var bend_point:=knee+shoulder*(1. if i%2==0 else -1.)
-			for p in [[foot-side*1.16,0.],[foot+side*1.16,0.],[tip,1.],[bend_point,.58]]:
+			var bend_point:=knee+shoulder*(.63 if i%2==0 else -.63)
+			for p in [[foot-side*.77,0.],[foot+side*.77,0.],[tip,1.],[bend_point,.58]]:
 				v.append(p[0]);uv.append(Vector2(seed_,p[1]))
 			continue
 		for j in [0,1,2,0,2,3,3,2,4]: indices.append(base+j)

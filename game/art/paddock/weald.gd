@@ -39,35 +39,35 @@ func piece(world,kind:String,p:Vector3,size:Vector3,tint:String,basis:=Basis.IDE
 # gameplay crossing. The rail and existing water mesh remain in place.
 func bridge(world,spawn:Vector2):
     var b:Rect2=world.bounds
-    var z:=clampf(spawn.y-57.,b.position.y+9.,b.end.y-9.)
+    var z:=clampf(spawn.y-51.,b.position.y+9.,b.end.y-9.)
     var x:=b.end.x+6.15+sin(z*.136)*1.33+sin(z*.43)*.28
     var radius:=3.51+.42*sin(z*.21)
     var span:=radius*.69
-    var deck:=2.17
+    var deck:=2.65
     for side in [-1.,1.]:
         var dz:float=side*1.16
         # Keyed wedge-like blocks along an elliptical arch.
         for i in 14:
             var a:float=(i+.5)*PI/14.
-            var p:=Vector3(x+cos(a)*span,.19+sin(a)*1.61,z+dz)
-            var tangent:=Vector3(-sin(a)*span,cos(a)*1.61,0)
+            var p:=Vector3(x+cos(a)*span,.19+sin(a)*2.09,z+dz)
+            var tangent:=Vector3(-sin(a)*span,cos(a)*2.09,0)
             piece(world,"walls",p,Vector3(tangent.length()*PI/14.+.08,.32,.42),"ad9c81",Basis(Vector3.BACK,atan2(tangent.y,tangent.x)))
         for s in [-1.,1.]:
-            piece(world,"walls",Vector3(x+s*(span+.28),.57,z+dz),Vector3(.78,1.14,.58),"807362")
+            piece(world,"walls",Vector3(x+s*(span+.28),.57,z+dz),Vector3(.78,1.40,.58),"807362")
         piece(world,"walls",Vector3(x,deck+.25,z+dz),Vector3(2.*span+1.25,.48,.25),"b8a27f")
         piece(world,"roof",Vector3(x,deck+.51,z+dz),Vector3(2.*span+1.35,.12,.38),"877766")
     piece(world,"walls",Vector3(x,deck-.13,z),Vector3(2.*span+1.16,.28,2.15),"9c9076")
     for side in [-1.,1.]:
-        piece(world,"walls",Vector3(x+side*(span+.45),.70,z),Vector3(.81,1.40,2.10),"8b7964")
+        piece(world,"walls",Vector3(x+side*(span+.45),.70,z),Vector3(.81,1.60,2.10),"8b7964")
 
 # Proper small Wealden cottage with warm plaster above a ragstone plinth,
 # dark weatherboards, tiled pitched roof and a chimney. No new collision.
 func cottage(world,p:Vector3):
     var start:Dictionary={}
     for key in ["walls","roof","timber"]: start[key]=world.batches.get(key,[]).size()
-    var turn:=Basis(Vector3.UP,PI*.5)
+    var turn:=Basis(Vector3.UP,PI*.32 if p.x>world.bounds.end.x else -PI*.32)
     var wall:=Vector3(7.0,2.85,4.4)
-    var s:=Color("c5b49b")
+    var s:=Color("dfc6a7")
     world._put("walls",p+Vector3.UP*1.43,wall,s,turn)
     world._put("walls",p+Vector3.UP*.34,Vector3(7.14,.68,4.54),Color("928374"),turn)
     for side in [-1.,1.]:
