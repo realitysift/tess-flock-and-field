@@ -171,8 +171,10 @@ void vertex(){
 	// broad patches before the tips are narrower than a phone pixel.
 	merge_tips=0.;
 	if(paddock){
-		merge_tips=.86*smoothstep(2.35,6.25,lens);
-		if(!far_) grow*=1.-smoothstep(4.7,7.8,lens)*smoothstep(.46,.85,fleck);
+		// Even the nearest tips shimmer in a fast turn. Keep their
+		// silhouette, soften the highlight, and stagger the change by patch.
+		merge_tips=.42+.28*smoothstep(2.4,7.2,lens+1.6*(drift-.5));
+		if(!far_) grow*=1.-smoothstep(5.,8.,lens)*smoothstep(.57,.91,fleck);
 	}
 	up=UV.y;
 	seed=UV.x;
@@ -233,7 +235,7 @@ void fragment(){
 		// change within each blade as it crosses a phone pixel.
 		if(soft_tips) c=mix(mix(base,edge,.24),c,stubble?.24:.39);
 		if(far_) c=mix(base,c,.5);
-		c=mix(c,mix(base,edge,.22),merge_tips);
+		if(paddock) c=mix(c,mix(base,edge,.29+.08*gleam),merge_tips);
 	}
 	ALBEDO=c;
 	ROUGHNESS=1.;
