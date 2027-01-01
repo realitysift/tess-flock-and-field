@@ -24,7 +24,7 @@ const SWARDS={
 const WINTER=[Vector3(.162,.339,.183),Vector3(.389,.614,.228),Vector3(.345,.604,.243),Vector3(.73,.834,.354)]
 const MARSH=[Vector3(.148,.289,.153),Vector3(.404,.53,.219),Vector3(.30,.494,.19),Vector3(.746,.77,.351)]
 const MORNING=[Vector3(.20,.337,.178),Vector3(.47,.59,.256),Vector3(.40,.589,.236),Vector3(.79,.812,.393)]
-const SPRING=[Vector3(.195,.385,.157),Vector3(.434,.664,.249),Vector3(.385,.615,.205),Vector3(.815,.825,.365)]
+const SPRING=[Vector3(.185,.306,.148),Vector3(.418,.554,.232),Vector3(.394,.526,.206),Vector3(.795,.736,.363)]
 const EVENING=[Vector3(.219,.374,.192),Vector3(.413,.573,.253),Vector3(.39,.625,.245),Vector3(.655,.825,.40)]
 var paddock:=false
 # Start of a worn track, its bend, and the position of the sunny gap.
@@ -68,7 +68,7 @@ void fragment(){
 	// Let the worn path and moving blades carry detail in the verges.
 	// The same brush motif used at full strength reads as leaves on bare turf.
 	if(verge) paint=mix(.56,paint,.29-.17*smoothstep(.08,.58,mask.g));
-	if(orchard) paint=mix(.56,paint,.42-.22*smoothstep(.08,.58,mask.g));
+	if(orchard) paint=mix(.56,paint,.44+.20*smoothstep(.18,.62,mask.g));
 	float light=smoothstep(.01,1.04,mask.r+.76*(paint-.56));
 	vec3 pasture=mix(turf_low,turf_high,light);
 	// Tint the folds without exposing the triangulated vertex colours.
@@ -84,7 +84,7 @@ void fragment(){
 		vec3 fold=mix(vec3(.192,.115,.046),vec3(.345,.237,.074),smoothstep(.4,.77,COLOR.r));
 		if(!orchard) soil=mix(soil,fold*(.68+.53*paint),valley);
 		soil=mix(soil,vec3(.425,.335,.228)*(.66+.63*paint),smoothstep(.1,.99,mask.g));
-		if(orchard) soil=mix(soil,vec3(.39,.28,.15)*(.72+.45*paint),smoothstep(.40,.98,mask.g));
+		if(orchard) soil=mix(soil,vec3(.38,.326,.193)*(.62+.69*paint),smoothstep(.25,.91,mask.g));
 	}
 	if(winter){
 		// Follow the plough across the rows, leaving the footpath and puddles clear.
@@ -145,6 +145,7 @@ uniform bool painted=false;
 uniform bool green=false;
 uniform bool far_=false;
 uniform bool soft_tips=false;
+uniform bool spring=false;
 uniform bool paddock=false;
 varying float merge_tips;
 uniform bool stubble=false;
@@ -181,10 +182,10 @@ void vertex(){
 	// All vertices of a clump share the same root. Ease fine grass into
 	// broad patches before the tips are narrower than a phone pixel.
 	merge_tips=0.;
-	if(paddock){
+	if(paddock || spring){
 		// Even the nearest tips shimmer in a fast turn. Keep their
 		// silhouette, soften the highlight, and stagger the change by patch.
-		merge_tips=.42+.28*smoothstep(2.4,7.2,lens+1.6*(drift-.5));
+		merge_tips=(spring?.34:.42)+.28*smoothstep(2.4,7.2,lens+1.6*(drift-.5));
 		if(!far_) grow*=1.-smoothstep(5.,8.,lens)*smoothstep(.57,.91,fleck);
 	}
 	up=UV.y;
@@ -238,7 +239,7 @@ void fragment(){
 		float light=smoothstep(.01,1.04,sunny+.42*(shade-.5));
 		vec3 base=mix(turf_low,turf_high,light);
 		vec3 edge=mix(tip_low,tip_high,light);
-		edge=mix(edge,green?vec3(.62,.85,.39):vec3(.93,.80,.34),gleam*.56);
+		edge=mix(edge,spring?vec3(.82,.75,.36):green?vec3(.62,.85,.39):vec3(.93,.80,.34),gleam*.56);
 		c=mix(base,edge,smoothstep(.28,.99,up)*(.48+.45*gleam));
 		if(green) c=mix(base*.84,edge,smoothstep(.0,.93,up)*(.79+.20*gleam));
 		c*=mix(.84,1.,smoothstep(.0,.48,up));
@@ -246,13 +247,13 @@ void fragment(){
 		// change within each blade as it crosses a phone pixel.
 		if(soft_tips) c=mix(mix(base,edge,.24),c,stubble?.24:.39);
 		if(far_) c=mix(base,c,.5);
-		if(paddock) c=mix(c,mix(base,edge,.29+.08*gleam),merge_tips);
+		if(paddock || spring) c=mix(c,mix(base,edge,.29+.08*gleam),merge_tips);
 	}
 	ALBEDO=c;
 	ROUGHNESS=1.;
 	vec3 look=normalize(spot-CAMERA_POSITION_WORLD);
 	float through=pow(max(dot(look,to_sun),0.),3.);
-	EMISSION=(green?vec3(.60,.78,.42):vec3(.95,.86,.55))*up*up*(.045+.20*through)*(far_?.5:1.)*(stubble?.24:soft_tips?.42:1.)*(1.-merge_tips);
+	EMISSION=(spring?vec3(.85,.77,.38):green?vec3(.60,.78,.42):vec3(.95,.86,.55))*up*up*(.045+.20*through)*(far_?.5:1.)*(stubble?.24:soft_tips?.42:1.)*(1.-merge_tips);
 	NORMAL=normalize((VIEW_MATRIX*vec4(0.,1.,0.,0.)).xyz);
 }
 """
@@ -438,6 +439,7 @@ func plant(world,quality:int):
 		ground.set_shader_parameter("pressure",tracks.texture)
 		ground.set_shader_parameter("paddock",paddock)
 		ground.set_shader_parameter("soft_tips",not paddock)
+		ground.set_shader_parameter("spring",orchard)
 		ground.set_shader_parameter("stubble",world.winter)
 		ground.set_shader_parameter("green",true)
 		ground.set_shader_parameter("tall",.88 if orchard else .64 if world.winter else .97 if sward=="morning" else 1.)

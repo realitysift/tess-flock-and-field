@@ -283,12 +283,12 @@ func golden_hour():
 	if orchard:
 		# Sun through spring blossom, gentle cool shade and warm distance.
 		sun.rotation_degrees=Vector3(-25,123,0)
-		sun.light_color=Color("ffdfaa")
-		sun.light_energy=1.16
+		sun.light_color=Color("ffdc9d")
+		sun.light_energy=1.06
 		sun.shadow_opacity=.78
 		sun.shadow_blur=1.65
 		air.ambient_light_color=Color("b9d5ee")
-		air.ambient_light_energy=.53
+		air.ambient_light_energy=.49
 		air.fog_light_color=Color("f3d6aa")
 		air.fog_density=.0018
 		dome.set_shader_parameter("to_sun",sun.global_basis.z)

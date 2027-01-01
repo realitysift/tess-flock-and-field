@@ -94,9 +94,9 @@ static func grass_mask(world,level:Dictionary={},area:=Rect2())->Image:
         for x in RES:
             var p:=area.position+Vector2(x+.5,y+.5)*cell
             var q:=p-spawn
-            var grain:float=world.noise.get_noise_2dv(p*6.)
+            var grain:float=world.noise.get_noise_2dv(p*15.)
             var band:=sin(p.x*.42+p.y*.24)+.55*cos(p.x*.23-p.y*.37)
-            var sun:=clampf(.51+.40*smoothstep(-.95,.85,band)-.24+.18*grain,0.,1.)
+            var sun:=clampf(.50+.53*smoothstep(-.95,.85,band)-.27+.12*grain,0.,1.)
             var wear:=0.
             for row in world.orchard_rows:
                 var span:Vector2=world.orchard_rows[row]
@@ -105,9 +105,9 @@ static func grass_mask(world,level:Dictionary={},area:=Rect2())->Image:
             # The desire line is painted, never a path collider. A curved
             # scuff starts where Tess stands and fades into the orchard rows.
             var along:=q.dot(direction)
-            var cross:=absf(q.cross(direction)-.68*sin(along*.35)-.17*grain)
-            var footway:=(1.-smoothstep(.16,1.02,cross+.20*grain))*smoothstep(-3.,-.5,along)*(1.-smoothstep(lane_length*.65,lane_length+3.,along))
-            wear=maxf(wear,footway*.82)
+            var cross:=absf(q.cross(direction)-.55*sin(along*.35)-.29*grain)
+            var footway:=(1.-smoothstep(.10,.72,cross+.24*grain))*smoothstep(-3.,-.5,along)*(1.-smoothstep(lane_length*.42,lane_length+4.,along))
+            wear=maxf(wear,footway*(.58+.15*grain))
             for gate in gates:
                 wear=maxf(wear,.70*(1.-smoothstep(.45,2.6,p.distance_to(gate))))
             # Fade into a low, flat earth disc but keep the existing bed
