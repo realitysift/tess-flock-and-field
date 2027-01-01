@@ -18,6 +18,8 @@ var next_bit:=0
 var heading:=0.0
 var lean:=0.0
 var look:=0.0
+var last_stride:=-1.0
+var rush:=0.0
 var last_action:=-1
 var last_landing:=0
 var penned:=0
@@ -242,6 +244,21 @@ func ring_bell(step:float,gain:=1.0):
 func buzz(ms:int):
 	if OS.has_feature("mobile") or OS.has_feature("web_android"): Input.vibrate_handheld(ms)
 
+# The rear right and left leave the ground half way and three fifths
+# through the sprint clip. Sample its actual playback, including blends.
+func push_off()->float:
+	var player:AnimationPlayer=game.hero.player
+	if player.current_animation!="sprint" or player.current_animation_length<=0.:
+		last_stride=-1.
+		return 0.
+	var phase:=player.current_animation_position/player.current_animation_length
+	var prior:=last_stride
+	last_stride=phase
+	if prior<0. or phase<prior: return 0.
+	if prior<.49 and phase>=.49: return .078
+	if prior<.61 and phase>=.61: return -.078
+	return 0.
+
 # Called after the tick has been drawn.
 func tick():
 	var sim=game.sim
@@ -270,10 +287,14 @@ func tick():
 	var facing:=Vector3(-sin(dog.yaw),0,-cos(dog.yaw))
 	var slip:=travel.cross(facing).length()
 	var digging:bool=dog.state=="brake" and dog.speed>3.0
+	var toe:=push_off()
+	rush=lerpf(rush,smoothstep(5.1,7.45,dog.speed) if dog.air<=0. and not sim.won else 0.,.16)
 	if mud: mud.tick()
 	if dog.air>0.0 or (mud and sim.wet(dog.p)): pass
 	elif sim.ticks%2==0 and (slip>1.5 and dog.speed>3.2 or digging): kick(hero,travel*.55,3)
-	elif sim.ticks%9==0 and dog.gait=="sprint": kick(hero-facing*.3,-travel*.12,1)
+	elif toe!=0. and dog.gait=="sprint":
+		var rear:=hero-facing*.38+facing.cross(Vector3.UP)*toe
+		kick(rear,-travel*.29,2)
 	for i in bits.size():
 		var b:Dictionary=bits[i]
 		if b.life<=0: continue
@@ -299,9 +320,11 @@ func tick():
 			want=clampf(a,-.85,.85)
 	if dog.gait=="sprint": want*=.35
 	look=lerpf(look,want,.09)
-	if game.hero.gesture: game.hero.gesture.look=look
+	if game.hero.gesture:
+		game.hero.gesture.look=look
+		game.hero.gesture.tuck=rush
 	var local:=travel.rotated(Vector3.UP,-dog.yaw)
-	fur.wind(Vector3(-local.x*.035,.02*sin(sim.ticks*.11),-local.z*.045+.05*sin(sim.ticks*.07)))
+	fur.wind(Vector3(-local.x*.035,.02*sin(sim.ticks*.11),-local.z*(.045+.036*rush)+(.05+.044*rush)*sin(sim.ticks*.14)))
 	# Pen count and win.
 	var count:int=sim.occupancy.size()
 	if count>penned and not sim.won:

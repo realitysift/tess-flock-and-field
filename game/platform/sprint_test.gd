@@ -32,6 +32,9 @@ func trial(px:int,boost:bool):
 	verify(mismatches==0 and peak_accel<14.51,"bounded acceleration, ownership and matching clip speed")
 	if boost and px>=40: verify(onset>0 and onset<=24 and last>5.9 and last<7.51,"gold ring or higher reaches gallop")
 	if px==5: verify(travel==0,"dead zone")
+	if boost and px==84:
+		verify(game.hero.gesture.tuck>.9 and game.feel.next_bit>=4,"full sprint reaches forward and kicks turf")
+	if not boost: verify(game.hero.gesture.tuck<.01,"normal run keeps natural neck position")
 	if boost: touch(3,button,false)
 	# Release is immediate. Tess still has momentum. Pin every 60 Hz step
 	# to the approved dry-grass braking curve, including the old tick 14.
@@ -56,6 +59,7 @@ func trial(px:int,boost:bool):
 		game._physics_process(DT)
 		await process_frame
 	verify(game.hero.pose=="idle" and game.sim.dog.speed<.01,"released")
+	verify(game.hero.gesture.tuck<.01,"sprint posture eases back to rest")
 	return travel
 
 func run():

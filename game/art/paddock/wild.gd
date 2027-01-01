@@ -116,6 +116,7 @@ func paint_pasture(world):
 const CODE="""
 shader_type spatial;
 render_mode skip_vertex_transform,cull_disabled,specular_disabled;
+#include "res://game/art/gust.gdshaderinc"
 uniform vec3 focus;
 uniform vec3 dog;
 uniform sampler2D pressure : filter_linear,repeat_disable,hint_default_black;
@@ -167,14 +168,14 @@ void vertex(){
 	seed=UV.x;
 	shade=noise(at*.7)*.55+fleck*.45;
 	// Slow waves cross the whole field together, small flutter on top.
-	float gust=noise(at*.09+vec2(TIME*.42,TIME*.17));
+	float gust=field_gust(at,TIME);
 	gleam=smoothstep(.45,.85,gust);
-	vec2 bend=vec2(.66,.27)*(gust-.22)*.30+vec2(sin(TIME*2.1+at.x*1.7),cos(TIME*1.8+at.y*1.5))*.016;
+	vec2 bend=WIND_DIR*(.012+.149*gust)+vec2(sin(TIME*2.1+at.x*1.7),cos(TIME*1.8+at.y*1.5))*.016;
 	// Lean whole patches in the prevailing wind. The long arc is visible
 	// at phone scale even when individual stems have merged.
 	if(painted){
 		bend+=vec2(.165+.105*drift,.036*(shade-.5))*(green?.15:1.);
-		gleam=smoothstep(.42,.85,gust*.45+shade*.55);
+		gleam=smoothstep(.42,.85,gust*.55+shade*.45);
 	}
 	vec2 press=at-dog.xz;
 	float near=1.-smoothstep(.05,.40,length(press));
@@ -235,12 +236,13 @@ const STEMS="""
 shader_type spatial;
 render_mode skip_vertex_transform,cull_disabled,specular_disabled;
 uniform vec3 dog;
+#include "res://game/art/gust.gdshaderinc"
 uniform vec3 petal=vec3(1.);
 void vertex(){
 	vec3 foot=MODEL_MATRIX[3].xyz;
-	float gust=sin(TIME*.9+foot.x*.35+foot.z*.21)*.6+sin(TIME*2.3+foot.x*1.7)*.25;
+	float gust=field_gust(foot.xz,TIME);
 	vec3 v=(MODEL_MATRIX*vec4(VERTEX,0.)).xyz;
-	v.xz+=vec2(.9,.38)*(gust+.3)*.055*v.y*v.y;
+	v.xz+=WIND_DIR*(.01+.087*gust)*v.y*v.y;
 	// Fold the entire plant down along the sightline, including the far
 	// end near Tess. Leave banks on either side standing at full height.
 	vec2 sight=dog.xz-CAMERA_POSITION_WORLD.xz;

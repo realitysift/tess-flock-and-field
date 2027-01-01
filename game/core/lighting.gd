@@ -52,6 +52,7 @@ func _flush():
 	leaves.code="""
 shader_type spatial;
 render_mode diffuse_lambert, specular_disabled;
+#include "res://game/art/gust.gdshaderinc"
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform float shell=0.;
 uniform bool breeze=false;
@@ -76,16 +77,21 @@ void vertex(){
 		float wide=.5*max(size_.x,size_.z);
 		float off=length(o.xz-lens.xz-sight*clamp(t,0.,1.));
 		float line=mix(lens.y,seat.y,clamp(t,0.,1.));
-		float hide=1.-smoothstep(wide+.30,wide+.95,off);
+		// Clear the lower corners earlier near the lens, taper back by Tess.
+		float margin=.55*(1.-smoothstep(.0,.85,t));
+		float hide=1.-smoothstep(wide+.30+margin,wide+1.14+margin,off);
 		hide*=smoothstep(-1.2,-.2,t*length(sight)+wide)*(1.-smoothstep(.90,1.02,t));
-		hide*=1.-smoothstep(-.05,.35,line-o.y-.5*size_.y);
+		hide*=1.-smoothstep(.07,.63,line-o.y-.5*size_.y);
 		hide*=smoothstep(-.75,-.20,line-o.y+.5*size_.y);
 		// Loose leaves would hang in front of the lens as large discs.
 		if(shell>0.) hide=step(.02,hide);
 		VERTEX=mix(VERTEX,vec3(0.,-.5,0.),hide);
 	}
 	vec3 p=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
-	if(breeze) VERTEX.x+=.014*sin(TIME*1.2+p.x*.72+p.z)*smoothstep(.2,2.,p.y);
+	// Convert world sway into local metres even on rotated, scaled clumps.
+	float sway=field_gust(MODEL_MATRIX[3].xz,TIME)*smoothstep(.2,2.,p.y);
+	vec3 drift=vec3(WIND_DIR.x,0.,WIND_DIR.y)*(.025+.055*smoothstep(1.,5.,p.y))*sway;
+	VERTEX+=(drift*mat3(MODEL_MATRIX))/max(size_*size_,vec3(.01));
 	branch=vec2(p.x+p.z*.39, p.y-.45*p.z)*.36;
 	// Switch projection on the flanks to keep the pigment from stretching
 	// into horizontal streaks along the direction of the first projection.
