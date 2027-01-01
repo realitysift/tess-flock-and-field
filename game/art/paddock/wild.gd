@@ -134,6 +134,8 @@ uniform bool painted=false;
 uniform bool green=false;
 uniform bool far_=false;
 uniform bool soft_tips=false;
+uniform bool paddock=false;
+varying float merge_tips;
 uniform bool stubble=false;
 uniform sampler2D pasture_mask : filter_linear, repeat_disable;
 uniform sampler2D relief : filter_linear, repeat_disable;
@@ -163,7 +165,15 @@ void vertex(){
 	float grow=inside*reach*mix(.74,1.14,drift)*(1.-smoothstep(.10,.62,mask.g+.4*(fleck-.5)));
 	if(stubble) grow*=.63+.59*fleck+.19*drift;
 	// Never let a blade stand right against the lens.
-	grow*=smoothstep(.7,1.7,distance(at,CAMERA_POSITION_WORLD.xz));
+	float lens=distance(at,CAMERA_POSITION_WORLD.xz);
+	grow*=smoothstep(.7,1.7,lens);
+	// All vertices of a clump share the same root. Ease fine grass into
+	// broad patches before the tips are narrower than a phone pixel.
+	merge_tips=0.;
+	if(paddock){
+		merge_tips=.86*smoothstep(2.35,6.25,lens);
+		if(!far_) grow*=1.-smoothstep(4.7,7.8,lens)*smoothstep(.46,.85,fleck);
+	}
 	up=UV.y;
 	seed=UV.x;
 	shade=noise(at*.7)*.55+fleck*.45;
@@ -223,12 +233,13 @@ void fragment(){
 		// change within each blade as it crosses a phone pixel.
 		if(soft_tips) c=mix(mix(base,edge,.24),c,stubble?.24:.39);
 		if(far_) c=mix(base,c,.5);
+		c=mix(c,mix(base,edge,.22),merge_tips);
 	}
 	ALBEDO=c;
 	ROUGHNESS=1.;
 	vec3 look=normalize(spot-CAMERA_POSITION_WORLD);
 	float through=pow(max(dot(look,to_sun),0.),3.);
-	EMISSION=(green?vec3(.60,.78,.42):vec3(.95,.86,.55))*up*up*(.045+.20*through)*(far_?.5:1.)*(stubble?.24:soft_tips?.42:1.);
+	EMISSION=(green?vec3(.60,.78,.42):vec3(.95,.86,.55))*up*up*(.045+.20*through)*(far_?.5:1.)*(stubble?.24:soft_tips?.42:1.)*(1.-merge_tips);
 	NORMAL=normalize((VIEW_MATRIX*vec4(0.,1.,0.,0.)).xyz);
 }
 """
@@ -396,6 +407,7 @@ func plant(world,quality:int):
 		if paddock: stain=green_study(world,mask)
 		elif verge: stain=dress_verge(world,mask,VERGES[job])
 		ground.set_shader_parameter("pressure",tracks.texture)
+		ground.set_shader_parameter("paddock",paddock)
 		ground.set_shader_parameter("soft_tips",not paddock)
 		ground.set_shader_parameter("stubble",world.winter)
 		ground.set_shader_parameter("green",true)
@@ -491,6 +503,7 @@ func tier(quality:int,relief:=0):
 		# foreground dense on the two reduced tiers.
 		if paddock:
 			multimesh.visible_instance_count-=[470,310,195][relief]
+			distance_.multimesh.visible_instance_count=int([0,1750,2800][quality]*cut)
 		else:
 			# Dense foreground on a smaller tile, within the existing detail cuts.
 			multimesh.visible_instance_count=int([0,6200,9400][quality]*cut)
