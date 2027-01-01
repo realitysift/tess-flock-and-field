@@ -160,11 +160,12 @@ func plant(world,quality:int):
 	rng.seed=5
 	var mm:=MultiMesh.new()
 	mm.transform_format=MultiMesh.TRANSFORM_3D
-	paddock_focus=world.painted
+	paddock_focus=world.painted or world.orchard
 	mm.mesh=tuft(world.offham or paddock_focus,paddock_focus)
 	mm.instance_count=COUNT[2]
 	for i in mm.instance_count:
 		var turn:=Basis(Vector3.UP,rng.randf_range(0,TAU)).scaled(Vector3.ONE*rng.randf_range(.75,1.25))
+		if world.orchard: turn=turn.scaled(Vector3(1.05,1.33,1.05))
 		mm.set_instance_transform(i,Transform3D(turn,Vector3(rng.randf_range(-TILE,TILE)*.5,0,rng.randf_range(-TILE,TILE)*.5)))
 	mm.custom_aabb=AABB(Vector3(-300,-1,-300),Vector3(600,6,600))
 	multimesh=mm
@@ -174,7 +175,12 @@ func plant(world,quality:int):
 	ground=ShaderMaterial.new()
 	ground.shader=s
 	ground.set_shader_parameter("tile",TILE)
-	if world.offham or paddock_focus:
+	if world.orchard:
+		ground.set_shader_parameter("offham",true)
+		var mask:Rect2=world.bounds
+		ground.set_shader_parameter("mask_area",Vector4(mask.position.x,mask.position.y,mask.size.x,mask.size.y))
+		ground.set_shader_parameter("pasture_mask",ImageTexture.create_from_image(preload("res://game/art/paddock/orchard.gd").grass_mask(world)))
+	elif world.offham or paddock_focus:
 		ground.set_shader_parameter("offham",true)
 		var mask:Rect2=world.village.area
 		ground.set_shader_parameter("mask_area",Vector4(mask.position.x,mask.position.y,mask.size.x,mask.size.y))
@@ -183,7 +189,11 @@ func plant(world,quality:int):
 	ground.set_shader_parameter("area",Vector4(b.position.x,b.position.y,b.end.x,b.end.y))
 	ground.set_shader_parameter("root_tint",Color("3f7422").lerp(world.meadow,.10))
 	ground.set_shader_parameter("tip_tint",Color("98bf3c").lerp(world.meadow,.18))
-	if world.painted:
+	if world.orchard:
+		ground.set_shader_parameter("paddock",true)
+		ground.set_shader_parameter("root_tint",Color("426634"))
+		ground.set_shader_parameter("tip_tint",Color("b8c665"))
+	elif world.painted:
 		ground.set_shader_parameter("paddock",true)
 		ground.set_shader_parameter("root_tint",Color("39694d") if world.mere else Color("2f5f2c") if world.winter else Color("466934"))
 		ground.set_shader_parameter("tip_tint",Color("acc968") if world.mere else Color("8fb851") if world.winter else Color("cebf60"))

@@ -179,6 +179,27 @@ func run():
 	for job in game.jobs: job.unlocked=true
 	game.begin(0,true)
 	await create_timer(1.6).timeout
+	# Isolated four-view comparison for each changed campaign job. The
+	# default gallery and every existing check use exactly the same path.
+	var only:=OS.get_environment("FIELDS_FARM_LEVEL")
+	if not only.is_empty():
+		var index:int=game.levels.find_custom(func(level):return level.id==only)
+		if index<0: quit(2);return
+		for job in game.jobs.slice(0,index): game.profile.best[job.id]=1
+		game.refresh_jobs()
+		game.begin(index)
+		await process_frame
+		if game.sim.level.id!=only: quit(2);return
+		var spawn:Vector2=game.sim.dog.p
+		var pen=game.sim.gaps[-1]
+		await view("start",spawn,0.0,game.home_pitch)
+		await view("gate",(pen[0]+pen[1])*.5+Vector2(0,7),.2,.32)
+		await view("behind",spawn,PI*.75,.30)
+		await view("map",spawn,0.0,1.08)
+		FileAccess.open(dest+"/cost.json",FileAccess.WRITE).store_string(JSON.stringify(cost))
+		print("FIELD FOUR VIEWS ",only," ",cost)
+		quit()
+		return
 	# Inspect the eight launch fields long before the longest film finishes.
 	if OS.get_environment("FIELDS_PORTRAIT")=="starts":
 		await save("screen-1-title")

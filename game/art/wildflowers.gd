@@ -121,6 +121,25 @@ func mesh(kind:String)->ArrayMesh:
             var head:=fork+Vector3(cos(i*2.4)*.17,.23+.08*(i%2),sin(i*2.4)*.17)
             stalk(fork,head,.009)
             flower(head,.092,Color("fff6df"))
+    elif kind=="bluebell":
+        # A small, nodding bluebell head, grouped along the woodland edge.
+        leaves(.13)
+        for i in 3:
+            var d:=Vector3(cos(i*2.4),0,sin(i*2.4))
+            var foot:=d*.045
+            var arch:=foot+d*.065+Vector3.UP*(.23+.034*i)
+            stalk(foot,arch,.007)
+            for j in 3:
+                var bud:=arch+d*(.026*j)-Vector3.UP*(.018*j)
+                var lower:=bud+d*.020-Vector3.UP*.052
+                var axis:=(lower-bud).normalized()
+                var rim:=axis.cross(Vector3.UP).normalized()*.026
+                var tint:=Color("5664b5").lerp(Color("9fafe5"),float(j)*.22)
+                for k in 5:
+                    var a:=rim.rotated(axis,k*TAU/5.)
+                    var b:=rim.rotated(axis,(k+1)*TAU/5.)
+                    triangle(bud,lower+a,lower+b,tint.lightened(.08*cos(k*2.)))
+                    triangle(lower+axis*.009,lower+b,lower+a,tint.darkened(.27))
     elif kind=="clover":
         # Tiny cupped heads on stems, with five petals joined to a gold eye.
         for i in 3:

@@ -1,0 +1,100 @@
+name: Farm comparison
+# A phone-sized matched opening reel for each changed farm. Full campaign
+# and full film workflows still run independently; a clip never counts as a win.
+on:
+  push:
+    branches: [sample/farms]
+permissions:
+  contents: read
+concurrency: {group: farm-compare, cancel-in-progress: false}
+jobs:
+  compare:
+    if: contains(github.event.head_commit.message, '[farm-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        level: ${{ fromJSON(contains(github.event.head_commit.message, '[farm-3]') && '["orchard_rows","the_turning_gate","orchard_sweep"]' || contains(github.event.head_commit.message, '[farm-4]') && '["valley_gathering","streamside_drive","hill_and_hollow"]' || contains(github.event.head_commit.message, '[farm-5]') && '["downland_drive","chalk_ridge","three_gate_trial"]' || contains(github.event.head_commit.message, '[farm-6]') && '["woodland_margin","estate_roundup","golden_hill"]' || '["marsh_patrol","ditchside_gathering","tess_grand_trial"]') }}
+    steps:
+      - uses: actions/checkout@v6
+        with: {fetch-depth: 2, persist-credentials: false}
+      - name: Prepare the two matched builds
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          git cat-file -e "$BEFORE^{commit}" || git fetch --depth=1 origin "$BEFORE"
+          git worktree add --detach "$RUNNER_TEMP/before" "$BEFORE"
+          # Identical recorder on the untouched previous tree, not a replay
+          # copied from a different farm, camera orientation or render tier.
+          cp tools/art/film.gd tools/art/film.sh tools/art/farm_tour.gd "$RUNNER_TEMP/before/tools/art/"
+          cd "$RUNNER_TEMP"
+          e=Godot_v4.8-stable_linux.x86_64.zip
+          for f in SHA512-SUMS.txt "$e"; do curl -fsSL --retry 3 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$f" -o "$f"; done
+          sha512sum -c --ignore-missing SHA512-SUMS.txt | grep -F "$e: OK"
+          unzip -q "$e"
+          echo "GODOT=$RUNNER_TEMP/${e%.zip}" >> "$GITHUB_ENV"
+          for src in "$RUNNER_TEMP/before" "$GITHUB_WORKSPACE"; do
+            ( cd "$src"; "$RUNNER_TEMP/${e%.zip}" --headless --import 2>&1 | tee "$RUNNER_TEMP/import.log"
+              ! grep -E 'SCRIPT ERROR|Parse Error' "$RUNNER_TEMP/import.log" )
+          done
+      - name: Orchard sward and clearance contract
+        if: matrix.level == 'orchard_rows'
+        run: |
+          set -euo pipefail
+          "$GODOT" --headless -s tools/art/orchard_sward_check.gd -- --test-profile 2>&1 | tee sward.log
+          grep -F 'ORCHARD SWARD failures 0' sward.log
+          ! grep -E 'SCRIPT ERROR|^FAIL ' sward.log
+      - name: Weald sward and landmark clearance contract
+        if: matrix.level == 'valley_gathering'
+        run: |
+          set -euo pipefail
+          "$GODOT" --headless -s tools/art/weald_sward_check.gd -- --test-profile 2>&1 | tee sward.log
+          grep -F 'WEALD SWARD failures 0' sward.log
+          ! grep -E 'SCRIPT ERROR|^FAIL ' sward.log
+          "$GODOT" --headless --fixed-fps 60 -s game/platform/quality_test.gd -- --test-profile 2>&1 | tee quality.log
+          grep -F 'QUALITY failures 0' quality.log
+          ! grep -E 'SCRIPT ERROR|^FAIL ' quality.log
+      - name: Record eight seconds from the same recorded route
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          FIELDS_CLIP_SECONDS: '8'
+          LEVEL: ${{ matrix.level }}
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg; then sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg; fi
+          mkdir -p "$RUNNER_TEMP/comparison"
+          ( cd "$RUNNER_TEMP/before"; xvfb-run -a bash tools/art/film.sh "$RUNNER_TEMP/comparison/before" "$LEVEL" ) | tee "$RUNNER_TEMP/before.log"
+          xvfb-run -a bash tools/art/film.sh "$RUNNER_TEMP/comparison/after" "$LEVEL" | tee "$RUNNER_TEMP/after.log"
+          # Require the same recorded route progress and position. Full
+          # route wins are checked by the independent campaign workflow.
+          diff <(grep '^CLIPPED ' "$RUNNER_TEMP/before.log" | sort -u) <(grep '^CLIPPED ' "$RUNNER_TEMP/after.log" | sort -u)
+          cd "$RUNNER_TEMP/comparison"
+          ffmpeg -hide_banner -loglevel error -y -i "before/$LEVEL.mp4" -i "after/$LEVEL.mp4" \
+            -filter_complex "[0:v]scale=320:180:flags=lanczos[left];[1:v]scale=320:180:flags=lanczos[right];[left][right]hstack=inputs=2[v]" \
+            -map '[v]' -map 1:a:0 -t 8 -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -movflags +faststart "$LEVEL-compare.mp4"
+          ffprobe -v error -show_entries stream=codec_type,duration,width,height "$LEVEL-compare.mp4"
+          grep '^CLIPPED ' "$RUNNER_TEMP/after.log" | sort -u > route.txt
+      - name: Four matched views from the actual game
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          FIELDS_FARM_LEVEL: ${{ matrix.level }}
+        run: |
+          set -euo pipefail
+          for version in before after; do
+            source="$GITHUB_WORKSPACE"; [ "$version" != before ] || source="$RUNNER_TEMP/before"
+            export FIELDS_CAPTURE="$RUNNER_TEMP/comparison/$version/views"
+            mkdir -p "$FIELDS_CAPTURE"
+            (cd "$source"; xvfb-run -a "$GODOT" --audio-driver Dummy --rendering-method gl_compatibility --resolution 1280x592 -s tools/art/farm_tour.gd -- --test-profile) 2>&1 | tee "$FIELDS_CAPTURE/tour.log"
+            grep -F "FIELD FOUR VIEWS $FIELDS_FARM_LEVEL " "$FIELDS_CAPTURE/tour.log"
+            ! grep -E 'SHADER ERROR|SCRIPT ERROR|^FAIL ' "$FIELDS_CAPTURE/tour.log"
+            for shot in start gate behind map; do test -s "$FIELDS_CAPTURE/$shot.jpg"; done
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.level }}-before-after
+          path: ${{ runner.temp }}/comparison/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0

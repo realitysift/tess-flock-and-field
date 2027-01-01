@@ -5,6 +5,8 @@ uniform sampler2D sprays : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec3 lens;
 uniform vec3 seat;
 uniform bool parting;
+uniform bool orchard_crown=false;
+uniform bool spring=false;
 uniform float rust = 0.;
 varying vec3 crown_normal;
 
@@ -23,6 +25,16 @@ void vertex() {
 		hide *= 1. - smoothstep(.90, 1.02, along);
 		// Fold the painted shoots with their clump, including side views.
 		hide = max(hide, 1. - smoothstep(1.35, 2.75, distance(root, lens.xz)));
+        if (orchard_crown) {
+            // The little trees need a visible crown in side views and
+            // during a gather. Only the sprays actually in the lens
+            // line retreat; nearby overhead blossom stays visible.
+            float height = mix(lens.y, seat.y, t);
+            hide = (1. - smoothstep(.35, .92, side)) *
+                (1. - smoothstep(.35, 1.1, abs(height - 1.36))) *
+                smoothstep(-.05, .14, along) * (1. - smoothstep(.86, 1.02, along));
+            hide = max(hide, 1. - smoothstep(.65, 1.32, distance(root, lens.xz)));
+        }
 		VERTEX.y = mix(VERTEX.y, -.15, hide);
 	}
 	crown_normal = (MODELVIEW_MATRIX * vec4(NORMAL, 0.)).xyz;
@@ -37,9 +49,16 @@ void fragment() {
 	// Both faces take their light from the crown, even on reversed cards.
 	NORMAL = normalize(crown_normal);
 	ALBEDO = paint.rgb * COLOR.rgb;
+	if(spring){
+		// Cream and cool petals stay pink in warm light; green shoots
+		// retain a separate tint rather than taking the orange sun twice.
+		if(UV.y<.43 && UV.x<.5) ALBEDO=mix(ALBEDO,vec3(.91,.78,.89)*max(.79,paint.r),.60);
+		else ALBEDO*=vec3(.85,1.15,1.02);
+	}
 	vec3 scattered = UV.y < .43 ? vec3(.52, .45, .47) : vec3(.32, .23, .25);
 	// Let light through the new green shoots without bleaching the crown.
 	if (UV.y < .43 && UV.x > .5) scattered = vec3(.31, .37, .25);
 	EMISSION = ALBEDO * mix(scattered, vec3(.10, .08, .09), rust);
+	if(spring && UV.y<.43 && UV.x<.5) EMISSION+=ALBEDO*vec3(.18,.23,.30);
 	ROUGHNESS = 1.;
 }

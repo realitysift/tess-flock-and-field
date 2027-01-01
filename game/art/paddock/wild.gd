@@ -19,10 +19,15 @@ const SWARDS={
 	"first_paddock":"evening","meadow_gate":"evening",
 	"mud_slide":"marsh","the_humps":"downs","market_garden":"winter",
 	"hedge_bend":"morning","orchard_edge":"morning","long_meadow":"morning",
+	"orchard_rows":"spring","the_turning_gate":"spring","orchard_sweep":"spring",
+	"valley_gathering":"valley","streamside_drive":"valley","hill_and_hollow":"valley",
 }
 const WINTER=[Vector3(.162,.339,.183),Vector3(.389,.614,.228),Vector3(.345,.604,.243),Vector3(.73,.834,.354)]
 const MARSH=[Vector3(.148,.289,.153),Vector3(.404,.53,.219),Vector3(.30,.494,.19),Vector3(.746,.77,.351)]
 const MORNING=[Vector3(.20,.337,.178),Vector3(.47,.59,.256),Vector3(.40,.589,.236),Vector3(.79,.812,.393)]
+const SPRING=[Vector3(.185,.306,.148),Vector3(.418,.554,.232),Vector3(.394,.526,.206),Vector3(.795,.736,.363)]
+const VALLEY=[Vector3(.153,.285,.155),Vector3(.365,.530,.242),Vector3(.355,.505,.242),Vector3(.753,.746,.402)]
+const CHALK=[Vector3(.18,.30,.13),Vector3(.38,.50,.22),Vector3(.33,.48,.19),Vector3(.64,.73,.36)]
 const EVENING=[Vector3(.219,.374,.192),Vector3(.413,.573,.253),Vector3(.39,.625,.245),Vector3(.655,.825,.40)]
 var paddock:=false
 # Start of a worn track, its bend, and the position of the sunny gap.
@@ -34,6 +39,9 @@ const VERGES={
 }
 var verge:=false
 var sparse_field:=false
+var orchard:=false
+var valley:=false
+var chalk:=false
 var ground:ShaderMaterial
 var distance_:MultiMeshInstance3D
 var drifts:Array[MultiMeshInstance3D]=[]
@@ -52,10 +60,20 @@ uniform bool green=false;
 uniform bool winter=false;
 uniform bool humps=false;
 uniform bool verge=false;
+uniform bool orchard=false;
+uniform bool valley=false;
+uniform bool chalk=false;
 varying vec2 sheet;
+varying float cloud_light;
+float cloud_shadow(vec2 p){
+	vec2 q=p-vec2(.9,.35)*TIME*.9;
+	float c=sin(q.x*.052+sin(q.y*.035)*1.6)*cos(q.y*.047+q.x*.019);
+	return 1.-.18*smoothstep(-.12,.61,c);
+}
 void vertex(){
 	vec2 p=UV*4.;
 	sheet=p*vec2(.127,.151)+.19*sin(.47*p.yx+.17*p);
+	cloud_light=chalk?cloud_shadow(p):1.;
 }
 void fragment(){
 	vec2 pos=(UV*4.-mask_area.xy)/mask_area.zw;
@@ -64,6 +82,7 @@ void fragment(){
 	// Let the worn path and moving blades carry detail in the verges.
 	// The same brush motif used at full strength reads as leaves on bare turf.
 	if(verge) paint=mix(.56,paint,.29-.17*smoothstep(.08,.58,mask.g));
+	if(orchard || valley || chalk) paint=mix(.56,paint,.44+.20*smoothstep(.18,.62,mask.g));
 	float light=smoothstep(.01,1.04,mask.r+.76*(paint-.56));
 	vec3 pasture=mix(turf_low,turf_high,light);
 	// Tint the folds without exposing the triangulated vertex colours.
@@ -74,11 +93,53 @@ void fragment(){
 	vec3 soil=COLOR.rgb*(.73+.39*paint);
 	if(green){
 		// Roll the last bright fold into the ochre shadow of the painted hills.
-		float valley=smoothstep(.72,1.29,border);
+		float far_fade=smoothstep(.72,1.29,border);
 		// Preserve the field divisions already baked into the mesh.
 		vec3 fold=mix(vec3(.192,.115,.046),vec3(.345,.237,.074),smoothstep(.4,.77,COLOR.r));
-		soil=mix(soil,fold*(.68+.53*paint),valley);
+		if(!orchard && !valley && !chalk) soil=mix(soil,fold*(.68+.53*paint),far_fade);
 		soil=mix(soil,vec3(.425,.335,.228)*(.66+.63*paint),smoothstep(.1,.99,mask.g));
+		if(orchard || valley) soil=mix(soil,vec3(.38,.326,.193)*(.62+.69*paint),smoothstep(.25,.91,mask.g));
+        if(chalk){
+            vec2 p=UV*4.;
+            float crest=sin(p.x*.118+sin(p.y*.091)*1.6)*cos(p.y*.077+p.x*.032);
+            float outside=smoothstep(.48,.76,border);
+            // Keep the chalk seam baked into the old slopes; no new terrain.
+            float exposed=smoothstep(-.035,.10,COLOR.r-COLOR.g)*smoothstep(.15,.48,COLOR.b)+smoothstep(.64,.88,COLOR.b);
+            vec3 fresh=mix(vec3(.23,.36,.17),vec3(.45,.56,.27),smoothstep(-.81,.71,crest+.42*(paint-.5)));
+            vec3 limestone=mix(vec3(.43,.46,.36),vec3(.69,.69,.57),smoothstep(.28,.81,paint));
+            soil=mix(soil,limestone,smoothstep(.22,.81,mask.g)*(1.-smoothstep(.44,.50,border)));
+            // Soft chalk scars interrupt the grassy faces of the old slopes.
+            float ridge=sin(p.x*.085+p.y*.16+1.9*sin(p.x*.11));
+            float dry=smoothstep(.72,.92,ridge)*smoothstep(.25,.73,paint)*.27;
+            soil=mix(soil,mix(fresh,limestone,clamp(exposed*.77+dry,0.,1.)),outside*.90);
+            soil=mix(soil,vec3(.44,.56,.42),smoothstep(1.12,1.85,border)*.58);
+        }
+
+        if(valley){
+            // Broad wooded shadows and swathes of coppice on the existing slopes.
+            vec2 p=UV*4.;
+            float folds=sin(p.x*.083+sin(p.y*.066)*1.8)*cos(p.y*.098-p.x*.044);
+            float leaves=texture(strokes,abs(fract((p*vec2(.27,.39)+.17*sin(p.yx*.63))*.5)*2.-1.)).g;
+            float patch=smoothstep(-.65,.21,folds+.62*(leaves-.5));
+            // Interlocking rounded crowns painted over the actual hills.
+            // Keep strokes metres wide so they survive phone downsampling,
+            // with one more irregular ripple instead of small noisy dots.
+            vec2 q=p*.53+vec2(sin(p.y*.31),cos(p.x*.27))*.51;
+            float crown=sin(q.x+sin(q.y*.83)) * cos(q.y+sin(q.x*.92));
+            float fleck=sin(q.x*2.9+q.y*1.6)*cos(q.y*2.66-q.x*1.73);
+            float canopy=smoothstep(-.42,.64,crown+.24*fleck+.48*(leaves-.5));
+            float rim=smoothstep(.34,.64,crown+.18*fleck);
+            vec3 copse=mix(vec3(.075,.13,.095),vec3(.32,.39,.19),canopy);
+            copse=mix(copse,vec3(.53,.47,.23),rim*.37);
+            vec3 meadow_=mix(vec3(.22,.325,.19),vec3(.52,.49,.255),smoothstep(.22,.80,paint));
+            float rows=sin(p.x*.63+p.y*.26+1.7*sin(p.y*.11));
+            meadow_*=1.+.16*rows*(1.-smoothstep(.30,1.6,fwidth(rows)));
+            float outside=smoothstep(.52,.76,border);
+            vec3 hill=mix(meadow_,copse,patch);
+            hill+=vec3(.13,.064,.014)*smoothstep(-.08,.54,NORMAL.y)*smoothstep(.58,.84,paint);
+            soil=mix(soil,hill,outside*.99);
+            soil=mix(soil,vec3(.45,.43,.35),smoothstep(.99,1.80,border)*.38);
+        }
 	}
 	if(winter){
 		// Follow the plough across the rows, leaving the footpath and puddles clear.
@@ -96,7 +157,7 @@ void fragment(){
 		soil=mix(soil*(1.-.34*rut),vec3(.92,.88,.93),.65*sheen);
 		mix_in*=1.-smoothstep(.09,.56,mask.g+.40*(paint-.52));
 	}
-	ALBEDO=mix(soil,pasture,mix_in)*texture(wash,UV2).rgb;
+	ALBEDO=mix(soil,pasture,mix_in)*texture(wash,UV2).rgb*cloud_light;
 	ROUGHNESS=1.;
 }
 """
@@ -108,9 +169,12 @@ func paint_pasture(world):
 	mat.shader=Shader.new()
 	mat.shader.code=PASTURE
 	mat.set_shader_parameter("strokes",preload("res://game/art/paddock/sweeps.webp"))
-	mat.set_shader_parameter("wash",old.detail_albedo)
+	if old.detail_albedo: mat.set_shader_parameter("wash",old.detail_albedo)
 	mat.set_shader_parameter("winter",world.winter)
-	mat.set_shader_parameter("green",paddock or verge)
+	mat.set_shader_parameter("green",paddock or verge or orchard or valley or chalk)
+	mat.set_shader_parameter("valley",valley)
+	mat.set_shader_parameter("chalk",chalk)
+	mat.set_shader_parameter("orchard",orchard)
 	mat.set_shader_parameter("humps",not world.mounds.is_empty())
 	mat.set_shader_parameter("verge",verge)
 	for param in ["mask_area","pasture_mask","turf_low","turf_high"]:
@@ -138,6 +202,8 @@ uniform bool painted=false;
 uniform bool green=false;
 uniform bool far_=false;
 uniform bool soft_tips=false;
+uniform bool spring=false;
+uniform bool chalk=false;
 uniform bool paddock=false;
 varying float merge_tips;
 uniform bool stubble=false;
@@ -150,6 +216,12 @@ varying float shade;
 varying float gleam;
 varying float seed;
 varying vec3 spot;
+varying float cloud_light;
+float cloud_shadow(vec2 p){
+	vec2 q=p-vec2(.9,.35)*TIME*.9;
+	float c=sin(q.x*.052+sin(q.y*.035)*1.6)*cos(q.y*.047+q.x*.019);
+	return 1.-.18*smoothstep(-.12,.61,c);
+}
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 void vertex(){
@@ -174,10 +246,10 @@ void vertex(){
 	// All vertices of a clump share the same root. Ease fine grass into
 	// broad patches before the tips are narrower than a phone pixel.
 	merge_tips=0.;
-	if(paddock){
+	if(paddock || spring){
 		// Even the nearest tips shimmer in a fast turn. Keep their
 		// silhouette, soften the highlight, and stagger the change by patch.
-		merge_tips=.42+.28*smoothstep(2.4,7.2,lens+1.6*(drift-.5));
+		merge_tips=(spring?.34:.42)+.28*smoothstep(2.4,7.2,lens+1.6*(drift-.5));
 		if(!far_) grow*=1.-smoothstep(5.,8.,lens)*smoothstep(.57,.91,fleck);
 	}
 	up=UV.y;
@@ -216,6 +288,7 @@ void vertex(){
 	v.y-=dot(bend,bend)*.55*up*grow*tall;
 	v+=vec3(at.x,textureLod(relief,(at-relief_area.xy+.5)/relief_area.zw,0.).r*inside,at.y);
 	spot=v;
+	cloud_light=chalk?cloud_shadow(at):1.;
 	VERTEX=(VIEW_MATRIX*vec4(v,1.)).xyz;
 }
 void fragment(){
@@ -231,7 +304,7 @@ void fragment(){
 		float light=smoothstep(.01,1.04,sunny+.42*(shade-.5));
 		vec3 base=mix(turf_low,turf_high,light);
 		vec3 edge=mix(tip_low,tip_high,light);
-		edge=mix(edge,green?vec3(.62,.85,.39):vec3(.93,.80,.34),gleam*.56);
+		edge=mix(edge,spring?vec3(.82,.75,.36):green?vec3(.62,.85,.39):vec3(.93,.80,.34),gleam*.56);
 		c=mix(base,edge,smoothstep(.28,.99,up)*(.48+.45*gleam));
 		if(green) c=mix(base*.84,edge,smoothstep(.0,.93,up)*(.79+.20*gleam));
 		c*=mix(.84,1.,smoothstep(.0,.48,up));
@@ -239,13 +312,13 @@ void fragment(){
 		// change within each blade as it crosses a phone pixel.
 		if(soft_tips) c=mix(mix(base,edge,.24),c,stubble?.24:.39);
 		if(far_) c=mix(base,c,.5);
-		if(paddock) c=mix(c,mix(base,edge,.29+.08*gleam),merge_tips);
+		if(paddock || spring) c=mix(c,mix(base,edge,.29+.08*gleam),merge_tips);
 	}
-	ALBEDO=c;
+	ALBEDO=c*cloud_light;
 	ROUGHNESS=1.;
 	vec3 look=normalize(spot-CAMERA_POSITION_WORLD);
 	float through=pow(max(dot(look,to_sun),0.),3.);
-	EMISSION=(green?vec3(.60,.78,.42):vec3(.95,.86,.55))*up*up*(.045+.20*through)*(far_?.5:1.)*(stubble?.24:soft_tips?.42:1.)*(1.-merge_tips);
+	EMISSION=(spring?vec3(.85,.77,.38):green?vec3(.60,.78,.42):vec3(.95,.86,.55))*up*up*(.045+.20*through)*(far_?.5:1.)*(stubble?.24:soft_tips?.42:1.)*(1.-merge_tips);
 	NORMAL=normalize((VIEW_MATRIX*vec4(0.,1.,0.,0.)).xyz);
 }
 """
@@ -280,7 +353,7 @@ void fragment(){
 }
 """
 
-static func clump(broad:bool,painted:=false,meadow:=false)->ArrayMesh:
+static func clump(broad:bool,painted:=false,meadow:=false,woodland:=false)->ArrayMesh:
 	var v:=PackedVector3Array()
 	var uv:=PackedVector2Array()
 	var indices:=PackedInt32Array()
@@ -309,6 +382,14 @@ static func clump(broad:bool,painted:=false,meadow:=false)->ArrayMesh:
 			continue
 		# Three triangles share five animated corners, including the bent knee.
 		var base:=v.size()
+		if woodland and i!=3:
+			# One bent edge, one long tapered edge: preserve the five blade
+			# silhouettes but avoid an entire interior triangle per blade.
+			for j in ([0,1,3,0,3,2] if i%2==0 else [0,1,3,1,2,3]): indices.append(base+j)
+			var bend_point:=knee+shoulder*(.63 if i%2==0 else -.63)
+			for p in [[foot-side*.77,0.],[foot+side*.77,0.],[tip,1.],[bend_point,.58]]:
+				v.append(p[0]);uv.append(Vector2(seed_,p[1]))
+			continue
 		for j in [0,1,2,0,2,3,3,2,4]: indices.append(base+j)
 		for p in [[foot-side,0.],[foot+side,0.],[knee+shoulder,.58],[knee-shoulder,.58],[tip,1.]]:
 			v.append(p[0]);uv.append(Vector2(seed_,p[1]))
@@ -330,7 +411,7 @@ func scatter(count:int,tile:float,broad:bool,seed_:int)->MultiMesh:
 	rng.seed=seed_
 	var mm:=MultiMesh.new()
 	mm.transform_format=MultiMesh.TRANSFORM_3D
-	mm.mesh=clump(broad,evening,green)
+	mm.mesh=clump(broad,evening,green,valley)
 	mm.instance_count=count
 	for i in count:
 		var turn:=Basis(Vector3.UP,rng.randf_range(0,TAU)).scaled(Vector3.ONE*rng.randf_range(.78,1.24))
@@ -401,7 +482,10 @@ func plant(world,quality:int):
 	physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
 	cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var job:String=get_parent().game.sim.level.id
-	var sward:String=SWARDS.get(job,"") if evening else ""
+	var sward:String=("valley" if world.weald else "chalk" if world.chalk else SWARDS.get(job,"")) if evening else ""
+	orchard=world.orchard and sward=="spring"
+	valley=world.weald and sward=="valley"
+	chalk=world.chalk and sward=="chalk"
 	paddock=job=="first_paddock" and evening
 	green=not sward.is_empty()
 	verge=green and VERGES.has(job)
@@ -410,7 +494,7 @@ func plant(world,quality:int):
 	s.code=CODE
 	ground=ShaderMaterial.new()
 	ground.shader=s
-	var mask:Rect2=world.village.area
+	var mask:Rect2=world.bounds.grow(3.) if orchard or valley or chalk else world.village.area
 	var b:Rect2=world.bounds
 	ground.set_shader_parameter("tile",TILE)
 	if evening:
@@ -421,7 +505,7 @@ func plant(world,quality:int):
 		ground.set_shader_parameter("turf_high",Vector3(.52,.63,.235))
 		ground.set_shader_parameter("tip_low",Vector3(.43,.56,.19))
 		ground.set_shader_parameter("tip_high",Vector3(.86,.77,.34))
-	var stain:Image=world.village.stain
+	var stain:Image=preload("res://game/art/paddock/orchard.gd").grass_mask(world,get_parent().game.sim.level,mask) if orchard else preload("res://game/art/paddock/weald.gd").valley_mask(world,get_parent().game.sim.level,mask) if valley else preload("res://game/art/paddock/chalk.gd").chalk_mask(world,get_parent().game.sim.level,mask) if chalk else world.village.stain
 	if green:
 		tracks=Tracks.new()
 		if paddock: stain=green_study(world,mask)
@@ -430,10 +514,12 @@ func plant(world,quality:int):
 		ground.set_shader_parameter("pressure",tracks.texture)
 		ground.set_shader_parameter("paddock",paddock)
 		ground.set_shader_parameter("soft_tips",not paddock)
+		ground.set_shader_parameter("spring",orchard or valley or chalk)
+		ground.set_shader_parameter("chalk",chalk)
 		ground.set_shader_parameter("stubble",world.winter)
 		ground.set_shader_parameter("green",true)
-		ground.set_shader_parameter("tall",.64 if world.winter else .97 if sward=="morning" else 1.)
-		var tones:Array={"morning":MORNING,"evening":EVENING,"marsh":MARSH,"downs":EVENING,"winter":WINTER}[sward]
+		ground.set_shader_parameter("tall",.88 if orchard else .83 if valley else .60 if chalk else .64 if world.winter else .97 if sward=="morning" else 1.)
+		var tones:Array={"morning":MORNING,"evening":EVENING,"marsh":MARSH,"downs":EVENING,"winter":WINTER,"spring":SPRING,"valley":VALLEY,"chalk":CHALK}[sward]
 		var keys:=["turf_low","turf_high","tip_low","tip_high"]
 		for i in keys.size(): ground.set_shader_parameter(keys[i],tones[i])
 	ground.set_shader_parameter("to_sun",world.sun.global_basis.z)
@@ -454,7 +540,8 @@ func plant(world,quality:int):
 	thin.set_shader_parameter("tile",FAR)
 	distance_.material_override=thin
 	add_child(distance_)
-	if not world.winter and (not sparse_field or verge): flowers(world,green or not evening)
+	if orchard or valley or chalk: orchard_flowers(world,stain,mask)
+	elif not world.winter and (not sparse_field or verge): flowers(world,green or not evening)
 	tier(quality)
 
 # Threes and fives along the verges, a few loose drifts out in the open, and
@@ -514,6 +601,46 @@ func flowers(world,open:=true):
 		add_child(node)
 		drifts.append(node)
 
+# Low daisies and clover in the grassy verges, not tall foreground stems.
+# One instanced mesh, sampled against the identical soil/grass mask.
+func orchard_flowers(world,stain:Image,area:Rect2):
+	var b:Rect2=world.bounds
+	var spawn_data:Array=get_parent().game.sim.level.dog.p
+	var spawn:=Vector2(spawn_data[0],spawn_data[1])
+	var sites:Array[Vector2]=[]
+	for k in 16:
+		var f:=N.spread(k)
+		sites.append(Vector2(b.position.x+1.9 if k%2 else b.end.x-1.9,lerpf(b.position.y+2.,b.end.y-2.,f)))
+	for k in 8:
+		sites.append(spawn+Vector2((-1. if k%2 else 1.)*(2.8+float(k%3)*.9),-1.-float(k/2)*2.8))
+	var poses:Array[Transform3D]=[]
+	for k in sites.size():
+		for i in 5:
+			var p:=sites[k]+N.sunflower(i,.42,k*1.07)
+			if not b.grow(-.7).has_point(p) or world._in_planting_bed(Vector3(p.x,0,p.y)): continue
+			var uv:=(p-area.position)/area.size
+			var at:=Vector2i((uv*Vector2(stain.get_size())).floor()).clamp(Vector2i.ZERO, stain.get_size()-Vector2i.ONE)
+			if stain.get_pixelv(at).g>.19: continue
+			var size:=.78+.27*N.spread(i,k*.16)
+			poses.append(Transform3D(Basis(Vector3.UP,i*2.4+k).scaled(Vector3.ONE*size),Vector3(p.x,world.ground_height(p),p.y)))
+	var mm:=MultiMesh.new()
+	mm.transform_format=MultiMesh.TRANSFORM_3D
+	mm.mesh=preload("res://game/art/wildflowers.gd").new().mesh("bluebell" if valley else "clover")
+	mm.instance_count=poses.size()
+	for i in poses.size(): mm.set_instance_transform(i,poses[i])
+	var node:=MultiMeshInstance3D.new()
+	node.name="WealdBluebells" if valley else "ChalkFlowers" if chalk else "OrchardDaisies"
+	node.multimesh=mm
+	node.physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
+	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var material:=ShaderMaterial.new()
+	material.shader=Shader.new()
+	material.shader.code=STEMS
+	material.set_shader_parameter("petal",Vector3.ONE)
+	node.material_override=material
+	add_child(node)
+	drifts.append(node)
+
 func tier(quality:int,relief:=0):
 	visible=quality>0
 	var sparse=get_parent().game.world.get_node_or_null("tuft") if get_parent() else null
@@ -528,7 +655,12 @@ func tier(quality:int,relief:=0):
 	if green and visible:
 		# Trade some distant blades for the near flowers, and keep the
 		# foreground dense on the two reduced tiers.
-		if paddock:
+		if orchard or valley or chalk:
+			# Keep the full field lighter than A1: 4500 x 15 + 1800 x 5
+			# near/far triangles on Balanced instead of the old 8200 x 10.
+			multimesh.visible_instance_count=int(([0,4000,6400] if valley else [0,3400,5200] if chalk else [0,4500,6900])[quality]*cut)
+			distance_.multimesh.visible_instance_count=int(([0,1200,2100] if valley else [0,1200,1900] if chalk else [0,1800,2800])[quality]*cut)
+		elif paddock:
 			multimesh.visible_instance_count-=[470,310,195][relief]
 			distance_.multimesh.visible_instance_count=int([0,1750,2800][quality]*cut)
 		else:

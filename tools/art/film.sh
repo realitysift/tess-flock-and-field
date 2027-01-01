@@ -14,7 +14,11 @@ for level in "$@"; do
   # Movie Maker writes the project viewport. A different aspect crops both HUD edges.
   XDG_DATA_HOME="$tmp/$level" "${GODOT:-godot}" --resolution 1280x720 --fixed-fps 24 \
     --write-movie "$tmp/play.avi" -s tools/art/film.gd -- --test-profile "$level" 2>&1 | tee "$tmp/log"
-  grep -F "FILMED $level " "$tmp/log"
+  if [[ -n ${FIELDS_CLIP_SECONDS:-} ]]; then
+    grep -F "CLIPPED $level " "$tmp/log"
+  else
+    grep -F "FILMED $level " "$tmp/log"
+  fi
   if grep -E 'SCRIPT ERROR|SHADER ERROR|^ERROR:' "$tmp/log"; then exit 1; fi
   ffmpeg -loglevel error -y -i "$tmp/play.avi" -map 0:v:0 -map 0:a:0 -vf scale=640:360:flags=lanczos -c:v libx264 -crf 16 \
     -pix_fmt yuv420p -c:a aac -b:a 144k -movflags +faststart "$tmp/play.mp4"
@@ -28,7 +32,7 @@ for level in "$@"; do
 done
 
 # Include the menu reel once on the art sample. Other branches can opt in locally.
-if [[ " $* " == *" first_paddock "* && ( ${GITHUB_REF_NAME:-} == sample/fun || ${FIELDS_MENU_FILM:-} == 1 ) ]]; then
+if [[ -z ${FIELDS_CLIP_SECONDS:-} && " $* " == *" first_paddock "* && ( ${GITHUB_REF_NAME:-} == sample/fun || ${FIELDS_MENU_FILM:-} == 1 ) ]]; then
   XDG_DATA_HOME="$tmp/menu" "${GODOT:-godot}" --resolution 1280x720 --fixed-fps 24 \
     --write-movie "$tmp/menu.avi" -s tools/art/menu_film.gd -- --test-profile 2>&1 | tee "$tmp/menu.log"
   grep -F 'MENU FILM failures 0' "$tmp/menu.log"

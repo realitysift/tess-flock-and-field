@@ -7,6 +7,14 @@ var dome:ShaderMaterial
 var leaf_base:ShaderMaterial
 var leaf_loose:Material
 var bramble_core:ShaderMaterial
+var valley_spawn:Vector2
+const ChalkArt=preload("res://game/art/paddock/chalk.gd")
+const WealdArt=preload("res://game/art/paddock/weald.gd")
+
+func build(level:Dictionary):
+	var p:Array=level.get("dog",{}).get("p",[0.,0.])
+	valley_spawn=Vector2(p[0],p[1])
+	super.build(level)
 
 func leafy(on:bool):
 	if leaf_base: leaf_base.next_pass=leaf_loose if on else null
@@ -18,6 +26,8 @@ func set_sightline(layer:ShaderMaterial,lens:Vector3,seat:Vector3,on:bool):
 
 func part_leaves(lens:Vector3,seat:Vector3,on:bool):
 	if painted_leaves: set_sightline(painted_leaves,lens,seat,on)
+	if orchard_tree_leaves: set_sightline(orchard_tree_leaves,lens,seat,on)
+	if orchard_apple_core: set_sightline(orchard_apple_core,lens,seat,on)
 	if bramble_core: set_sightline(bramble_core,lens,seat,on)
 	var m:Material=leaf_base
 	while m is ShaderMaterial:
@@ -37,7 +47,19 @@ func detail()->ImageTexture:
 
 # Keep the existing batches, geometry, shadow costs and draw count.
 func _flush():
+	if weald:
+		painted_leaves=WealdArt.new().dress_valley(self,valley_spawn)
+		WealdArt.dress_brook(self)
+	if chalk: painted_leaves=ChalkArt.new().dress_downs(self)
 	super._flush()
+	if chalk: ChalkArt.dress_mill(self)
+	if weald:
+		# This woodland begins 22 metres beyond the fence. Painted contact
+		# shading carries its depth; distant crowns, trunks and exterior hedges need not be
+		# redrawn into both mobile sun cascades.
+		for key in ["crown","trunk","hedge"]:
+			var distant:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
+			if distant: distant.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if painted:
 		var rails:=ShaderMaterial.new()
 		rails.shader=load("res://game/art/paddock/rails.gdshader")
@@ -46,6 +68,10 @@ func _flush():
 		for key in ["post","rail"]:
 			var wood:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
 			if wood: wood.material_override=rails
+	if orchard or weald:
+		for key in ["walls","roof","timber","trunk"]:
+			var part:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
+			if part: Village.finish(part,detail(),key in ["timber","trunk"])
 	if offham:
 		for key in ["masonry","courses","ragstone","outcrop","bale","timber","trunk","slates"]:
 			var part:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
@@ -131,8 +157,8 @@ void fragment(){
 	leaf_material.shader=leaves
 	leaf_material.set_shader_parameter("grain",detail())
 	var tier:=leaf_material
-	leaf_material.set_shader_parameter("breeze",offham)
-	for i in (0 if offham or painted else 3):
+	leaf_material.set_shader_parameter("breeze",offham or orchard or weald or chalk)
+	for i in (0 if offham or painted or orchard or weald or chalk else 3):
 		var loose:=ShaderMaterial.new()
 		loose.shader=leaves
 		loose.set_shader_parameter("grain",detail())
@@ -246,7 +272,10 @@ void fragment(){
 }
 """
 	var mat:=ShaderMaterial.new()
-	if painted:
+	if orchard or weald or chalk:
+		mat.shader=preload("res://game/art/paddock/winter.gdshader")
+		mat.set_shader_parameter("downs",preload("res://game/art/paddock/chalk.webp") if chalk else preload("res://game/art/paddock/weald.webp") if weald else preload("res://game/art/paddock/orchard.webp"))
+	elif painted:
 		mat.shader=load("res://game/art/paddock/winter.gdshader" if winter or wild else "res://game/art/paddock/downs.gdshader")
 		mat.set_shader_parameter("downs",load("res://game/art/paddock/winter.webp" if winter else "res://game/art/paddock/dawn.webp" if wild else "res://game/art/paddock/downs.webp"))
 		mat.set_shader_parameter("morning",mere)
@@ -271,6 +300,45 @@ func golden_hour():
 	air.fog_light_color=Color("dcd3b8")
 	air.fog_density=.0028
 	air.background_color=Color("f3c993")
+	if orchard:
+		# Sun through spring blossom, gentle cool shade and warm distance.
+		sun.rotation_degrees=Vector3(-25,123,0)
+		sun.light_color=Color("ffdc9d")
+		sun.light_energy=1.06
+		sun.shadow_opacity=.78
+		sun.shadow_blur=1.65
+		air.ambient_light_color=Color("b9d5ee")
+		air.ambient_light_energy=.49
+		air.fog_light_color=Color("f3d6aa")
+		air.fog_density=.0018
+		dome.set_shader_parameter("to_sun",sun.global_basis.z)
+		return
+	if weald:
+		# Low sun across a wooded hollow; distant mist, not a veil over the flock.
+		sun.rotation_degrees=Vector3(-20,123,0)
+		sun.light_color=Color("ffce8f")
+		sun.light_energy=1.10
+		sun.shadow_opacity=.75
+		sun.shadow_blur=1.65
+		air.ambient_light_color=Color("b1c9e8")
+		air.ambient_light_energy=.49
+		air.fog_light_color=Color("f5d2a3")
+		air.fog_density=.0022
+		dome.set_shader_parameter("to_sun",sun.global_basis.z)
+		return
+	if chalk:
+		sun.rotation_degrees=Vector3(-42,123,0)
+		sun.light_color=Color("fff2d2")
+		sun.light_energy=.89
+		sun.shadow_opacity=.70
+		sun.shadow_blur=1.72
+		air.ambient_light_color=Color("c4d9ec")
+		air.ambient_light_energy=.46
+		air.fog_light_color=Color("e3ebdf")
+		air.fog_density=.0018
+		air.background_color=Color("b2d9ef")
+		dome.set_shader_parameter("to_sun",sun.global_basis.z)
+		return
 	if painted:
 		sun.rotation_degrees=layout.sun_angles
 		if winter:
@@ -347,7 +415,7 @@ func set_quality(value:int):
 	var field:=get_node_or_null("Pasture") as MeshInstance3D
 	if field and field.material_override is BaseMaterial3D:
 		var turf:=field.material_override as BaseMaterial3D
-		turf.albedo_color=Color("fff0b8") if painted and mere else Color("e5edc7") if offham else Color("cfe39a")
+		turf.albedo_color=Color("fff0b8") if painted and mere else Color("e5edc7") if offham else Color("d8deaf") if orchard else Color("cfe39a")
 		turf.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC if quality==2 else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	shadow_budget(quality)
 	if not is_instance_valid(sun): return
