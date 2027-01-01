@@ -20,7 +20,7 @@ const SWARDS={
 	"mud_slide":"marsh","the_humps":"downs","market_garden":"winter",
 	"hedge_bend":"morning","orchard_edge":"morning","long_meadow":"morning",
 }
-const WINTER=[Vector3(.192,.276,.168),Vector3(.434,.497,.243),Vector3(.428,.49,.254),Vector3(.764,.703,.433)]
+const WINTER=[Vector3(.162,.339,.183),Vector3(.389,.614,.228),Vector3(.345,.604,.243),Vector3(.73,.834,.354)]
 const MARSH=[Vector3(.148,.289,.153),Vector3(.404,.53,.219),Vector3(.30,.494,.19),Vector3(.746,.77,.351)]
 const DOWNS=[Vector3(.19,.319,.176),Vector3(.447,.573,.229),Vector3(.388,.547,.207),Vector3(.803,.788,.36)]
 const MORNING=[Vector3(.20,.337,.178),Vector3(.47,.59,.256),Vector3(.40,.589,.236),Vector3(.79,.812,.393)]
@@ -90,7 +90,7 @@ void fragment(){
 		float rut=mask.a*(1.-smoothstep(.44,.50,border));
 		float graze=1.-smoothstep(.08,.69,abs(dot(VIEW,NORMAL)));
 		float sheen=rut*graze*smoothstep(.31,.74,paint);
-		soil=mix(soil*(1.-.34*rut),vec3(.74,.73,.80),.53*sheen);
+		soil=mix(soil*(1.-.34*rut),vec3(.92,.88,.93),.65*sheen);
 		mix_in*=1.-smoothstep(.09,.56,mask.g+.40*(paint-.52));
 	}
 	ALBEDO=mix(soil,pasture,mix_in)*texture(wash,UV2).rgb;
@@ -234,13 +234,21 @@ void fragment(){
 const STEMS="""
 shader_type spatial;
 render_mode skip_vertex_transform,cull_disabled,specular_disabled;
+uniform vec3 dog;
 uniform vec3 petal=vec3(1.);
 void vertex(){
 	vec3 foot=MODEL_MATRIX[3].xyz;
 	float gust=sin(TIME*.9+foot.x*.35+foot.z*.21)*.6+sin(TIME*2.3+foot.x*1.7)*.25;
 	vec3 v=(MODEL_MATRIX*vec4(VERTEX,0.)).xyz;
 	v.xz+=vec2(.9,.38)*(gust+.3)*.055*v.y*v.y;
-	v*=smoothstep(.8,1.9,distance(foot.xz,CAMERA_POSITION_WORLD.xz));
+	// Fold the entire plant down along the sightline, including the far
+	// end near Tess. Leave banks on either side standing at full height.
+	vec2 sight=dog.xz-CAMERA_POSITION_WORLD.xz;
+	vec2 root=foot.xz-CAMERA_POSITION_WORLD.xz;
+	float t=dot(root,sight)/max(.01,dot(sight,sight));
+	float side=length(root-sight*clamp(t,0.,1.));
+	float visible=max(smoothstep(.76,1.6,side),smoothstep(1.,1.36,t));
+	v*=smoothstep(.8,1.9,length(root))*visible;
 	VERTEX=(VIEW_MATRIX*vec4(foot+v,1.)).xyz;
 }
 void fragment(){
@@ -492,6 +500,7 @@ func follow(eye:Vector3,dog:Vector3):
 	if not visible: return
 	ground.set_shader_parameter("focus",dog.lerp(eye,.04 if green else .57))
 	ground.set_shader_parameter("dog",dog)
+	for node in drifts: node.material_override.set_shader_parameter("dog",dog)
 	if green:
 		var offset:=tracks.paint(dog,get_parent().game.flock,get_process_delta_time())
 		var uv:=Vector3(-offset.x,-offset.y,Tracks.SCALE)/Tracks.SIZE

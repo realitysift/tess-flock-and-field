@@ -34,7 +34,7 @@ func flower(p:Vector3,r:float,tint:Color):
     triangle(p+Vector3(-.34,.23,-.27)*r,p+Vector3(.34,.23,-.27)*r,p+Vector3(0,.35,.4)*r,Color("ffa919"))
 
 # A turned throat and flared lower lip, with progressively shorter buds.
-# Five facets per bell leave room for a deeper lip on the lower flowers.
+# Spend the extra sides on the broad open flowers, not the tiny buds.
 func bells():
     leaves(.26)
     var knee:=Vector3(.048,.64,0)
@@ -51,12 +51,13 @@ func bells():
         var axis:=(lip-shoulder).normalized()
         var rim:=axis.cross(Vector3.UP).normalized()*.057*size
         var petal:=Color("ad355e").lerp(Color("ffd1df"),t*.83)
-        for k in 5:
-            var a:=rim.rotated(axis,k*TAU/5.)
-            var b:=rim.rotated(axis,(k+1)*TAU/5.)
+        var sides:=8 if i<4 else 5
+        for k in sides:
+            var a:=rim.rotated(axis,k*TAU/sides)
+            var b:=rim.rotated(axis,(k+1)*TAU/sides)
             var lo:=lip+a-axis*minf(0.,a.y)
             var hi:=lip+b-axis*minf(0.,b.y)
-            var side:=petal.lightened(.07+.16*cos(k*TAU/5.))
+            var side:=petal.lightened(.07+.16*cos(k*TAU/sides))
             triangle(bud,shoulder+a*.72,shoulder+b*.72,petal.lightened(.21))
             triangle(shoulder+a*.72,lo,hi,side)
             triangle(shoulder+a*.72,hi,shoulder+b*.72,side)
