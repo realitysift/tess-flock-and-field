@@ -4,6 +4,7 @@
   "title": "Market Garden",
   "farm": "Village Farm",
   "order": 2,
+  "breakaway": {"first": 6.0, "most": 2, "gap": 5.0, "least": 4, "run": 1.5},
   "seed": 210302,
   "bounds": [
     -30,
@@ -236,7 +237,7 @@
   "tutorial": [
     {
       "id": "gather",
-      "text": "Circle wide behind the stray sheep to guide it back to the flock.",
+      "text": "Circle behind the strays. If one bolts, get ahead of it and bark.",
       "trigger": "gather"
     },
     {

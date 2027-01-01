@@ -519,11 +519,13 @@ func intermission():
 	if earned>=3 and snapshot.get("job_id","")=="orchard_rows": praise="The Humps is open! Find it in Crazy Fields."
 	elif earned>0 and snapshot.get("job_id","")=="meadow_gate": praise="Mud Slide is open! Find it in Crazy Fields."
 	caption(v,praise,26)
-	if not trial.is_empty(): choice(v,"Another go!",func(): _send("retry"),true)
+	# Campaign jobs with bolters still need Next job.
+	var standalone:bool=snapshot.get("job_id","")=="the_breakaway"
+	if standalone: choice(v,"Another go!",func(): _send("retry"),true)
 	elif following or (not silly and (jobs.is_empty() or snapshot.get("job_id","")!=jobs.back().id)):
 		choice(v,"Next job",func(): _send("next"),true)
 	var row:=pair(v)
-	if trial.is_empty(): choice(row,"Retry",func(): _send("retry"))
+	if not standalone: choice(row,"Retry",func(): _send("retry"))
 	if practice: choice(row,"Practice this job",func(): _send("practice"))
 	row=pair(v)
 	if silly: choice(row,"Crazy Fields",func(): _go("crazy"))
