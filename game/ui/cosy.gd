@@ -83,9 +83,31 @@ func _button(txt:String,parent:Node,callback:Callable,primary:=false)->Button:
 	b.add_theme_color_override("font_color",Color("fff6e2"))
 	b.add_theme_color_override("font_outline_color",edge.darkened(.35))
 	b.add_theme_constant_override("outline_size",6)
+	b.draw.connect(grain.bind(b))
 	b.button_down.connect(func(): squash(b,.94))
 	b.button_up.connect(func(): squash(b,1.0))
 	return b
+
+# Catch the sun along the bevel and run the grain around a knot near the end.
+# Draw on the actual button so there is no second touch surface.
+static func grain(b:Button):
+	var w:=b.size.x
+	var h:=b.size.y
+	if w<125 or h<60: return
+	var top:=10. if b.is_pressed() else 7.
+	b.draw_line(Vector2(21,top),Vector2(w-21,top),Color("fff1b969"),3,true)
+	for k in 2:
+		var y:=h-16.-k*6
+		var stroke:=PackedVector2Array()
+		for i in 33:
+			var x:=lerpf(23.,w-23.,i/32.)
+			var bend:=maxf(0.,1.-absf(x-w+52.)/29.)
+			stroke.append(Vector2(x,y+sin(x*.036+k)*1.9-bend*bend*k*6))
+		b.draw_polyline(stroke,Color("4d240f36"),2,true)
+	if w>200:
+		b.draw_set_transform(Vector2(w-52,h-22),-.04,Vector2(1.,.36))
+		b.draw_circle(Vector2.ZERO,10,Color("55221754"),true,-1,true)
+		b.draw_set_transform(Vector2.ZERO)
 
 func squash(c:Control,to:float):
 	if not is_instance_valid(c) or not c.is_inside_tree(): return
@@ -296,6 +318,9 @@ func kennel():
 	if viewed=="": viewed=str(snapshot.get("selected_dog","tess"))
 	var dog:Dictionary=Dogs.find(viewed)
 	var p:=_panel(root,Vector4(.04,.05,.52,.95),Vector4.ZERO)
+	var book=preload("res://game/ui/working_dogs.gd")
+	var portrait:=picture(book.portrait(viewed),4.)
+	p.draw.connect(book.paint.bind(p,portrait))
 	var v:=_column(p)
 	v.add_theme_constant_override("separation",7)
 	var names:=HBoxContainer.new()
@@ -334,15 +359,60 @@ func kennel():
 		viewed=""
 		_go(""))
 
+# The outgoing page is paint only. Live controls and their rectangles are
+# available from the first frame, including when Back is tapped twice quickly.
+var previous:Control
+var page_tween:Tween
+
+func end_turn():
+	if page_tween:
+		page_tween.kill()
+		page_tween=null
+		root.modulate.a=1.
+	if is_instance_valid(previous):
+		previous.hide()
+		previous.queue_free()
+		previous=null
+
+func _clear()->void:
+	end_turn()
+	super._clear()
+
+func lift_page()->Control:
+	end_turn()
+	var sheet:=Control.new()
+	sheet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	sheet.mouse_behavior_recursive=Control.MOUSE_BEHAVIOR_DISABLED
+	sheet.focus_behavior_recursive=Control.FOCUS_BEHAVIOR_DISABLED
+	add_child(sheet)
+	for child in root.get_children():
+		child.reparent(sheet,false)
+	return sheet
+
+func turn_page(sheet:Control,changing_dog:=false):
+	previous=sheet
+	page_tween=create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if not changing_dog:
+		root.modulate.a=0.
+		page_tween.tween_property(root,"modulate:a",1.,.22)
+		page_tween.parallel()
+	page_tween.tween_property(sheet,"modulate:a",0.,.16)
+	page_tween.tween_callback(sheet.queue_free)
+
 var kept:="tess"
 func _go(page:String)->void:
 	if page=="dogs": kept=str(snapshot.get("selected_dog","tess"))
+	var sheet:=lift_page() if screen=="title" and page!=local_page else null
 	super._go(page)
+	if sheet: turn_page(sheet)
 
 func meet(id:String):
+	if id==viewed: return
+	var sheet:=lift_page()
 	viewed=id
 	_send("dog",id)
 	_rebuild()
+	turn_page(sheet,true)
 
 # Leave the field visible. Both screens keep their buttons in reach without
 # scrolling, including the extra practice and timer options on a replay.
