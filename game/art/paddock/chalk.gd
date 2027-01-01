@@ -61,11 +61,11 @@ func dress_downs(world)->ShaderMaterial:
             var rise:=Vector3.UP*size.y*.38+Vector3(.14,0,.06)*size.x
             var p:=t.origin+Vector3(axis.x*size.x*.38,-size.y*.21,axis.z*size.z*.38)
             card(p,axis.cross(Vector3.UP)*size.x*.58,rise,LEAF,Color(.47,.65,.34).lerp(Color(.73,.84,.49),rng.randf()*.76),t.origin)
-    # Enlarge the exterior landmark in place, on its existing seated plinth.
+    # Keep the landmark legible, with room for its turning sails above the HUD.
     # The full rotor remains north of the fence even at maximum extension.
     for part in world.batches.get("smock_mill",[]):
         var t:Transform3D=part[0]
-        t.basis=t.basis.scaled_local(Vector3.ONE*1.18)
+        t.basis=t.basis.scaled_local(Vector3.ONE*1.12)
         part[0]=t
     var material:=finish_cards(world,"DownlandThorns",false)
     material.set_shader_parameter("spring",false)
@@ -95,8 +95,9 @@ static func chalk_mask(world,level:Dictionary,area:Rect2)->Image:
             var q:=p-spawn
             var along:=q.dot(direction)
             var cross:=absf(q.cross(direction)-.62*sin(along*.27)-.29*fleck)
-            var trail:=(1.-smoothstep(.36,1.02,cross+.28*fleck))*smoothstep(-3.,-.8,along)*(1.-smoothstep(reach*.57,reach+3.,along))
-            c.g=clampf(maxf(c.g*(.94+.12*fleck),trail*(.89+.12*fleck)),0.,1.)
+            var breaks:=smoothstep(-.57,.48,sin(along*1.32+fleck*2.6)+.39*sin(along*3.17))
+            var trail:=(1.-smoothstep(.22,.86,cross+.34*fleck+.13*(1.-breaks)))*smoothstep(-3.,-.8,along)*(1.-smoothstep(reach*.53,reach+3.,along))
+            c.g=clampf(maxf(c.g*(.89+.14*fleck),trail*(.69+.19*breaks+.10*fleck)),0.,1.)
             image.set_pixel(x,y,c)
     return image
 

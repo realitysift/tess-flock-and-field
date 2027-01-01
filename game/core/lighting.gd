@@ -20,7 +20,7 @@ func build(level:Dictionary):
 # This only changes the exterior plinth used by North Downs scenery.
 func _mill_site()->Vector2:
 	if not chalk: return super._mill_site()
-	var z:=bounds.position.y-26.
+	var z:=bounds.position.y-35.
 	return Vector2(valley_spawn.x+(valley_spawn.y-z)*.31,z)
 
 func leafy(on:bool):

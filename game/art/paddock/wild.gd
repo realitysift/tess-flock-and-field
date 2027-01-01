@@ -112,9 +112,12 @@ void fragment(){
             cut*=smoothstep(-.30,.54,cos(p.x*.059-p.y*.08)+.24*rough);
             vec3 fresh=mix(vec3(.20,.32,.15),vec3(.48,.56,.27),smoothstep(-.81,.71,crest+.42*(paint-.5)));
             vec3 limestone=mix(vec3(.58,.60,.49),vec3(.87,.85,.73),smoothstep(.25,.80,paint+.15*rough));
-            float path=smoothstep(.12,.72,mask.g+.10*(paint-.5))*(1.-smoothstep(.44,.50,border));
-            soil=mix(soil,limestone,path);
-            mix_in*=1.-path*.86;
+            float path=smoothstep(.16,.79,mask.g+.12*(paint-.5))*(1.-smoothstep(.44,.50,border));
+            // Light weathered chalk, not a white ribbon. A second material
+            // tone distinguishes worn footways from the exposed cliff faces.
+            vec3 worn=mix(vec3(.37,.39,.31),vec3(.65,.64,.52),smoothstep(.25,.82,paint+.13*rough));
+            soil=mix(soil,worn,path);
+            mix_in*=1.-path*.70;
             float thorns=sin(p.x*.19+1.4*sin(p.y*.16))*cos(p.y*.21-p.x*.075);
             float scrub=smoothstep(.30,.78,thorns+.22*rough);
             fresh=mix(fresh,vec3(.12,.245,.11)+.13*paint,scrub*.83);
