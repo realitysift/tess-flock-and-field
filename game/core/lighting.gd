@@ -8,6 +8,7 @@ var leaf_base:ShaderMaterial
 var leaf_loose:Material
 var bramble_core:ShaderMaterial
 var valley_spawn:Vector2
+const EstateArt=preload("res://game/art/paddock/estate.gd")
 const ChalkArt=preload("res://game/art/paddock/chalk.gd")
 const WealdArt=preload("res://game/art/paddock/weald.gd")
 
@@ -22,6 +23,48 @@ func _mill_site()->Vector2:
 	if not chalk: return super._mill_site()
 	var z:=bounds.position.y-35.
 	return Vector2(valley_spawn.x+(valley_spawn.y-z)*.31,z)
+
+# Low parkland folds, outside the unchanged game relief and the house apron.
+func _height(p:Vector2)->float:
+	if not estate or margin_of(p)<12.: return super._height(p)
+	var margin:=margin_of(p)
+	return smoothstep(17.,59.,margin)*(3.2+1.45*sin(p.x*.045+p.y*.028)+1.1*noise.get_noise_2dv(p*.085))
+
+func estate_site()->Vector3:
+	var z:=bounds.position.y-14.
+	return Vector3(valley_spawn.x+(valley_spawn.y-z)*.26,0.,z)
+
+func _manor(p:Vector3):
+	if not estate:
+		super._manor(p)
+		return
+	var start:Dictionary={}
+	for key in ["walls","roof","timber"]: start[key]=batches.get(key,[]).size()
+	var site:=estate_site()
+	super._manor(site)
+	EstateArt.dress_manor(self,site,start)
+
+func _tree(p:Vector3,scale_factor:float):
+	if not estate:
+		super._tree(p,scale_factor)
+		return
+	# Keep the same tree roots and random stream; give the avenue a higher
+	# crown and clear the front of the manor without moving fences.
+	var start:Dictionary={}
+	for key in ["trunk","timber","crown","hedge"]: start[key]=batches.get(key,[]).size()
+	super._tree(p,scale_factor)
+	var site:=estate_site()
+	var shape:=Vector3(1.08,1.45,1.08)
+	for key in start:
+		var parts:Array=batches.get(key,[])
+		if p.z<bounds.position.y+3. and absf(p.x-site.x)<17.:
+			parts.resize(start[key])
+			continue
+		for i in range(start[key],parts.size()):
+			var t:Transform3D=parts[i][0]
+			t.origin=p+(t.origin-p)*shape
+			t.basis=t.basis.scaled(shape)
+			parts[i][0]=t
 
 func leafy(on:bool):
 	if leaf_base: leaf_base.next_pass=leaf_loose if on else null
@@ -58,6 +101,7 @@ func _flush():
 		painted_leaves=WealdArt.new().dress_valley(self,valley_spawn)
 		WealdArt.dress_brook(self)
 	if chalk: painted_leaves=ChalkArt.new().dress_downs(self)
+	if estate: painted_leaves=EstateArt.new().dress_park(self)
 	super._flush()
 	if chalk: ChalkArt.dress_mill(self)
 	if weald:
@@ -75,7 +119,7 @@ func _flush():
 		for key in ["post","rail"]:
 			var wood:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
 			if wood: wood.material_override=rails
-	if orchard or weald:
+	if orchard or weald or estate:
 		for key in ["walls","roof","timber","trunk"]:
 			var part:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
 			if part: Village.finish(part,detail(),key in ["timber","trunk"])
@@ -164,8 +208,8 @@ void fragment(){
 	leaf_material.shader=leaves
 	leaf_material.set_shader_parameter("grain",detail())
 	var tier:=leaf_material
-	leaf_material.set_shader_parameter("breeze",offham or orchard or weald or chalk)
-	for i in (0 if offham or painted or orchard or weald or chalk else 3):
+	leaf_material.set_shader_parameter("breeze",offham or orchard or weald or chalk or estate)
+	for i in (0 if offham or painted or orchard or weald or chalk or estate else 3):
 		var loose:=ShaderMaterial.new()
 		loose.shader=leaves
 		loose.set_shader_parameter("grain",detail())
@@ -279,9 +323,9 @@ void fragment(){
 }
 """
 	var mat:=ShaderMaterial.new()
-	if orchard or weald or chalk:
+	if orchard or weald or chalk or estate:
 		mat.shader=preload("res://game/art/paddock/winter.gdshader")
-		mat.set_shader_parameter("downs",preload("res://game/art/paddock/chalk.webp") if chalk else preload("res://game/art/paddock/weald.webp") if weald else preload("res://game/art/paddock/orchard.webp"))
+		mat.set_shader_parameter("downs",preload("res://game/art/paddock/estate.webp") if estate else preload("res://game/art/paddock/chalk.webp") if chalk else preload("res://game/art/paddock/weald.webp") if weald else preload("res://game/art/paddock/orchard.webp"))
 	elif painted:
 		mat.shader=load("res://game/art/paddock/winter.gdshader" if winter or wild else "res://game/art/paddock/downs.gdshader")
 		mat.set_shader_parameter("downs",load("res://game/art/paddock/winter.webp" if winter else "res://game/art/paddock/dawn.webp" if wild else "res://game/art/paddock/downs.webp"))
@@ -344,6 +388,20 @@ func golden_hour():
 		air.fog_light_color=Color("e3ebdf")
 		air.fog_density=.0018
 		air.background_color=Color("b2d9ef")
+		dome.set_shader_parameter("to_sun",sun.global_basis.z)
+		return
+	if estate:
+		# Low light across the avenue, with a cool open shade for the flock.
+		sun.rotation_degrees=Vector3(-22,-48,0)
+		sun.light_color=Color("ffd49b")
+		sun.light_energy=1.00
+		sun.shadow_opacity=.76
+		sun.shadow_blur=1.70
+		air.ambient_light_color=Color("b7cce8")
+		air.ambient_light_energy=.50
+		air.fog_light_color=Color("f3d4aa")
+		air.fog_density=.0021
+		air.background_color=Color("bed9e6")
 		dome.set_shader_parameter("to_sun",sun.global_basis.z)
 		return
 	if painted:

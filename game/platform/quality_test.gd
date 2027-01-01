@@ -104,8 +104,28 @@ func run():
 			verify(drift!=null and drift.multimesh.instance_count>0 and not drift.cast_shadow,"Chalk native drift "+label+" "+str(job))
 		var site:Vector2=game.world._mill_site()
 		verify(site.x>game.sim.dog.p.x and site.y<game.world.bounds.position.y-22.,"Chalk opening landmark right and exterior "+str(job))
-	game.jobs[15].unlocked=true
-	game.begin(15)
+	for job in [15,16,17]:
+		game.jobs[job].unlocked=true
+		game.begin(job)
+		await process_frame
+		for tier in [0,2,1]:
+			game.profile.settings.quality=["low","balanced","high"][tier]
+			game.quality()
+			await process_frame
+			var mat:Material=game.world.get_node("Pasture").material_override
+			verify(game.world.estate and mat is ShaderMaterial,"Estate painted sampler "+str(job)+" "+str(tier))
+			if mat is ShaderMaterial:
+				verify(mat.get_shader_parameter("estate")==true and mat.get_shader_parameter("pasture_mask") is Texture2D,"Estate shared mask "+str(job)+" "+str(tier))
+			if tier>0:
+				var sheep:Mesh=game.flock[0].find_children("*","MeshInstance3D",true,false)[0].mesh
+				var source:Dictionary=RenderingServer.mesh_get_surface(sheep.get_rid(),0)
+				verify(not imported_lods.is_empty() and source.get("lods",[])==imported_lods,"Estate exact imported LOD "+str(job)+" "+str(tier))
+		var site:Vector3=game.world.estate_site()
+		verify(site.x>game.sim.dog.p.x and site.z<game.world.bounds.position.y-12.,"Estate exterior manor "+str(job))
+		var drift:=game.feel.meadow.get_node_or_null("EstateClover") as MultiMeshInstance3D
+		verify(drift!=null and drift.multimesh.instance_count>0 and not drift.cast_shadow,"Estate clover "+str(job))
+	game.jobs[18].unlocked=true
+	game.begin(18)
 	await process_frame
 	for tier in [0,2,1]:
 		game.profile.settings.quality=["low","balanced","high"][tier]
