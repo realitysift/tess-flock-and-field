@@ -17,9 +17,10 @@ var tracks:Tracks
 # Keyed by the played level, never its borrowed scenery. Keep weather separate.
 const SWARDS={
 	"first_paddock":"evening","meadow_gate":"evening",
-	"mud_slide":"marsh","the_humps":"downs",
+	"mud_slide":"marsh","the_humps":"downs","market_garden":"winter",
 	"hedge_bend":"morning","orchard_edge":"morning","long_meadow":"morning",
 }
+const WINTER=[Vector3(.192,.276,.168),Vector3(.434,.497,.243),Vector3(.428,.49,.254),Vector3(.764,.703,.433)]
 const MARSH=[Vector3(.148,.289,.153),Vector3(.404,.53,.219),Vector3(.30,.494,.19),Vector3(.746,.77,.351)]
 const DOWNS=[Vector3(.19,.319,.176),Vector3(.447,.573,.229),Vector3(.388,.547,.207),Vector3(.803,.788,.36)]
 const MORNING=[Vector3(.20,.337,.178),Vector3(.47,.59,.256),Vector3(.40,.589,.236),Vector3(.79,.812,.393)]
@@ -58,7 +59,7 @@ void vertex(){
 }
 void fragment(){
 	vec2 pos=(UV*4.-mask_area.xy)/mask_area.zw;
-	vec3 mask=texture(pasture_mask,pos).rgb;
+	vec4 mask=texture(pasture_mask,pos);
 	float paint=texture(strokes,abs(fract(sheet*.5)*2.-1.)).g;
 	float light=smoothstep(.01,1.04,mask.r+.76*(paint-.56));
 	vec3 pasture=mix(turf_low,turf_high,light);
@@ -84,6 +85,12 @@ void fragment(){
 		float blade=1.-smoothstep(.34,2.4,fwidth(row));
 		float earth=mask.b*(1.-smoothstep(.46,.5,border));
 		soil*=1.+earth*blade*(ridge*.185+.38*(paint-.55));
+		// Low December sky in broken streaks along the ruts. The already
+		// filtered brush texture breaks up the gleam at ground level.
+		float rut=mask.a*(1.-smoothstep(.44,.50,border));
+		float graze=1.-smoothstep(.08,.69,abs(dot(VIEW,NORMAL)));
+		float sheen=rut*graze*smoothstep(.31,.74,paint);
+		soil=mix(soil*(1.-.34*rut),vec3(.74,.73,.80),.53*sheen);
 		mix_in*=1.-smoothstep(.09,.56,mask.g+.40*(paint-.52));
 	}
 	ALBEDO=mix(soil,pasture,mix_in)*texture(wash,UV2).rgb;
@@ -126,6 +133,7 @@ uniform bool painted=false;
 uniform bool green=false;
 uniform bool far_=false;
 uniform bool soft_tips=false;
+uniform bool stubble=false;
 uniform sampler2D pasture_mask : filter_linear, repeat_disable;
 uniform sampler2D relief : filter_linear, repeat_disable;
 uniform vec4 relief_area;
@@ -152,6 +160,7 @@ void vertex(){
 	if(green && far_) reach=smoothstep(1.6,4.4,away+drift)*(1.-smoothstep(tile*.36,tile*.49,away));
 	else if(painted && far_) reach=smoothstep(3.,7.8,away+drift*2.)*(1.-smoothstep(tile*.36,tile*.49,away));
 	float grow=inside*reach*mix(.74,1.14,drift)*(1.-smoothstep(.10,.62,mask.g+.4*(fleck-.5)));
+	if(stubble) grow*=.63+.59*fleck+.19*drift;
 	// Never let a blade stand right against the lens.
 	grow*=smoothstep(.7,1.7,distance(at,CAMERA_POSITION_WORLD.xz));
 	up=UV.y;
@@ -366,15 +375,11 @@ func plant(world,quality:int):
 	if evening:
 		ground.set_shader_parameter("painted",true)
 		sparse_field=not paddock
-		ground.set_shader_parameter("tall",.35 if world.winter else .48 if sparse_field else .56)
+		ground.set_shader_parameter("tall",.48 if sparse_field else .56)
 		ground.set_shader_parameter("turf_low",Vector3(.218,.38,.215))
 		ground.set_shader_parameter("turf_high",Vector3(.52,.63,.235))
 		ground.set_shader_parameter("tip_low",Vector3(.43,.56,.19))
 		ground.set_shader_parameter("tip_high",Vector3(.86,.77,.34))
-		if world.winter:
-			ground.set_shader_parameter("turf_low",Vector3(.245,.342,.21))
-			ground.set_shader_parameter("turf_high",Vector3(.50,.60,.25))
-			ground.set_shader_parameter("tip_high",Vector3(.84,.72,.35))
 	var stain:Image=world.village.stain
 	if green:
 		tracks=Tracks.new()
@@ -382,9 +387,10 @@ func plant(world,quality:int):
 		elif verge: stain=dress_verge(world,mask,VERGES[job])
 		ground.set_shader_parameter("pressure",tracks.texture)
 		ground.set_shader_parameter("soft_tips",not paddock)
+		ground.set_shader_parameter("stubble",world.winter)
 		ground.set_shader_parameter("green",true)
-		ground.set_shader_parameter("tall",.97 if sward=="morning" else 1.)
-		var tones:Array={"morning":MORNING,"evening":EVENING,"marsh":MARSH,"downs":DOWNS}[sward]
+		ground.set_shader_parameter("tall",.64 if world.winter else .97 if sward=="morning" else 1.)
+		var tones:Array={"morning":MORNING,"evening":EVENING,"marsh":MARSH,"downs":DOWNS,"winter":WINTER}[sward]
 		var keys:=["turf_low","turf_high","tip_low","tip_high"]
 		for i in keys.size(): ground.set_shader_parameter(keys[i],tones[i])
 	ground.set_shader_parameter("to_sun",world.sun.global_basis.z)

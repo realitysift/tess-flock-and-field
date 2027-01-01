@@ -242,7 +242,7 @@ func paint(level:Dictionary,barn_anchor:Vector3):
         var across:=(b-a).normalized()
         gates.append(Vector4(c.x,c.y,across.x,across.y))
     var door:=Vector2(sill.x-gates[0].x,gates[0].y-sill.z) if yard else Vector2.ZERO
-    stain=Image.create(128,128,false,Image.FORMAT_RGB8 if world.winter else Image.FORMAT_RG8)
+    stain=Image.create(128,128,false,Image.FORMAT_RGBA8 if world.winter else Image.FORMAT_RG8)
     for y in 128:
         for x in 128:
             var p:=area.position+area.size*Vector2(x+.5,y+.5)/128.0
@@ -272,12 +272,16 @@ func paint(level:Dictionary,barn_anchor:Vector3):
             # Only December needs blue. Keep crosswise ridges off the track,
             # even where it crosses a strip of ploughed soil.
             var rows:=0.0
+            var rut:=0.0
             if world.winter:
                 var crop:=plough(p)
                 var path:=worn(p)
-                rows=crop*(1.-path)*smoothstep(1.7,2.6,absf(p.x-track(p.y)))
+                var across_path:=absf(p.x-track(p.y))
+                rows=crop*(1.-path)*smoothstep(1.7,2.6,across_path)
+                # Alpha carries the two wet wheel ruts, separate from plough wear.
+                rut=path*(1.-smoothstep(.12,.60,absf(across_path-.84)+patch*.11))
                 wear=maxf(wear,maxf(.86*crop,path))
-            stain.set_pixel(x,y,Color(sun,wear,rows))
+            stain.set_pixel(x,y,Color(sun,wear,rows,rut))
 
 func sample(p:Vector2)->Color:
     var uv:=(p-area.position)/area.size*128

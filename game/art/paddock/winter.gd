@@ -11,7 +11,9 @@ float wash(vec2 q){vec2 i=floor(q),f=smoothstep(vec2(0.),vec2(1.),fract(q));retu
 void vertex(){spot=VERTEX;}
 void fragment(){
 	float edge=length(UV)+.62*(wash(spot.xz*2.3)-.5)+.20*(wash(spot.xz*8.)-.5);
-	if(edge>1.02+.10*(wash(spot.xz*19.)-.5)) discard;
+	// Feather the shallow edge into the actual earth beneath this patch.
+	float lip=clamp(fwidth(edge),.04,.18);
+	float cover=1.-smoothstep(.80-lip,1.04+lip,edge);
 	vec3 v=normalize(CAMERA_POSITION_WORLD-spot);
 	vec2 tip=vec2(wash(spot.xz*3.+TIME*.22)-.5,wash(spot.xz*3.-TIME*.19+7.)-.5)*.035;
 	vec3 r=reflect(-v,normalize(vec3(tip.x,1.,tip.y)));
@@ -21,7 +23,8 @@ void fragment(){
 	vec3 mud=vec3(.27,.21,.17);
 	// Wet earth fades into the track, so the water has no drawn outline.
 	vec3 bank=mix(vec3(.31,.24,.195),vec3(.46,.37,.30),smoothstep(.80,1.02,edge));
-	ALBEDO=mix(mix(mud,sky*.98,f),bank,smoothstep(.70,.78,edge));
+	ALBEDO=mix(mix(mud,sky*.98,f),bank,smoothstep(.52,.91,edge));
+	ALPHA=cover;
 }
 """
 
