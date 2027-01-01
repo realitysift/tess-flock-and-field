@@ -26,3 +26,13 @@ for level in "$@"; do
     -frames:v 1 -q:v 2 "$out/$level-start.jpg"
   rm "$tmp/play.avi"
 done
+
+# Include the menu reel once on the art sample. Other branches can opt in locally.
+if [[ " $* " == *" first_paddock "* && ( ${GITHUB_REF_NAME:-} == sample/fun || ${FIELDS_MENU_FILM:-} == 1 ) ]]; then
+  XDG_DATA_HOME="$tmp/menu" "${GODOT:-godot}" --resolution 1280x720 --fixed-fps 24 \
+    --write-movie "$tmp/menu.avi" -s tools/art/menu_film.gd -- --test-profile 2>&1 | tee "$tmp/menu.log"
+  grep -F 'MENU FILM failures 0' "$tmp/menu.log"
+  if grep -E 'SCRIPT ERROR|SHADER ERROR|^ERROR:' "$tmp/menu.log"; then exit 1; fi
+  ffmpeg -loglevel error -y -i "$tmp/menu.avi" -an -vf scale=640:360:flags=lanczos \
+    -c:v libx264 -crf 16 -pix_fmt yuv420p -movflags +faststart "$out/menus.mp4"
+fi
