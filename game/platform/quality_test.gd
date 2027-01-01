@@ -92,6 +92,18 @@ func run():
 			var sheep:Mesh=game.flock[0].find_children("*","MeshInstance3D",true,false)[0].mesh
 			var source:Dictionary=RenderingServer.mesh_get_surface(sheep.get_rid(),0)
 			verify(not imported_lods.is_empty() and source.get("lods",[])==imported_lods,"Chalk wool retains exact imported LOD indices "+str(tier))
+	# Each real Downs job retains both native flower drifts, and the visual
+	# mill is seated outside the playable bounds on the opening camera's right.
+	for job in [12,13,14]:
+		game.jobs[job].unlocked=true
+		game.begin(job)
+		await process_frame
+		var meadow=game.feel.meadow
+		for label in ["ChalkPoppies","ChalkOxeye"]:
+			var drift:=meadow.get_node_or_null(label) as MultiMeshInstance3D
+			verify(drift!=null and drift.multimesh.instance_count>0 and not drift.cast_shadow,"Chalk native drift "+label+" "+str(job))
+		var site:Vector2=game.world._mill_site()
+		verify(site.x>game.sim.dog.p.x and site.y<game.world.bounds.position.y-22.,"Chalk opening landmark right and exterior "+str(job))
 	game.jobs[15].unlocked=true
 	game.begin(15)
 	await process_frame
