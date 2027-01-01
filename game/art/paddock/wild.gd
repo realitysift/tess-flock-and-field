@@ -17,8 +17,11 @@ var tracks:Tracks
 # Keyed by the played level, never its borrowed scenery. Keep weather separate.
 const SWARDS={
 	"first_paddock":"evening","meadow_gate":"evening",
+	"mud_slide":"marsh","the_humps":"downs",
 	"hedge_bend":"morning","orchard_edge":"morning","long_meadow":"morning",
 }
+const MARSH=[Vector3(.148,.289,.153),Vector3(.404,.53,.219),Vector3(.30,.494,.19),Vector3(.746,.77,.351)]
+const DOWNS=[Vector3(.19,.319,.176),Vector3(.447,.573,.229),Vector3(.388,.547,.207),Vector3(.803,.788,.36)]
 const MORNING=[Vector3(.20,.337,.178),Vector3(.47,.59,.256),Vector3(.40,.589,.236),Vector3(.79,.812,.393)]
 const EVENING=[Vector3(.219,.374,.192),Vector3(.413,.573,.253),Vector3(.39,.625,.245),Vector3(.655,.825,.40)]
 var paddock:=false
@@ -51,7 +54,8 @@ void fragment(){
 	float paint=texture(strokes,abs(fract(sheet*.5)*2.-1.)).g;
 	float light=smoothstep(.01,1.04,mask.r+.76*(paint-.56));
 	vec3 pasture=mix(turf_low,turf_high,light);
-	if(humps) pasture=mix(pasture,COLOR.rgb,.52);
+	// Tint the folds without exposing the triangulated vertex colours.
+	if(humps) pasture*=mix(.88,1.09,smoothstep(.28,.78,COLOR.r));
 	pasture+=vec3(.108,.070,.028)*smoothstep(.63,.86,paint);
 	float border=max(abs(pos.x-.5),abs(pos.y-.5));
 	float mix_in=(1.-smoothstep(.44,.50,border))*(1.-smoothstep(.03,.63,mask.g));
@@ -349,7 +353,7 @@ func plant(world,quality:int):
 		ground.set_shader_parameter("soft_tips",not paddock)
 		ground.set_shader_parameter("green",true)
 		ground.set_shader_parameter("tall",.97 if sward=="morning" else 1.)
-		var tones:Array=MORNING if sward=="morning" else EVENING
+		var tones:Array={"morning":MORNING,"evening":EVENING,"marsh":MARSH,"downs":DOWNS}[sward]
 		var keys:=["turf_low","turf_high","tip_low","tip_high"]
 		for i in keys.size(): ground.set_shader_parameter(keys[i],tones[i])
 	ground.set_shader_parameter("to_sun",world.sun.global_basis.z)
