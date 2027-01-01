@@ -22,7 +22,6 @@ const SWARDS={
 }
 const WINTER=[Vector3(.162,.339,.183),Vector3(.389,.614,.228),Vector3(.345,.604,.243),Vector3(.73,.834,.354)]
 const MARSH=[Vector3(.148,.289,.153),Vector3(.404,.53,.219),Vector3(.30,.494,.19),Vector3(.746,.77,.351)]
-const DOWNS=[Vector3(.19,.319,.176),Vector3(.447,.573,.229),Vector3(.388,.547,.207),Vector3(.803,.788,.36)]
 const MORNING=[Vector3(.20,.337,.178),Vector3(.47,.59,.256),Vector3(.40,.589,.236),Vector3(.79,.812,.393)]
 const EVENING=[Vector3(.219,.374,.192),Vector3(.413,.573,.253),Vector3(.39,.625,.245),Vector3(.655,.825,.40)]
 var paddock:=false
@@ -52,6 +51,7 @@ uniform vec3 turf_high;
 uniform bool green=false;
 uniform bool winter=false;
 uniform bool humps=false;
+uniform bool verge=false;
 varying vec2 sheet;
 void vertex(){
 	vec2 p=UV*4.;
@@ -61,6 +61,9 @@ void fragment(){
 	vec2 pos=(UV*4.-mask_area.xy)/mask_area.zw;
 	vec4 mask=texture(pasture_mask,pos);
 	float paint=texture(strokes,abs(fract(sheet*.5)*2.-1.)).g;
+	// Let the worn path and moving blades carry detail in the verges.
+	// The same brush motif used at full strength reads as leaves on bare turf.
+	if(verge) paint=mix(.56,paint,.29-.17*smoothstep(.08,.58,mask.g));
 	float light=smoothstep(.01,1.04,mask.r+.76*(paint-.56));
 	vec3 pasture=mix(turf_low,turf_high,light);
 	// Tint the folds without exposing the triangulated vertex colours.
@@ -109,6 +112,7 @@ func paint_pasture(world):
 	mat.set_shader_parameter("winter",world.winter)
 	mat.set_shader_parameter("green",paddock or verge)
 	mat.set_shader_parameter("humps",not world.mounds.is_empty())
+	mat.set_shader_parameter("verge",verge)
 	for param in ["mask_area","pasture_mask","turf_low","turf_high"]:
 		mat.set_shader_parameter(param,ground.get_shader_parameter(param))
 	pasture.material_override=mat
@@ -378,6 +382,20 @@ func dress_verge(world,area:Rect2,curve:Vector3)->Image:
 			stain.set_pixel(x,y,c)
 	return stain
 
+# Tint the earth and both grass layers from the same height field. Keep
+# the broken shade between the hills and the original wear at the gate.
+func light_crests(world,area:Rect2)->Image:
+	var stain:Image=world.village.stain.duplicate()
+	var cell:=area.size/Vector2(stain.get_size())
+	for y in stain.get_height():
+		for x in stain.get_width():
+			var p:=area.position+(Vector2(x,y)+Vector2(.5,.5))*cell
+			var crest:=smoothstep(.18,1.36,world.ground_height(p))
+			var c:=stain.get_pixel(x,y)
+			c.r=lerpf(.16+.72*c.r,.94+.06*c.r,crest)
+			stain.set_pixel(x,y,c)
+	return stain
+
 func plant(world,quality:int):
 	name="Meadow"
 	physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -407,6 +425,7 @@ func plant(world,quality:int):
 	if green:
 		tracks=Tracks.new()
 		if paddock: stain=green_study(world,mask)
+		elif sward=="downs": stain=light_crests(world,mask)
 		elif verge: stain=dress_verge(world,mask,VERGES[job])
 		ground.set_shader_parameter("pressure",tracks.texture)
 		ground.set_shader_parameter("paddock",paddock)
@@ -414,7 +433,7 @@ func plant(world,quality:int):
 		ground.set_shader_parameter("stubble",world.winter)
 		ground.set_shader_parameter("green",true)
 		ground.set_shader_parameter("tall",.64 if world.winter else .97 if sward=="morning" else 1.)
-		var tones:Array={"morning":MORNING,"evening":EVENING,"marsh":MARSH,"downs":DOWNS,"winter":WINTER}[sward]
+		var tones:Array={"morning":MORNING,"evening":EVENING,"marsh":MARSH,"downs":EVENING,"winter":WINTER}[sward]
 		var keys:=["turf_low","turf_high","tip_low","tip_high"]
 		for i in keys.size(): ground.set_shader_parameter(keys[i],tones[i])
 	ground.set_shader_parameter("to_sun",world.sun.global_basis.z)
@@ -464,16 +483,22 @@ func flowers(world,open:=true):
 	var beds:={"foxglove":[],"parsley":[]}
 	for k in sites.size():
 		var kind:String="parsley" if k%3==1 and (not green or k>1) else "foxglove"
-		for i in sites[k][1]:
+		# Spend the saved stems on curved petals. Open the nearest two
+		# banks most, without moving any remaining root into the drive.
+		var count:int=sites[k][1]
+		if verge and kind=="foxglove": count=4 if k<6 else 5
+		for i in count:
 			var p:Vector2=sites[k][0]+N.sunflower(i,.40,k*1.3)
 			if not b.grow(-.35).has_point(p) or world.village.sample(p).g>.2: continue
 			var size:float=.62+.42*N.spread(i,k*.23)
-			if verge: size*=1.17
+			if verge: size*=1.04 if kind=="foxglove" else 1.17
 			beds[kind].append(Transform3D(Basis(Vector3.UP,i*2.4+k).scaled(Vector3.ONE*size),Vector3(p.x,world.ground_height(p),p.y)))
 	for kind in beds:
 		var mm:=MultiMesh.new()
 		mm.transform_format=MultiMesh.TRANSFORM_3D
-		mm.mesh=preload("res://game/art/wildflowers.gd").new().mesh("bells" if evening and kind=="foxglove" else kind)
+		var shape:String=kind
+		if evening and kind=="foxglove": shape="verge_bells" if verge else "bells"
+		mm.mesh=preload("res://game/art/wildflowers.gd").new().mesh(shape)
 		mm.instance_count=beds[kind].size()
 		for i in mm.instance_count: mm.set_instance_transform(i,beds[kind][i])
 		var node:=MultiMeshInstance3D.new()
@@ -484,7 +509,7 @@ func flowers(world,open:=true):
 		var m:=ShaderMaterial.new()
 		m.shader=Shader.new()
 		m.shader.code=STEMS
-		m.set_shader_parameter("petal",Vector3(.78,.92,1.28) if kind=="foxglove" and (green or not evening) else Vector3.ONE)
+		m.set_shader_parameter("petal",Vector3(.78,.92,1.28) if kind=="foxglove" and not verge and (green or not evening) else Vector3.ONE)
 		node.material_override=m
 		add_child(node)
 		drifts.append(node)
