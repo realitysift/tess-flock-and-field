@@ -8,6 +8,7 @@ var leaf_base:ShaderMaterial
 var leaf_loose:Material
 var bramble_core:ShaderMaterial
 var valley_spawn:Vector2
+var estate_gate_x:float
 const EstateArt=preload("res://game/art/paddock/estate.gd")
 const ChalkArt=preload("res://game/art/paddock/chalk.gd")
 const WealdArt=preload("res://game/art/paddock/weald.gd")
@@ -15,6 +16,9 @@ const WealdArt=preload("res://game/art/paddock/weald.gd")
 func build(level:Dictionary):
 	var p:Array=level.get("dog",{}).get("p",[0.,0.])
 	valley_spawn=Vector2(p[0],p[1])
+	estate_gate_x=valley_spawn.x
+	for gate in level.get("gates",[]):
+		if gate.id=="pen_entry": estate_gate_x=(float(gate.a[0])+float(gate.b[0]))*.5
 	super.build(level)
 
 # Reframe the landmark against the open right-hand sky, not the objective HUD.
@@ -28,11 +32,16 @@ func _mill_site()->Vector2:
 func _height(p:Vector2)->float:
 	if not estate or margin_of(p)<12.: return super._height(p)
 	var margin:=margin_of(p)
-	return smoothstep(17.,59.,margin)*(3.2+1.45*sin(p.x*.045+p.y*.028)+1.1*noise.get_noise_2dv(p*.085))
+	var site:=estate_site()
+	var q:=Vector2(absf(p.x-site.x),absf(p.y-site.z))
+	var apron:=maxf(smoothstep(17.,25.,q.x),smoothstep(11.5,20.,q.y))
+	return apron*smoothstep(17.,59.,margin)*(3.2+1.45*sin(p.x*.045+p.y*.028)+1.1*noise.get_noise_2dv(p*.085))
 
 func estate_site()->Vector3:
-	var z:=bounds.position.y-14.
-	return Vector3(valley_spawn.x+(valley_spawn.y-z)*.26,0.,z)
+	# Pull the house clear of the gate camera while remaining outside play.
+	var spread:=smoothstep(3.,20.,absf(valley_spawn.x-estate_gate_x))
+	var z:=bounds.position.y-lerpf(25.,35.,spread)
+	return Vector3(valley_spawn.x+lerpf(10.,5.,spread),0.,z)
 
 func _manor(p:Vector3):
 	if not estate:
@@ -43,6 +52,13 @@ func _manor(p:Vector3):
 	var site:=estate_site()
 	super._manor(site)
 	EstateArt.dress_manor(self,site,start)
+	_put("bale",site+Vector3(0,.035,8.3),Vector3(24.,.07,5.2),Color("aa9874"))
+
+func _yew(p:Vector3,r:float):
+	super._yew(p,r)
+	# The existing collar was a raised clay disc. Keep the bushes and their
+	# physical boundaries; let the feathered grass/earth mask meet the roots.
+	if estate: batches["bale"].pop_back()
 
 func _tree(p:Vector3,scale_factor:float):
 	if not estate:
@@ -57,7 +73,7 @@ func _tree(p:Vector3,scale_factor:float):
 	var shape:=Vector3(1.08,1.45,1.08)
 	for key in start:
 		var parts:Array=batches.get(key,[])
-		if p.z<bounds.position.y+3. and absf(p.x-site.x)<17.:
+		if p.z<bounds.position.y+3. and absf(p.x-site.x)<19.:
 			parts.resize(start[key])
 			continue
 		for i in range(start[key],parts.size()):
@@ -413,15 +429,15 @@ func golden_hour():
 	if estate:
 		# Low light across the avenue, with a cool open shade for the flock.
 		sun.rotation_degrees=Vector3(-22,-48,0)
-		sun.light_color=Color("ffd49b")
-		sun.light_energy=1.00
-		sun.shadow_opacity=.62
+		sun.light_color=Color("ffc98b")
+		sun.light_energy=.94
+		sun.shadow_opacity=.47
 		sun.shadow_blur=1.85
-		air.ambient_light_color=Color("b7cce8")
-		air.ambient_light_energy=.60
-		air.fog_light_color=Color("f3d4aa")
-		air.fog_density=.0021
-		air.background_color=Color("bed9e6")
+		air.ambient_light_color=Color("c9cbe0")
+		air.ambient_light_energy=.75
+		air.fog_light_color=Color("f3cc9e")
+		air.fog_density=.0031
+		air.background_color=Color("e8bc88")
 		dome.set_shader_parameter("to_sun",sun.global_basis.z)
 		return
 	if painted:

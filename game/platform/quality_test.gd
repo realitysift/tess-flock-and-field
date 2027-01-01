@@ -124,6 +124,9 @@ func run():
 		verify(site.x>game.sim.dog.p.x and site.z<game.world.bounds.position.y-12.,"Estate exterior manor "+str(job))
 		var drift:=game.feel.meadow.get_node_or_null("EstateClover") as MultiMeshInstance3D
 		verify(drift!=null and drift.multimesh.instance_count>0 and not drift.cast_shadow,"Estate clover "+str(job))
+		var oxeye:=game.feel.meadow.get_node_or_null("EstateOxeye") as MultiMeshInstance3D
+		verify(oxeye!=null and oxeye.multimesh.instance_count>0 and not oxeye.cast_shadow,"Estate oxeye "+str(job))
+		verify(game.world._height(Vector2(site.x,site.z+9.))==0.,"Estate exterior apron "+str(job))
 	game.jobs[18].unlocked=true
 	game.begin(18)
 	await process_frame
