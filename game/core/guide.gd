@@ -155,7 +155,7 @@ const LESSONS:={
 	"the_breakaway":["One will bolt! Get in front and bark.","Get behind them. Run to the gate."],
 	"the_humps":["Climb a hump.","Chase them to the gate."],
 	"first_paddock":["Walk to the gold ring.","Get behind them. Run to the gate."],
-	"market_garden":["If one bolts, get ahead and bark.","Aim for the garden gate."],
+	"market_garden":["Circle behind. If one bolts, bark from ahead.","Aim for the garden gate."],
 	"meadow_gate":["Find the strays.","Line up with the meadow gate."],
 	"hedge_bend":["Gather the stray.","Go around the hedge."],
 	"orchard_edge":["Bring the strays in.","Use the gap in the crop fence."],
