@@ -127,16 +127,38 @@ func run():
 		var oxeye:=game.feel.meadow.get_node_or_null("EstateOxeye") as MultiMeshInstance3D
 		verify(oxeye!=null and oxeye.multimesh.instance_count>0 and not oxeye.cast_shadow,"Estate oxeye "+str(job))
 		verify(game.world._height(Vector2(site.x,site.z+9.))==0.,"Estate exterior apron "+str(job))
-	game.jobs[18].unlocked=true
-	game.begin(18)
-	await process_frame
-	for tier in [0,2,1]:
-		game.profile.settings.quality=["low","balanced","high"][tier]
-		game.quality()
+	for job in [18,19,20]:
+		game.jobs[job].unlocked=true
+		game.begin(job)
 		await process_frame
-		var material:Material=game.world.get_node("Pasture").material_override
+		for tier in [0,2,1]:
+			game.profile.settings.quality=["low","balanced","high"][tier]
+			game.quality()
+			await process_frame
+			var mat:Material=game.world.get_node("Pasture").material_override
+			verify(game.world.marsh and mat is ShaderMaterial,"Romney painted sampler "+str(job)+" "+str(tier))
+			if mat is ShaderMaterial:
+				verify(mat.get_shader_parameter("romney")==true and mat.get_shader_parameter("pasture_mask") is Texture2D,"Romney shared mask "+str(job)+" "+str(tier))
+			var ditch:MultiMeshInstance3D=game.world.get_node("ditch")
+			verify(ditch.material_override is ShaderMaterial and not ditch.cast_shadow and ditch.material_override.get_shader_parameter("sky") is Texture2D,"Romney painted water "+str(job)+" "+str(tier))
+			if tier>0:
+				var sheep:Mesh=game.flock[0].find_children("*","MeshInstance3D",true,false)[0].mesh
+				var source:Dictionary=RenderingServer.mesh_get_surface(sheep.get_rid(),0)
+				verify(not imported_lods.is_empty() and source.get("lods",[])==imported_lods,"Romney exact imported LOD "+str(job)+" "+str(tier))
+		var church:Vector3=game.world.marsh_church_site()
+		verify(church.x>game.sim.dog.p.x and church.z<game.world.bounds.position.y-12.,"Romney exterior church "+str(job))
+	# Every campaign farm now has shared painted sward. Exercise the same
+	# former standard sampler independently on actual raw scenery, before
+	# Feel replaces the material, rather than removing this assertion.
+	var raw=preload("res://game/core/lighting.gd").new()
+	root.add_child(raw)
+	raw.build(game.levels[18])
+	for tier in [0,2,1]:
+		raw.set_quality(tier)
+		var material:Material=raw.get_node("Pasture").material_override
 		var expected:=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC if tier==2 else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		verify(material is BaseMaterial3D and material.texture_filter==expected,"standard pasture sampler "+str(tier))
+	raw.queue_free()
 	if screen_dir!="":
 		game.begin(0)
 		await process_frame

@@ -9,6 +9,7 @@ var leaf_loose:Material
 var bramble_core:ShaderMaterial
 var valley_spawn:Vector2
 var estate_gate_x:float
+const MarshArt=preload("res://game/art/paddock/marsh.gd")
 const EstateArt=preload("res://game/art/paddock/estate.gd")
 const ChalkArt=preload("res://game/art/paddock/chalk.gd")
 const WealdArt=preload("res://game/art/paddock/weald.gd")
@@ -30,6 +31,9 @@ func _mill_site()->Vector2:
 
 # Low parkland folds, outside the unchanged game relief and the house apron.
 func _height(p:Vector2)->float:
+	if marsh and margin_of(p)>=12.:
+		# The marsh stays low. No changes to playing relief or existing banks.
+		return .46*smoothstep(19.,70.,margin_of(p))*(.8+noise.get_noise_2dv(p*.14))
 	if not estate or margin_of(p)<12.: return super._height(p)
 	var margin:=margin_of(p)
 	var site:=estate_site()
@@ -60,6 +64,36 @@ func _yew(p:Vector3,r:float):
 	# physical boundaries; let the feathered grass/earth mask meet the roots.
 	if estate: batches["bale"].pop_back()
 
+func marsh_church_site()->Vector3:
+	return Vector3(valley_spawn.x+3.,0.,bounds.position.y-15.)
+
+func _marshland():
+	var start:Dictionary={}
+	for key in ["walls","roof","timber","spire"]: start[key]=batches.get(key,[]).size()
+	super._marshland()
+	var old:=Vector3(bounds.get_center().x-15.,0.,bounds.position.y-9.)
+	var site:=marsh_church_site()
+	var shape:=Vector3(1.20,1.26,1.20)
+	for key in start:
+		var parts:Array=batches.get(key,[])
+		for i in range(start[key],parts.size()):
+			var t:Transform3D=parts[i][0]
+			if absf(t.origin.x-old.x)>6.5 or absf(t.origin.z-old.z)>4.: continue
+			t.origin=site+(t.origin-old)*shape
+			t.basis=t.basis.scaled(shape)
+			parts[i][0]=t
+			parts[i][1]=Color("92948b") if key=="walls" else Color("424d56") if key in ["roof","spire"] else Color("46565c")
+	# A little worn stonework around the original windows and along the
+	# eaves. All these decorative parts are outside the north fence.
+	var stone:=Color("b5b0a0")
+	for side in [-1,1]:
+		for x in [-3.6,-1.2,1.2,3.6]:
+			var centre:=site+Vector3(x*1.2,2.20,side*2.86)
+			for dx in [-.5,.5]: _put("walls",centre+Vector3(dx,0,0),Vector3(.12,1.86,.18),stone)
+			_put("walls",centre+Vector3(0,.88,0),Vector3(1.06,.17,.20),stone)
+			_put("walls",centre+Vector3(0,-.9,0),Vector3(1.10,.14,.24),stone)
+		for x in [-5.95,5.95]: _put("walls",site+Vector3(x,1.12,side*2.95),Vector3(.42,2.24,.42),stone)
+
 func _tree(p:Vector3,scale_factor:float):
 	if not estate:
 		super._tree(p,scale_factor)
@@ -85,7 +119,7 @@ func _tree(p:Vector3,scale_factor:float):
 # Modestly rounder hearts under the existing cutout cards, limited to
 # Estate. Maintain the old radius; no three-shell return.
 func _leaves(crown:bool,clipped:=false)->ArrayMesh:
-	if not estate: return super._leaves(crown,clipped)
+	if not estate and not marsh: return super._leaves(crown,clipped)
 	var ball:=SphereMesh.new()
 	ball.radial_segments=10 if crown else 8 if clipped else 7
 	ball.rings=4 if crown else 3
@@ -137,9 +171,11 @@ func _flush():
 		WealdArt.dress_brook(self)
 	if chalk: painted_leaves=ChalkArt.new().dress_downs(self)
 	if estate: painted_leaves=EstateArt.new().dress_park(self)
+	if marsh: painted_leaves=MarshArt.new().dress_marsh(self)
 	super._flush()
 	if chalk: ChalkArt.dress_mill(self)
 	if estate: EstateArt.finish_manor(self,detail())
+	if marsh: MarshArt.finish_water(self)
 	if weald:
 		# This woodland begins 22 metres beyond the fence. Painted contact
 		# shading carries its depth; distant crowns, trunks and exterior hedges need not be
@@ -155,7 +191,7 @@ func _flush():
 		for key in ["post","rail"]:
 			var wood:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
 			if wood: wood.material_override=rails
-	if orchard or weald or estate:
+	if orchard or weald or estate or marsh:
 		for key in ["walls","roof","timber","trunk"]:
 			var part:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
 			if part and (not estate or key!="walls"): Village.finish(part,detail(),key in ["timber","trunk"])
@@ -244,8 +280,8 @@ void fragment(){
 	leaf_material.shader=leaves
 	leaf_material.set_shader_parameter("grain",detail())
 	var tier:=leaf_material
-	leaf_material.set_shader_parameter("breeze",offham or orchard or weald or chalk or estate)
-	for i in (0 if offham or painted or orchard or weald or chalk or estate else 3):
+	leaf_material.set_shader_parameter("breeze",offham or orchard or weald or chalk or estate or marsh)
+	for i in (0 if offham or painted or orchard or weald or chalk or estate or marsh else 3):
 		var loose:=ShaderMaterial.new()
 		loose.shader=leaves
 		loose.set_shader_parameter("grain",detail())
@@ -359,7 +395,10 @@ void fragment(){
 }
 """
 	var mat:=ShaderMaterial.new()
-	if orchard or weald or chalk or estate:
+	if marsh:
+		mat.shader=preload("res://game/art/paddock/marsh_sky.gdshader")
+		mat.set_shader_parameter("downs",preload("res://game/art/paddock/marsh.webp"))
+	elif orchard or weald or chalk or estate:
 		mat.shader=preload("res://game/art/paddock/winter.gdshader")
 		mat.set_shader_parameter("downs",preload("res://game/art/paddock/estate.webp") if estate else preload("res://game/art/paddock/chalk.webp") if chalk else preload("res://game/art/paddock/weald.webp") if weald else preload("res://game/art/paddock/orchard.webp"))
 	elif painted:
@@ -438,6 +477,19 @@ func golden_hour():
 		air.fog_light_color=Color("f3cc9e")
 		air.fog_density=.0031
 		air.background_color=Color("e8bc88")
+		dome.set_shader_parameter("to_sun",sun.global_basis.z)
+		return
+	if marsh:
+		sun.rotation_degrees=Vector3(-18,-132,0)
+		sun.light_color=Color("ffdb9c")
+		sun.light_energy=1.02
+		sun.shadow_opacity=.48
+		sun.shadow_blur=1.8
+		air.ambient_light_color=Color("c5d5e5")
+		air.ambient_light_energy=.76
+		air.fog_light_color=Color("c9c3ad")
+		air.fog_density=.0026
+		air.background_color=Color("65788e")
 		dome.set_shader_parameter("to_sun",sun.global_basis.z)
 		return
 	if painted:
