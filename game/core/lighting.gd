@@ -329,11 +329,11 @@ func golden_hour():
 	if chalk:
 		sun.rotation_degrees=Vector3(-42,123,0)
 		sun.light_color=Color("fff2d2")
-		sun.light_energy=1.00
+		sun.light_energy=.89
 		sun.shadow_opacity=.70
 		sun.shadow_blur=1.72
 		air.ambient_light_color=Color("c4d9ec")
-		air.ambient_light_energy=.51
+		air.ambient_light_energy=.46
 		air.fog_light_color=Color("e3ebdf")
 		air.fog_density=.0018
 		air.background_color=Color("b2d9ef")

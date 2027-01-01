@@ -313,8 +313,11 @@ func dress(actor:Node3D,id:String,quality:int,relief:=0,close:=false):
 	hair.set_shader_parameter("wide",clampf(sqrt(float(dog.count)/n),1.0,1.9))
 
 static var cache:={}
-static func rooted(mesh:Mesh)->ArrayMesh:
-	var key:=mesh.get_rid().get_id()
+# The extra wool UVs change attributes, not indices. Preserve imported
+# LOD streams on the Chalk sample so distant sheep needn't draw the
+# full 3070-triangle original for each wool and shadow pass.
+static func rooted(mesh:Mesh,preserve_lods:=false)->ArrayMesh:
+	var key:=str(mesh.get_rid().get_id())+":"+str(preserve_lods)
 	if cache.has(key): return cache[key]
 	var out:=ArrayMesh.new()
 	for i in mesh.get_surface_count():
@@ -331,7 +334,20 @@ static func rooted(mesh:Mesh)->ArrayMesh:
 		a[Mesh.ARRAY_TEX_UV2]=uv2
 		var flags:=0
 		if a[Mesh.ARRAY_BONES]!=null and a[Mesh.ARRAY_BONES].size()==points.size()*8: flags=Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
-		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a,[],{},flags)
+		var lods:Dictionary={}
+		if preserve_lods:
+			var source:Dictionary=RenderingServer.mesh_get_surface(mesh.get_rid(),i)
+			var stride:int=source.index_data.size()/maxi(1,source.index_count)
+			for lod in source.get("lods",[]):
+				var raw:PackedByteArray=lod.index_data
+				var indices:=PackedInt32Array()
+				if stride==2:
+					indices.resize(raw.size()/2)
+					for n in indices.size(): indices[n]=raw.decode_u16(n*2)
+				elif stride==4:
+					indices=raw.to_int32_array()
+				if not indices.is_empty(): lods[lod.edge_length]=indices
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a,[],lods,flags)
 		out.surface_set_material(i,mesh.surface_get_material(i))
 	cache[key]=out
 	return out
@@ -391,7 +407,7 @@ void fragment(){
 """
 # Loose curls over the nearest thing to a budget: small flocks get more.
 static var fleece:={}
-static func woolly(flock:Array,quality:int,relief:=0,painted:=false):
+static func woolly(flock:Array,quality:int,relief:=0,painted:=false,preserve_lods:=false):
 	var layers:=0 if quality==0 or flock.is_empty() else clampi(int([0,64,110][quality]*[1.0,.5,0.0][relief]/flock.size()),0,5)
 	if painted: layers=mini(1,layers)
 	for actor in flock:
@@ -404,7 +420,7 @@ static func woolly(flock:Array,quality:int,relief:=0,painted:=false):
 			if layers>0 and not part.has_meta("rooted"):
 				var kept:=[]
 				for i in part.mesh.get_surface_count(): kept.append(part.get_surface_override_material(i))
-				part.mesh=rooted(part.mesh)
+				part.mesh=rooted(part.mesh,preserve_lods)
 				for i in kept.size(): part.set_surface_override_material(i,kept[i])
 				part.set_meta("rooted",true)
 

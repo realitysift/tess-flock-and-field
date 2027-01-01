@@ -19,7 +19,7 @@ func dress_downs(world)->ShaderMaterial:
     # The full rotor remains north of the fence even at maximum extension.
     for part in world.batches.get("smock_mill",[]):
         var t:Transform3D=part[0]
-        t.basis=t.basis.scaled_local(Vector3.ONE*1.44)
+        t.basis=t.basis.scaled_local(Vector3.ONE*1.18)
         part[0]=t
     var material:=finish_cards(world,"DownlandThorns",false)
     material.set_shader_parameter("spring",false)
@@ -35,7 +35,7 @@ static func chalk_mask(world,level:Dictionary,area:Rect2)->Image:
             var fleck:float=world.noise.get_noise_2dv(p*12.)
             var folds:=sin(p.x*.21+sin(p.y*.17)*1.8)+.51*cos(p.y*.28+p.x*.09)
             c.r=clampf(.70*c.r+.26*smoothstep(-.7,.85,folds)+.06,0.,1.)
-            c.g=clampf(c.g*1.24+.06*smoothstep(.22,.68,fleck),0.,1.)
+            c.g=clampf(c.g*(.79+.21*smoothstep(-.43,.49,fleck)),0.,1.)
             image.set_pixel(x,y,c)
     return image
 

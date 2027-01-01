@@ -36,18 +36,33 @@ ring=lambda f, o, n=4: noise(40+f*np.cos(az),o+f*np.sin(az),n)
 sky=mix(A(.82,.91,.94),A(.37,.65,.86),step(-2,20,el)[:,None])
 sky=mix(sky,A(.21,.48,.77),step(19,49,el)[:,None])
 sky=np.broadcast_to(sky,(H,W,3)).copy()
-# Towers grow over the darker horizontal base. Use angular coordinates,
-# not the image seam; the high cloud tops remain broad at phone width.
+# Each cloud is a grouping of round, unequal lobes. Their aspect is
+# angular (the elevation and azimuth mapping share degrees), so they
+# read as cumulus rather than vertically smeared billows.
 xx=40+5.1*np.cos(angle); yy=30+5.1*np.sin(angle)
-bank=noise(xx+elev*1.2,yy-elev*2.2,5)
-tower=noise(xx*1.7+elev*5.1,yy*1.7+elev*4.3,5)
-height=7.+31.*step(.25,.76,bank)
-base=1.1+6.*step(.25,.71,bank)
-layer=step(base-2.,base+2.,el[:,None])*(1.-step(height-2.5,height+1.6,el[:,None]))
-shape=step(.39,.57,bank+.24*(tower-.5))*layer
-light=step(.32,.68,tower+.24*step(base,height,el[:,None]))
-cloud=mix(A(.65,.75,.84),A(1.,.99,.95),light)
-sky=mix(sky,cloud,shape*.99)
+rag=noise(38+np.cos(angle)*22+elev*20,29+np.sin(angle)*22-elev*31,4)
+deg=np.degrees(angle)
+for k in range(17):
+    center=-180+k*360/17+rng.uniform(-7,7)
+    extent=rng.uniform(10,16)
+    base=rng.uniform(2.2,6.1)
+    top=rng.uniform(13,27)
+    signed=(deg-center+180)%360-180
+    shape=np.zeros_like(angle); height=np.zeros_like(angle)
+    for b in range(10):
+        shift=rng.uniform(-.7,.7)*extent
+        rx=rng.uniform(3.0,6.8)
+        ry=rng.uniform(3.6,7.4)
+        peak=base+ry*.9 if b<6 else base+(top-base)*rng.uniform(.49,.89)
+        rad=np.sqrt(((signed-shift)/rx)**2+((el[:,None]-peak)/ry)**2)
+        lobe=1.-rad+.14*(rag-.5)
+        shape=np.maximum(shape,step(-.05,.12,lobe))
+        height=np.maximum(height,step(.0,.65,lobe)*step(base,top,el[:,None]))
+    bottom=step(base-1.8,base+1.5,el[:,None])
+    # Fine irregular edges, larger soft highlights and cool flat bases.
+    glow=step(.15,.79,height+.16*(rag-.5)+.30*step(base+2.,top,el[:,None]))
+    cloud=mix(A(.69,.78,.87),A(1.,.995,.96),glow)
+    sky=mix(sky,cloud,shape*bottom*.96)
 # Thin far stratus lifts the chalk horizon without a solid line.
 haze=step(.43,.69,noise(xx*2.3,yy*2.3,4))*np.exp(-((el[:,None]-4.)/3.)**2)
 sky=mix(sky,A(.94,.95,.91),haze*.63)

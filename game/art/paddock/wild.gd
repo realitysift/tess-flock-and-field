@@ -27,7 +27,7 @@ const MARSH=[Vector3(.148,.289,.153),Vector3(.404,.53,.219),Vector3(.30,.494,.19
 const MORNING=[Vector3(.20,.337,.178),Vector3(.47,.59,.256),Vector3(.40,.589,.236),Vector3(.79,.812,.393)]
 const SPRING=[Vector3(.185,.306,.148),Vector3(.418,.554,.232),Vector3(.394,.526,.206),Vector3(.795,.736,.363)]
 const VALLEY=[Vector3(.153,.285,.155),Vector3(.365,.530,.242),Vector3(.355,.505,.242),Vector3(.753,.746,.402)]
-const CHALK=[Vector3(.20,.33,.14),Vector3(.45,.59,.24),Vector3(.39,.57,.19),Vector3(.76,.82,.40)]
+const CHALK=[Vector3(.18,.30,.13),Vector3(.38,.50,.22),Vector3(.33,.48,.19),Vector3(.64,.73,.36)]
 const EVENING=[Vector3(.219,.374,.192),Vector3(.413,.573,.253),Vector3(.39,.625,.245),Vector3(.655,.825,.40)]
 var paddock:=false
 # Start of a worn track, its bend, and the position of the sunny gap.
@@ -64,14 +64,16 @@ uniform bool orchard=false;
 uniform bool valley=false;
 uniform bool chalk=false;
 varying vec2 sheet;
-void vertex(){
-	vec2 p=UV*4.;
-	sheet=p*vec2(.127,.151)+.19*sin(.47*p.yx+.17*p);
-}
+varying float cloud_light;
 float cloud_shadow(vec2 p){
 	vec2 q=p-vec2(.9,.35)*TIME*.9;
 	float c=sin(q.x*.052+sin(q.y*.035)*1.6)*cos(q.y*.047+q.x*.019);
 	return 1.-.18*smoothstep(-.12,.61,c);
+}
+void vertex(){
+	vec2 p=UV*4.;
+	sheet=p*vec2(.127,.151)+.19*sin(.47*p.yx+.17*p);
+	cloud_light=chalk?cloud_shadow(p):1.;
 }
 void fragment(){
 	vec2 pos=(UV*4.-mask_area.xy)/mask_area.zw;
@@ -103,10 +105,13 @@ void fragment(){
             float outside=smoothstep(.48,.76,border);
             // Keep the chalk seam baked into the old slopes; no new terrain.
             float exposed=smoothstep(-.035,.10,COLOR.r-COLOR.g)*smoothstep(.15,.48,COLOR.b)+smoothstep(.64,.88,COLOR.b);
-            vec3 fresh=mix(vec3(.27,.42,.20),vec3(.53,.65,.30),smoothstep(-.81,.71,crest+.42*(paint-.5)));
-            vec3 limestone=mix(vec3(.66,.69,.57),vec3(.94,.92,.80),smoothstep(.28,.81,paint));
+            vec3 fresh=mix(vec3(.23,.36,.17),vec3(.45,.56,.27),smoothstep(-.81,.71,crest+.42*(paint-.5)));
+            vec3 limestone=mix(vec3(.43,.46,.36),vec3(.69,.69,.57),smoothstep(.28,.81,paint));
             soil=mix(soil,limestone,smoothstep(.22,.81,mask.g)*(1.-smoothstep(.44,.50,border)));
-            soil=mix(soil,mix(fresh,limestone,clamp(exposed*.86,0.,1.)),outside*.90);
+            // Soft chalk scars interrupt the grassy faces of the old slopes.
+            float ridge=sin(p.x*.085+p.y*.16+1.9*sin(p.x*.11));
+            float dry=smoothstep(.72,.92,ridge)*smoothstep(.25,.73,paint)*.27;
+            soil=mix(soil,mix(fresh,limestone,clamp(exposed*.77+dry,0.,1.)),outside*.90);
             soil=mix(soil,vec3(.44,.56,.42),smoothstep(1.12,1.85,border)*.58);
         }
 
@@ -152,7 +157,7 @@ void fragment(){
 		soil=mix(soil*(1.-.34*rut),vec3(.92,.88,.93),.65*sheen);
 		mix_in*=1.-smoothstep(.09,.56,mask.g+.40*(paint-.52));
 	}
-	ALBEDO=mix(soil,pasture,mix_in)*texture(wash,UV2).rgb*(chalk?cloud_shadow(UV*4.):1.);
+	ALBEDO=mix(soil,pasture,mix_in)*texture(wash,UV2).rgb*cloud_light;
 	ROUGHNESS=1.;
 }
 """
@@ -211,6 +216,12 @@ varying float shade;
 varying float gleam;
 varying float seed;
 varying vec3 spot;
+varying float cloud_light;
+float cloud_shadow(vec2 p){
+	vec2 q=p-vec2(.9,.35)*TIME*.9;
+	float c=sin(q.x*.052+sin(q.y*.035)*1.6)*cos(q.y*.047+q.x*.019);
+	return 1.-.18*smoothstep(-.12,.61,c);
+}
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 void vertex(){
@@ -277,12 +288,8 @@ void vertex(){
 	v.y-=dot(bend,bend)*.55*up*grow*tall;
 	v+=vec3(at.x,textureLod(relief,(at-relief_area.xy+.5)/relief_area.zw,0.).r*inside,at.y);
 	spot=v;
+	cloud_light=chalk?cloud_shadow(at):1.;
 	VERTEX=(VIEW_MATRIX*vec4(v,1.)).xyz;
-}
-float cloud_shadow(vec2 p){
-	vec2 q=p-vec2(.9,.35)*TIME*.9;
-	float c=sin(q.x*.052+sin(q.y*.035)*1.6)*cos(q.y*.047+q.x*.019);
-	return 1.-.18*smoothstep(-.12,.61,c);
 }
 void fragment(){
 	vec3 turf=mix(turf_low,turf_high,sunny);
@@ -307,7 +314,7 @@ void fragment(){
 		if(far_) c=mix(base,c,.5);
 		if(paddock || spring) c=mix(c,mix(base,edge,.29+.08*gleam),merge_tips);
 	}
-	ALBEDO=c*(chalk?cloud_shadow(spot.xz):1.);
+	ALBEDO=c*cloud_light;
 	ROUGHNESS=1.;
 	vec3 look=normalize(spot-CAMERA_POSITION_WORLD);
 	float through=pow(max(dot(look,to_sun),0.),3.);

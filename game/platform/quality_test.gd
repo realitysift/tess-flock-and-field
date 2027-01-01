@@ -68,6 +68,10 @@ func run():
 			verify(material.get_shader_parameter("strokes") is Texture2D,"Weald painted strokes "+str(tier))
 			verify(material.get_shader_parameter("pasture_mask") is Texture2D,"Weald painted mask "+str(tier))
 			verify("sampler2D strokes : filter_linear_mipmap," in material.shader.code,"Weald stroke filtering "+str(tier))
+	var original_sheep:=preload("res://assets/sheep.glb").instantiate()
+	var original_mesh:Mesh=original_sheep.find_children("*","MeshInstance3D",true,false)[0].mesh
+	var imported_lods:Array=RenderingServer.mesh_get_surface(original_mesh.get_rid(),0).get("lods",[])
+	original_sheep.free()
 	game.jobs[12].unlocked=true
 	game.begin(12)
 	await process_frame
@@ -84,6 +88,10 @@ func run():
 			verify("sampler2D strokes : filter_linear_mipmap," in material.shader.code,"Chalk stroke filtering "+str(tier))
 		var mill:MultiMeshInstance3D=game.world.get_node("smock_mill")
 		verify(mill.material_override is ShaderMaterial and not mill.cast_shadow,"Chalk rotor and shadow "+str(tier))
+		if tier>0:
+			var sheep:Mesh=game.flock[0].find_children("*","MeshInstance3D",true,false)[0].mesh
+			var source:Dictionary=RenderingServer.mesh_get_surface(sheep.get_rid(),0)
+			verify(not imported_lods.is_empty() and source.get("lods",[])==imported_lods,"Chalk wool retains exact imported LOD indices "+str(tier))
 	game.jobs[15].unlocked=true
 	game.begin(15)
 	await process_frame
