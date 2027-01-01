@@ -25,6 +25,14 @@ const DOWNS=[Vector3(.19,.319,.176),Vector3(.447,.573,.229),Vector3(.388,.547,.2
 const MORNING=[Vector3(.20,.337,.178),Vector3(.47,.59,.256),Vector3(.40,.589,.236),Vector3(.79,.812,.393)]
 const EVENING=[Vector3(.219,.374,.192),Vector3(.413,.573,.253),Vector3(.39,.625,.245),Vector3(.655,.825,.40)]
 var paddock:=false
+# Start of a worn track, its bend, and the position of the sunny gap.
+const VERGES={
+	"meadow_gate":Vector3(-1.5,.27,1.1),
+	"hedge_bend":Vector3(-1.8,-.16,3.4),
+	"orchard_edge":Vector3(1.8,.09,4.6),
+	"long_meadow":Vector3(1.4,.23,2.2),
+}
+var verge:=false
 var sparse_field:=false
 var ground:ShaderMaterial
 var distance_:MultiMeshInstance3D
@@ -92,7 +100,7 @@ func paint_pasture(world):
 	mat.set_shader_parameter("strokes",preload("res://game/art/paddock/sweeps.webp"))
 	mat.set_shader_parameter("wash",old.detail_albedo)
 	mat.set_shader_parameter("winter",world.winter)
-	mat.set_shader_parameter("green",paddock)
+	mat.set_shader_parameter("green",paddock or verge)
 	mat.set_shader_parameter("humps",not world.mounds.is_empty())
 	for param in ["mask_area","pasture_mask","turf_low","turf_high"]:
 		mat.set_shader_parameter(param,ground.get_shader_parameter(param))
@@ -317,6 +325,27 @@ func green_study(world,area:Rect2)->Image:
 	world.air.fog_density=.0024
 	return stain
 
+# Paint the grass and earth together once at load. Broad pools of light
+# survive at phone size without brightening individual moving blade tips.
+func dress_verge(world,area:Rect2,curve:Vector3)->Image:
+	var stain:Image=world.village.stain.duplicate()
+	var spawn:Vector2=world.layout.spawn
+	for y in stain.get_height():
+		for x in stain.get_width():
+			var p:=area.position+area.size*(Vector2(x,y)+Vector2(.5,.5))/Vector2(stain.get_size())
+			var q:=p-spawn
+			var c:=stain.get_pixel(x,y)
+			var grain:float=world.noise.get_noise_2dv(p*12.)
+			var band:=sin(.37*q.y-.22*q.x+curve.z+.42*grain)+.44*cos(.46*q.x+.11*q.y)
+			c.r=clampf(.58*c.r+.53*smoothstep(-.65,.74,band)-.06,0.,1.)
+			var along:=-q.y
+			var centre:=curve.x+curve.y*along+.83*sin(along*.36+curve.z)+.28*grain
+			var fade:=smoothstep(-7.,-2.,along)*(1.-smoothstep(9.,21.,along))
+			var scuff:=1.-smoothstep(.14,.99,absf(q.x-centre)+.30*grain)
+			c.g=maxf(c.g,fade*scuff*(.74+.24*grain))
+			stain.set_pixel(x,y,c)
+	return stain
+
 func plant(world,quality:int):
 	name="Meadow"
 	physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -325,6 +354,7 @@ func plant(world,quality:int):
 	var sward:String=SWARDS.get(job,"") if evening else ""
 	paddock=job=="first_paddock" and evening
 	green=not sward.is_empty()
+	verge=green and VERGES.has(job)
 	multimesh=scatter(COUNT[2],TILE,false,5)
 	var s:=Shader.new()
 	s.code=CODE
@@ -349,6 +379,7 @@ func plant(world,quality:int):
 	if green:
 		tracks=Tracks.new()
 		if paddock: stain=green_study(world,mask)
+		elif verge: stain=dress_verge(world,mask,VERGES[job])
 		ground.set_shader_parameter("pressure",tracks.texture)
 		ground.set_shader_parameter("soft_tips",not paddock)
 		ground.set_shader_parameter("green",true)
@@ -374,7 +405,7 @@ func plant(world,quality:int):
 	thin.set_shader_parameter("tile",FAR)
 	distance_.material_override=thin
 	add_child(distance_)
-	if not world.winter and not sparse_field: flowers(world,green or not evening)
+	if not world.winter and (not sparse_field or verge): flowers(world,green or not evening)
 	tier(quality)
 
 # Threes and fives along the verges, a few loose drifts out in the open, and
@@ -382,16 +413,23 @@ func plant(world,quality:int):
 func flowers(world,open:=true):
 	var b:Rect2=world.bounds
 	var sites:=[]
-	for k in 26:
+	# Keep both foxglove banks outside the flock corridor. Offsets from
+	# the opening camera also leave a wide, clear gap down the track.
+	if verge:
+		var start:Vector2=world.layout.spawn
+		var side:=1. if VERGES[world.layout.job].x>0. else -1.
+		for offset in [Vector2(side*3.9,-2.3),Vector2(-side*4.8,-3.8),Vector2(-6.,-6.),Vector2(5.5,-5.),Vector2(-6.,-10.),Vector2(7.,-6.),Vector2(-7.,-14.),Vector2(11.,-9.),Vector2(-6.,-18.)]:
+			sites.append([start+offset,8 if sites.size()<3 else 6])
+	for k in (0 if verge else 26):
 		var t:=N.spread(k)
 		var inset:=1.0+1.9*N.spread(k,.31)
 		var p:Vector2=[Vector2(b.position.x+inset,lerpf(b.position.y,b.end.y,t)),Vector2(b.end.x-inset,lerpf(b.position.y,b.end.y,t)),Vector2(lerpf(b.position.x,b.end.x,t),b.end.y-inset)][k%3]
 		sites.append([p,5+k%4])
-	if green:
+	if paddock:
 		sites.push_front([Vector2(4.44,10.8),6])
 		sites.push_front([Vector2(-4.18,10.1),6])
 		for p in [Vector2(-9.5,3.2),Vector2(10.8,4.6),Vector2(-13.,-7.),Vector2(14.,-6.)]: sites.append([p,6])
-	elif open:
+	elif open and not verge:
 		for p in [Vector2(-5.4,10.6),Vector2(5.9,11.7),Vector2(-9.5,3.2),Vector2(10.8,4.6),Vector2(-13.,-7.),Vector2(14.,-6.)]: sites.append([p,7])
 	var beds:={"foxglove":[],"parsley":[]}
 	for k in sites.size():
@@ -400,6 +438,7 @@ func flowers(world,open:=true):
 			var p:Vector2=sites[k][0]+N.sunflower(i,.40,k*1.3)
 			if not b.grow(-.35).has_point(p) or world.village.sample(p).g>.2: continue
 			var size:float=.62+.42*N.spread(i,k*.23)
+			if verge: size*=1.17
 			beds[kind].append(Transform3D(Basis(Vector3.UP,i*2.4+k).scaled(Vector3.ONE*size),Vector3(p.x,world.ground_height(p),p.y)))
 	for kind in beds:
 		var mm:=MultiMesh.new()
