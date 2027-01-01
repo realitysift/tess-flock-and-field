@@ -27,7 +27,7 @@ const MARSH=[Vector3(.148,.289,.153),Vector3(.404,.53,.219),Vector3(.30,.494,.19
 const MORNING=[Vector3(.20,.337,.178),Vector3(.47,.59,.256),Vector3(.40,.589,.236),Vector3(.79,.812,.393)]
 const SPRING=[Vector3(.185,.306,.148),Vector3(.418,.554,.232),Vector3(.394,.526,.206),Vector3(.795,.736,.363)]
 const VALLEY=[Vector3(.153,.285,.155),Vector3(.365,.530,.242),Vector3(.355,.505,.242),Vector3(.753,.746,.402)]
-const ESTATE=[Vector3(.15,.29,.15),Vector3(.38,.50,.20),Vector3(.31,.45,.18),Vector3(.73,.69,.35)]
+const ESTATE=[Vector3(.19,.33,.17),Vector3(.41,.54,.23),Vector3(.35,.49,.21),Vector3(.73,.70,.36)]
 const CHALK=[Vector3(.18,.30,.13),Vector3(.38,.50,.22),Vector3(.33,.48,.19),Vector3(.64,.73,.36)]
 const EVENING=[Vector3(.219,.374,.192),Vector3(.413,.573,.253),Vector3(.39,.625,.245),Vector3(.655,.825,.40)]
 var paddock:=false
@@ -109,7 +109,13 @@ void fragment(){
             float bands=sin(p.x*.11+sin(p.y*.065)*1.8)*cos(p.y*.096-p.x*.032);
             float rows=sin(p.x*.49+p.y*.15+sin(p.y*.10)*1.5);
             vec3 lawn=mix(vec3(.17,.30,.14),vec3(.43,.49,.22),smoothstep(-.65,.75,bands+.45*(paint-.5)));
-            lawn*=1.+.12*rows*(1.-smoothstep(.35,1.6,fwidth(rows)));
+            lawn*=1.+.10*rows*(1.-smoothstep(.35,1.6,fwidth(rows)));
+            // Loose patches of coppice over the distant folds, with grassy
+            // gaps between the tree belts rather than a bare solid hill.
+            float grove=smoothstep(.22,.78,sin(p.x*.16+sin(p.y*.12)*1.5)*cos(p.y*.17+p.x*.069));
+            float foliage=sin(p.x*.73+sin(p.y*.42))*cos(p.y*.62+sin(p.x*.46));
+            vec3 copse=mix(vec3(.18,.27,.14),vec3(.36,.41,.21),smoothstep(-.40,.72,foliage+.42*(paint-.5)));
+            lawn=mix(lawn,copse,grove*smoothstep(.66,.91,border)*.72);
             soil=mix(soil,lawn,smoothstep(.49,.76,border));
             soil=mix(soil,vec3(.39,.46,.32),smoothstep(.99,1.82,border)*.62);
         }
@@ -267,7 +273,7 @@ void vertex(){
 	if(green && far_) reach=smoothstep(1.6,4.4,away+drift)*(1.-smoothstep(tile*.36,tile*.49,away));
 	else if(painted && far_) reach=smoothstep(3.,7.8,away+drift*2.)*(1.-smoothstep(tile*.36,tile*.49,away));
 	float grow=inside*reach*mix(.74,1.14,drift)*(1.-smoothstep(.10,.62,mask.g+.4*(fleck-.5)));
-	if(estate) grow*=mix(.63,1.18,smoothstep(.26,.76,mask.r+.19*(drift-.5)));
+	if(estate) grow*=mix(.78,1.12,smoothstep(.26,.76,mask.r+.19*(drift-.5)));
 	if(stubble) grow*=.63+.59*fleck+.19*drift;
 	// Never let a blade stand right against the lens.
 	float lens=distance(at,CAMERA_POSITION_WORLD.xz);

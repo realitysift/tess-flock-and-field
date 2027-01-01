@@ -66,6 +66,25 @@ func _tree(p:Vector3,scale_factor:float):
 			t.basis=t.basis.scaled(shape)
 			parts[i][0]=t
 
+# Modestly rounder hearts under the existing cutout cards, limited to
+# Estate. Maintain the old radius; no three-shell return.
+func _leaves(crown:bool,clipped:=false)->ArrayMesh:
+	if not estate: return super._leaves(crown,clipped)
+	var ball:=SphereMesh.new()
+	ball.radial_segments=10 if crown else 8 if clipped else 7
+	ball.rings=4 if crown else 3
+	var arrays:=ball.get_mesh_arrays()
+	var verts:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+	var shades:=PackedColorArray()
+	for i in verts.size():
+		var p:=verts[i]
+		var grain:=noise.get_noise_3dv(p*105.)
+		verts[i]=p*(1.+grain*.12)
+		shades.append(Color("a5ba92").lerp(Color.WHITE,clampf(.60+p.y+grain*.23,0.,1.)))
+	arrays[Mesh.ARRAY_VERTEX]=verts
+	arrays[Mesh.ARRAY_COLOR]=shades
+	return _compact_foliage(arrays)
+
 func leafy(on:bool):
 	if leaf_base: leaf_base.next_pass=leaf_loose if on else null
 
@@ -104,6 +123,7 @@ func _flush():
 	if estate: painted_leaves=EstateArt.new().dress_park(self)
 	super._flush()
 	if chalk: ChalkArt.dress_mill(self)
+	if estate: EstateArt.finish_manor(self,detail())
 	if weald:
 		# This woodland begins 22 metres beyond the fence. Painted contact
 		# shading carries its depth; distant crowns, trunks and exterior hedges need not be
@@ -122,7 +142,7 @@ func _flush():
 	if orchard or weald or estate:
 		for key in ["walls","roof","timber","trunk"]:
 			var part:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
-			if part: Village.finish(part,detail(),key in ["timber","trunk"])
+			if part and (not estate or key!="walls"): Village.finish(part,detail(),key in ["timber","trunk"])
 	if offham:
 		for key in ["masonry","courses","ragstone","outcrop","bale","timber","trunk","slates"]:
 			var part:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
@@ -395,10 +415,10 @@ func golden_hour():
 		sun.rotation_degrees=Vector3(-22,-48,0)
 		sun.light_color=Color("ffd49b")
 		sun.light_energy=1.00
-		sun.shadow_opacity=.76
-		sun.shadow_blur=1.70
+		sun.shadow_opacity=.62
+		sun.shadow_blur=1.85
 		air.ambient_light_color=Color("b7cce8")
-		air.ambient_light_energy=.50
+		air.ambient_light_energy=.60
 		air.fog_light_color=Color("f3d4aa")
 		air.fog_density=.0021
 		air.background_color=Color("bed9e6")

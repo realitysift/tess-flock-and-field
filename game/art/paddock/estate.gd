@@ -5,7 +5,7 @@ extends "res://game/art/paddock/orchard.gd"
 func dress_park(world)->ShaderMaterial:
     rng.seed=210601
     sprays.begin(Mesh.PRIMITIVE_TRIANGLES)
-    for kind in ["crown","hedge"]:
+    for kind in ["crown","hedge","bramble"]:
         for clump in world.batches.get(kind,[]):
             var t:Transform3D=clump[0]
             var size:=t.basis.get_scale()
@@ -17,15 +17,15 @@ func dress_park(world)->ShaderMaterial:
                 t.origin.y*=.54
                 t=t.scaled_local(Vector3(1.,.56,1.))
                 size=t.basis.get_scale()
-            clump[0]=t.scaled_local(Vector3(.91,.93,.91))
-            clump[1]=Color("355531").lerp(Color("7b853e"),rng.randf()*.71)
-            for i in (7 if kind=="crown" and exterior else 4):
+            clump[0]=t.scaled_local(Vector3(.87,.90,.87))
+            clump[1]=Color("47683a").lerp(Color("838c42"),rng.randf()*.67)
+            for i in (11 if kind=="crown" and exterior else 6 if exterior else 5):
                 var axis:=Vector3.RIGHT.rotated(Vector3.UP,i*N.GOLDEN_ANGLE+t.origin.x)
-                var radial:=.33 if exterior else .23
+                var radial:=.39 if exterior else .24
                 var root:=t.origin+Vector3(axis.x*size.x*radial,-size.y*.19+(i%3)*size.y*.11,axis.z*size.z*radial)
-                var rise:=Vector3.UP*size.y*.38+axis*size.x*(.11 if exterior else .035)
-                var tint:=Color(.40,.60,.29).lerp(Color(.78,.77,.37),rng.randf()*.68)
-                card(root,axis.cross(Vector3.UP)*size.x*(.58 if exterior else .36),rise,LEAF,tint,t.origin)
+                var rise:=Vector3.UP*size.y*.48+axis*size.x*(.13 if exterior else .035)
+                var tint:=Color(.47,.65,.33).lerp(Color(.81,.81,.43),rng.randf()*.57)
+                card(root,axis.cross(Vector3.UP)*size.x*(.65 if exterior else .36),rise,LEAF,tint,t.origin)
     var material:=finish_cards(world,"EstateOak",false)
     material.set_shader_parameter("spring",false)
     return material
@@ -43,7 +43,7 @@ static func estate_mask(world,level:Dictionary,area:Rect2)->Image:
     return image
 
 static func dress_manor(world,site:Vector3,start:Dictionary):
-    var brick:=Color("aa6144")
+    var brick:=Color("a65d45")
     var stone:=Color("e2c9a6")
     for key in ["walls","roof","timber"]:
         var pieces:Array=world.batches.get(key,[])
@@ -73,3 +73,44 @@ static func dress_manor(world,site:Vector3,start:Dictionary):
             if i==3 and y<2.: continue
             world._put("walls",site+Vector3(x,y-1.13,3.15),Vector3(1.63,.15,.24),stone)
             world._put("walls",site+Vector3(x,y+1.15,3.12),Vector3(1.62,.15,.20),stone)
+
+# Softly painted mortar/courses on existing boxes. Fade the fine grid at
+# distance, rather than introducing a shimmering screen-space outline.
+static func finish_manor(world,grain:Texture2D):
+    var walls:=world.get_node_or_null("walls") as MultiMeshInstance3D
+    if not walls: return
+    var material:=ShaderMaterial.new()
+    var shader:=Shader.new()
+    shader.code="""
+shader_type spatial;
+render_mode specular_disabled;
+uniform sampler2D pigment : repeat_enable, filter_linear_mipmap;
+varying vec3 world_pos;
+varying vec3 normal_w;
+void vertex(){
+    world_pos=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+    normal_w=normalize(MODEL_NORMAL_MATRIX*NORMAL);
+}
+void fragment(){
+    vec3 base=COLOR.rgb;
+    float brick=smoothstep(.10,.28,base.r-base.g)*smoothstep(.04,.15,base.r-base.b);
+    brick*=1.-smoothstep(.56,.78,base.g);
+    vec2 p=vec2(abs(normal_w.z)>.5?world_pos.x:world_pos.z,world_pos.y);
+    vec2 q=p/vec2(.62,.30);
+    q.x+=mod(floor(q.y),2.)*.5;
+    vec2 tile=fract(q);
+    float minedge=min(min(tile.x,1.-tile.x),min(tile.y,1.-tile.y));
+    float aa=max(fwidth(q.x),fwidth(q.y));
+    float mortar=(1.-smoothstep(.042,.042+aa,minedge))*(1.-smoothstep(.12,.55,aa));
+    float brush=texture(pigment,p*.29).r;
+    float mottling=texture(pigment,floor(q)*.095).r;
+    vec3 wash=base*mix(.79,1.12,brush);
+    vec3 red=wash*mix(.91,1.09,mottling);
+    red=mix(red,vec3(.64,.49,.36),mortar*.37);
+    ALBEDO=mix(wash,red,brick)*mix(.76,1.,smoothstep(0.,1.8,world_pos.y));
+    ROUGHNESS=1.;
+}
+"""
+    material.shader=shader
+    material.set_shader_parameter("pigment",grain)
+    walls.material_override=material
