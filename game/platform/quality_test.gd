@@ -52,9 +52,24 @@ func run():
 			var full:=int(ProjectSettings.get_setting_with_override("rendering/lights_and_shadows/directional_shadow/size"))
 			verify(game.world.atlas_size==(full if tier==2 else mini(1024,full)),mode+" shadow budget")
 		verify(game.sim.dog.p==pos and root.get_visible_rect()==bounds,mode+" field and canvas unchanged")
-	# Keep the original sampler check exercised on a non-painted field too.
+	# Weald was the non-painted sample; it now has the painted shared sward.
+	# Keep this fixture and verify its new shader at all tiers, then still
+	# require the former fixed sampler contract on untouched North Downs.
 	game.jobs[11].unlocked=true
 	game.begin(11)
+	await process_frame
+	for tier in [0,2,1]:
+		game.profile.settings.quality=["low","balanced","high"][tier]
+		game.quality()
+		await process_frame
+		var material:Material=game.world.get_node("Pasture").material_override
+		verify(game.world.weald and material is ShaderMaterial,"Weald painted sampler "+str(tier))
+		if material is ShaderMaterial:
+			verify(material.get_shader_parameter("strokes") is Texture2D,"Weald painted strokes "+str(tier))
+			verify(material.get_shader_parameter("pasture_mask") is Texture2D,"Weald painted mask "+str(tier))
+			verify("sampler2D strokes : filter_linear_mipmap," in material.shader.code,"Weald stroke filtering "+str(tier))
+	game.jobs[12].unlocked=true
+	game.begin(12)
 	await process_frame
 	for tier in [0,2,1]:
 		game.profile.settings.quality=["low","balanced","high"][tier]

@@ -7,6 +7,13 @@ var dome:ShaderMaterial
 var leaf_base:ShaderMaterial
 var leaf_loose:Material
 var bramble_core:ShaderMaterial
+var valley_spawn:Vector2
+const WealdArt=preload("res://game/art/paddock/weald.gd")
+
+func build(level:Dictionary):
+	var p:Array=level.get("dog",{}).get("p",[0.,0.])
+	valley_spawn=Vector2(p[0],p[1])
+	super.build(level)
 
 func leafy(on:bool):
 	if leaf_base: leaf_base.next_pass=leaf_loose if on else null
@@ -39,6 +46,9 @@ func detail()->ImageTexture:
 
 # Keep the existing batches, geometry, shadow costs and draw count.
 func _flush():
+	if weald:
+		painted_leaves=WealdArt.new().dress_valley(self,valley_spawn)
+		WealdArt.dress_brook(self)
 	super._flush()
 	if painted:
 		var rails:=ShaderMaterial.new()
@@ -48,7 +58,7 @@ func _flush():
 		for key in ["post","rail"]:
 			var wood:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
 			if wood: wood.material_override=rails
-	if orchard:
+	if orchard or weald:
 		for key in ["walls","roof","timber","trunk"]:
 			var part:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
 			if part: Village.finish(part,detail(),key in ["timber","trunk"])
@@ -137,8 +147,8 @@ void fragment(){
 	leaf_material.shader=leaves
 	leaf_material.set_shader_parameter("grain",detail())
 	var tier:=leaf_material
-	leaf_material.set_shader_parameter("breeze",offham or orchard)
-	for i in (0 if offham or painted or orchard else 3):
+	leaf_material.set_shader_parameter("breeze",offham or orchard or weald)
+	for i in (0 if offham or painted or orchard or weald else 3):
 		var loose:=ShaderMaterial.new()
 		loose.shader=leaves
 		loose.set_shader_parameter("grain",detail())
@@ -252,9 +262,9 @@ void fragment(){
 }
 """
 	var mat:=ShaderMaterial.new()
-	if orchard:
+	if orchard or weald:
 		mat.shader=preload("res://game/art/paddock/winter.gdshader")
-		mat.set_shader_parameter("downs",preload("res://game/art/paddock/orchard.webp"))
+		mat.set_shader_parameter("downs",preload("res://game/art/paddock/weald.webp") if weald else preload("res://game/art/paddock/orchard.webp"))
 	elif painted:
 		mat.shader=load("res://game/art/paddock/winter.gdshader" if winter or wild else "res://game/art/paddock/downs.gdshader")
 		mat.set_shader_parameter("downs",load("res://game/art/paddock/winter.webp" if winter else "res://game/art/paddock/dawn.webp" if wild else "res://game/art/paddock/downs.webp"))
@@ -291,6 +301,19 @@ func golden_hour():
 		air.ambient_light_energy=.49
 		air.fog_light_color=Color("f3d6aa")
 		air.fog_density=.0018
+		dome.set_shader_parameter("to_sun",sun.global_basis.z)
+		return
+	if weald:
+		# Low sun across a wooded hollow; distant mist, not a veil over the flock.
+		sun.rotation_degrees=Vector3(-26,123,0)
+		sun.light_color=Color("ffe1aa")
+		sun.light_energy=1.02
+		sun.shadow_opacity=.75
+		sun.shadow_blur=1.65
+		air.ambient_light_color=Color("bcd5ec")
+		air.ambient_light_energy=.49
+		air.fog_light_color=Color("e8dfc2")
+		air.fog_density=.0028
 		dome.set_shader_parameter("to_sun",sun.global_basis.z)
 		return
 	if painted:

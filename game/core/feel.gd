@@ -63,7 +63,7 @@ func setup(owner_game):
 	physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
 	fur=preload("res://game/art/fur.gd").new()
 	# Use the scenery choice, including the two holes that borrow Village Farm.
-	var middling:bool=(game.world.painted or game.world.orchard) and not game.world.wild
+	var middling:bool=(game.world.painted or game.world.orchard or game.world.weald) and not game.world.wild
 	meadow=preload("res://game/art/paddock/wild.gd").new() if game.world.wild or middling else preload("res://game/art/meadow.gd").new()
 	if middling:
 		meadow.evening=true

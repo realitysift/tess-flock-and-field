@@ -46,6 +46,16 @@ jobs:
           "$GODOT" --headless -s tools/art/orchard_sward_check.gd -- --test-profile 2>&1 | tee sward.log
           grep -F 'ORCHARD SWARD failures 0' sward.log
           ! grep -E 'SCRIPT ERROR|^FAIL ' sward.log
+      - name: Weald sward and landmark clearance contract
+        if: matrix.level == 'valley_gathering'
+        run: |
+          set -euo pipefail
+          "$GODOT" --headless -s tools/art/weald_sward_check.gd -- --test-profile 2>&1 | tee sward.log
+          grep -F 'WEALD SWARD failures 0' sward.log
+          ! grep -E 'SCRIPT ERROR|^FAIL ' sward.log
+          "$GODOT" --headless --fixed-fps 60 -s game/platform/quality_test.gd -- --test-profile 2>&1 | tee quality.log
+          grep -F 'QUALITY failures 0' quality.log
+          ! grep -E 'SCRIPT ERROR|^FAIL ' quality.log
       - name: Record eight seconds from the same recorded route
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
