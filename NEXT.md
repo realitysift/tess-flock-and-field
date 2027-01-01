@@ -30,8 +30,8 @@ Jay's aim: **the whole game looks as good as First Paddock.** This replaces the 
 
 | Job | Place and mood | State |
 |---|---|---|
-| A1 | **Farm 3, Faversham Orchard.** Apple orchard in late blossom, low golden morning, petals on the wind, a proper old packing barn | **BUILT, Claude review** — `sample/farms` `2aa44c9`; matched films complete; latest preview building |
-| A2 | Finish farm 3, levels 7 to 9 | After A1 review: deeper shared sward, worn lanes/footprints, confirm blossom, all three jobs from four views, orchard camera sightline |
+| A1 | **Farm 3, Faversham Orchard.** Apple orchard in late blossom, low golden morning, petals on the wind, a proper old packing barn | **Claude, 11:40: right foundation, keep and build on it. Not there yet.** The painted hills give it depth at last, the jagged leaf edges are gone, and it draws about 40% less. But it came out **grey and dim, not golden**: shrink it to 320 px and the old version looks brighter |
+| A2 | Finish farm 3, levels 7 to 9 | **READY for the 12:00 run.** Put it beside First Paddock at 320 px and match that warmth. In this order: **1. Light.** Low gold sun, bright tips on the grass, clear light and shade across the field, blue in the sky. **2. Ground.** The shared green sward, a worn lane, footprints and flowers, as in First Paddock. Now it is one flat dull green. **3. Trees.** Each one stands in a brown dish with a raised rim, like a plant pot: lose the rim and let grass meet the soil. Blossom should be white and pale pink. It reads orange now, and so does the hedge. Hide the dark faceted green showing on top. **4. The barn** is still the old grey shape in the distance: warm boards, a red or tiled roof. Also a jump at frame 56 of Orchard Sweep that the old build doesn't have (5.5 against 4.0): see what moves there |
 | B1, B2 | **Farm 4, Weald Valley.** Deep wooded valley, mist in the low ground, a stream with real banks | After A2 |
 | C1, C2 | **Farm 5, North Downs Chalk.** Big open sky, chalk paths, short windy turf, the windmill turning | After B2 |
 | D1, D2 | **Farm 6, Kent Downs Estate.** Old parkland, warm brick house, tall avenue trees, late summer gold | After C2 |
