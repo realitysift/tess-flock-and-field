@@ -64,8 +64,12 @@ func _initialize():
 	for i in 50: sim.step(Vector2.UP,true)
 	check(sim.dog.p.y<-11,"real opening passable")
 	sim=fresh()
+	# A sheep well past her own presence runs, and one past the ring does not.
 	sim.dog.p=Vector2(0,15)
+	sim.sheep[0].p=sim.dog.p+Vector2.UP*(Flock.BARK_RANGE+.5)
+	sim.sheep[1].p=sim.dog.p+Vector2.UP*(Flock.BARK_RANGE-1.5)
 	sim.step(Vector2.ZERO,false,false,true)
+	check(sim.sheep[1].heard>0 and sim.sheep[1].hurry>.9,"bark reaches far sheep")
 	check(sim.action=="bark" and sim.sheep[0].impulse==Vector2.ZERO,"bark range")
 	sim.step(Vector2.ZERO,false,false,true)
 	check(sim.action_id==1,"bark cooldown")

@@ -184,7 +184,7 @@ func short_tip(job:String,lesson:Dictionary)->String:
 		"focus": return "Hold Focus for tight turns."
 		"approach":
 			if lesson.id=="approach": return "Run at the sheep!"
-		"bark": return "Bark! They all run."
+		"bark": return "Bark! They run from Tess."
 		"leap": return "Sprint over a hump!"
 		"thump": return "Land next to the sheep!"
 		"nip": return "Nip a slow one to make it bolt."

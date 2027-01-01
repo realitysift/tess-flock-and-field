@@ -26,6 +26,7 @@ var last_action:=-1
 var last_landing:=0
 var penned:=0
 var hops:={}
+var startles:={}
 var curtain:ColorRect
 var landing:Transform3D
 var last_light:Color
@@ -137,7 +138,8 @@ void fragment(){
 	// A single soft front, fading well before it reaches the distance.
 	float wave=1.-smoothstep(.0,.054,abs(r-age));
 	ALBEDO=tint;
-	ALPHA=wave*strength*(1.-smoothstep(.0,.96,age));
+	// Hold to the edge: where it stops is exactly how far the bark reaches.
+	ALPHA=wave*strength*(1.-smoothstep(.70,.96,age));
 }
 """
 	ring_mat=ShaderMaterial.new()
@@ -303,17 +305,20 @@ func tick():
 		if sim.action=="bark":
 			var reach:float=sim.BARK_RANGE*sim.traits.bark
 			var heard:=false
-			for sheep in sim.sheep:
-				if dog.p.distance_squared_to(sheep.p)<reach*reach and sim.unobstructed(dog.p,sheep.p):
-					heard=true
-					break
-			ring_mat.set_shader_parameter("strength",.27 if heard else .13)
+			for i in sim.sheep.size():
+				var sheep=sim.sheep[i]
+				if sheep.in_pen or sheep.heard<=0: continue
+				heard=true
+				# Each one jumps as the ring passes under it.
+				startles[i]=sim.ticks+int(dog.p.distance_to(sheep.p)/reach*36.)
+			ring_mat.set_shader_parameter("strength",.62 if heard else .13)
 			var radius:=reach if heard else 1.55
 			ring.position=hero+Vector3.UP*.12
 			ring.scale=Vector3(radius,1,radius)
 			ring_age=0.0
 			buzz(28)
 		elif sim.action=="nip": buzz(16)
+	startle(sim)
 	if sim.landed!=last_landing:
 		last_landing=sim.landed
 		ring_mat.set_shader_parameter("strength",.46)
@@ -376,6 +381,18 @@ func tick():
 		start_finish()
 	if thrill!=null: thrill.tick()
 	view()
+
+# A bark has to be seen to work, so every sheep that heard it starts.
+# Offset just the drawn actor, never the sheep.
+func startle(sim):
+	for i in startles.keys():
+		var t:float=(sim.ticks-startles[i])/17.
+		if t<0.: continue
+		if t>=1.:
+			startles.erase(i)
+			continue
+		if t==0.: kick(game.flock[i].position,Vector3.UP*1.1,8)
+		game.flock[i].position.y+=.48*4.*t*(1.-t)
 
 # grid() records who was penned before this step, score() who is in now.
 # Offset just the actor after paint(), never the sheep or its physical jump.

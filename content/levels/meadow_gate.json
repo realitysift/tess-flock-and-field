@@ -273,7 +273,7 @@
     },
     {
       "id": "bark",
-      "text": "Bark and every sheep nearby runs. Bark as often as you like.",
+      "text": "Bark from behind. Every sheep the ring touches runs away from your dog.",
       "trigger": "bark"
     },
     {

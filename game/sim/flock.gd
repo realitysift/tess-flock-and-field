@@ -6,7 +6,10 @@ const EWE := 0.40
 const CELL := 5.0
 const WOOL_CORE := 0.875
 const CONTACT_RANGE := 1.36
-const BARK_RANGE := 7.5
+# Her presence alone moves sheep inside about 7 m. A bark has to reach well past
+# that, or pressing it changes nothing a player can see.
+const BARK_RANGE := 15.0
+const BARK_TICKS := 80
 const NIP_RANGE := 1.70
 # Chase, bark or nip and the flock runs. Walk quietly and it still walks.
 # A bark carries for a couple of seconds, so timing beats hammering it.
@@ -27,6 +30,7 @@ class Animal:
 	var alert := 0.0
 	var hurry := 0.0
 	var impulse := Vector2.ZERO
+	var heard := 0
 	var trait_scale := 1.0
 	var regroup := Vector2.ZERO
 	var scan_tick := 0
@@ -428,9 +432,11 @@ func actions(bark:bool,nip:bool):
 		bark_wait=48
 		for s in sheep:
 			var to:=s.p-dog.p
-			if to.length()<BARK_RANGE*traits.bark and unobstructed(dog.p,s.p):
-				s.impulse+=to.normalized()*(1.0-to.length()/(BARK_RANGE*traits.bark))*3.0
+			var reach:float=BARK_RANGE*traits.bark
+			if to.length()<reach and unobstructed(dog.p,s.p):
+				s.impulse+=to.normalized()*lerpf(3.0,1.2,to.length()/reach)
 				s.hurry=1.0
+				s.heard=0 if s.in_pen else BARK_TICKS
 	elif nip and not nip_wait:
 		var s:=nip_target()
 		if s!=null:
@@ -572,6 +578,10 @@ func steer(s:Animal,focus:bool):
 	var pressure:=0.0
 	if distance<radius and unobstructed(s.p,dog.p):
 		pressure=(1.0-distance/radius)*(0.7 if focus else 1.0)*(1.0+approach*0.15)
+	# They keep running from a bark for a moment, even too far off to fear her.
+	if s.heard>0:
+		pressure=maxf(pressure,.42*s.heard/BARK_TICKS)
+		s.heard-=1
 	s.alert=move_toward(s.alert,minf(1,pressure+s.impulse.length()*0.35),DT*(2.0 if pressure>s.alert else 0.52))
 	if dog.speed>CHASE_AT and pressure>.04 and approach>1.5: s.hurry=move_toward(s.hurry,1.0,DT*3.0)
 	else: s.hurry=move_toward(s.hurry,0.0,DT*(1.6 if s.in_pen else .42))
