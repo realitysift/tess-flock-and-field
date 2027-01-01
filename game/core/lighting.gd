@@ -83,6 +83,11 @@ void vertex(){
 		hide*=smoothstep(-1.2,-.2,t*length(sight)+wide)*(1.-smoothstep(.90,1.02,t));
 		hide*=1.-smoothstep(.07,.63,line-o.y-.5*size_.y);
 		hide*=smoothstep(-.75,-.20,line-o.y+.5*size_.y);
+		// A low bush can miss the centre ray yet fill a bottom corner.
+		// Clear its nearest edge as a whole before the lens reaches it.
+		float edge=distance(o.xz,lens.xz)-wide;
+		float low=1.-smoothstep(1.6,3.,abs(lens.y-o.y)-.5*size_.y);
+		hide=max(hide,low*(1.-smoothstep(.65,2.1,edge)));
 		// Loose leaves would hang in front of the lens as large discs.
 		if(shell>0.) hide=step(.02,hide);
 		VERTEX=mix(VERTEX,vec3(0.,-.5,0.),hide);

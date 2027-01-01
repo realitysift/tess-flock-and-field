@@ -21,6 +21,8 @@ void vertex() {
 		float hide = (1. - smoothstep(.82, 1.65, side)) * (1. - smoothstep(1.32, 2.32, mix(lens.y, seat.y, t)));
 		// Keep the flowers on the far side of the dog, as the hedge core does.
 		hide *= 1. - smoothstep(.90, 1.02, along);
+		// Fold the painted shoots with their clump, including side views.
+		hide = max(hide, 1. - smoothstep(1.35, 2.75, distance(root, lens.xz)));
 		VERTEX.y = mix(VERTEX.y, -.15, hide);
 	}
 	crown_normal = (MODELVIEW_MATRIX * vec4(NORMAL, 0.)).xyz;

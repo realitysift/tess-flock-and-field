@@ -221,14 +221,14 @@ void fragment(){
 		c*=mix(.84,1.,smoothstep(.0,.48,up));
 		// Keep broad patches of light but compress the dark-to-bright
 		// change within each blade as it crosses a phone pixel.
-		if(soft_tips) c=mix(mix(base,edge,.24),c,.39);
+		if(soft_tips) c=mix(mix(base,edge,.24),c,stubble?.24:.39);
 		if(far_) c=mix(base,c,.5);
 	}
 	ALBEDO=c;
 	ROUGHNESS=1.;
 	vec3 look=normalize(spot-CAMERA_POSITION_WORLD);
 	float through=pow(max(dot(look,to_sun),0.),3.);
-	EMISSION=(green?vec3(.60,.78,.42):vec3(.95,.86,.55))*up*up*(.045+.20*through)*(far_?.5:1.)*(soft_tips?.42:1.);
+	EMISSION=(green?vec3(.60,.78,.42):vec3(.95,.86,.55))*up*up*(.045+.20*through)*(far_?.5:1.)*(stubble?.24:soft_tips?.42:1.);
 	NORMAL=normalize((VIEW_MATRIX*vec4(0.,1.,0.,0.)).xyz);
 }
 """
