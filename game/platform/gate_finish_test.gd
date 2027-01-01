@@ -20,7 +20,8 @@ func run():
 	game._physics_process(1./60)
 	verify(game.feel.ring_mat.get_shader_parameter("strength")>quiet and game.feel.ring.scale.x==game.sim.BARK_RANGE,"nearby flock gets a readable response")
 	touch(7,PAD,false)
-	for skip in [false,true]:
+	for skip_at in [-1,0,18]:
+		var skip:bool=skip_at>=0
 		game.begin(0)
 		for i in 4: await process_frame
 		touch(7,PAD,true)
@@ -43,15 +44,28 @@ func run():
 		verify(game.sim.won and game.countdown>0 and game.screen=="active","release leaves the win in view")
 		if not game.sim.won: quit(1); return
 		var best:Dictionary=game.profile.best.duplicate()
+		var seat:Vector3=game.hero.position
+		var light:float=game.world.sun.light_energy
+		var tint:Color=game.world.sun.light_color
+		var tick:int=game.sim.ticks
+		if skip_at!=0:
+			for i in 18: game._physics_process(1./60)
+			verify(game.hero.position.y>seat.y+.26 and game.hero.gesture.current=="bark","leap and bark on the same beat")
+			verify(game.world.sun.light_energy>light and game.world.sun.light_color.b<tint.b,"a warmer win")
+			verify(game.sim.ticks==tick and game.sim.dog.p==Vector2(seat.x,seat.z),"presentation leaves drive unchanged")
 		if skip:
 			var spot:Vector2=game.hud.bark.get_global_rect().get_center()
 			touch(8,spot,true)
 			touch(8,spot,false)
 		else:
-			for i in 65: game._physics_process(1./60)
+			for i in 18: game._physics_process(1./60)
+			verify(game.hero.position.is_equal_approx(seat),"lands before the cut")
+			for i in 29: game._physics_process(1./60)
 			verify(game.screen=="active" and game.feel.curtain.modulate.a>.99,"camera cut fully covered")
 			game._physics_process(1./60)
 		verify(game.screen=="results" and game.countdown==0 and not game.bark,"results without leaked input, skip "+str(skip))
+		verify(game.world.sun.light_color.is_equal_approx(tint) and is_equal_approx(game.world.sun.light_energy,light),"results restore the original light")
+		verify(not game.hero.gesture.clip and game.hero.player.speed_scale==1.,"no held bark or speed change")
 		verify(best.has("first_paddock") and best==game.profile.best,"reward recorded before transition")
 	# Let the queued result bells finish before shutting down the audio bus.
 	await create_timer(1.).timeout

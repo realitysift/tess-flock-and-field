@@ -27,6 +27,9 @@ var last_landing:=0
 var penned:=0
 var hops:={}
 var curtain:ColorRect
+var landing:Transform3D
+var last_light:Color
+var last_energy:float
 var streak:=0
 var streak_tick:=-999
 var bells:Array[AudioStreamPlayer]=[]
@@ -396,7 +399,14 @@ func gate_feedback(sim,count:int):
 # The last hop and settling second flow into the 66-tick victory pose.
 # Cross the camera cut under a short warm fade, above both HUD layers.
 func start_finish():
-	# A final scatter at Tess's feet keeps moving as the HUD recedes.
+	# Compress the 64-frame paw tuck into the airborne beat before the fade.
+	# The simulation has already awarded the win. Only the actor moves.
+	landing=game.hero.transform
+	last_light=game.world.sun.light_color
+	last_energy=game.world.sun.light_energy
+	game.hero.player.speed_scale=game.hero.player.get_animation("celebrate").length/.6
+	game.hero.player.queue("idle")
+	game.hero.gesture.tuck=0.
 	kick(game.hero.position,Vector3.UP*1.9,24,true)
 	game.stick.visible=false
 	game.guide.visible=false
@@ -412,12 +422,35 @@ func start_finish():
 	set_process_input(true)
 
 func finish_tick(left:int):
+	var beat:=66-left
+	if beat<=36:
+		# Lift the nose on takeoff and reach down with the front feet to land.
+		var t:=clampf((beat-3.)/33.,0.,1.)
+		var lift:=4.*t*(1.-t)
+		var pose:=landing
+		pose.origin.y+=.29*lift
+		pose.basis=landing.basis*Basis(Vector3.RIGHT,.24*sin(TAU*t)*lift)
+		game.hero.transform=pose
+		if beat==6: game.hero.gesture.start(game.hero.player,"bark")
+		if beat==11: game.sound.cue("bark",{"gain":.65})
+		if beat==36:
+			game.hero.player.speed_scale=1.
+			kick(landing.origin,Vector3.UP*.55,10,true)
+	game.hero.gesture.tick()
+	var gold:=smoothstep(0.,21.,beat)*smoothstep(0.,29.,left)
+	game.world.sun.light_color=last_light.lerp(Color("ffbd75"),gold*.43)
+	game.world.sun.light_energy=last_energy*(1.+gold*.16)
 	advance_turf(1./60.)
 	game.hud.root.modulate.a=smoothstep(43.,66.,float(left))
 	curtain.modulate.a=1.-smoothstep(1.,26.,float(left))
 
 func reveal(skipped:bool):
 	set_process_input(false)
+	game.hero.transform=landing
+	game.hero.player.speed_scale=1.
+	game.hero.gesture.start(game.hero.player,"")
+	game.world.sun.light_color=last_light
+	game.world.sun.light_energy=last_energy
 	game.hud.root.modulate.a=1.
 	if not skipped:
 		var fade:=curtain.create_tween()
