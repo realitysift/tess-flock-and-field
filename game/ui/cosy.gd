@@ -490,12 +490,17 @@ func homecoming():
 	if snapshot.get("can_practice",false): choice(row,"Practice this job",func(): _send("practice"))
 	choice(v,"Main menu",func(): _send("title"))
 
+var count_pop:Tween
 func cheer():
 	if not is_instance_valid(count_label): return
+	if count_pop: count_pop.kill()
+	# Keep both horizontal edges inside the space reserved by the HBox.
 	count_label.pivot_offset=count_label.size*.5
-	var t:=count_label.create_tween()
-	t.tween_property(count_label,"scale",Vector2.ONE*1.22,.08)
-	t.tween_property(count_label,"scale",Vector2.ONE,.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	count_pop=count_label.create_tween()
+	count_pop.tween_property(count_label,"scale:y",1.15,.075)
+	count_pop.parallel().tween_property(count_label,"self_modulate",Color(1.,1.18,1.48),.075)
+	count_pop.tween_property(count_label,"scale:y",1.,.21).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	count_pop.parallel().tween_property(count_label,"self_modulate",Color.WHITE,.21)
 
 # A cheer across the middle of the field when a run of sheep goes in.
 var praise_label:Label
