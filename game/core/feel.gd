@@ -307,7 +307,7 @@ func tick():
 			var heard:=false
 			for i in sim.sheep.size():
 				var sheep=sim.sheep[i]
-				if sheep.in_pen or sheep.heard<=0: continue
+				if sheep.in_pen or sheep.answered!=sim.action_id: continue
 				heard=true
 				# Each one jumps as the ring passes under it.
 				startles[i]=sim.ticks+int(dog.p.distance_to(sheep.p)/reach*36.)

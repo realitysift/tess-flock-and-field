@@ -31,6 +31,8 @@ class Animal:
 	var hurry := 0.0
 	var impulse := Vector2.ZERO
 	var heard := 0
+	# The action number of the last bark this one heard.
+	var answered := -1
 	var trait_scale := 1.0
 	var regroup := Vector2.ZERO
 	var scan_tick := 0
@@ -437,6 +439,7 @@ func actions(bark:bool,nip:bool):
 				s.impulse+=to.normalized()*lerpf(3.0,1.2,to.length()/reach)
 				s.hurry=1.0
 				s.heard=0 if s.in_pen else BARK_TICKS
+				s.answered=action_id+1
 	elif nip and not nip_wait:
 		var s:=nip_target()
 		if s!=null:

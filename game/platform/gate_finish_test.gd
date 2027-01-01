@@ -9,10 +9,28 @@ func run():
 	root.add_child(game)
 	game.set_physics_process(false)
 	game.begin(0)
+	# The bark carries 15 m, so place the flock instead of trusting the spawn.
+	var tess:Vector2=game.sim.dog.p
+	for i in game.sim.sheep.size(): game.sim.sheep[i].p=tess+Vector2(40,-7+2*i)
 	game.command("bark")
 	game._physics_process(1./60)
 	var quiet:float=game.feel.ring_mat.get_shader_parameter("strength")
 	verify(quiet<.2 and game.feel.ring.scale.x<2.,"empty bark stays close to Tess")
+	# One hears it and runs out of range. The next bark reaches nobody, and
+	# must not borrow the answer to the last one.
+	game.begin(0)
+	tess=game.sim.dog.p
+	for i in game.sim.sheep.size(): game.sim.sheep[i].p=tess+(Vector2(0,-14) if i==0 else Vector2(40,-7+2*i))
+	game.command("bark")
+	game._physics_process(1./60)
+	verify(game.feel.ring.scale.x==game.sim.BARK_RANGE and game.feel.startles.size()==1,"one sheep at 14 m answers")
+	for i in 48: game._physics_process(1./60)
+	game.sim.sheep[0].p=tess+Vector2(0,-17)
+	verify(game.sim.sheep[0].heard>0,"still running from the first bark")
+	game.command("bark")
+	game._physics_process(1./60)
+	verify(game.sim.action=="bark" and game.feel.ring.scale.x<2.,"a second bark nobody hears stays small")
+	game.begin(0)
 	touch(7,PAD,true)
 	drag(7,PAD+Vector2.UP*84,Vector2.UP*84)
 	for i in 60: game._physics_process(1./60)
