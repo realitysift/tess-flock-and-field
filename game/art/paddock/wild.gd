@@ -27,7 +27,7 @@ const MARSH=[Vector3(.148,.289,.153),Vector3(.404,.53,.219),Vector3(.30,.494,.19
 const MORNING=[Vector3(.20,.337,.178),Vector3(.47,.59,.256),Vector3(.40,.589,.236),Vector3(.79,.812,.393)]
 const SPRING=[Vector3(.185,.306,.148),Vector3(.418,.554,.232),Vector3(.394,.526,.206),Vector3(.795,.736,.363)]
 const VALLEY=[Vector3(.153,.285,.155),Vector3(.365,.530,.242),Vector3(.355,.505,.242),Vector3(.753,.746,.402)]
-const ESTATE=[Vector3(.19,.33,.17),Vector3(.41,.54,.23),Vector3(.35,.49,.21),Vector3(.73,.70,.36)]
+const ESTATE=[Vector3(.23,.38,.19),Vector3(.46,.56,.24),Vector3(.39,.53,.23),Vector3(.79,.70,.34)]
 const CHALK=[Vector3(.18,.30,.13),Vector3(.38,.50,.22),Vector3(.33,.48,.19),Vector3(.64,.73,.36)]
 const EVENING=[Vector3(.219,.374,.192),Vector3(.413,.573,.253),Vector3(.39,.625,.245),Vector3(.655,.825,.40)]
 var paddock:=false
@@ -105,6 +105,7 @@ void fragment(){
 		soil=mix(soil,vec3(.425,.335,.228)*(.66+.63*paint),smoothstep(.1,.99,mask.g));
 		if(orchard || valley) soil=mix(soil,vec3(.38,.326,.193)*(.62+.69*paint),smoothstep(.25,.91,mask.g));
         if(estate){
+            soil=mix(soil,vec3(.30,.31,.17)*(.66+.63*paint),smoothstep(.20,.88,mask.g));
             vec2 p=UV*4.;
             float bands=sin(p.x*.11+sin(p.y*.065)*1.8)*cos(p.y*.096-p.x*.032);
             float rows=sin(p.x*.49+p.y*.15+sin(p.y*.10)*1.5);
@@ -273,7 +274,10 @@ void vertex(){
 	if(green && far_) reach=smoothstep(1.6,4.4,away+drift)*(1.-smoothstep(tile*.36,tile*.49,away));
 	else if(painted && far_) reach=smoothstep(3.,7.8,away+drift*2.)*(1.-smoothstep(tile*.36,tile*.49,away));
 	float grow=inside*reach*mix(.74,1.14,drift)*(1.-smoothstep(.10,.62,mask.g+.4*(fleck-.5)));
-	if(estate) grow*=mix(.78,1.12,smoothstep(.26,.76,mask.r+.19*(drift-.5)));
+	if(estate){
+		float mown=smoothstep(-.2,.6,sin(at.x*.08+at.y*.05)+.45*cos(at.y*.09));
+		grow*=mix(.92+.28*drift,.52+.18*drift,mown);
+	}
 	if(stubble) grow*=.63+.59*fleck+.19*drift;
 	// Never let a blade stand right against the lens.
 	float lens=distance(at,CAMERA_POSITION_WORLD.xz);
@@ -349,11 +353,13 @@ void fragment(){
 		if(far_) c=mix(base,c,.5);
 		if(paddock || spring) c=mix(c,mix(base,edge,.29+.08*gleam),merge_tips);
 	}
+	if(estate && !far_) c=mix(c,vec3(.81,.72,.40),seed*smoothstep(.64,.94,up)*.24*(1.-.7*merge_tips));
 	ALBEDO=c*cloud_light;
 	ROUGHNESS=1.;
 	vec3 look=normalize(spot-CAMERA_POSITION_WORLD);
 	float through=pow(max(dot(look,to_sun),0.),3.);
 	EMISSION=(spring?vec3(.85,.77,.38):green?vec3(.60,.78,.42):vec3(.95,.86,.55))*up*up*(.045+.20*through)*(far_?.5:1.)*(stubble?.24:soft_tips?.42:1.)*(1.-merge_tips);
+	if(estate) EMISSION+=vec3(.10,.07,.015)*up*up*(.12+.55*gleam)*(1.-merge_tips);
 	NORMAL=normalize((VIEW_MATRIX*vec4(0.,1.,0.,0.)).xyz);
 }
 """
@@ -653,20 +659,23 @@ func orchard_flowers(world,stain:Image,area:Rect2):
 	var poses:Array[Transform3D]=[]
 	var poppies:Array[Transform3D]=[]
 	for k in sites.size():
-		for i in (8 if chalk and k>=16 else 5):
+		for i in (8 if (chalk or estate) and k>=16 else 5):
 			var p:=sites[k]+N.sunflower(i,.42,k*1.07)
 			if not b.grow(-.7).has_point(p) or world._in_planting_bed(Vector3(p.x,0,p.y)): continue
 			var uv:=(p-area.position)/area.size
 			var at:=Vector2i((uv*Vector2(stain.get_size())).floor()).clamp(Vector2i.ZERO, stain.get_size()-Vector2i.ONE)
 			if stain.get_pixelv(at).g>.19: continue
-			var size:=.78+.27*N.spread(i,k*.16)
+			var size:=(.99 if estate else .78)+.27*N.spread(i,k*.16)
 			var pose:=Transform3D(Basis(Vector3.UP,i*2.4+k).scaled(Vector3.ONE*size),Vector3(p.x,world.ground_height(p),p.y))
-			if chalk and (k%3==1 or k%4==2): poppies.append(pose)
+			if (chalk and (k%3==1 or k%4==2)) or (estate and k%3==1): poppies.append(pose)
 			else: poses.append(pose)
 	if chalk:
 		flower_drift(poppies,"chalk_poppy","ChalkPoppies")
 		flower_drift(poses,"oxeye","ChalkOxeye")
-	else: flower_drift(poses,"bluebell" if valley else "clover","WealdBluebells" if valley else "EstateClover" if estate else "OrchardDaisies")
+	elif estate:
+		flower_drift(poppies,"oxeye","EstateOxeye")
+		flower_drift(poses,"clover","EstateClover")
+	else: flower_drift(poses,"bluebell" if valley else "clover","WealdBluebells" if valley else "OrchardDaisies")
 
 func flower_drift(poses:Array[Transform3D],kind:String,label:String):
 	var mm:=MultiMesh.new()
@@ -682,7 +691,7 @@ func flower_drift(poses:Array[Transform3D],kind:String,label:String):
 	var material:=ShaderMaterial.new()
 	material.shader=Shader.new()
 	material.shader.code=STEMS
-	material.set_shader_parameter("petal",Vector3.ONE)
+	material.set_shader_parameter("petal",Vector3(1.03,.77,.90) if label=="EstateClover" else Vector3.ONE)
 	node.material_override=material
 	add_child(node)
 	drifts.append(node)

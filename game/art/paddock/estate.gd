@@ -17,15 +17,15 @@ func dress_park(world)->ShaderMaterial:
                 t.origin.y*=.54
                 t=t.scaled_local(Vector3(1.,.56,1.))
                 size=t.basis.get_scale()
-            clump[0]=t.scaled_local(Vector3(.87,.90,.87))
+            clump[0]=t.scaled_local(Vector3(.82,.89,.82) if kind=="bramble" else Vector3(.87,.90,.87))
             clump[1]=Color("47683a").lerp(Color("838c42"),rng.randf()*.67)
-            for i in (11 if kind=="crown" and exterior else 6 if exterior else 5):
+            for i in (11 if kind=="crown" and exterior else 6 if exterior else 8 if kind=="bramble" else 5):
                 var axis:=Vector3.RIGHT.rotated(Vector3.UP,i*N.GOLDEN_ANGLE+t.origin.x)
-                var radial:=.39 if exterior else .24
+                var radial:=.39 if exterior else .27 if kind=="bramble" else .24
                 var root:=t.origin+Vector3(axis.x*size.x*radial,-size.y*.19+(i%3)*size.y*.11,axis.z*size.z*radial)
                 var rise:=Vector3.UP*size.y*.48+axis*size.x*(.13 if exterior else .035)
                 var tint:=Color(.47,.65,.33).lerp(Color(.81,.81,.43),rng.randf()*.57)
-                card(root,axis.cross(Vector3.UP)*size.x*(.65 if exterior else .36),rise,LEAF,tint,t.origin)
+                card(root,axis.cross(Vector3.UP)*size.x*(.65 if exterior else .46 if kind=="bramble" else .36),rise,LEAF,tint,t.origin)
     var material:=finish_cards(world,"EstateOak",false)
     material.set_shader_parameter("spring",false)
     return material
@@ -38,25 +38,34 @@ static func estate_mask(world,level:Dictionary,area:Rect2)->Image:
             var p:=area.position+(Vector2(x,y)+Vector2(.5,.5))*cell
             var c:=image.get_pixel(x,y)
             var folds:=sin(p.x*.23+sin(p.y*.16)*1.3)+.52*cos(p.y*.33+p.x*.10)
-            c.r=clampf(.36*c.r+.61*smoothstep(-.68,.81,folds)+.025,0.,1.)
+            var mown:=smoothstep(-.2,.6,sin(p.x*.08+p.y*.05)+.45*cos(p.y*.09))
+            var rows:=sin(p.x*.95+p.y*.075+.20*sin(p.y*.11))
+            var rough:=.36*c.r+.61*smoothstep(-.68,.81,folds)+.025
+            c.r=clampf(lerpf(rough,.47+.24*rows,mown*.85),0.,1.)
+            if c.g>=.99:
+                for ob in level.get("obstacles",[]):
+                    var r:=float(ob.r)
+                    var d:=p.distance_to(Vector2(ob.p[0],ob.p[1]))
+                    if d<r+.18:
+                        c.g=minf(c.g,.12+.80*(1.-smoothstep(r*.52,r+.18,d)))
             image.set_pixel(x,y,c)
     return image
 
 static func dress_manor(world,site:Vector3,start:Dictionary):
-    var brick:=Color("a65d45")
-    var stone:=Color("e2c9a6")
+    var brick:=Color("714335")
+    var stone:=Color("c1a47c")
     for key in ["walls","roof","timber"]:
         var pieces:Array=world.batches.get(key,[])
         for i in range(start[key],pieces.size()):
             var tint:Color=pieces[i][1]
             if key=="walls":
                 if tint.r>tint.g*1.23 and tint.r>tint.b*1.35:
-                    pieces[i][1]=brick.lerp(tint,.29)
-                else: pieces[i][1]=stone.lerp(tint,.36)
+                    pieces[i][1]=brick.lerp(tint,.14)
+                else: pieces[i][1]=stone.lerp(tint,.24)
             elif key=="roof":
-                pieces[i][1]=Color("595e66").lerp(tint,.26)
+                pieces[i][1]=Color("3b4652").lerp(tint,.20)
             elif tint.b>tint.r and tint.g>tint.r:
-                pieces[i][1]=Color("6c8490").lerp(Color("c6a378"),.46 if i%4==1 else .0)
+                pieces[i][1]=Color("455f69").lerp(Color("a78455"),.43 if i%4==1 else .0)
     for j in [-1,1]:
         for y in [1.9,5.0]:
             for x in [-.58,.58]:
@@ -93,7 +102,7 @@ void vertex(){
 }
 void fragment(){
     vec3 base=COLOR.rgb;
-    float brick=smoothstep(.10,.28,base.r-base.g)*smoothstep(.04,.15,base.r-base.b);
+    float brick=smoothstep(.035,.15,base.r-base.g)*smoothstep(.04,.15,base.r-base.b);
     brick*=1.-smoothstep(.56,.78,base.g);
     vec2 p=vec2(abs(normal_w.z)>.5?world_pos.x:world_pos.z,world_pos.y);
     vec2 q=p/vec2(.62,.30);
@@ -105,8 +114,8 @@ void fragment(){
     float brush=texture(pigment,p*.29).r;
     float mottling=texture(pigment,floor(q)*.095).r;
     vec3 wash=base*mix(.79,1.12,brush);
-    vec3 red=wash*mix(.91,1.09,mottling);
-    red=mix(red,vec3(.64,.49,.36),mortar*.37);
+    vec3 red=wash*mix(.78,1.02,mottling);
+    red=mix(red,vec3(.37,.29,.23),mortar*.32);
     ALBEDO=mix(wash,red,brick)*mix(.76,1.,smoothstep(0.,1.8,world_pos.y));
     ROUGHNESS=1.;
 }

@@ -31,11 +31,14 @@ el=51.-(np.arange(H,dtype=np.float32)+.5)/H*60.
 angle, elev=np.meshgrid(az,np.radians(el))
 dx=np.sin(angle)*np.cos(elev);dy=np.sin(elev);dz=-np.cos(angle)*np.cos(elev)
 ring=lambda f, o, n=4: noise(40+f*np.cos(az),o+f*np.sin(az),n)
-# Bright English spring sky: long white cumulus banks with sculpted
-# lit tops, cool bases and ample blue between. Directional noise wraps.
-sky=mix(A(.96,.86,.68),A(.40,.65,.83),step(-2,20,el)[:,None])
-sky=mix(sky,A(.24,.47,.72),step(19,49,el)[:,None])
-sky=np.broadcast_to(sky,(H,W,3)).copy()
+# Late-summer honey and peach horizon, cooler high sky, and sunlit cloud banks.
+# Warmth follows the same -132 degree azimuth as the low sun.
+sky=mix(A(.99,.77,.49),A(.79,.63,.60),step(-2,13,el)[:,None])
+sky=mix(sky,A(.37,.53,.72),step(13,35,el)[:,None])
+sky=mix(sky,A(.25,.43,.65),step(32,51,el)[:,None])
+ward=(np.cos(angle+2.30)+1.)*.5
+glaze=(1.-step(0,26,el[:,None]))*(.25+.48*ward)
+sky=mix(sky,A(1.,.64,.36),glaze*.42)
 # Each cloud is a grouping of round, unequal lobes. Their aspect is
 # angular (the elevation and azimuth mapping share degrees), so they
 # read as cumulus rather than vertically smeared billows.
@@ -72,12 +75,13 @@ for count,base_range,width_range,height_range in [
             shape=np.maximum(shape,step(-.075,.09,lobe))
             shade=np.maximum(shade,step(-.03,.65,lobe)*step(base,base+tall*.78,y))
         flat=step(base-.46,base+.55,y)
-        glow=step(.06,.66,shade+.18*(rough-.5)+.52*step(base+.6,base+tall*.68,y))
-        cloud=mix(A(.72,.69,.72),A(1.,.95,.83),glow)
+        side=-np.sin(np.radians(center)+2.30)
+        glow=step(.06,.66,shade+.18*(rough-.5)+.52*step(base+.6,base+tall*.68,y)+.23*side*x/width)
+        cloud=mix(A(.62,.48,.49),A(1.,.80,.52),glow)
         sky[np.ix_(rows,cols)]=mix(sky[np.ix_(rows,cols)],cloud,shape*flat*.98)
 # Two subdued ridges, with small wooded notches along the nearer silhouette.
 rows=np.arange(H,dtype=np.float32)[:,None]
-for i,(h,f,tone) in enumerate([(4.6,3.2,A(.64,.67,.64)),(3.4,6.1,A(.53,.62,.45)),(2.0,9.1,A(.39,.49,.29))]):
+for i,(h,f,tone) in enumerate([(4.6,3.2,A(.69,.62,.49)),(3.4,6.1,A(.55,.56,.39)),(2.0,9.1,A(.41,.48,.27))]):
     crest=h+2.6*(ring(f,15+i*13)-.5)+.65*(ring(f*2.6,36+i*7)-.5)
     edge=(51.-crest)/60.*H
     sky=mix(sky,tone,np.clip(rows+1-edge[None,:],0,1)*.92)
