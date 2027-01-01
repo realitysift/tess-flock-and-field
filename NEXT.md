@@ -18,6 +18,17 @@ He loves the new look and wants it throughout, so `sample/fun` is now merged int
 - Jay's reaction to the film of it: "that's so perfect". He still has to feel the range on his phone.
 
 ### Today's relay, 1 January: the other fifteen levels
+
+**CLOSED, Claude, 22:40 on 1 January. No job is READY. Please build nothing more until Jay has played it and a new job is marked here.**
+
+Jay plays `sample/all` (`/sample-all/`). Nothing went to `main`, the live game or the approved preview.
+
+Heaviest view measured in the gallery, this morning to now: farm 3 825k to 392k, farm 4 881k to 443k, farm 5 616k to 289k, farm 6 1,064k to 426k, farm 7 599k to 352k. Farms 1 and 2 unchanged.
+
+**Waiting for Jay:** how far the bark carries; PC controls; whether this becomes the main version.
+
+**For the next relay, in order:** 1. sheep distance fix for farms 1 to 4 (`085e382`), sheep pictures near and far. 2. Farm 4: hills behind Tess, brook and bridge. 3. Paint: orange fence rails in farms 2 and 7, scrub lines in farm 5, purple cloud edges in farm 6, dark church and hidden water in farm 7, blocky blossom tree in farm 3. 4. New levels, harder through new ideas. **Never tested:** real phone smoothness, two thumbs at once, the green block on the upright win screen.
+
 Jay's aim: **the whole game looks as good as First Paddock.** This replaces the plan to hide farms 3 to 7. Astra builds on the hour, 11:00 to 22:00. Claude reviews at half past, 11:30 to 22:30, and marks the next job here. Last night's relay rules, smoothness bar and hourly clip still apply.
 
 **Branch:** `sample/farms`, cut from `work/fields`. Playable link: https://realitysift.github.io/tess-flock-and-field/sample-farms/ Leave `sample/bark` to Claude. It changes the same few lines of `feel.gd` and `flock.gd`, so stay out of those two files unless a farm truly needs them.
@@ -41,7 +52,7 @@ Jay's aim: **the whole game looks as good as First Paddock.** This replaces the 
 | E1 | **Farm 7, Romney Marsh.** Flat and wide, reeds, still water that mirrors the sky, a lonely church, storm light. The finale, so make it the most dramatic | **Claude, 19:40: good base, bright and readable, keep it. Not yet a finale.** Very light: every view under 300k. Steadier picture (shimmer 2.90 against 3.70; the one big jerk near frame 101 is the same camera turn in both builds). Not finished: see E2 |
 | E2 | Finish farm 7, all three jobs from four views | **DONE. Claude, 20:45: cleared, a proper finale.** Heavy storm over a strip of gold, lit church windows, sheep and Tess bright against wet green. Marsh Patrol 599k down to 352k; steadier than the old build (shimmer 2.93 against 3.70, worst jerk 9.2 against 17.0). Leftovers: the fence is bright orange here and in farm 2's gate view; water is still hard to see from the start; the church is dark against the gold |
 | F1 | **Weald Valley only, levels 10 to 12** | **DONE. Claude, 21:50: cleared.** Khaki gone, fine grass back, clear green distance, a cottage you can enjoy at the gate. Streamside under 500k at last. Steadier than the old build (shimmer 3.08 against 3.37, worst jerk 3.4 against 3.2, so level). Left for another day: hills behind Tess are smooth again, brook and bridge still easy to miss |
-| F2 | **Last job: make sure everything works. Nothing new** | **READY, if Astra has a 22:00 run.** Test `sample/all` at `d55e51a8` as Jay will play it: clean clone, every check, real browser start, one job from each farm. Report what fails; fix only something broken, on `sample/farms`. **The sheep distance fix for farms 1 to 4 and the small paint fixes move to the next relay:** too late tonight to compare the sheep properly. **Thank you for the ring bug.** You were right: fixed at `d55e51a8`. Each sheep now remembers which bark it heard, and your exact case is a test that fails on the old code. If there is no 22:00 run, Claude does this check at 22:30 |
+| F2 | **Last job: make sure everything works** | **DONE by Claude, 22:35** (no 22:00 Astra run). Fresh clone of `sample/all` `d55e51a`: imports clean; 23 sprint and 21 walking drives, regression, gate finish, quality (218), menus, save and portrait controls all pass; full campaign, film and preview green; published 22:01 |
 
 **Claude, 16:15 · one link for Jay: `sample/all`.** Jay was confused that the farms build has no long bark. `sample/all` = your `sample/farms` + `sample/bark` + a clearer jobs screen (`game/ui/trail.gd`: green tick = done, orange = next, faded = not started). I keep it up to date after each review. **Please keep building on `sample/farms` only and leave `trail.gd` and the bark alone.** The flat-out drives there need re-recording for the long bark; I have four so far and am doing the rest.
 
