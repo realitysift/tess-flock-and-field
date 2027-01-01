@@ -9,17 +9,23 @@ func dress(world)->ShaderMaterial:
     for piece in world.batches.get("apple",[]):
         var t:Transform3D=piece[0]
         var shade:=Color(.83,.72,.72).lerp(Color(1.,.95,.84),rng.randf())
-        for k in 15:
+        for k in 26:
             var theta:=k*N.GOLDEN_ANGLE
             var axis:=Vector3(cos(theta),0,sin(theta))
-            var size:=rng.randf_range(.45,.62)
-            # Stems hug the existing low espalier. Even the widest quad
-            # ends inside the bed's 1.30 m reference radius.
-            var radial:=.54+.15*sin(theta*2.3)
-            var root:=Vector3(axis.x*radial,1.02+.18*sin(theta*1.8),axis.z*radial)
-            var rise:=(Vector3.UP+axis*.64).normalized()*size
+            var upper:=k>=19
+            var size:=rng.randf_range(.57,.76) if not upper else rng.randf_range(.38,.54)
+            # Lay the blossoms on the OUTSIDE of the core. The tallest
+            # sprays cap the leader; the others spill over the wide forks.
+            # All four corners remain inside the 1.30 m bed radius.
+            var radial:=.86+.07*sin(theta*2.3) if not upper else .43
+            var root:=Vector3(axis.x*radial,1.06+.15*sin(theta*1.8) if not upper else 1.48,axis.z*radial)
+            var rise:=(Vector3.UP+axis*.25).normalized()*size
+            var blossom:=k%3!=0
             card(t*root,t.basis*(axis.cross(Vector3.UP)*size),t.basis*rise,
-                BLOSSOM if k%4!=0 else LEAF,shade if k%4!=0 else Color(.62,.78,.40),t*Vector3(0,1.28,0))
+                BLOSSOM if blossom else LEAF,shade if blossom else Color(.73,.86,.52),t*Vector3(0,1.28,0))
+    world.orchard_tree_leaves=finish_cards(world,"AppleSpringCrown",true)
+    sprays=SurfaceTool.new()
+    sprays.begin(Mesh.PRIMITIVE_TRIANGLES)
     # Shape each poplar with a dark solid heart and broken, sunlit edges.
     for clump in world.batches.get("crown",[]):
         var t:Transform3D=clump[0]
@@ -42,11 +48,17 @@ func dress(world)->ShaderMaterial:
         var t:Transform3D=clump[0]
         if t.basis.get_scale().y<.6: continue
         hawthorn(clump,true)
+    var material:=finish_cards(world,"OrchardBlossom",false)
+    petals(world)
+    return material
+
+func finish_cards(world,label:String,apple_crown:bool)->ShaderMaterial:
     var material:=ShaderMaterial.new()
     material.shader=preload("res://game/art/paddock/sprays.gdshader")
     material.set_shader_parameter("sprays",preload("res://game/art/paddock/hawthorn.webp"))
+    material.set_shader_parameter("orchard_crown",apple_crown)
     var part:=MeshInstance3D.new()
-    part.name="OrchardBlossom"
+    part.name=label
     sprays.index()
     part.mesh=sprays.commit()
     part.material_override=material
@@ -54,7 +66,6 @@ func dress(world)->ShaderMaterial:
     # render in a second pass on mobile.
     part.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     world.add_child(part)
-    petals(world)
     return material
 
 # Near blades follow the worn lanes and the circular bed footprint.

@@ -16,6 +16,7 @@ var painted:=false
 const Layout=preload("res://game/art/paddock/layout.gd")
 var layout:Layout
 var painted_leaves:ShaderMaterial
+var orchard_tree_leaves:ShaderMaterial
 var border
 const Village=preload("res://game/art/offham.gd")
 var village:Village
@@ -873,6 +874,7 @@ func build(level:Dictionary):
     painted=level.get("id","") in ["first_paddock","market_garden","meadow_gate","hedge_bend","orchard_edge","long_meadow"]
     layout=Layout.new(self,level) if painted else null
     painted_leaves=null
+    orchard_tree_leaves=null
     border=load("res://game/art/paddock/border.gd").new() if painted else null
     mere="Mereworth" in farm or level.get("environment","")=="mereworth"
     orchard=not mere and ("Faversham" in farm or "Orchard" in farm or level.get("environment","")=="faversham")

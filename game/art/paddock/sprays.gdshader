@@ -5,6 +5,7 @@ uniform sampler2D sprays : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec3 lens;
 uniform vec3 seat;
 uniform bool parting;
+uniform bool orchard_crown=false;
 uniform float rust = 0.;
 varying vec3 crown_normal;
 
@@ -23,6 +24,16 @@ void vertex() {
 		hide *= 1. - smoothstep(.90, 1.02, along);
 		// Fold the painted shoots with their clump, including side views.
 		hide = max(hide, 1. - smoothstep(1.35, 2.75, distance(root, lens.xz)));
+        if (orchard_crown) {
+            // The little trees need a visible crown in side views and
+            // during a gather. Only the sprays actually in the lens
+            // line retreat; nearby overhead blossom stays visible.
+            float height = mix(lens.y, seat.y, t);
+            hide = (1. - smoothstep(.35, .92, side)) *
+                (1. - smoothstep(.35, 1.1, abs(height - 1.36))) *
+                smoothstep(-.05, .14, along) * (1. - smoothstep(.86, 1.02, along));
+            hide = max(hide, 1. - smoothstep(.65, 1.32, distance(root, lens.xz)));
+        }
 		VERTEX.y = mix(VERTEX.y, -.15, hide);
 	}
 	crown_normal = (MODELVIEW_MATRIX * vec4(NORMAL, 0.)).xyz;

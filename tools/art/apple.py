@@ -31,22 +31,33 @@ def stem(start,end,r0,r1,col,n=6):
     faces.append(tuple(reversed(range(offset,offset+n))))
     faces.append(tuple(range(offset+n,offset+n*2)))
 
-def cluster(p,scale,col,n=9,rough=.055):
-    # Alternating rings give small facets without a dense sphere.
+def cluster(p,scale,col,n=10,rough=.045):
+    # Three rounded bands, softly lit at the tips. Keep the lower core
+    # well inside the painted outer leaves, so cards rather than a
+    # faceted green ball define the outline.
     base=len(points)
-    add((p[0],p[1],p[2]-scale[2]),col,.53)
-    for layer,z in enumerate([-.42,.45]):
+    add((p[0],p[1],p[2]-scale[2]),col,.64)
+    rings=[(-.60,.80),(.04,1.0),(.64,.77)]
+    for layer,(z,width) in enumerate(rings):
         for i in range(n):
-            a=tau*(i+layer*.5)/n
-            k=.91+rng.uniform(-rough,rough)
+            a=tau*(i+layer*.36)/n
+            k=width*rng.uniform(.95,1.05)
             add((p[0]+scale[0]*cos(a)*k,p[1]+scale[1]*sin(a)*k,
-                 p[2]+scale[2]*(z+rng.uniform(-rough,rough))),col,.92+.52*z+rng.uniform(-.14,.14))
-    add((p[0],p[1],p[2]+scale[2]),col,1.38)
+                 p[2]+scale[2]*(z+rng.uniform(-rough,rough))),col,.95+.39*z+rng.uniform(-.08,.08))
+    top=len(points)
+    add((p[0],p[1],p[2]+scale[2]),col,1.31)
     for i in range(n):
         a=base+1+i
         d=base+1+(i+1)%n
-        leaf_faces.update(range(len(faces),len(faces)+4))
-        faces.extend([(base,d,a),(a,d,a+n),(a+n,d,d+n),(a+n,d+n,base+1+2*n)])
+        leaf_faces.add(len(faces))
+        faces.append((base,d,a))
+        for j in range(2):
+            q=a+j*n
+            r=d+j*n
+            leaf_faces.add(len(faces))
+            faces.append((q,r,r+n,q+n))
+        leaf_faces.add(len(faces))
+        faces.append((a+2*n,d+2*n,top))
 
 # Raised earth and pale straw rim. Outermost ring is exactly the solid radius.
 rings=[(1.3,0,(.113,.061,.032)),(1.3,.075,(.33,.19,.082)),
@@ -69,20 +80,20 @@ for sign in [-1,1]:
     stem((.47*sign,0,.09),(.47*sign,0,.97),.047,.04,stake,5)
     stem((.47*sign,0,.65),(.024,0,.61),.027,.027,(.088,.087,.048),4)
     stem((.47*sign,0,.88),(.47*sign,0,.975),.045,.045,(.77,.57,.29),5)
-palette=[(.10,.20,.047),(.17,.29,.063),(.093,.218,.053),(.145,.265,.046)]
+palette=[(.13,.25,.06),(.19,.31,.082),(.115,.235,.067),(.16,.29,.062)]
 for i in range(6):
     a=i*tau/6+.17
     d=Vector((cos(a),sin(a),0))
     side=Vector((-d.y,d.x,0))
     fork=d*.46+Vector((0,0,.84+.064*(i%3)))
-    centre=d*.674+Vector((0,0,1.21+.165*(i%2)))
+    centre=d*.60+Vector((0,0,1.21+.165*(i%2)))
     stem((.042,-.014,.58+.044*i),fork,.066,.046,oak)
     stem(fork,centre,.045,.029,oak,5)
-    cluster(centre,(.46,.46,.41),palette[i%4])
-    cluster(centre+side*.245+Vector((0,0,.18)),(.355,.33,.315),palette[(i+1)%4],6)
+    cluster(centre,(.37,.37,.36),palette[i%4])
+    cluster(centre+side*.21+Vector((0,0,.15)),(.29,.27,.28),palette[(i+1)%4],9)
     # The orchard is in blossom, not harvest. The shared painted blossom
     # sheet dresses the outer branches in the game instead of rigid fruit.
-cluster((0,0,1.49),(.57,.57,.445),(.186,.329,.045),8)
+cluster((0,0,1.49),(.47,.47,.385),(.186,.329,.075),11)
 mesh=b.data.meshes.new("CiderApple")
 mesh.from_pydata(points,[],faces)
 mesh.update()
