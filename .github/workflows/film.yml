@@ -13,8 +13,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # During art iteration only the changed field needs another recording.
-        level: ${{ fromJSON(contains(github.event.head_commit.message, '[paddock]') && '["first_paddock"]' || '["first_paddock","market_garden","long_meadow","mud_slide"]') }}
+        # Opt in to all eight launch drives for matched comparisons.
+        level: ${{ fromJSON(contains(github.event.head_commit.message, '[all-fields]') && '["first_paddock","market_garden","meadow_gate","hedge_bend","orchard_edge","long_meadow","the_humps","mud_slide"]' || contains(github.event.head_commit.message, '[paddock]') && '["first_paddock"]' || '["first_paddock","market_garden","long_meadow","mud_slide"]') }}
     steps:
       - uses: actions/checkout@v6
         with:
