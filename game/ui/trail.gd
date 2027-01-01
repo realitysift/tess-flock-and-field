@@ -81,7 +81,7 @@ func build(ui):
 			if j.order==next:
 				var tag=hud.caption(marker,"Next",23)
 				tag.anchor_left=.5
-				tag.anchor_top=-.29
+				tag.anchor_top=-.49
 				tag.grow_horizontal=Control.GROW_DIRECTION_BOTH
 				tag.add_theme_color_override("font_color",Color("ffdf73"))
 	title=hud.caption(self,"",25)
@@ -188,7 +188,7 @@ func landscape():
 	var band:=Rect2(c-Vector2(d,30),Vector2(d*2,60))
 	draw_rect(band.grow(4),Color("562d20"))
 	draw_rect(band,Color("b64929"))
-	draw_rect(band.grow(-4),Color("ffae55"),2)
+	draw_rect(band.grow(-4),Color("ffae55"),false,2)
 	draw_line(Vector2(w+3,0),Vector2(w+3,h),Color("42250e55"),14)
 	draw_line(Vector2(w,0),Vector2(w,h),Color("f5d194"),6)
 	draw_dashed_line(Vector2(w-8,0),Vector2(w-8,h),Color("fae7ad96"),2,8)

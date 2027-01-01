@@ -55,6 +55,11 @@
  <path fill="#51823f" d="M0 297Q262 316 442 408L0 484Z"/>
  <path fill="#acc13f" d="M850 277Q653 303 426 432L850 504Z"/>
  <path fill="#779e36" d="M850 320Q613 355 428 433L850 491Z"/>
+ <g fill="none" stroke-linecap="round">
+  <path stroke="#edcd53" stroke-width="4" d="M8 316Q147 329 278 369M61 340Q173 351 231 372M717 375L833 347M753 374L832 357"/>
+  <path stroke="#486e36" stroke-width="5" d="M118 295L174 303M200 307L269 320M405 305L501 293M729 324L834 293"/>
+  <path stroke="#496334" stroke-width="8" opacity=".7" d="M626 377L747 364M664 378L710 376"/>
+ </g>
  <use xlink:href="#oak" transform="translate(630 381) scale(.73)"/>
  <use xlink:href="#oak" transform="translate(671 379) scale(.56)"/>
  <path fill="url(#bank)" d="M0 354Q208 441 486 390T850 351V720H0Z"/>
