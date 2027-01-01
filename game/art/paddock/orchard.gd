@@ -1,0 +1,133 @@
+extends "res://game/art/paddock/border.gd"
+## Faversham's own spring canopy. The existing apple bed, trunk and
+## obstacle transform are untouched. All shoots share one cutout batch,
+## using the very same wind and camera parting as the approved fields.
+
+func dress(world)->ShaderMaterial:
+    rng.seed=210307
+    sprays.begin(Mesh.PRIMITIVE_TRIANGLES)
+    for piece in world.batches.get("apple",[]):
+        var t:Transform3D=piece[0]
+        var shade:=Color(.83,.72,.72).lerp(Color(1.,.95,.84),rng.randf())
+        for k in 15:
+            var theta:=k*N.GOLDEN_ANGLE
+            var axis:=Vector3(cos(theta),0,sin(theta))
+            var size:=rng.randf_range(.45,.62)
+            # Stems hug the existing low espalier. Even the widest quad
+            # ends inside the bed's 1.30 m reference radius.
+            var radial:=.54+.15*sin(theta*2.3)
+            var root:=Vector3(axis.x*radial,1.02+.18*sin(theta*1.8),axis.z*radial)
+            var rise:=(Vector3.UP+axis*.64).normalized()*size
+            card(t*root,t.basis*(axis.cross(Vector3.UP)*size),t.basis*rise,
+                BLOSSOM if k%4!=0 else LEAF,shade if k%4!=0 else Color(.62,.78,.40),t*Vector3(0,1.28,0))
+    # Shape each poplar with a dark solid heart and broken, sunlit edges.
+    for clump in world.batches.get("crown",[]):
+        var t:Transform3D=clump[0]
+        var size:=t.basis.get_scale()
+        clump[0]=t.scaled_local(Vector3(.78,.94,.78))
+        clump[1]=Color("3d5e38").lerp(Color("6e863c"),rng.randf()*.56)
+        for i in 12:
+            var axis:=Vector3.RIGHT.rotated(Vector3.UP,i*N.GOLDEN_ANGLE+t.origin.x)
+            var height:=(i%4-1.5)*size.y*.19
+            var spread:=.38*sqrt(maxf(.1,1.-pow(height/(size.y*.5),2)))
+            var root:=t.origin+axis*Vector3(size.x*spread,0,size.z*spread)+Vector3.UP*(height-size.y*.16)
+            var rise:=Vector3.UP*size.y*.34+axis*.17*size.x
+            var tint:=Color(.43,.61,.32).lerp(Color(.77,.80,.44),rng.randf()*.72)
+            card(root,axis.cross(Vector3.UP)*size.x*.60,rise,LEAF,tint,t.origin)
+    # Replace all three old loose-leaf passes with soft alpha-cutout
+    # shoots. Leave the existing hedge line and gates exactly where they are.
+    for clump in world.batches.get("hedge",[]):
+        # The apple crates in the northern yard use the old hedge primitive
+        # as their contents; leave those alone.
+        var t:Transform3D=clump[0]
+        if t.basis.get_scale().y<.6: continue
+        hawthorn(clump,true)
+    var material:=ShaderMaterial.new()
+    material.shader=preload("res://game/art/paddock/sprays.gdshader")
+    material.set_shader_parameter("sprays",preload("res://game/art/paddock/hawthorn.webp"))
+    var part:=MeshInstance3D.new()
+    part.name="OrchardBlossom"
+    sprays.index()
+    part.mesh=sprays.commit()
+    part.material_override=material
+    # The solid crown provides a shadow. Tiny cards should not each
+    # render in a second pass on mobile.
+    part.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    world.add_child(part)
+    petals(world)
+    return material
+
+# Near blades follow the worn lanes and the circular bed footprint.
+# Bed edges are sampled in world metres, not in screen space.
+static func grass_mask(world)->Image:
+    const RES:=192
+    var image:=Image.create(RES,RES,false,Image.FORMAT_RG8)
+    var area:Rect2=world.bounds
+    var cell:=area.size/float(RES)
+    for y in RES:
+        for x in RES:
+            var p:=area.position+Vector2(x+.5,y+.5)*cell
+            var grain:float=world.noise.get_noise_2dv(p*4.)
+            var band:=sin(p.x*.30+p.y*.26)+.44*cos(p.x*.43-p.y*.22)
+            var sun:=clampf(.50+.27*band+.18*grain,0.,1.)
+            var wear:=0.
+            for row in world.orchard_rows:
+                var span:Vector2=world.orchard_rows[row]
+                if p.y>span.x-2. and p.y<span.y+2.:
+                    wear=maxf(wear,.53*(1.-smoothstep(.34,1.38,absf(p.x-row)+.18*grain)))
+            if world._in_planting_bed(Vector3(p.x,0,p.y)):
+                wear=1.
+            image.set_pixel(x,y,Color(sun,wear,0.))
+    return image
+
+# A handful of individual petals fall from each dwarf tree. No CPU particle
+# emitters, blending or collision. The same broad gust as the grass bends them.
+func petals(world):
+    var apples:Array=world.batches.get("apple",[])
+    if apples.is_empty(): return
+    var surface:=SurfaceTool.new()
+    surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+    for k in 6:
+        for v in [Vector3.ZERO,Vector3(.048*cos(k*TAU/6.),.007*sin(k*2.),.033*sin(k*TAU/6.)),Vector3(.048*cos((k+1)*TAU/6.),0,.033*sin((k+1)*TAU/6.))]:
+            surface.set_color(Color(.98,.83,.82) if k%2==0 else Color(.87,.72,.70))
+            surface.add_vertex(v)
+    surface.generate_normals()
+    var mm:=MultiMesh.new()
+    mm.transform_format=MultiMesh.TRANSFORM_3D
+    mm.use_custom_data=true
+    mm.mesh=surface.commit()
+    mm.instance_count=apples.size()*6
+    for i in apples.size():
+        var t:Transform3D=apples[i][0]
+        for j in 6:
+            var a:=j*N.GOLDEN_ANGLE
+            var p:=t*Vector3(.55*cos(a),1.48,.55*sin(a))
+            var n:=i*6+j
+            mm.set_instance_transform(n,Transform3D(Basis.IDENTITY,p))
+            mm.set_instance_custom_data(n,Color(N.spread(n),N.spread(n,1.2),N.spread(n,2.4),1.))
+    var mat:=ShaderMaterial.new()
+    var shader:=Shader.new()
+    shader.code="""
+shader_type spatial;
+render_mode cull_disabled,unshaded,shadows_disabled;
+#include "res://game/art/gust.gdshaderinc"
+void vertex(){
+    vec3 root=MODEL_MATRIX[3].xyz;
+    float t=fract(TIME*(.23+.10*INSTANCE_CUSTOM.g)+INSTANCE_CUSTOM.r);
+    float sway=field_gust(root.xz,TIME);
+    float show_ = smoothstep(0.,.14,t)*(1.-smoothstep(.80,1.,t));
+    VERTEX*=show_;
+    float tilt=sin(TIME*2.5+INSTANCE_CUSTOM.b*6.28);
+    VERTEX.y+=VERTEX.x*tilt;
+    VERTEX.xz+=WIND_DIR*(.26+.43*sway)*t+vec2(-WIND_DIR.y,WIND_DIR.x)*.12*sin(t*6.28+INSTANCE_CUSTOM.b*6.28);
+    VERTEX.y-=t*1.32;
+}
+void fragment(){ALBEDO=COLOR.rgb;}
+"""
+    mat.shader=shader
+    var group:=MultiMeshInstance3D.new()
+    group.name="FallingPetals"
+    group.multimesh=mm
+    group.material_override=mat
+    group.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    world.add_child(group)

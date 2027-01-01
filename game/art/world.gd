@@ -228,7 +228,8 @@ func _height(p:Vector2) -> float:
         return smoothstep(12,66,margin)*(6+notch*19+folds*13)
     var amplitude:=1.9 if "Marsh" in farm else (22.0 if "Downs" in farm else 13.0)
     if orchard:
-        return smoothstep(12,88,margin)*5.2*(.76+noise.get_noise_2dv(p*.24))
+        # Only a low apron in front of the painted orchard horizon.
+        return smoothstep(12,68,margin)*2.0*(.76+noise.get_noise_2dv(p*.24))
     if mere:
         return smoothstep(12,76,margin)*10.0*(.8+noise.get_noise_2dv(p*Vector2(.17,.42)))
     return smoothstep(12,76,margin)*amplitude*(.58+noise.get_noise_2dv(p*.47))
@@ -240,7 +241,7 @@ func margin_of(p:Vector2)->float:
 func _pasture(level:Dictionary):
     var st:=SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    var grid:=48 if chalk else 66
+    var grid:=48 if chalk or orchard else 66
     var coords:Array[Vector2]=[]
     for i in range(-grid,grid+1):
         var f:=float(i)/grid
@@ -255,7 +256,7 @@ func _pasture(level:Dictionary):
     for gate in level.get("gates",[]):
         var p:=(_point(gate.a)+_point(gate.b))*.5
         tracks.append(Vector2(p.x,p.z))
-    var shade:=Color("36694c") if mere else Color("767e34") if orchard else Color("437039")
+    var shade:=Color("36694c") if mere else Color("486e35") if orchard else Color("437039")
     for z in width:
         for x in width:
             var p:=Vector2(coords[x].x,coords[z].y)
@@ -265,11 +266,11 @@ func _pasture(level:Dictionary):
             if not orchard_rows.is_empty() and bounds.has_point(p):
                 # Mown lanes follow planted rows. No added walls or track collisions.
                 var band:float=.5+.5*cos(p.x*TAU/8.0)
-                color=color.lerp(Color("dae08b"),band*.30)
+                color=color.lerp(Color("b7bd70"),band*.27)
                 for row in orchard_rows:
                     var span:Vector2=orchard_rows[row]
                     if p.y>span.x-2 and p.y<span.y+2:
-                        color=color.lerp(Color("82612f"),.61*(1.0-smoothstep(.6,2.2,absf(p.x-row))))
+                        color=color.lerp(Color("82683c"),.49*(1.0-smoothstep(.6,2.2,absf(p.x-row))))
             elif weald:
                 var wet:=smoothstep(-10,3,p.x-bounds.end.x)
                 color=color.lerp(Color("457265"),wet*.58)
@@ -324,7 +325,7 @@ func _pasture(level:Dictionary):
     ground.mesh=st.commit()
     var turf:=_paint()
     turf.albedo_texture=preload("res://assets/sward.png")
-    if painted:
+    if painted or orchard:
         turf.albedo_texture=load("res://game/art/paddock/grazing.webp")
         turf.uv1_scale=Vector3(.82,.82,1)
     turf.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -463,20 +464,34 @@ func _kiln_house(p:Vector3):
             _put("timber",p+Vector3(-6+i*2,3.97,side*3.07),Vector3(1.12,.86,.09),Color("30403c"))
 
 func _packhouse(p:Vector3):
-    # Two adjoining bays, shallow zinc roofs, louvres and a loading canopy.
+    # Same two loading bays. A brick plinth, timber framing, old boards,
+    # a pitched clay roof and recessed green doors read from the far gate.
     for j in [-1,1]:
         var c:Vector3=p+Vector3.RIGHT*j*4.5
-        _put("walls",c+Vector3.UP*2.3,Vector3(9,4.6,7),Color("b8ad86"))
+        _put("walls",c+Vector3.UP*2.3,Vector3(9,4.6,7),Color("e1c49a"))
+        _put("walls",c+Vector3.UP*.53,Vector3(9.12,1.06,7.12),Color("a75c42"))
         for side in [-1,1]:
-            _put("roof",c+Vector3(side*2.25,5.36,0),Vector3(4.81,.22,7.63),Color("436467"),Basis(Vector3.BACK,-side*.34))
+            _put("roof",c+Vector3(side*2.25,5.36,0),Vector3(4.92,.23,7.85),Color("925342"),Basis(Vector3.BACK,-side*.34))
+            _put("timber",c+Vector3(side*4.53,4.67,0),Vector3(.16,.22,7.85),Color("543c2b"))
             for i in 6:
-                _put("walls",c+Vector3(0,4.68+i*.25,side*3.43),Vector3(8.5-i*1.38,.28,.15),Color("ddd0ab"))
-            _put("timber",c+Vector3(0,1.75,side*3.54),Vector3(5.6,3.5,.12),Color("304b43"))
+                _put("walls",c+Vector3(0,4.68+i*.25,side*3.43),Vector3(8.5-i*1.38,.28,.15),Color("d4bb8c"))
+            # Deep lintels, cills, shadow behind the two shutters.
+            _put("timber",c+Vector3(0,1.75,side*3.55),Vector3(5.6,3.5,.14),Color("3d4737"))
+            for x in [-2.88,2.88]:
+                _put("timber",c+Vector3(x,1.83,side*3.63),Vector3(.24,3.66,.18),Color("674431"))
+                _put("timber",c+Vector3(x*1.32,2.9,side*3.57),Vector3(.90,1.05,.15),Color("493d33"))
+                _put("timber",c+Vector3(x*1.32,2.9,side*3.67),Vector3(.08,1.11,.08),Color("ddc59e"))
+                _put("timber",c+Vector3(x*1.32,2.34,side*3.66),Vector3(1.13,.12,.24),Color("b79b71"))
+            for x in range(-2,3):
+                _put("timber",c+Vector3(x*1.04,1.75,side*3.64),Vector3(.09,3.32,.055),Color("627c5c").darkened(.045*abs(x)))
+            _put("timber",c+Vector3(0,3.59,side*3.64),Vector3(6.05,.25,.30),Color("614734"))
             for i in 3:
-                _put("timber",c+Vector3(0,4.81+i*.22,side*3.54),Vector3(2.4,.14,.1),Color("3c6056"))
+                _put("timber",c+Vector3(0,4.81+i*.22,side*3.54),Vector3(2.4,.14,.12),Color("70503c"))
+        _put("roof",c+Vector3(0,6.18,0),Vector3(.31,.18,7.91),Color("704335"))
         for x in [-3.8,3.8]:
             _put("timber",c+Vector3(x,1.86,5.4),Vector3(.22,3.72,.22),Color("624534"))
-    _put("roof",p+Vector3(0,3.91,4.65),Vector3(18.65,.18,2.62),Color("54736e"),Basis(Vector3.RIGHT,.16))
+    _put("roof",p+Vector3(0,3.91,4.65),Vector3(18.65,.18,2.62),Color("78918a"),Basis(Vector3.RIGHT,.16))
+    _put("timber",p+Vector3(0,3.68,5.85),Vector3(18.6,.21,.18),Color("664933"))
 
 func _windbreak(p:Vector3,dir:Vector3,n:int):
     # Columnar poplars with a lit upper spray. Keep the far bank below the crowns.
@@ -866,11 +881,11 @@ func build(level:Dictionary):
     marsh="Marsh" in farm or level.get("environment","")=="romney_marsh"
     estate=not chalk and ("Estate" in farm or level.get("environment","")=="estate")
     meadow=Color("b8be72") if "Downs" in farm else Color("8cad69") if marsh else Color("9ab962")
-    canopy=Color("73873a") if orchard else Color("537635")
+    canopy=Color("4a7139") if orchard else Color("537635")
     orchard_rows.clear()
     bed_cells.clear()
     if orchard:
-        meadow=Color("bec16a")
+        meadow=Color("94ad58")
         for ob in level.get("obstacles",[]):
             var x:=float(ob.p[0])
             var z:=float(ob.p[1])
@@ -1055,6 +1070,8 @@ func build(level:Dictionary):
         _put("tuft",pos,Vector3.ONE*k,meadow.lerp(canopy,_r(.05,.48)),Basis(Vector3.UP,_r(0,TAU)))
         if i%17==0 and not painted:
             _put("bloom",pos+Vector3.UP*.086*k,Vector3(.052,.035,.05),Color("f9dd64") if i%3 else Color("fff8eb"))
+    if orchard:
+        painted_leaves=preload("res://game/art/paddock/orchard.gd").new().dress(self)
     if painted:
         painted_leaves=border.plant(self)
         preload("res://game/art/paddock/shade.gd").new().plant(self,border)

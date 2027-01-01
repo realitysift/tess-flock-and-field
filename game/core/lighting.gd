@@ -46,6 +46,10 @@ func _flush():
 		for key in ["post","rail"]:
 			var wood:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
 			if wood: wood.material_override=rails
+	if orchard:
+		for key in ["walls","roof","timber","trunk"]:
+			var part:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
+			if part: Village.finish(part,detail(),key in ["timber","trunk"])
 	if offham:
 		for key in ["masonry","courses","ragstone","outcrop","bale","timber","trunk","slates"]:
 			var part:=get_node_or_null(NodePath(key)) as MultiMeshInstance3D
@@ -131,8 +135,8 @@ void fragment(){
 	leaf_material.shader=leaves
 	leaf_material.set_shader_parameter("grain",detail())
 	var tier:=leaf_material
-	leaf_material.set_shader_parameter("breeze",offham)
-	for i in (0 if offham or painted else 3):
+	leaf_material.set_shader_parameter("breeze",offham or orchard)
+	for i in (0 if offham or painted or orchard else 3):
 		var loose:=ShaderMaterial.new()
 		loose.shader=leaves
 		loose.set_shader_parameter("grain",detail())
@@ -246,7 +250,10 @@ void fragment(){
 }
 """
 	var mat:=ShaderMaterial.new()
-	if painted:
+	if orchard:
+		mat.shader=preload("res://game/art/paddock/winter.gdshader")
+		mat.set_shader_parameter("downs",preload("res://game/art/paddock/orchard.webp"))
+	elif painted:
 		mat.shader=load("res://game/art/paddock/winter.gdshader" if winter or wild else "res://game/art/paddock/downs.gdshader")
 		mat.set_shader_parameter("downs",load("res://game/art/paddock/winter.webp" if winter else "res://game/art/paddock/dawn.webp" if wild else "res://game/art/paddock/downs.webp"))
 		mat.set_shader_parameter("morning",mere)
@@ -271,6 +278,19 @@ func golden_hour():
 	air.fog_light_color=Color("dcd3b8")
 	air.fog_density=.0028
 	air.background_color=Color("f3c993")
+	if orchard:
+		# Sun through spring blossom, gentle cool shade and warm distance.
+		sun.rotation_degrees=Vector3(-21,-113,0)
+		sun.light_color=Color("ffdfac")
+		sun.light_energy=.94
+		sun.shadow_opacity=.68
+		sun.shadow_blur=1.65
+		air.ambient_light_color=Color("c1d8e8")
+		air.ambient_light_energy=.49
+		air.fog_light_color=Color("e6ddc2")
+		air.fog_density=.0033
+		dome.set_shader_parameter("to_sun",sun.global_basis.z)
+		return
 	if painted:
 		sun.rotation_degrees=layout.sun_angles
 		if winter:
@@ -347,7 +367,7 @@ func set_quality(value:int):
 	var field:=get_node_or_null("Pasture") as MeshInstance3D
 	if field and field.material_override is BaseMaterial3D:
 		var turf:=field.material_override as BaseMaterial3D
-		turf.albedo_color=Color("fff0b8") if painted and mere else Color("e5edc7") if offham else Color("cfe39a")
+		turf.albedo_color=Color("fff0b8") if painted and mere else Color("e5edc7") if offham else Color("d8deaf") if orchard else Color("cfe39a")
 		turf.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC if quality==2 else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	shadow_budget(quality)
 	if not is_instance_valid(sun): return

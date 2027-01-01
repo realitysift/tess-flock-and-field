@@ -11,6 +11,7 @@ rng=random.Random(245)
 points=[]
 faces=[]
 colors=[]
+leaf_faces=set()
 def add(p,col,k=1):
     points.append(tuple(p))
     colors.append(tuple(min(1,c*k) for c in col))
@@ -30,7 +31,7 @@ def stem(start,end,r0,r1,col,n=6):
     faces.append(tuple(reversed(range(offset,offset+n))))
     faces.append(tuple(range(offset+n,offset+n*2)))
 
-def cluster(p,scale,col,n=7,rough=.1):
+def cluster(p,scale,col,n=9,rough=.055):
     # Alternating rings give small facets without a dense sphere.
     base=len(points)
     add((p[0],p[1],p[2]-scale[2]),col,.53)
@@ -44,6 +45,7 @@ def cluster(p,scale,col,n=7,rough=.1):
     for i in range(n):
         a=base+1+i
         d=base+1+(i+1)%n
+        leaf_faces.update(range(len(faces),len(faces)+4))
         faces.extend([(base,d,a),(a,d,a+n),(a+n,d,d+n),(a+n,d+n,base+1+2*n)])
 
 # Raised earth and pale straw rim. Outermost ring is exactly the solid radius.
@@ -67,7 +69,7 @@ for sign in [-1,1]:
     stem((.47*sign,0,.09),(.47*sign,0,.97),.047,.04,stake,5)
     stem((.47*sign,0,.65),(.024,0,.61),.027,.027,(.088,.087,.048),4)
     stem((.47*sign,0,.88),(.47*sign,0,.975),.045,.045,(.77,.57,.29),5)
-palette=[(.138,.282,.039),(.22,.357,.046),(.105,.254,.048),(.194,.31,.034)]
+palette=[(.10,.20,.047),(.17,.29,.063),(.093,.218,.053),(.145,.265,.046)]
 for i in range(6):
     a=i*tau/6+.17
     d=Vector((cos(a),sin(a),0))
@@ -78,13 +80,14 @@ for i in range(6):
     stem(fork,centre,.045,.029,oak,5)
     cluster(centre,(.46,.46,.41),palette[i%4])
     cluster(centre+side*.245+Vector((0,0,.18)),(.355,.33,.315),palette[(i+1)%4],6)
-    for j in range(2):
-        apple=centre+d*(.365-.039*j)+side*(.15-.34*j)+Vector((0,0,-.165+.108*j))
-        cluster(apple,(.081,.081,.083),(.68,.043,.012) if i%3 else (.88,.21,.018),4,.02)
+    # The orchard is in blossom, not harvest. The shared painted blossom
+    # sheet dresses the outer branches in the game instead of rigid fruit.
 cluster((0,0,1.49),(.57,.57,.445),(.186,.329,.045),8)
 mesh=b.data.meshes.new("CiderApple")
 mesh.from_pydata(points,[],faces)
 mesh.update()
+for poly in mesh.polygons:
+    poly.use_smooth = poly.index in leaf_faces
 paint=mesh.color_attributes.new(name='Orchard',type='BYTE_COLOR',domain='POINT')
 for i,c in enumerate(colors):paint.data[i].color=(*c,1)
 mat=b.data.materials.new('KentApple')
