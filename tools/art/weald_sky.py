@@ -32,7 +32,7 @@ angle, elev=np.meshgrid(az,np.radians(el))
 dx=np.sin(angle)*np.cos(elev);dy=np.sin(elev);dz=-np.cos(angle)*np.cos(elev)
 ring=lambda f, o, n=4: noise(40+f*np.cos(az),o+f*np.sin(az),n)
 # Warm cream along the low eastern sun, blue above. No hard orange stripe.
-sky=mix(A(1.,.66,.42),A(1.,.87,.68),step(-2,14,el)[:,None])
+sky=mix(A(.98,.74,.49),A(1.,.90,.72),step(-2,14,el)[:,None])
 sky=mix(sky,A(.39,.65,.86),step(14,42,el)[:,None])
 sky=np.broadcast_to(sky,(H,W,3)).copy()
 sun=A(.76,.423,-.49)
@@ -52,9 +52,9 @@ for scale,ox,oy,lo,hi,opacity in [(1.2,4,19,.47,.70,.80),(2.7,39,14,.54,.74,.61)
 rows=np.arange(H,dtype=np.float32)[:,None]; cols=np.arange(W,dtype=np.float32)[None,:]
 Y=lambda deg:(51.-deg)/60.*H
 img=sky
-haze=A(1.,.80,.57)
-levels=[(10.,2.1,2.8,.60,A(.42,.54,.60)),(7.5,2.1,4.3,.42,A(.30,.43,.43)),
-        (4.8,1.6,6.4,.26,A(.23,.36,.32)),(2.1,1.1,9.4,.15,A(.21,.33,.25))]
+haze=A(.78,.87,.81)
+levels=[(10.,2.1,2.8,.60,A(.43,.59,.64)),(7.5,2.1,4.3,.42,A(.31,.50,.47)),
+        (4.8,1.6,6.4,.26,A(.23,.42,.34)),(2.1,1.1,9.4,.15,A(.19,.38,.27))]
 for i,(height,wave,freq,dist,tone) in enumerate(levels):
     top=height+wave*(ring(freq,14+17*i)-.5)*3.
     # Small irregular scallops on the wooded crest, not separate trees.
@@ -66,9 +66,9 @@ for i,(height,wave,freq,dist,tone) in enumerate(levels):
     leaves=noise(43+np.cos(angle)*31+elev*39,29+np.sin(angle)*31-elev*58,3)
     paint=mix(tone*A(.66,.82,.78),tone*A(1.18,1.21,.91),step(.23,.75,broad))
     paint=mix(paint,paint*A(1.23,1.16,.92),step(.46,.77,leaves)*.72)
-    veil=np.clip(dist+.63*step(.7,6.0,under),0,.94)
+    veil=np.clip(dist+.47*step(.8,8.0,under),0,.94)
     rim=1.-step(.0,1.6,under)
-    paint=mix(paint,A(.91,.65,.38),rim*.29)
+    paint=mix(paint,A(.90,.74,.44),rim*.15)
     img=mix(img,mix(paint,haze,veil),np.clip(rows+1-Y(top)[None,:],0,1))
 surface=Image.fromarray((np.clip(img,0,1)*255).astype("uint8"),"RGB")
 surface.save(sys.argv[1],format="WEBP",quality=88,method=6)

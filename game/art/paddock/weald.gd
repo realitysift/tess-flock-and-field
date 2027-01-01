@@ -27,10 +27,13 @@ func dress_valley(world,spawn:Vector2)->ShaderMaterial:
 
 func landmarks(world,spawn:Vector2):
     bridge(world,spawn)
-    if spawn.x<world.bounds.get_center().x:
-        cottage(world,Vector3(world.bounds.position.x-10.0,0,clampf(spawn.y-52.,world.bounds.position.y+4.,world.bounds.end.y-5.)))
-    else:
-        cottage(world,Vector3(world.bounds.end.x+11.8,0,clampf(spawn.y-63.,world.bounds.position.y+6.,world.bounds.end.y-5.)))
+    cottage(world,cottage_site(world,spawn))
+
+static func cottage_site(world,spawn:Vector2)->Vector3:
+    # North apron, between the fence and the far woodland. The opening
+    # camera sees the roof and windows well below and beside its HUD.
+    var x:=clampf(spawn.x+16.,world.bounds.position.x+12.,world.bounds.end.x-12.)
+    return Vector3(x,0.,world.bounds.position.y-10.5)
 
 func piece(world,kind:String,p:Vector3,size:Vector3,tint:String,basis:=Basis.IDENTITY):
     world._put(kind,p,size,Color(tint),basis)
@@ -39,23 +42,23 @@ func piece(world,kind:String,p:Vector3,size:Vector3,tint:String,basis:=Basis.IDE
 # gameplay crossing. The rail and existing water mesh remain in place.
 func bridge(world,spawn:Vector2):
     var b:Rect2=world.bounds
-    var z:=clampf(spawn.y-51.,b.position.y+9.,b.end.y-9.)
+    var z:=clampf(spawn.y-68.,b.position.y+9.,b.end.y-9.)
     var x:=b.end.x+6.15+sin(z*.136)*1.33+sin(z*.43)*.28
     var radius:=3.51+.42*sin(z*.21)
     var span:=radius*.69
-    var deck:=2.65
+    var deck:=3.12
     for side in [-1.,1.]:
         var dz:float=side*1.16
         # Keyed wedge-like blocks along an elliptical arch.
         for i in 14:
             var a:float=(i+.5)*PI/14.
-            var p:=Vector3(x+cos(a)*span,.19+sin(a)*2.09,z+dz)
-            var tangent:=Vector3(-sin(a)*span,cos(a)*2.09,0)
-            piece(world,"walls",p,Vector3(tangent.length()*PI/14.+.08,.32,.42),"ad9c81",Basis(Vector3.BACK,atan2(tangent.y,tangent.x)))
+            var p:=Vector3(x+cos(a)*span,.19+sin(a)*2.55,z+dz)
+            var tangent:=Vector3(-sin(a)*span,cos(a)*2.55,0)
+            piece(world,"walls",p,Vector3(tangent.length()*PI/14.+.08,.32,.42),"cbbba0",Basis(Vector3.BACK,atan2(tangent.y,tangent.x)))
         for s in [-1.,1.]:
             piece(world,"walls",Vector3(x+s*(span+.28),.57,z+dz),Vector3(.78,1.40,.58),"807362")
-        piece(world,"walls",Vector3(x,deck+.25,z+dz),Vector3(2.*span+1.25,.48,.25),"b8a27f")
-        piece(world,"roof",Vector3(x,deck+.51,z+dz),Vector3(2.*span+1.35,.12,.38),"877766")
+        piece(world,"walls",Vector3(x,deck+.25,z+dz),Vector3(2.*span+1.25,.48,.25),"c8be9b")
+        piece(world,"roof",Vector3(x,deck+.51,z+dz),Vector3(2.*span+1.35,.12,.38),"a79a7c")
     piece(world,"walls",Vector3(x,deck-.13,z),Vector3(2.*span+1.16,.28,2.15),"9c9076")
     for side in [-1.,1.]:
         piece(world,"walls",Vector3(x+side*(span+.45),.70,z),Vector3(.81,1.60,2.10),"8b7964")
@@ -65,22 +68,22 @@ func bridge(world,spawn:Vector2):
 func cottage(world,p:Vector3):
     var start:Dictionary={}
     for key in ["walls","roof","timber"]: start[key]=world.batches.get(key,[]).size()
-    var turn:=Basis(Vector3.UP,PI*.32 if p.x>world.bounds.end.x else -PI*.32)
+    var turn:=Basis(Vector3.UP,-.14)
     var wall:=Vector3(7.0,2.85,4.4)
-    var s:=Color("dfc6a7")
+    var s:=Color("f0d9b8")
     world._put("walls",p+Vector3.UP*1.43,wall,s,turn)
     world._put("walls",p+Vector3.UP*.34,Vector3(7.14,.68,4.54),Color("928374"),turn)
     for side in [-1.,1.]:
         var roof_p:=p+turn*Vector3(0,3.41,side*1.22)
-        piece(world,"roof",roof_p,Vector3(7.56,.18,2.83),"795140",turn*Basis(Vector3.RIGHT,side*.50))
+        piece(world,"roof",roof_p,Vector3(7.56,.18,2.83),"9c4d31",turn*Basis(Vector3.RIGHT,side*.50))
         for i in 5:
             var z:float=side*(.43+i*.44)
             var y:=4.04-absf(z)*.55
-            piece(world,"roof",p+turn*Vector3(0,y,z),Vector3(7.60,.075,.14),"a57962",turn)
+            piece(world,"roof",p+turn*Vector3(0,y,z),Vector3(7.60,.075,.14),"bb7354",turn)
         for x in [-1.,1.]:
             var c:=p+turn*Vector3(x*2.1,1.79,side*2.23)
             piece(world,"timber",c,Vector3(1.02,1.04,.15),"453e35",turn)
-            piece(world,"walls",c+turn*Vector3(0,0,side*.095),Vector3(.76,.78,.08),"92afba",turn)
+            piece(world,"walls",c+turn*Vector3(0,0,side*.095),Vector3(.76,.78,.08),"e3bb75",turn)
             piece(world,"timber",c+turn*Vector3(0,0,side*.15),Vector3(.073,.9,.07),"eee0c3",turn)
             piece(world,"timber",c+turn*Vector3(0,0,side*.15),Vector3(.84,.07,.07),"eee0c3",turn)
         piece(world,"timber",p+turn*Vector3(0,1.12,side*2.24),Vector3(.99,2.24,.14),"513a30",turn)
@@ -88,11 +91,11 @@ func cottage(world,p:Vector3):
     for side in [-1.,1.]:
         for i in 5:
             piece(world,"walls",p+turn*Vector3(side*3.48,2.96+i*.205,0),Vector3(.18,.23,4.25-i*.79),"c8b28e",turn)
-    piece(world,"roof",p+turn*Vector3(0,4.13,0),Vector3(7.61,.16,.24),"725144",turn)
+    piece(world,"roof",p+turn*Vector3(0,4.13,0),Vector3(7.61,.16,.24),"a55b40",turn)
     piece(world,"walls",p+turn*Vector3(2.54,4.32,.42),Vector3(.76,1.67,.83),"a27152",turn)
     piece(world,"roof",p+turn*Vector3(2.54,5.17,.42),Vector3(.95,.15,1.02),"695148",turn)
     # Scale only this new exterior composition, never the fence or obstacle meshes.
-    const SCALE:=1.38
+    const SCALE:=1.96
     for key in start:
         for i in range(start[key],world.batches[key].size()):
             var t:Transform3D=world.batches[key][i][0]
@@ -100,6 +103,31 @@ func cottage(world,p:Vector3):
             t.basis=t.basis.scaled_local(Vector3.ONE*SCALE)
             world.batches[key][i][0]=t
     chimney_smoke(world,p+turn*Vector3(2.54,5.21,.42)*SCALE)
+    cottage_glass(world,p,turn,SCALE)
+
+# Lit panes are static pigment, not a local light. One mesh with a soft
+# warm tint holds the small windows together even in the distant view.
+static func cottage_glass(world,p:Vector3,turn:Basis,factor:float):
+    var st:=SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    for side in [-1.,1.]:
+        for x in [-1.,1.]:
+            var centre:=Vector3(x*2.1,1.79,side*2.415)
+            for dx in [-.19,.19]:
+                for dy in [-.19,.19]:
+                    for corner in [Vector2(-.15,-.15),Vector2(.15,-.15),Vector2(.15,.15),Vector2(-.15,-.15),Vector2(.15,.15),Vector2(-.15,.15)]:
+                        st.add_vertex(p+turn*(centre+Vector3(dx+corner.x,dy+corner.y,0.))*factor)
+    var pane:=MeshInstance3D.new()
+    pane.name="WealdLitGlass"
+    pane.mesh=st.commit()
+    var mat:=StandardMaterial3D.new()
+    mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+    mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+    mat.albedo_color=Color("f4cf88")
+    pane.material_override=mat
+    pane.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    world.add_child(pane)
+
 
 # A single softly drifting billboard for the chimney, no particles, shadow,
 # per-frame node updates or collision. The low-alpha edges disappear in mist.
@@ -160,7 +188,7 @@ static func dress_brook(world):
         var p:=vertices[i]
         var band:=.5+.5*sin(p.z*.72+sin(p.x*1.8)*.8)
         var ripple:=smoothstep(.86,.99,sin(p.z*3.4+p.x*.7))
-        colors[i]=Color("3c7475").lerp(Color("b9c8a6"),band*.78).lerp(Color("f0ddaa"),ripple*.55)
+        colors[i]=Color("427d9a").lerp(Color("a2ced6"),band*.86).lerp(Color("f5dc9e"),ripple*.70)
     a[Mesh.ARRAY_COLOR]=colors
     var mesh:=ArrayMesh.new()
     mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)

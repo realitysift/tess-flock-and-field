@@ -26,7 +26,7 @@ const WINTER=[Vector3(.162,.339,.183),Vector3(.389,.614,.228),Vector3(.345,.604,
 const MARSH=[Vector3(.148,.289,.153),Vector3(.404,.53,.219),Vector3(.30,.494,.19),Vector3(.746,.77,.351)]
 const MORNING=[Vector3(.20,.337,.178),Vector3(.47,.59,.256),Vector3(.40,.589,.236),Vector3(.79,.812,.393)]
 const SPRING=[Vector3(.185,.306,.148),Vector3(.418,.554,.232),Vector3(.394,.526,.206),Vector3(.795,.736,.363)]
-const VALLEY=[Vector3(.153,.285,.155),Vector3(.365,.530,.242),Vector3(.355,.505,.242),Vector3(.753,.746,.402)]
+const VALLEY=[Vector3(.17,.31,.165),Vector3(.397,.554,.245),Vector3(.385,.53,.245),Vector3(.695,.717,.375)]
 const ROMNEY=[Vector3(.19,.36,.20),Vector3(.425,.60,.26),Vector3(.35,.53,.24),Vector3(.76,.78,.39)]
 const ESTATE=[Vector3(.23,.38,.19),Vector3(.46,.56,.24),Vector3(.39,.53,.23),Vector3(.79,.70,.34)]
 const CHALK=[Vector3(.18,.30,.13),Vector3(.38,.50,.22),Vector3(.33,.48,.19),Vector3(.64,.73,.36)]
@@ -159,29 +159,27 @@ void fragment(){
         }
 
         if(valley){
-            // Broad wooded shadows and swathes of coppice on the existing slopes.
+            // A continuous green ridge, with shallow overlapping crowns
+            // instead of alternating slabs of ochre and dark camouflage.
             vec2 p=UV*4.;
-            float folds=sin(p.x*.083+sin(p.y*.066)*1.8)*cos(p.y*.098-p.x*.044);
-            float leaves=texture(strokes,abs(fract((p*vec2(.27,.39)+.17*sin(p.yx*.63))*.5)*2.-1.)).g;
-            float patch=smoothstep(-.65,.21,folds+.62*(leaves-.5));
-            // Interlocking rounded crowns painted over the actual hills.
-            // Keep strokes metres wide so they survive phone downsampling,
-            // with one more irregular ripple instead of small noisy dots.
-            vec2 q=p*.53+vec2(sin(p.y*.31),cos(p.x*.27))*.51;
-            float crown=sin(q.x+sin(q.y*.83)) * cos(q.y+sin(q.x*.92));
-            float fleck=sin(q.x*2.9+q.y*1.6)*cos(q.y*2.66-q.x*1.73);
-            float canopy=smoothstep(-.42,.64,crown+.24*fleck+.48*(leaves-.5));
-            float rim=smoothstep(.34,.64,crown+.18*fleck);
-            vec3 copse=mix(vec3(.075,.13,.095),vec3(.32,.39,.19),canopy);
-            copse=mix(copse,vec3(.53,.47,.23),rim*.37);
-            vec3 meadow_=mix(vec3(.22,.325,.19),vec3(.52,.49,.255),smoothstep(.22,.80,paint));
-            float rows=sin(p.x*.63+p.y*.26+1.7*sin(p.y*.11));
-            meadow_*=1.+.16*rows*(1.-smoothstep(.30,1.6,fwidth(rows)));
+            float folds=sin(p.x*.047+sin(p.y*.045)*1.4)*cos(p.y*.062-p.x*.033);
+            float leaves=texture(strokes,abs(fract((p*vec2(.21,.29)+.12*sin(p.yx*.41))*.5)*2.-1.)).g;
+            float patch=smoothstep(-.60,.75,folds+.25*(leaves-.5));
+            vec2 q=p*.30+vec2(sin(p.y*.19),cos(p.x*.23))*.52;
+            float crown=sin(q.x+sin(q.y*.72)) * cos(q.y+sin(q.x*.81));
+            float fleck=sin(q.x*2.3+q.y*1.6)*cos(q.y*2.1-q.x*1.3);
+            float canopy=smoothstep(-.65,.76,crown+.12*fleck+.20*(leaves-.5));
+            float rim=smoothstep(.43,.89,crown+.10*fleck);
+            vec3 copse=mix(vec3(.101,.227,.143),vec3(.222,.373,.207),canopy);
+            copse=mix(copse,vec3(.33,.45,.235),rim*.20);
+            vec3 meadow_=mix(vec3(.25,.389,.208),vec3(.40,.52,.258),smoothstep(.16,.84,paint));
+            float broad=sin(p.x*.19+p.y*.13+1.3*sin(p.y*.09));
+            meadow_*=1.+.045*broad*(1.-smoothstep(.30,1.6,fwidth(broad)));
             float outside=smoothstep(.52,.76,border);
-            vec3 hill=mix(meadow_,copse,patch);
-            hill+=vec3(.13,.064,.014)*smoothstep(-.08,.54,NORMAL.y)*smoothstep(.58,.84,paint);
+            vec3 hill=mix(meadow_,copse,patch*.87+.08);
+            hill+=vec3(.030,.036,.012)*smoothstep(.02,.70,NORMAL.y)*smoothstep(.48,.84,paint);
             soil=mix(soil,hill,outside*.99);
-            soil=mix(soil,vec3(.45,.43,.35),smoothstep(.99,1.80,border)*.38);
+            soil=mix(soil,vec3(.29,.425,.32),smoothstep(1.08,1.86,border)*.30);
         }
 	}
 	if(winter){
@@ -430,20 +428,14 @@ static func clump(broad:bool,painted:=false,meadow:=false,woodland:=false)->Arra
 		var knee:=foot+d*arch*(.23 if meadow else .32)+Vector3.UP*tall*.58
 		var tip:=foot+d*arch+Vector3.UP*tall
 		if broad:
+			if woodland: side*=.70
 			for p in [[foot-side,0.],[foot+side,0.],[tip,1.]]:
 				indices.append(v.size())
 				v.append(p[0]);uv.append(Vector2(seed_*.4,p[1]))
 			continue
 		# Three triangles share five animated corners, including the bent knee.
 		var base:=v.size()
-		if woodland and i!=3:
-			# One bent edge, one long tapered edge: preserve the five blade
-			# silhouettes but avoid an entire interior triangle per blade.
-			for j in ([0,1,3,0,3,2] if i%2==0 else [0,1,3,1,2,3]): indices.append(base+j)
-			var bend_point:=knee+shoulder*(.63 if i%2==0 else -.63)
-			for p in [[foot-side*.77,0.],[foot+side*.77,0.],[tip,1.],[bend_point,.58]]:
-				v.append(p[0]);uv.append(Vector2(seed_,p[1]))
-			continue
+
 		for j in [0,1,2,0,2,3,3,2,4]: indices.append(base+j)
 		for p in [[foot-side,0.],[foot+side,0.],[knee+shoulder,.58],[knee-shoulder,.58],[tip,1.]]:
 			v.append(p[0]);uv.append(Vector2(seed_,p[1]))
@@ -730,7 +722,7 @@ func tier(quality:int,relief:=0):
 		if orchard or valley or chalk or estate or romney:
 			# Keep the full field lighter than A1: 4500 x 15 + 1800 x 5
 			# near/far triangles on Balanced instead of the old 8200 x 10.
-			multimesh.visible_instance_count=int(([0,4000,6400] if valley else [0,3400,5200] if chalk else [0,3900,6100] if estate else [0,3800,5700] if romney else [0,4500,6900])[quality]*cut)
+			multimesh.visible_instance_count=int((([0,2800,4680] if get_parent().game.sim.level.id=="streamside_drive" else [0,3400,5400]) if valley else [0,3400,5200] if chalk else [0,3900,6100] if estate else [0,3800,5700] if romney else [0,4500,6900])[quality]*cut)
 			distance_.multimesh.visible_instance_count=int(([0,1200,2100] if valley else [0,1200,1900] if chalk else [0,1300,2100] if estate else [0,1200,1850] if romney else [0,1800,2800])[quality]*cut)
 		elif paddock:
 			multimesh.visible_instance_count-=[470,310,195][relief]

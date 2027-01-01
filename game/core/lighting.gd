@@ -487,16 +487,17 @@ func golden_hour():
 		dome.set_shader_parameter("to_sun",sun.global_basis.z)
 		return
 	if weald:
-		# Low sun across a wooded hollow; distant mist, not a veil over the flock.
-		sun.rotation_degrees=Vector3(-20,123,0)
-		sun.light_color=Color("ffce8f")
-		sun.light_energy=1.10
-		sun.shadow_opacity=.75
-		sun.shadow_blur=1.65
-		air.ambient_light_color=Color("b1c9e8")
-		air.ambient_light_energy=.49
-		air.fog_light_color=Color("f5d2a3")
-		air.fog_density=.0022
+		# Clear gold on the near field, cool open shade and blue-green distant
+		# ridges, rather than the previous amber veil over everything.
+		sun.rotation_degrees=Vector3(-23,123,0)
+		sun.light_color=Color("ffe1b0")
+		sun.light_energy=1.02
+		sun.shadow_opacity=.66
+		sun.shadow_blur=1.75
+		air.ambient_light_color=Color("c1dae9")
+		air.ambient_light_energy=.57
+		air.fog_light_color=Color("cddfd4")
+		air.fog_density=.00165
 		dome.set_shader_parameter("to_sun",sun.global_basis.z)
 		return
 	if chalk:
