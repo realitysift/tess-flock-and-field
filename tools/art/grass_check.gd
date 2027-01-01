@@ -10,16 +10,26 @@ class Art extends "res://game/core/lighting.gd":
 var game
 var dest:=OS.get_environment("FIELDS_CAPTURE")
 var failed:=false
+var samples:=0
 func _initialize(): run.call_deferred()
 
 func sample(world:Art,cam:Camera3D,label:String):
     var grass:MultiMesh=world.get_node("tuft").multimesh
     var active:MultiMeshInstance3D=game.world.get_node("tuft")
-    var flowers:MultiMeshInstance3D=game.world.get_node("bloom")
     var raised:=label.begins_with("raised")
-    if raised==active.visible or flowers.visible!=active.visible: failed=true
+    if raised==active.visible: failed=true
+    if game.sim.level.id=="first_paddock":
+        # Painted banks have their own meshes, independent of the sinking tufts.
+        if game.world.painted_leaves==null: failed=true
+        for kind in ["Foxglove","Parsley"]:
+            var bank:=game.feel.meadow.get_node_or_null(kind) as MultiMeshInstance3D
+            if not bank or not bank.visible or bank.multimesh.instance_count==0: failed=true
+    else:
+        var flowers:=game.world.get_node_or_null("bloom") as MultiMeshInstance3D
+        if not flowers or flowers.visible!=active.visible: failed=true
     if raised:
-        print(label," eye y ",cam.position.y," grass visible ",active.visible," bloom visible ",flowers.visible)
+        print(label," eye y ",cam.position.y," grass visible ",active.visible)
+        samples+=1
         return
     if not is_zero_approx(active.position.y): failed=true
     var blade:=grass.mesh.get_faces()
@@ -38,6 +48,7 @@ func sample(world:Art,cam:Camera3D,label:String):
             count+=1
     print(label," within 12m, blades below 1 square pixel ",small," / ",count," at ",viewport.size)
     if count==0: failed=true
+    samples+=1
 
 func run():
     if "--test-profile" not in OS.get_cmdline_user_args(): quit(2); return
@@ -46,7 +57,27 @@ func run():
     game=load("res://game/core/field.tscn").instantiate()
     root.add_child(game)
     game.set_physics_process(false)
-    game.begin(0)
+    # Keep the bloom and tuft visibility contract on an unpainted field too.
+    var orchard:int=game.levels.find_custom(func(level): return level.id=="orchard_rows")
+    if orchard<0: quit(1); return
+    for job in game.jobs.slice(0,orchard): game.profile.best[job.id]=1
+    game.refresh_jobs()
+    await sweep(0)
+    await sweep(orchard)
+    # A script error in sample() returns to its caller. Require every view.
+    if samples!=16: failed=true
+    print("Grass samples ",samples," / 16")
+    game.sound.cue("pause",{})
+    game.sound.cue("ambience",{"enabled":false})
+    OS.delay_msec(140)
+    game.queue_free()
+    for i in 4: await process_frame
+    quit(1 if failed else 0)
+
+func sweep(index:int):
+    game.begin(index)
+    if game.index!=index: failed=true; return
+    print("Grass sweep ",game.sim.level.id)
     var cam:Camera3D=game.get_node("View")
     cam.physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
     var world:=Art.new()
@@ -60,7 +91,7 @@ func run():
             game.camera(true)
             game.world._process(0)
             if i in [0,11]: sample(world,cam,view[0]+str(i))
-            if dest!="" and view[0]!="return":
+            if index==0 and dest!="" and view[0]!="return":
                 await RenderingServer.frame_post_draw
                 var filename:="%s/%s-%02d.png"%[dest,view[0],i]
                 if root.get_texture().get_image().save_png(filename)!=OK: failed=true
@@ -83,9 +114,3 @@ func run():
         if not active.visible or active.multimesh.visible_instance_count!=original: failed=true
         print("survey return quality ",q," visible ",active.visible," instances ",active.multimesh.visible_instance_count)
     world.free()
-    game.sound.cue("pause",{})
-    game.sound.cue("ambience",{"enabled":false})
-    OS.delay_msec(140)
-    game.queue_free()
-    for i in 4: await process_frame
-    quit(1 if failed else 0)
