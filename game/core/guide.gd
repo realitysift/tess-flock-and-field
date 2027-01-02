@@ -87,6 +87,18 @@ func _draw():
 	if show_plan() and plan.layout(world,game.yaw,size,reserved):
 		plan.paint(self,world,index)
 		reserved.append(plan.area.grow(12))
+	# Where the flock goes next stays on screen all the time. People were
+	# finishing a gather with no idea where to take them.
+	if not world.gaps.is_empty() and world.occupancy.size()<world.sheep.size():
+		var gap=world.gaps[index]
+		var caption:="Pen"
+		if index<world.gaps.size()-1:
+			caption="Gap" if world.gaps.size()==2 else "Gap "+str(index+1)
+		var where:Vector2=(gap[0]+gap[1])*.5
+		# Up close the sign over the gate says it. Keep the arrow when Tess
+		# has her back to it.
+		var near:bool=not survey and index==world.gaps.size()-1 and where.distance_to(world.dog.p)<24
+		pin(where,1.85 if survey else 3.4,GOLD,caption,not near)
 	var nearest:=INF
 	var stray
 	for ewe in world.sheep:
@@ -100,12 +112,6 @@ func _draw():
 	var out:int=world.sheep.size()-world.occupancy.size()
 	if survey or out<=maxi(2,world.sheep.size()/4) or (world.ticks>240 and nearest>324):
 		pin(stray.p,1.18,CREAM,"Sheep",survey or out<=2)
-	if survey and not world.gaps.is_empty():
-		var gap=world.gaps[index]
-		var caption:="Pen"
-		if index<world.gaps.size()-1:
-			caption="Gap" if world.gaps.size()==2 else "Gap "+str(index+1)
-		pin((gap[0]+gap[1])*.5,1.85,GOLD,caption,true)
 
 func pin(p:Vector2,h:float,tint:Color,what:String,in_view:bool):
 	var cam:Camera3D=game.get_node("View")
@@ -145,6 +151,7 @@ func pin(p:Vector2,h:float,tint:Color,what:String,in_view:bool):
 	draw_string(f,box.position+Vector2(16,29),label,HORIZONTAL_ALIGNMENT_LEFT,-1,21,tint)
 	var tri:=PackedVector2Array()
 	for q in [Vector2(9,0),Vector2(-4,6),Vector2(-4,-6)]: tri.append(point+q.rotated(angle))
+	if not outside and box.grow(8).has_point(point): return
 	draw_circle(point,11,INK)
 	draw_colored_polygon(tri,tint)
 

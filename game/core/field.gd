@@ -190,6 +190,9 @@ func begin(i:int,title:=false,practice:=false):
 	feel=preload("res://game/core/feel.gd").new()
 	field.add_child(feel)
 	feel.setup(self)
+	var home=preload("res://game/art/home.gd").new()
+	field.add_child(home)
+	home.setup(self)
 	yaw=sim.dog.yaw
 	recentering=false
 	home_pitch=.29 if world.wild else .355
