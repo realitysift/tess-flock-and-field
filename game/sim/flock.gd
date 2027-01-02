@@ -63,6 +63,8 @@ class Animal:
 	var bolting:=false
 	var run:=Vector2.ZERO
 	var returning:=0
+	# Fence sense only. The way it last chose to go.
+	var choice:=Vector2.ZERO
 	func _init(data:Dictionary):
 		id = str(data.get("id","tess"))
 		p = Vector2(data.p[0],data.p[1])
@@ -118,6 +120,11 @@ func wet(p:Vector2)->bool:
 
 # Only a level with a "breakaway" entry has one. See breakaway.gd.
 var trouble
+# Only a level with "fence_sense". Chased at a fence, a sheep looks for the
+# open way out instead of sliding along the rail into the corner.
+var wise:=false
+const NOTICE:=3.2
+const LOOK:=6.0
 
 var landing:=0.0
 var landed:=0
@@ -190,6 +197,7 @@ func setup(data:Dictionary) -> bool:
 	if data.has("breakaway"):
 		trouble=preload("res://game/sim/breakaway.gd").new()
 		trouble.setup(data.breakaway)
+	wise=data.get("fence_sense",false)
 	dog=Animal.new(data.dog)
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=int(data.seed)
@@ -533,6 +541,44 @@ func flank(s:Animal,away:Vector2)->Vector2:
 		return lane
 	return Vector2.ZERO
 
+func rail_near(p:Vector2,reach:float)->float:
+	var best:=reach
+	for w in walls: best=minf(best,p.distance_to(Geometry2D.get_closest_point_to_segment(p,w[0],w[1])))
+	return best
+
+# Weigh sixteen ways to run. Best is open ground that leads home, away from
+# Tess and never through her. Holding the last choice stops dithering.
+func way_out(s:Animal,away:Vector2)->Vector2:
+	var gap:PackedVector2Array=gaps[mini(passed.get(s.id,0),gaps.size()-1)]
+	var mid:Vector2=(gap[0]+gap[1])*.5
+	var front:Vector2=(gap[1]-gap[0]).orthogonal().normalized()
+	if front.dot(s.p-mid)<0: front=-front
+	# Make for the grass in front of the gate, then the gate itself.
+	var goal:=mid+front*4.0 if s.p.distance_to(mid)>6.0 else mid
+	var home:=(goal-s.p).normalized()
+	var best:=-INF
+	var pick:=away
+	for n in 16:
+		var d:=Vector2.UP.rotated(n*TAU/16)
+		var room:=LOOK
+		for w in walls:
+			var hit=Geometry2D.segment_intersects_segment(s.p,s.p+d*LOOK,w[0],w[1])
+			if hit!=null: room=minf(room,s.p.distance_to(hit))
+		for o in stones:
+			var c:=Vector2(o.x,o.y)
+			if Geometry2D.get_closest_point_to_segment(c,s.p,s.p+d*room).distance_to(c)<o.z+EWE: room=minf(room,maxf(0,s.p.distance_to(c)-o.z))
+		if room<1.0: continue
+		# How close this line passes to Tess, and whether it ends by a rail.
+		var pass_by:=Geometry2D.get_closest_point_to_segment(dog.p,s.p+d*.3,s.p+d*4.0).distance_to(dog.p)
+		var score:=away.dot(d)*.9+home.dot(d)*.3+room/LOOK*1.1
+		score-=maxf(0,2.3-pass_by)*1.5
+		score-=(1.0-rail_near(s.p+d*minf(room,2.5),1.6)/1.6)*.9
+		score+=s.choice.dot(d)*.5
+		if score>best:
+			best=score
+			pick=d
+	return pick
+
 func sample_group(s:Animal,group:Array):
 	s.close.clear()
 	var avoid:=Vector2.ZERO
@@ -640,6 +686,11 @@ func steer(s:Animal,focus:bool):
 	if s.hurry>0.0 and s.alert>.05:
 		var pace:=v.length()
 		if pace>.3: v*=maxf(1.0,FLOCK_PACE*s.hurry/pace)
+	if wise:
+		if not s.in_pen and (pressure>.03 or s.hurry>.3) and v.length()>.4 and rail_near(s.p,NOTICE)<NOTICE:
+			if ticks%6==s.slot%6 or s.choice==Vector2.ZERO: s.choice=way_out(s,direction)
+			v=s.choice*maxf(v.length(),3.4)
+		else: s.choice=Vector2.ZERO
 	v+=s.avoid
 	# Sheep would rather go down a hump than up it.
 	if not mounds.is_empty() and v.length()>.3: v-=slope_at(s.p)*3.2

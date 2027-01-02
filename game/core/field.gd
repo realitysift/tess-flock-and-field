@@ -122,10 +122,11 @@ func refresh_jobs():
 		jobs.append({"id":l.id,"title":l.title,"farm":l.farm,"order":l.order,"unlocked":available or OS.has_feature("preview"),"stars":profile.best.get(l.id,0),"completed":profile.best.has(l.id)})
 		available=available and profile.best.has(l.id)
 
-	# These locks hold in the preview too.
+	# Open on the test links, like every job. Players of the real game still
+	# earn them.
 	extras.clear()
 	for l in Profile.crazy():
-		extras.append({"id":l.id,"title":l.title,"farm":"Crazy Fields","order":l.order,"unlocked":Profile.hole_open(profile.best,l.id),"stars":profile.best.get(l.id,0),"completed":profile.best.has(l.id),"line":l.get("line","")})
+		extras.append({"id":l.id,"title":l.title,"farm":"Crazy Fields","order":l.order,"unlocked":Profile.hole_open(profile.best,l.id) or OS.has_feature("preview"),"stars":profile.best.get(l.id,0),"completed":profile.best.has(l.id),"line":l.get("line","")})
 	for l in Profile.trials():
 		extras.append({"id":l.id,"title":l.title,"farm":"Trial","order":l.order,"unlocked":true,"stars":profile.best.get(l.id,0),"completed":profile.best.has(l.id),"line":l.get("line","")})
 

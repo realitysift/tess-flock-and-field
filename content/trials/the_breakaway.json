@@ -281,13 +281,14 @@
  ],
  "environment": "offham",
  "look": "first_paddock",
+ "fence_sense": true,
  "wild": true,
  "line": "Stop the bolters!",
  "breakaway": {
-  "first": 3.5,
+  "first": 2.5,
   "most": 8,
-  "gap": 6,
-  "least": 4,
+  "gap": 4.5,
+  "least": 3,
   "run": 5
  }
 }
