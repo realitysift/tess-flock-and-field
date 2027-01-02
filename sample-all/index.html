@@ -39,9 +39,67 @@ button{font:inherit;font-weight:600;color:#152c22;background:#ffda82;border:0;bo
  <button id="again" hidden>Try again</button>
 </div>
 <div id="tip" hidden>Turn your phone sideways</div>
+<script>window.FIELDS_FILES={"index.wasm": {"id": "ff9a6dd128625680", "size": 9519862}, "index.pck": {"id": "91f2d2bc4f61a505", "size": 8317081}}</script>
 <script src="index.js"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":12457236,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+// The engine is 32 MB and hardly ever changes. Fetch it squashed, and keep it
+// on the phone under its own fingerprint, so an update only fetches the game.
+// tools/qa/pack_web.py writes FIELDS_FILES. Without it nothing here runs.
+let squashed = false;
+if (window.FIELDS_FILES && 'DecompressionStream' in window) {
+ squashed = true;
+ const plain = window.fetch.bind(window), asked = {}, have = {};
+ const total = Object.values(FIELDS_FILES).reduce((n, f) => n + f.size, 0);
+ const show = () => {
+  const bar = document.getElementById('progress'), text = document.getElementById('message');
+  if (!bar) return;
+  const now = Object.values(have).reduce((n, x) => n + x, 0);
+  bar.value = now / total;
+  text.textContent = now < total ? `Loading the countryside… ${Math.floor(now / 1e6)} of ${Math.ceil(total / 1e6)} MB` : 'Opening the gate…';
+ };
+ // Whole or nothing. The engine never notices a download that stops halfway.
+ const download = async (name, f) => {
+  for (let go = 1; ; go++) {
+   try {
+    const got = await plain(`${name}.gz?${f.id}`);
+    if (!got.ok || !got.body) throw new Error('no squashed copy');
+    const reader = got.body.getReader(), parts = [];
+    have[name] = 0;
+    for (let r; !(r = await reader.read()).done;) { parts.push(r.value); have[name] += r.value.length; show(); }
+    if (have[name] !== f.size) throw new Error('cut off');
+    return new Blob(parts);
+   } catch (e) {
+    if (go === 3) throw e;
+    await new Promise(r => setTimeout(r, 1000 * go));
+   }
+  }
+ };
+ window.fetch = async (what, how) => {
+  const name = String(what && what.url || what).split('?')[0].split('/').pop(), f = FIELDS_FILES[name];
+  // A second request for the same file means the first copy was no good.
+  if (!f || asked[name]) { if (f) squashed = false; return plain(what, how); }
+  asked[name] = true;
+  // Every test link shares one engine. Each keeps its own game.
+  const home = `${location.origin}/fields-files/${name}` + (name.endsWith('.wasm') ? '/' : location.pathname), key = home + f.id;
+  let box = null, file = null;
+  try {
+   box = await caches.open('fields-files');
+   const kept = await box.match(key);
+   if (kept) file = await kept.blob();
+   if (file && file.size !== f.size) { file = null; await box.delete(key); }
+  } catch (e) { box = null; }
+  if (file) { have[name] = f.size; show(); }
+  else {
+   try { file = await download(name, f); } catch (e) { squashed = false; return plain(what, how); }
+   if (box) (async () => {
+    for (const old of await box.keys()) if (old.url.startsWith(home) && old.url !== key) await box.delete(old);
+    await box.put(key, new Response(file));
+   })().catch(e => console.warn('Could not keep ' + name, e));
+  }
+  return new Response(file.stream().pipeThrough(new DecompressionStream('gzip')), {headers: {'content-type': name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream'}});
+ };
+}
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":8761588,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 (() => {
  const $ = id => document.getElementById(id);
@@ -144,8 +202,9 @@ const GODOT_THREADS_ENABLED = false;
  if (missing.length) { fail('This browser can’t run Fields. Update iOS or Safari and try again. Missing: ' + missing.join(', ')); return; }
  new Engine(GODOT_CONFIG).startGame({onProgress(now, total) {
   // Late progress events arrive after the overlay has gone.
-  if (!$('status')) return;
+  if (!$('status') || squashed) return;
   if (now > 0 && total > 0) $('progress').value = Math.min(1, now / total);
+  if (now > 0 && total > now) $('message').textContent = `Loading the countryside… ${Math.floor(100 * now / total)}%`;
   if (now >= total && total > 0 && !started) { started = true; $('message').textContent = 'Opening the gate…'; }
  }}).then(() => {
   $('status').remove();
