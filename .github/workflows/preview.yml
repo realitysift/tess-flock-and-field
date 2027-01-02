@@ -35,6 +35,7 @@ jobs:
           "$g" --headless --export-release "Web preview" "$RUNNER_TEMP/web/index.html"
           "$g" --headless --export-debug "Web preview" "$RUNNER_TEMP/debug/index.html"
           python3 tools/qa/pack_sounds.py "$RUNNER_TEMP/web/index.pck"
+          python3 tools/qa/pack_web.py "$RUNNER_TEMP/web"
           cp tools/qa/web_boot.mjs tools/qa/touch_play.mjs "$RUNNER_TEMP/boot/"
       - name: Start it and play by touch
         run: |
